@@ -13,7 +13,7 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 from PyQt6.QtCore import QPoint, QPointF, Qt
-from PyQt6.QtGui import QMouseEvent
+from PyQt6.QtGui import QMouseEvent, QPen
 from PyQt6.QtWidgets import QApplication, QScrollArea
 from qt_application import application
 
@@ -133,6 +133,19 @@ class VisibilityTests(WindowTestCase):
         self.window.set_click_through(True)
         self.window.set_click_through(False)
         self.assertEqual(routing, [False, True])
+
+    def test_click_through_dashes_the_border(self) -> None:
+        """Dash the window border while click-through is on, keeping its color."""
+        pens: list[QPen] = []
+        painter = MagicMock()
+        painter.setPen.side_effect = lambda pen: pens.append(QPen(pen))
+        for enabled in (True, False):
+            self.window.set_click_through(enabled)
+            self.window._paint_frame(painter)
+        dashed, solid = pens[1], pens[3]  # Each paint sets NoPen for the fill first
+        self.assertEqual(dashed.style(), Qt.PenStyle.CustomDashLine)
+        self.assertEqual(solid.style(), Qt.PenStyle.SolidLine)
+        self.assertEqual(dashed.color(), solid.color())
 
     def test_covered_window_is_raised(self) -> None:
         """Raise the overlay when a window above it covers a corner, and only then."""

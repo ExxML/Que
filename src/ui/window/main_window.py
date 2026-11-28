@@ -74,6 +74,8 @@ class MainWindow(QWidget):
             "claude": None,
         }
         self.capture_hidden = False
+        # Dashes the window border while clicks pass through
+        self.click_through = ai_sender.settings_store.click_through()
         self.topmost_error = ""  # Last reported visibility-check failure
         # Last preset shortcut problem shown, cleared on the next press
         self.preset_hint = ""
@@ -195,7 +197,9 @@ class MainWindow(QWidget):
         Args:
             enabled (bool): Whether the window ignores mouse input.
         """
+        self.click_through = enabled
         self.mouse_routing_changed.emit(not enabled)
+        self.update()
 
     def speak_latest(self) -> None:
         """Read the newest reply aloud from its start, waiting for its first words if needed."""
@@ -822,7 +826,11 @@ class MainWindow(QWidget):
         border_color = (
             qcolor(PRIMARY_COLOR, 128) if self.capture_hidden else qcolor(DANGER_COLOR)
         )
-        painter.setPen(QPen(border_color, border_width))
+        pen = QPen(border_color, border_width)
+        if self.click_through:
+            # Dashed means clicks pass through; the color still tells whether Que can be captured
+            pen.setDashPattern([6, 6])
+        painter.setPen(pen)
         painter.drawRoundedRect(border_rect, radius, radius)
 
     def _position_history_sidebar(self) -> None:
