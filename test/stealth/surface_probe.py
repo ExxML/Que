@@ -457,6 +457,11 @@ def run() -> dict[str, object]:
             completed.append(surface)
             interactions.append("config-transfer")
             audio_tab = settings_page.audio_tab_index
+            voice_tab = next(
+                index
+                for index in range(settings_page.tab_bar.count())
+                if settings_page.tab_bar.tabText(index) == "Voice"
+            )
             device_names = {
                 "you": ["Fixture microphone"],
                 "them": ["Fixture headset [Loopback]"],
@@ -483,8 +488,8 @@ def run() -> dict[str, object]:
             for name, combo, tab in (
                 ("model", settings_page.model_combo, 0),
                 ("effort", settings_page.effort_combo, 0),
-                ("transcription", settings_page.whisper_combo, 2),
-                ("speech", settings_page.voice_combo, 2),
+                ("transcription", settings_page.whisper_combo, voice_tab),
+                ("speech", settings_page.voice_combo, voice_tab),
                 ("audio-you", settings_page.audio_combos["you"], audio_tab),
                 ("audio-them", settings_page.audio_combos["them"], audio_tab),
                 ("audio-speaker", settings_page.audio_combos["speaker"], audio_tab),

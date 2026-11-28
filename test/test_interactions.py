@@ -17,6 +17,7 @@ from qt_application import application
 from core.ai_receiver import AIReceiver
 from core.ai_sender import AISender
 from core.model_catalog import ModelOption
+from core.prompts import DEFAULT_PROMPTS
 from ui.chat.chat_bubble import ChatBubble
 
 TEST_MODELS = (
@@ -60,7 +61,13 @@ class InteractionsTests(unittest.TestCase):
             ),
         )
         settings = MagicMock(
-            **{"gemini_key.return_value": "", "provider.return_value": "gemini"}
+            **{
+                "gemini_key.return_value": "",
+                "instruction.return_value": "",
+                "job_details.return_value": "",
+                "prompts.return_value": dict(DEFAULT_PROMPTS),
+                "provider.return_value": "gemini",
+            }
         )
         self.sender = AISender(settings, client=client)
         self.sender.set_models(TEST_MODELS)

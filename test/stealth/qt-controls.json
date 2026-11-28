@@ -182,6 +182,13 @@
     "enabled": true
   },
   {
+    "class": "QListView",
+    "name": "",
+    "accessible": "",
+    "parent_class": "QFrame",
+    "enabled": true
+  },
+  {
     "class": "QMenu",
     "name": "",
     "accessible": "",

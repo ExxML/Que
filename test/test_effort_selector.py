@@ -12,6 +12,7 @@ from qt_application import application
 
 from core.ai_sender import AISender
 from core.model_catalog import ModelOption
+from core.prompts import DEFAULT_PROMPTS
 from ui.input.input_field import InputField
 from ui.input.selection_dropdown import SelectionDropdown
 
@@ -41,7 +42,13 @@ class EffortSelectorTests(unittest.TestCase):
         self.field.setGeometry(0, 200, 600, 150)
         self.settings = self.field.input_settings
         settings = MagicMock(
-            **{"gemini_key.return_value": "", "provider.return_value": "gemini"}
+            **{
+                "gemini_key.return_value": "",
+                "instruction.return_value": "",
+                "job_details.return_value": "",
+                "prompts.return_value": dict(DEFAULT_PROMPTS),
+                "provider.return_value": "gemini",
+            }
         )
         self.sender = AISender(settings, client=MagicMock())
         self.sender.set_models(TEST_MODELS)
