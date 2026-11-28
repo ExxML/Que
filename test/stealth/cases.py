@@ -47,6 +47,7 @@ WORKFLOWS = {
         "open a different backup and cancel the selection review",
         "import one setting by keyboard or pointer while leaving another unchecked",
         "open an invalid backup and verify the inline error",
+        "edit a prompt in Settings Prompts, export, reset it to the default, then import the edit",
     ),
     "audio.devices": (
         "record silence with speakers",

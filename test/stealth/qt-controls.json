@@ -364,6 +364,13 @@
     "enabled": true
   },
   {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Audio transcript prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
     "class": "_SettingsComboBox",
     "name": "",
     "accessible": "Caps Lock+0 preset effort",
@@ -518,6 +525,13 @@
     "enabled": true
   },
   {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Coding prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
     "class": "HeaderIconButton",
     "name": "",
     "accessible": "Conversation history",
@@ -546,9 +560,72 @@
     "enabled": true
   },
   {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Documents prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
     "class": "QPushButton",
     "name": "",
     "accessible": "Download speech model",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Everything else prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Fact sheet guidance (Claude) prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Fact sheet prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Fact sheet request prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Folder README (Gemini) prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Folder without a README (Gemini) prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Folder without a fact sheet (Claude) prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Follow-up prompt",
     "parent_class": "QWidget",
     "enabled": true
   },
@@ -569,7 +646,21 @@
   {
     "class": "QPlainTextEdit",
     "name": "",
+    "accessible": "Instruction prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
     "accessible": "Instruction",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Instructions prompt",
     "parent_class": "QWidget",
     "enabled": true
   },
@@ -577,6 +668,13 @@
     "class": "QLineEdit",
     "name": "",
     "accessible": "Interview script",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Job and interview details prompt",
     "parent_class": "QWidget",
     "enabled": true
   },
@@ -609,6 +707,13 @@
     "enabled": true
   },
   {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Missing file or folder prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
     "class": "SelectionDropdown",
     "name": "",
     "accessible": "Model",
@@ -630,6 +735,20 @@
     "enabled": true
   },
   {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Out-of-date fact sheet guidance (Claude) prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Out-of-date fact sheet prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
     "class": "QPushButton",
     "name": "",
     "accessible": "Previous screenshot",
@@ -641,6 +760,13 @@
     "name": "",
     "accessible": "Protection warnings",
     "parent_class": "MainWindow",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Question kinds prompt",
+    "parent_class": "QWidget",
     "enabled": true
   },
   {
@@ -686,6 +812,167 @@
     "enabled": false
   },
   {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Audio transcript prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Coding prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Documents prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Everything else prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Fact sheet guidance (Claude) prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Fact sheet prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Fact sheet request prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Folder README (Gemini) prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Folder without a README (Gemini) prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Folder without a fact sheet (Claude) prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Follow-up prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Instruction prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Instructions prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Job and interview details prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Missing file or folder prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Out-of-date fact sheet guidance (Claude) prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Out-of-date fact sheet prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Question kinds prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Resume details prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the System design prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Typed note prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Unreadable file prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Resume details prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
     "class": "_ResumeDetailNameEdit",
     "name": "",
     "accessible": "Resume item linked to audit-project",
@@ -711,7 +998,7 @@
     "name": "ScrollLeftButton",
     "accessible": "Scroll Left",
     "parent_class": "QTabBar",
-    "enabled": true
+    "enabled": false
   },
   {
     "class": "QToolButton",
@@ -784,6 +1071,13 @@
     "enabled": true
   },
   {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "System design prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
     "class": "QPushButton",
     "name": "",
     "accessible": "Test voice",
@@ -796,6 +1090,20 @@
     "enabled": true,
     "name": "",
     "parent_class": "QWidget"
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Typed note prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Unreadable file prompt",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
     "class": "QPushButton",

@@ -15,7 +15,7 @@ from qt_application import application
 
 from core.hook_client import HookClient
 from core.hook_engine import ACTION_NAMES, PRESET_COUNT
-from core.prompts import INTERVIEW_LABEL, INTERVIEW_PROMPT
+from core.prompts import DEFAULT_PROMPTS, INTERVIEW_LABEL, INTERVIEW_PROMPT
 from core.shortcut_manager import ShortcutManager
 from ui.input.input_field import InputField
 
@@ -32,6 +32,7 @@ class FakeMainWindow(QWidget):
         self.primary_screen = application().primaryScreen()
         self.ai_sender = MagicMock()
         self.ai_sender.settings_store.elevate_helper.return_value = False
+        self.ai_sender.settings_store.prompts.return_value = dict(DEFAULT_PROMPTS)
         self.chat_area = MagicMock()
         self.shortcut_scroll = MagicMock()
         self.input_field = InputField(self)
@@ -121,6 +122,15 @@ class ActionTests(ShortcutTestCase):
         self.window.send_prompt.assert_called_once_with(
             INTERVIEW_LABEL, INTERVIEW_PROMPT
         )
+
+    def test_answer_sends_the_edited_interview_prompt(self) -> None:
+        """Join the saved interview sections, so edits in Settings reach the next answer."""
+        prompts = dict(DEFAULT_PROMPTS, interview_code="Edited coding format")
+        self.window.ai_sender.settings_store.prompts.return_value = prompts
+        self.manager._run_action("answer")
+        prompt = self.window.send_prompt.call_args.args[1]
+        self.assertIn("\n\nEdited coding format\n\n", prompt)
+        self.assertNotIn(DEFAULT_PROMPTS["interview_code"], prompt)
 
     def test_answer_button_captures_before_sending_the_shortcut_prompt(self) -> None:
         """Run the shortcut's capture-then-prompt sequence from the blank input button."""

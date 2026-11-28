@@ -9,7 +9,7 @@ from tempfile import NamedTemporaryFile
 from PyQt6.QtCore import QObject, pyqtSignal
 
 from core.claude_bridge import ClaudeBridge
-from core.prompts import fact_sheet_request
+from core.prompts import FACT_SHEET_REQUEST, fill
 
 WORKERS = 3  # Fact sheets written at once
 
@@ -26,7 +26,7 @@ class ResumeFacts(QObject):
         self.claude_bridge = claude_bridge
         self.directory = directory
         self.lock = threading.Lock()
-        self.pending: queue.Queue[tuple[str, Path, str, str]] = queue.Queue()
+        self.pending: queue.Queue[tuple[str, Path, str, str, str]] = queue.Queue()
         self.queued: set[Path] = set()
         self.workers = 0
         self.errors: dict[Path, str] = {}
@@ -37,6 +37,7 @@ class ResumeFacts(QObject):
         model: str,
         effort: str,
         rewrite: bool = False,
+        request: str = FACT_SHEET_REQUEST,
     ) -> None:
         """Write fact sheets for linked folders that have none or changed since theirs was written.
 
@@ -45,6 +46,7 @@ class ResumeFacts(QObject):
             model (str): The Claude model that writes the sheets, or an empty string for the CLI's default.
             effort (str): The advertised effort or default.
             rewrite (bool): Whether to also rewrite sheets that are up to date.
+            request (str): The fact sheet request, with an {item} marker for the resume item.
         """
         if not self.claude_bridge.live:
             return
@@ -57,7 +59,7 @@ class ResumeFacts(QObject):
                     continue
                 self.queued.add(folder)
                 self.errors.pop(folder, None)
-                self.pending.put((name, folder, model, effort))
+                self.pending.put((name, folder, model, effort, request))
             starting = max(0, min(WORKERS, len(self.queued)) - self.workers)
             self.workers += starting
         for _ in range(starting):
@@ -108,12 +110,12 @@ class ResumeFacts(QObject):
         while True:
             with self.lock:
                 try:
-                    name, folder, model, effort = self.pending.get_nowait()
+                    name, folder, model, effort, request = self.pending.get_nowait()
                 except queue.Empty:
                     self.workers -= 1
                     return
             try:
-                self._write(name, folder, model, effort)
+                self._write(name, folder, model, effort, request)
             except (OSError, RuntimeError, ValueError) as error:
                 with self.lock:
                     self.errors[folder] = f"{folder.name}: {error}"
@@ -121,7 +123,9 @@ class ResumeFacts(QObject):
                 self.queued.discard(folder)
             self.progress.emit()
 
-    def _write(self, name: str, folder: Path, model: str, effort: str) -> None:
+    def _write(
+        self, name: str, folder: Path, model: str, effort: str, request: str
+    ) -> None:
         """Ask Claude for one folder's fact sheet and save it with the folder's current fingerprint.
 
         Args:
@@ -129,11 +133,12 @@ class ResumeFacts(QObject):
             folder (Path): The linked folder.
             model (str): The Claude model, or an empty string for the CLI's default.
             effort (str): The advertised effort or default.
+            request (str): The fact sheet request, with an {item} marker for the resume item.
         """
         # Fingerprint first, so a change made while Claude reads marks the sheet out of date
         stamp = fingerprint(folder)
         text = self.claude_bridge.ask(
-            fact_sheet_request(name or folder.name),
+            fill(request, item=name or folder.name),
             model,
             effort,
             folder,

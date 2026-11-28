@@ -1,8 +1,8 @@
 import base64
 import mimetypes
 import threading
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
 from typing import cast
@@ -14,22 +14,7 @@ from google.genai import interactions
 from core.claude_bridge import ClaudeBridge, ClaudeTurn
 from core.document_text import extract_text
 from core.model_catalog import ModelOption
-from core.prompts import (
-    BROWSABLE_FOLDER,
-    CLOSED_FOLDER,
-    FACT_SHEET_FIRST,
-    FACT_SHEET_FIRST_STALE,
-    MISSING_DETAIL,
-    STALE_FACT_SHEET,
-    documents_block,
-    fact_sheet_detail,
-    instructions_block,
-    job_details_block,
-    readme_detail,
-    resume_details_block,
-    transcript_block,
-    unreadable_detail,
-)
+from core.prompts import DEFAULT_PROMPTS, fill
 from core.resume_facts import load_sheet
 from core.settings import CONTEXT_DOCUMENTS, SettingsStore, facts_directory
 
@@ -56,6 +41,8 @@ class InteractionRequest:
     facts_directory: Path | None = (
         None  # The cache of fact sheets about linked resume folders
     )
+    # Every prompt's text, snapshotted so later edits never change a prepared turn
+    prompts: Mapping[str, str] = field(default_factory=lambda: DEFAULT_PROMPTS)
 
     @property
     def prompt(self) -> str:
@@ -68,12 +55,17 @@ class InteractionRequest:
         """
         prompt = self.message
         if self.transcript:
-            prompt = transcript_block(self.transcript, prompt)
+            prompt = fill(
+                self.prompts["transcript"], transcript=self.transcript, message=prompt
+            )
         # Documents lead so new conversations share a prefix the provider can cache
         context = self.context
         if self.previous_interaction_id is None and self.resume_details:
             details = _resume_details_context(
-                self.resume_details, self.provider == "claude", self.facts_directory
+                self.resume_details,
+                self.provider == "claude",
+                self.prompts,
+                self.facts_directory,
             )
             context = f"{context}\n\n{details}" if context else details
         return f"{context}\n\n{prompt}" if context else prompt
@@ -277,6 +269,7 @@ class AISender:
             tuple(self.settings_store.resume_details()),
             display,
             self.facts_directory,
+            self.settings_store.prompts(),
         )
 
     def commit_interaction(
@@ -440,12 +433,13 @@ class AISender:
             str: The instruction, job details and documents, or an empty string when none is saved.
         """
         parts: list[str] = []
+        prompts = self.settings_store.prompts()
         instruction = self.settings_store.instruction()
         if instruction:
-            parts.append(instructions_block(instruction))
+            parts.append(fill(prompts["instructions"], instruction=instruction))
         job_details = self.settings_store.job_details()
         if job_details:
-            parts.append(job_details_block(job_details))
+            parts.append(fill(prompts["job_details"], job_details=job_details))
         documents = self.settings_store.context_documents()
         sections = [
             f"<{kind}>\n{documents[kind][1]}\n</{kind}>"
@@ -453,13 +447,14 @@ class AISender:
             if kind in documents
         ]
         if sections:
-            parts.append(documents_block("\n".join(sections)))
+            parts.append(fill(prompts["documents"], documents="\n".join(sections)))
         return "\n\n".join(parts)
 
 
 def _resume_details_context(
     details: tuple[tuple[str, str], ...],
     browse: bool,
+    prompts: Mapping[str, str],
     facts_directory: Path | None = None,
 ) -> str:
     """Read each linked resume detail fresh so edits to its notes apply to the next new chat.
@@ -467,6 +462,7 @@ def _resume_details_context(
     Args:
         details (tuple[tuple[str, str], ...]): The item name and file or folder path of each link.
         browse (bool): Whether the provider can open linked folders with file tools.
+        prompts (Mapping[str, str]): The current text of every prompt.
         facts_directory (Path | None): The cache of fact sheets about linked folders, if any.
 
     Returns:
@@ -481,11 +477,11 @@ def _resume_details_context(
             else None
         )
         if not source.exists():
-            body = MISSING_DETAIL
+            body = prompts["missing_detail"]
         elif sheet is not None:
-            body = _fact_sheet_body(*sheet, browse)
+            body = _fact_sheet_body(*sheet, browse, prompts)
         elif source.is_dir() and browse:
-            body = BROWSABLE_FOLDER
+            body = prompts["browsable_folder"]
         elif source.is_dir():
             readme = next(
                 (
@@ -495,39 +491,48 @@ def _resume_details_context(
                 ),
                 None,
             )
-            body = readme_detail(_read_detail(readme)) if readme else CLOSED_FOLDER
+            body = (
+                fill(prompts["readme_detail"], readme=_read_detail(readme, prompts))
+                if readme
+                else prompts["closed_folder"]
+            )
         else:
-            body = _read_detail(source)
+            body = _read_detail(source, prompts)
         sections.append(
             f'<detail name="{escape(name or source.name)}" path="{escape(path)}">\n{body}\n</detail>'
         )
-    return resume_details_block("\n".join(sections))
+    return fill(prompts["resume_details"], details="\n".join(sections))
 
 
-def _fact_sheet_body(text: str, current: bool, browse: bool) -> str:
+def _fact_sheet_body(
+    text: str, current: bool, browse: bool, prompts: Mapping[str, str]
+) -> str:
     """Present a linked folder's fact sheet, warning when the folder changed after it was written.
 
     Args:
         text (str): The fact sheet.
         current (bool): Whether the folder is unchanged since the sheet was written.
         browse (bool): Whether the provider can open the folder with file tools.
+        prompts (Mapping[str, str]): The current text of every prompt.
 
     Returns:
         str: The detail body sent to the provider.
     """
-    body = fact_sheet_detail(text)
+    body = fill(prompts["fact_sheet_detail"], sheet=text)
     if not current:
-        body = f"{STALE_FACT_SHEET} {body}"
+        body = f"{prompts['stale_fact_sheet']} {body}"
     if browse:
-        body += f"\n\n{FACT_SHEET_FIRST}{'.' if current else FACT_SHEET_FIRST_STALE}"
+        guidance = prompts["fact_sheet_first" if current else "fact_sheet_first_stale"]
+        body += f"\n\n{guidance}"
     return body
 
 
-def _read_detail(path: Path) -> str:
+def _read_detail(path: Path, prompts: Mapping[str, str]) -> str:
     """Extract a linked file's text, or explain why it cannot be used.
 
     Args:
         path (Path): The linked file.
+        prompts (Mapping[str, str]): The current text of every prompt.
 
     Returns:
         str: The file text, or a note that it is unavailable.
@@ -535,4 +540,4 @@ def _read_detail(path: Path) -> str:
     try:
         return extract_text(path)
     except ValueError as error:
-        return unreadable_detail(str(error))
+        return fill(prompts["unreadable_detail"], error=str(error))

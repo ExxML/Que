@@ -9,6 +9,7 @@ from core.ai_sender import AISender
 from core.hook_engine import ACTION_NAMES
 from core.model_catalog import ModelOption
 from core.prompts import (
+    DEFAULT_PROMPTS,
     INTERVIEW_CODE,
     INTERVIEW_EVERYTHING_ELSE,
     INTERVIEW_FOLLOW_UP,
@@ -57,6 +58,7 @@ class InterviewPromptTests(unittest.TestCase):
             with self.subTest(model=model):
                 window = MagicMock()
                 window.ai_sender.model = model
+                window.ai_sender.settings_store.prompts.return_value = DEFAULT_PROMPTS
                 window.input_field.input_field.toPlainText.return_value = " Why us? "
                 MainWindow.send_prompt(window, "Answer", "Prompt")
                 window.send_message.assert_called_once_with(

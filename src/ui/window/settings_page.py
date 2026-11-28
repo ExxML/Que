@@ -29,6 +29,7 @@ from core.claude_bridge import ClaudeBridge
 from core.document_text import extract_text
 from core.hook_engine import PRESET_COUNT
 from core.model_catalog import ModelOption
+from core.prompts import PROMPTS, missing_markers
 from core.provider_catalog import ProviderCatalog, ProviderResult
 from core.resume_facts import ResumeFacts
 from core.settings import (
@@ -112,6 +113,13 @@ class SettingsPage(QWidget):
         self.details_timer.setSingleShot(True)
         self.details_timer.setInterval(500)
         self.details_timer.timeout.connect(self._save_detail_names)
+        self.prompts_timer = QTimer(self)
+        self.prompts_timer.setSingleShot(True)
+        self.prompts_timer.setInterval(500)
+        self.prompts_timer.timeout.connect(self._save_prompts)
+        self.prompt_edits: set[str] = (
+            set()
+        )  # Prompts typed in since they were last saved
         self.detail_rows: list[tuple[_ResumeDetailNameEdit, str]] = []
         self.detail_layout: list[tuple[str, bool, bool]] = []  # Path, is folder, exists
         self.fact_marks: dict[str, tuple[QCheckBox, QLabel]] = {}
@@ -147,6 +155,7 @@ class SettingsPage(QWidget):
         self._show_resume_details()
         self._show_fact_sheets()
         self._show_screenshots_size()
+        self._show_prompts()
         self._on_settings_tab_changed(self.tab_bar.currentIndex())
         self._load_ai_settings()
 
@@ -163,7 +172,7 @@ class SettingsPage(QWidget):
         scrollbar.setValue(scrollbar.value() + amount)
 
     def hideEvent(self, event: QHideEvent | None) -> None:
-        """Save pending instruction, job detail and resume detail edits when leaving settings or hiding Que.
+        """Save pending instruction, job detail, resume detail and prompt edits when leaving settings or hiding Que.
 
         Args:
             event (QHideEvent | None): The hide event.
@@ -172,6 +181,8 @@ class SettingsPage(QWidget):
             self._save_context_text()
         if self.details_timer.isActive():
             self._save_detail_names()
+        if self.prompts_timer.isActive():
+            self._save_prompts()
         super().hideEvent(event)
 
     def _init_UI(self) -> None:
@@ -205,7 +216,7 @@ class SettingsPage(QWidget):
             }}
             QPushButton:focus, QLineEdit:focus, QPlainTextEdit:focus, QComboBox:focus {{ border-color: {qss(PRIMARY_COLOR, 200)}; }}
             QPushButton:disabled, QComboBox:disabled {{ color: {qss(PRIMARY_COLOR, 80)}; }}
-            QLineEdit[missing="true"] {{ color: {qss(DANGER_COLOR)}; border-color: {qss(DANGER_COLOR, 160)}; }}
+            QLineEdit[missing="true"], QPlainTextEdit[missing="true"] {{ color: {qss(DANGER_COLOR)}; border-color: {qss(DANGER_COLOR, 160)}; }}
             QPushButton[armed="true"] {{
                 color: {qss(DANGER_COLOR)}; background: {qss(DANGER_COLOR, 40)}; border-color: {qss(DANGER_COLOR, 160)};
             }}
@@ -525,6 +536,7 @@ class SettingsPage(QWidget):
         details_group.addWidget(details_hint)
         documents_layout.addLayout(details_group)
         documents_layout.addStretch(1)
+        self._init_prompts_tab()
         voice_layout = self._add_tab("Voice")
         # One form for transcription and speech so their labels and controls share columns
         voice_form = QFormLayout()
@@ -669,14 +681,15 @@ class SettingsPage(QWidget):
             self.status.setText(self.settings_store.error)
 
     def _flush_context_edits(self) -> bool:
-        """Persist buffered Context edits before reading or writing a backup.
+        """Persist buffered Context and prompt edits before reading or writing a backup.
 
         Returns:
-            bool: True if every Context field is up to date.
+            bool: True if every Context field and valid prompt edit is saved.
         """
         text_saved = self._save_context_text()
         details_saved = self._save_detail_names()
-        return text_saved and details_saved
+        prompts_saved = self._save_prompts()
+        return text_saved and details_saved and prompts_saved
 
     def _apply_imported_config(self, selected: set[str]) -> None:
         """Update only controls and runtime consumers affected by the import.
@@ -717,6 +730,8 @@ class SettingsPage(QWidget):
             self._show_download_status(
                 "Download the imported model if it is unavailable on this device."
             )
+        if any(key.startswith("prompts.") for key in selected):
+            self._show_prompts()
         if "speech_volume" in selected:
             self._refresh_speech_volume()
         if "speech_speed" in selected:
@@ -769,6 +784,58 @@ class SettingsPage(QWidget):
                     checkbox.setChecked(value)
                 signal.emit(value)
         self.save_status.setText("Imported settings saved.")
+
+    def _init_prompts_tab(self) -> None:
+        """Add an editor with a reset button for every prompt Que sends to the AI."""
+        layout = self._add_tab("Prompts")
+        description = QLabel(
+            "Edit the text Que sends to the AI. Words in braces, like {message}, mark where Que inserts content, so keep them. Changes apply to your next message, and prompts sent at the start of a chat apply to your next new chat."
+        )
+        description.setWordWrap(True)
+        layout.addWidget(description)
+        self.prompt_inputs: dict[str, QPlainTextEdit] = {}
+        self.prompt_resets: dict[str, QPushButton] = {}
+        section = ""
+        for key, prompt in PROMPTS.items():
+            if prompt.section != section:
+                section = prompt.section
+                heading = QLabel(section)
+                font = heading.font()
+                font.setBold(True)
+                heading.setFont(font)
+                layout.addWidget(heading)
+            label = QLabel(prompt.label)
+            editor = QPlainTextEdit()
+            editor.setAccessibleName(f"{prompt.label} prompt")
+            editor.setTabChangesFocus(True)
+            editor.setFixedHeight(160 if len(prompt.default) > 300 else 72)
+            scrollbar = editor.verticalScrollBar()
+            assert scrollbar is not None
+            scrollbar.setStyleSheet(SCROLLBAR_STYLE)
+            editor.textChanged.connect(lambda key=key: self._on_prompt_edited(key))
+            label.setBuddy(editor)
+            reset = QPushButton("Reset to default")
+            reset.setAccessibleName(f"Reset the {prompt.label} prompt to its default")
+            reset.clicked.connect(lambda _checked, key=key: self._reset_prompt(key))
+            markers = " and ".join(
+                f"{{{name}}} for {meaning}" for name, meaning in prompt.markers
+            )
+            hint = QLabel(f"{prompt.hint} Keep {markers}." if markers else prompt.hint)
+            hint.setWordWrap(True)
+            editor.setAccessibleDescription(hint.text())
+            header = QHBoxLayout()
+            header.addWidget(label, 1)
+            header.addWidget(reset)
+            group = QVBoxLayout()
+            group.setSpacing(4)
+            group.addLayout(header)
+            group.addWidget(editor)
+            group.addWidget(hint)
+            layout.addLayout(group)
+            self.prompt_inputs[key] = editor
+            self.prompt_resets[key] = reset
+        layout.addStretch(1)
+        self._show_prompts()
 
     def _init_speech_settings(self, layout: QVBoxLayout, form: QFormLayout) -> None:
         """Add the speech model download, playback sliders and sample to Voice settings.
@@ -1272,6 +1339,93 @@ class SettingsPage(QWidget):
                 )
         return saved
 
+    def _show_prompts(self) -> None:
+        """Show every saved prompt, replacing edits that were never saved."""
+        self.prompts_timer.stop()
+        self.prompt_edits.clear()
+        for key, text in self.settings_store.prompts().items():
+            editor = self.prompt_inputs[key]
+            # Leaves the cursor and scroll of unchanged prompts alone
+            if editor.toPlainText() != text:
+                with QSignalBlocker(editor):
+                    editor.setPlainText(text)
+            self._mark_prompt(key, False)
+
+    def _on_prompt_edited(self, key: str) -> None:
+        """Queue a typed prompt for saving and offer a reset once it differs from the default.
+
+        Args:
+            key (str): The edited prompt's key in `PROMPTS`.
+        """
+        self.prompt_edits.add(key)
+        self.prompt_resets[key].setEnabled(
+            self.prompt_inputs[key].toPlainText() != PROMPTS[key].default
+        )
+        self.prompts_timer.start()
+
+    def _reset_prompt(self, key: str) -> None:
+        """Restore a prompt's default text and save it at once.
+
+        Args:
+            key (str): The prompt's key in `PROMPTS`.
+        """
+        editor = self.prompt_inputs[key]
+        with QSignalBlocker(editor):
+            editor.setPlainText(PROMPTS[key].default)
+        self.prompt_edits.add(key)
+        self._save_prompts()
+
+    def _save_prompts(self) -> bool:
+        """Save typed prompts that keep their markers, and mark the ones that don't.
+
+        Returns:
+            bool: False if a prompt could not be written to disk.
+        """
+        self.prompts_timer.stop()
+        saved = True
+        for key in list(self.prompt_edits):
+            text = self.prompt_inputs[key].toPlainText()
+            missing = missing_markers(key, text)
+            invalid = not text.strip() or bool(missing)
+            self._mark_prompt(key, invalid)
+            self.prompt_edits.discard(key)
+            label = PROMPTS[key].label
+            if invalid:
+                self.save_status.setText(
+                    f"The {label} prompt wasn't saved. Put back {' and '.join(missing)} so Que can fill it in."
+                    if missing
+                    else f"The {label} prompt wasn't saved because it's empty. Type a prompt or reset it to the default."
+                )
+                continue
+            if text == self.settings_store.prompts()[key]:
+                continue
+            try:
+                self.settings_store.save_prompt(key, text)
+            except OSError:
+                self.prompt_edits.add(key)  # Retried on the next edit, hide or backup
+                self.save_status.setText(
+                    f"The {label} prompt could not be saved. Check that Que's data folder is writable."
+                )
+                saved = False
+                continue
+            self.save_status.setText("Changes saved automatically.")
+        return saved
+
+    def _mark_prompt(self, key: str, invalid: bool) -> None:
+        """Show whether a prompt's edit was refused, and offer a reset when it differs from the default.
+
+        Args:
+            key (str): The prompt's key in `PROMPTS`.
+            invalid (bool): Whether the edit lacks text or a marker, so it was not saved.
+        """
+        editor = self.prompt_inputs[key]
+        self.prompt_resets[key].setEnabled(editor.toPlainText() != PROMPTS[key].default)
+        editor.setProperty("missing", invalid)
+        style = editor.style()
+        assert style is not None
+        style.unpolish(editor)
+        style.polish(editor)
+
     def _show_job_details_count(self) -> None:
         """Show how many words the job details hold, hiding the count when they are empty."""
         words = len(self.job_details_input.toPlainText().split())
@@ -1321,7 +1475,12 @@ class SettingsPage(QWidget):
             return
         if folder:
             model, effort = self.settings_store.defaults("claude")
-            self.resume_facts.refresh([(name, path)], model, effort)
+            self.resume_facts.refresh(
+                [(name, path)],
+                model,
+                effort,
+                request=self.settings_store.prompts()["fact_sheet_request"],
+            )
             self._show_fact_sheets()
         name_input = self.detail_rows[-1][0]
         name_input.setFocus()
@@ -1371,7 +1530,13 @@ class SettingsPage(QWidget):
             if path in self.fact_marks and self.fact_marks[path][0].isChecked()
         ]
         model, effort = self.settings_store.defaults("claude")
-        self.resume_facts.refresh(selected, model, effort, rewrite=True)
+        self.resume_facts.refresh(
+            selected,
+            model,
+            effort,
+            rewrite=True,
+            request=self.settings_store.prompts()["fact_sheet_request"],
+        )
         for checkbox, _dot in self.fact_marks.values():
             with QSignalBlocker(checkbox):
                 checkbox.setChecked(False)

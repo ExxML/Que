@@ -8,6 +8,7 @@ from typing import Any
 import win32crypt  # type: ignore[import-untyped]
 
 from core.hook_engine import PRESET_COUNT
+from core.prompts import DEFAULT_PROMPTS, PROMPTS, missing_markers
 from core.resume_facts import save_sheet, sheet_record
 
 WHISPER_MODELS: tuple[str, ...] = ("parakeet-tdt-0.6b-v2",)  # Transcription models
@@ -59,6 +60,10 @@ CONFIG_GROUPS: dict[str, dict[str, str]] = {
         "capture_hidden": "Hide from screen recording",
         "click_through": "Click through window",
         "elevate_helper": "Allow shortcuts in admin apps",
+    },
+    "Prompts": {
+        f"prompts.{key}": f"{prompt.section} · {prompt.label}"
+        for key, prompt in PROMPTS.items()
     },
 }
 CONFIG_KEYS = frozenset(key for group in CONFIG_GROUPS.values() for key in group)
@@ -230,6 +235,21 @@ class SettingsStore:
             str: The details, or an empty string when unset.
         """
         return str(self.data.get("job_details", ""))
+
+    def prompts(self) -> dict[str, str]:
+        """Return the current text of every prompt sent to the AI, using defaults for unedited ones.
+
+        Returns:
+            dict[str, str]: Each prompt's text keyed by its `PROMPTS` key.
+        """
+        saved = self.data.get("prompts")
+        custom = saved if isinstance(saved, dict) else {}
+        return {
+            key: text
+            if isinstance(text := custom.get(key), str) and _valid_prompt(key, text)
+            else default
+            for key, default in DEFAULT_PROMPTS.items()
+        }
 
     def context_documents(self) -> dict[str, tuple[str, str]]:
         """Return the saved documents that give the AI context about the user.
@@ -427,6 +447,21 @@ class SettingsStore:
         """
         self._write({**self.data, "job_details": job_details})
 
+    def save_prompt(self, key: str, text: str) -> None:
+        """Atomically save an edited prompt, forgetting it when it matches the default.
+
+        Args:
+            key (str): The prompt's key in `PROMPTS`.
+            text (str): The prompt text, which must keep its markers.
+        """
+        saved = self.data.get("prompts")
+        custom = dict(saved) if isinstance(saved, dict) else {}
+        if text == PROMPTS[key].default:
+            custom.pop(key, None)
+        else:
+            custom[key] = text
+        self._write({**self.data, "prompts": custom})
+
     def save_context_document(self, kind: str, name: str, text: str) -> None:
         """Atomically save a context document, or remove it when the text is empty.
 
@@ -512,6 +547,7 @@ class SettingsStore:
             "capture_hidden": self.capture_hidden(),
             "click_through": self.click_through(),
             "elevate_helper": self.elevate_helper(),
+            **{f"prompts.{key}": text for key, text in self.prompts().items()},
         }
 
     def export_config(self, path: Path) -> None:
@@ -595,7 +631,9 @@ class SettingsStore:
                 )
                 presets[int(slot)] = value
                 group[provider] = presets
-            elif value is None:
+            elif value is None or (
+                parent == "prompts" and value == PROMPTS[child].default
+            ):
                 group.pop(child, None)
             else:
                 group[child] = value
@@ -683,4 +721,11 @@ def _valid_config_value(key: str, value: Any) -> bool:
             and bool(sheet["path"] and sheet["text"])
             for sheet in value
         )
+    if key.startswith("prompts."):
+        return isinstance(value, str) and _valid_prompt(key.partition(".")[2], value)
     return isinstance(value, str)
+
+
+def _valid_prompt(key: str, text: str) -> bool:
+    """Check that an edited prompt has text and keeps every marker Que fills in."""
+    return bool(text.strip()) and not missing_markers(key, text)

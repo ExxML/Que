@@ -6,7 +6,7 @@ from PyQt6.QtCore import QEvent, QObject, QPoint, QTimer, pyqtSignal
 
 from core.hook_client import HookClient
 from core.hook_engine import ACTION_NAMES, PRESET_COUNT
-from core.prompts import INTERVIEW_LABEL, INTERVIEW_PROMPT
+from core.prompts import INTERVIEW_LABEL, interview_prompt
 from core.screenshot_manager import ScreenshotManager
 from ui.window.main_window import MainWindow
 
@@ -367,7 +367,10 @@ class ShortcutManager(QObject):
     def _answer(self) -> None:
         """Take a screenshot then answer the interview question, whatever kind it is."""
         self._screenshot()
-        self.prompt_signal.emit(INTERVIEW_LABEL, INTERVIEW_PROMPT)
+        self.prompt_signal.emit(
+            INTERVIEW_LABEL,
+            interview_prompt(self.main_window.ai_sender.settings_store.prompts()),
+        )
 
     def _speak_latest(self) -> None:
         """Read the newest reply aloud from the start."""

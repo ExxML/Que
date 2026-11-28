@@ -7,9 +7,16 @@ Sections follow the order a request is assembled in:
    documents and resume details).
 4. Fact sheets: the request that has Claude summarize a linked resume folder ahead of time.
 
+These are the defaults. Users can edit each one in Settings > Prompts (`PROMPTS` lists them), so
+callers read the current text from `SettingsStore.prompts()` and insert values with `fill`.
 Code that decides which pieces to include stays with its callers (`core/ai_sender.py`,
 `core/resume_facts.py` and `ui/window/main_window.py`); this module only holds the wording.
 """
+
+import re
+from collections.abc import Mapping
+from types import MappingProxyType
+from typing import NamedTuple
 
 # 1. Interview shortcut (sent by ShortcutManager._answer, shown in the chat as INTERVIEW_LABEL)
 
@@ -78,163 +85,63 @@ INTERVIEW_EVERYTHING_ELSE = """**Everything else.** Answer in the style that fit
 For questions about me, take every fact from my background documents and resume details. If they don't cover it, write a believable answer and put the details I need to swap in [brackets]."""
 
 INTERVIEW_LABEL = "Answer"  # Shown in the chat instead of the prompt; never sent
-INTERVIEW_PROMPT = f"{INTERVIEW_PREAMBLE}\n\n{INTERVIEW_KINDS}\n\n{INTERVIEW_FOLLOW_UP}\n\n{INTERVIEW_CODE}\n\n{INTERVIEW_SYSTEM_DESIGN}\n\n{INTERVIEW_EVERYTHING_ELSE}"
+INTERVIEW_PARTS = (
+    "interview_preamble",
+    "interview_kinds",
+    "interview_follow_up",
+    "interview_code",
+    "interview_system_design",
+    "interview_everything_else",
+)
 
 # 2. Every message
 
-
-def transcript_block(transcript: str, message: str) -> str:
-    """Put the audio transcript recorded since the previous message ahead of the message.
-
-    Args:
-        transcript (str): The new transcript lines.
-        message (str): The message being sent.
-
-    Returns:
-        str: The transcript and message.
-    """
-    return f"""Audio transcript recorded since my previous message. [You] is my microphone and [Them] is my computer's audio output. Lines run oldest to newest. It may be unrelated to my request.
+TRANSCRIPT_BLOCK = """Audio transcript recorded since my previous message. [You] is my microphone and [Them] is my computer's audio output. Lines run oldest to newest. It may be unrelated to my request.
 <transcript>
 {transcript}
 </transcript>
 
 {message}"""
 
-
-def shortcut_note(prompt: str, note: str) -> str:
-    """Append the text typed in the input to a shortcut prompt.
-
-    Args:
-        prompt (str): The shortcut prompt.
-        note (str): The typed note.
-
-    Returns:
-        str: The prompt followed by the note.
-    """
-    return f"{prompt}\n\nMy note: {note}"
-
+SHORTCUT_NOTE = "{prompt}\n\nMy note: {note}"  # Appends text typed in the input to a shortcut prompt
 
 # 3. New conversation
 
-
-def instructions_block(instruction: str) -> str:
-    """Wrap the user's saved instruction.
-
-    Args:
-        instruction (str): The instruction from settings.
-
-    Returns:
-        str: The wrapped instruction.
-    """
-    return f"""Follow my instructions for this whole conversation.
+INSTRUCTIONS_BLOCK = """Follow my instructions for this whole conversation.
 <instructions>
 {instruction}
 </instructions>"""
 
-
-def job_details_block(job_details: str) -> str:
-    """Wrap the details of the target role.
-
-    Args:
-        job_details (str): The job details from settings.
-
-    Returns:
-        str: The wrapped job details.
-    """
-    return f"""Details about the role. Tailor my answers to this role by connecting my experience to its requirements and using its terms. Don't mention these details unless I ask.
+JOB_DETAILS_BLOCK = """Details about the role. Tailor my answers to this role by connecting my experience to its requirements and using its terms. Don't mention these details unless I ask.
 <job_details>
 {job_details}
 </job_details>"""
 
+# {documents} is each document wrapped in a tag named after its kind, one after another
+DOCUMENTS_BLOCK = """Background documents about me. Tailor your answers to my real experience. For questions about my experience, answer in first person as I would say it, consistent with these documents. Don't mention the documents unless I ask.
+{documents}"""
 
-def documents_block(sections: str) -> str:
-    """Introduce the user's background documents.
-
-    Args:
-        sections (str): Each document wrapped in a tag named after its kind, one after another.
-
-    Returns:
-        str: The introduced documents.
-    """
-    return f"""Background documents about me. Tailor your answers to my real experience. For questions about my experience, answer in first person as I would say it, consistent with these documents. Don't mention the documents unless I ask.
-{sections}"""
-
-
-def resume_details_block(sections: str) -> str:
-    """Wrap the sources behind resume items.
-
-    Args:
-        sections (str): Each linked item as a `<detail>` element, one after another.
-
-    Returns:
-        str: The wrapped resume details.
-    """
-    return f"""Sources behind items on my resume. When I'm asked about one of these items, explain it from its source with accurate, specific details.
+# {details} is each linked item as a `<detail>` element, one after another
+RESUME_DETAILS_BLOCK = """Sources behind items on my resume. When I'm asked about one of these items, explain it from its source with accurate, specific details.
 <resume_details>
-{sections}
+{details}
 </resume_details>"""
-
 
 # Resume detail bodies, chosen per linked item by ai_sender._resume_details_context
 
 MISSING_DETAIL = "Unavailable: this file or folder no longer exists."
 BROWSABLE_FOLDER = "A folder you can open with your read-only file tools. When asked about this item, read the files that explain it, starting with any README, before answering."
 CLOSED_FOLDER = "A folder whose files you cannot open. Answer from my other context."
+README_DETAIL = "The README of this folder:\n{readme}"
+UNREADABLE_DETAIL = "Unavailable: {error}"
+FACT_SHEET_DETAIL = "A fact sheet about this folder:\n{sheet}"
 STALE_FACT_SHEET = "This fact sheet was written before the folder last changed, so some details may be out of date."
-FACT_SHEET_FIRST = "Answer from this fact sheet. Open the folder with your read-only file tools only when you need a specific detail the sheet lacks"
-# Ends FACT_SHEET_FIRST for a stale sheet
-FACT_SHEET_FIRST_STALE = " or one that may have changed."
-
-
-def readme_detail(readme: str) -> str:
-    """Present the README of a linked folder whose other files cannot be opened.
-
-    Args:
-        readme (str): The README text.
-
-    Returns:
-        str: The detail body.
-    """
-    return f"The README of this folder:\n{readme}"
-
-
-def fact_sheet_detail(sheet: str) -> str:
-    """Present a linked folder's fact sheet.
-
-    Args:
-        sheet (str): The fact sheet.
-
-    Returns:
-        str: The detail body.
-    """
-    return f"A fact sheet about this folder:\n{sheet}"
-
-
-def unreadable_detail(error: str) -> str:
-    """Explain why a linked file cannot be used.
-
-    Args:
-        error (str): Why its text could not be extracted.
-
-    Returns:
-        str: The detail body.
-    """
-    return f"Unavailable: {error}"
-
+FACT_SHEET_FIRST = "Answer from this fact sheet. Open the folder with your read-only file tools only when you need a specific detail the sheet lacks."
+FACT_SHEET_FIRST_STALE = "Answer from this fact sheet. Open the folder with your read-only file tools only when you need a specific detail the sheet lacks or one that may have changed."
 
 # 4. Fact sheets
 
-
-def fact_sheet_request(item: str) -> str:
-    """Ask Claude to write a fact sheet about the linked folder it runs in.
-
-    Args:
-        item (str): The resume item linked to the folder.
-
-    Returns:
-        str: The request.
-    """
-    return f"""Build a factual reference for this item on my resume:
+FACT_SHEET_REQUEST = """Build a factual reference for this item on my resume:
 <resume_item>
 {item}
 </resume_item>
@@ -251,3 +158,205 @@ Then write a dense fact sheet, at most about 900 words, that lets me answer deta
 - Testing, build and deployment.
 
 Use only facts from the files and say when something is not in them. Reply with only the fact sheet in Markdown, without a preamble."""
+
+
+class Prompt(NamedTuple):
+    """One editable prompt: where Settings shows it, its default text and the markers it must keep."""
+
+    section: str
+    label: str
+    hint: str
+    default: str
+    markers: tuple[tuple[str, str], ...] = ()  # Marker name and what Que inserts there
+
+
+ANSWER = "Answer shortcut (Caps Lock+C)"
+NEW_CHAT = "Start of each new chat"
+DETAILS = "Linked resume items"
+PROMPTS: dict[str, Prompt] = {
+    "interview_preamble": Prompt(
+        ANSWER,
+        "Instructions",
+        "Opens the prompt: how to find the question in the transcript and screenshots, and how to write the answer.",
+        INTERVIEW_PREAMBLE,
+    ),
+    "interview_kinds": Prompt(
+        ANSWER,
+        "Question kinds",
+        "How the AI picks a format for the question.",
+        INTERVIEW_KINDS,
+    ),
+    "interview_follow_up": Prompt(
+        ANSWER, "Follow-up", "The format for follow-up questions.", INTERVIEW_FOLLOW_UP
+    ),
+    "interview_code": Prompt(
+        ANSWER, "Coding", "The format for coding questions.", INTERVIEW_CODE
+    ),
+    "interview_system_design": Prompt(
+        ANSWER,
+        "System design",
+        "The format for system design questions.",
+        INTERVIEW_SYSTEM_DESIGN,
+    ),
+    "interview_everything_else": Prompt(
+        ANSWER,
+        "Everything else",
+        "The format for every other question.",
+        INTERVIEW_EVERYTHING_ELSE,
+    ),
+    "transcript": Prompt(
+        "Every message",
+        "Audio transcript",
+        "Leads a message when audio was transcribed since your previous message.",
+        TRANSCRIPT_BLOCK,
+        (("transcript", "the new transcript"), ("message", "your message")),
+    ),
+    "shortcut_note": Prompt(
+        "Every message",
+        "Typed note",
+        "Adds text typed in the chat input to a shortcut prompt, such as the Answer shortcut.",
+        SHORTCUT_NOTE,
+        (("prompt", "the shortcut prompt"), ("note", "the typed text")),
+    ),
+    "instructions": Prompt(
+        NEW_CHAT,
+        "Instruction",
+        "Wraps your instruction from the Context tab.",
+        INSTRUCTIONS_BLOCK,
+        (("instruction", "your instruction"),),
+    ),
+    "job_details": Prompt(
+        NEW_CHAT,
+        "Job and interview details",
+        "Wraps your job and interview details from the Context tab.",
+        JOB_DETAILS_BLOCK,
+        (("job_details", "your details"),),
+    ),
+    "documents": Prompt(
+        NEW_CHAT,
+        "Documents",
+        "Introduces your resume, cover letter and interview script.",
+        DOCUMENTS_BLOCK,
+        (("documents", "the documents"),),
+    ),
+    "resume_details": Prompt(
+        NEW_CHAT,
+        "Resume details",
+        "Introduces your linked resume items.",
+        RESUME_DETAILS_BLOCK,
+        (("details", "the linked items"),),
+    ),
+    "missing_detail": Prompt(
+        DETAILS,
+        "Missing file or folder",
+        "Sent for a linked file or folder that no longer exists.",
+        MISSING_DETAIL,
+    ),
+    "browsable_folder": Prompt(
+        DETAILS,
+        "Folder without a fact sheet (Claude)",
+        "Sent for a linked folder that Claude can open but has no fact sheet.",
+        BROWSABLE_FOLDER,
+    ),
+    "closed_folder": Prompt(
+        DETAILS,
+        "Folder without a README (Gemini)",
+        "Sent for a linked folder with no fact sheet or README, since Gemini can't open folders.",
+        CLOSED_FOLDER,
+    ),
+    "readme_detail": Prompt(
+        DETAILS,
+        "Folder README (Gemini)",
+        "Sent for a linked folder with a README but no fact sheet, since Gemini can't open folders.",
+        README_DETAIL,
+        (("readme", "the README text"),),
+    ),
+    "unreadable_detail": Prompt(
+        DETAILS,
+        "Unreadable file",
+        "Sent for a linked file whose text can't be read.",
+        UNREADABLE_DETAIL,
+        (("error", "the reason"),),
+    ),
+    "fact_sheet_detail": Prompt(
+        DETAILS,
+        "Fact sheet",
+        "Sent for a linked folder with a fact sheet.",
+        FACT_SHEET_DETAIL,
+        (("sheet", "the fact sheet"),),
+    ),
+    "stale_fact_sheet": Prompt(
+        DETAILS,
+        "Out-of-date fact sheet",
+        "Leads a fact sheet written before its folder last changed.",
+        STALE_FACT_SHEET,
+    ),
+    "fact_sheet_first": Prompt(
+        DETAILS,
+        "Fact sheet guidance (Claude)",
+        "Follows a fact sheet when Claude can open its folder.",
+        FACT_SHEET_FIRST,
+    ),
+    "fact_sheet_first_stale": Prompt(
+        DETAILS,
+        "Out-of-date fact sheet guidance (Claude)",
+        "Follows an out-of-date fact sheet when Claude can open its folder.",
+        FACT_SHEET_FIRST_STALE,
+    ),
+    "fact_sheet_request": Prompt(
+        "Fact sheets",
+        "Fact sheet request",
+        "Asks Claude to write the fact sheet for a linked folder.",
+        FACT_SHEET_REQUEST,
+        (("item", "the resume item"),),
+    ),
+}
+DEFAULT_PROMPTS: Mapping[str, str] = MappingProxyType(
+    {key: prompt.default for key, prompt in PROMPTS.items()}
+)
+MARKER = re.compile(r"\{(\w+)\}")
+
+
+def interview_prompt(prompts: Mapping[str, str]) -> str:
+    """Join the interview sections into the prompt the Answer shortcut sends.
+
+    Args:
+        prompts (Mapping[str, str]): The current text of every prompt.
+
+    Returns:
+        str: The interview prompt.
+    """
+    return "\n\n".join(prompts[key] for key in INTERVIEW_PARTS)
+
+
+INTERVIEW_PROMPT = interview_prompt(DEFAULT_PROMPTS)
+
+
+def fill(template: str, **values: str) -> str:
+    """Insert values at their markers in one pass, so inserted text is never searched for markers.
+
+    Args:
+        template (str): The prompt text.
+        **values (str): The text for each marker.
+
+    Returns:
+        str: The prompt with its markers replaced.
+    """
+    return MARKER.sub(lambda match: values.get(match[1], match[0]), template)
+
+
+def missing_markers(key: str, text: str) -> list[str]:
+    """List the markers an edited prompt dropped, so it is never saved without them.
+
+    Args:
+        key (str): The prompt's key in `PROMPTS`.
+        text (str): The edited text.
+
+    Returns:
+        list[str]: Each missing marker, written with its braces.
+    """
+    return [
+        f"{{{name}}}"
+        for name, _meaning in PROMPTS[key].markers
+        if f"{{{name}}}" not in text
+    ]

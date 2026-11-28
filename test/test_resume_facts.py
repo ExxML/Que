@@ -18,6 +18,7 @@ from core.ai_sender import AISender
 from core.chat_history import ChatHistory
 from core.claude_bridge import ClaudeBridge
 from core.model_catalog import ModelOption
+from core.prompts import FACT_SHEET_REQUEST
 from core.resume_facts import (
     ResumeFacts,
     _sheet_path,
@@ -156,6 +157,13 @@ class ResumeFactsTests(unittest.TestCase):
         self.facts.refresh(self.details, "", "default")
         self.assertTrue(wait_until(self.idle))
         self.assertEqual(self.bridge.ask.call_count, 2)
+
+    def test_edited_request_names_the_item(self) -> None:
+        """Send the edited fact sheet request with the resume item in its marker."""
+        self.facts.refresh(self.details, "", "default", request="Sum up {item}.")
+        self.assertTrue(wait_until(self.idle))
+        prompt = self.bridge.ask.call_args.args[0]
+        self.assertEqual(prompt, f"Sum up {self.details[0][0]}.")
 
     def test_failures_are_reported_and_retried(self) -> None:
         """Report a failed or empty sheet and clear the error when retrying."""
@@ -312,7 +320,9 @@ class FactSheetSettingsTests(unittest.TestCase):
             ),
         ):
             self.page._link_resume_detail(True)
-        refresh.assert_called_once_with([("Que", str(self.project))], "sonnet", "high")
+        refresh.assert_called_once_with(
+            [("Que", str(self.project))], "sonnet", "high", request=FACT_SHEET_REQUEST
+        )
         self.assertEqual(
             self.page.fact_sheets_status.text(),
             "Fact sheets: 0 of 2 linked folders are up to date.",
@@ -392,7 +402,11 @@ class FactSheetSettingsTests(unittest.TestCase):
         with patch.object(self.page.resume_facts, "refresh") as refresh:
             self.page.fact_sheets_button.click()
         refresh.assert_called_once_with(
-            [("Other", str(other))], "sonnet", "high", rewrite=True
+            [("Other", str(other))],
+            "sonnet",
+            "high",
+            rewrite=True,
+            request=FACT_SHEET_REQUEST,
         )
         self.assertFalse(other_box.isChecked())
         self.assertFalse(self.page.fact_sheets_button.isEnabled())
