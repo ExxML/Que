@@ -3,6 +3,11 @@ from PyQt6.QtGui import QColor
 PRIMARY_COLOR: tuple[int, int, int] = (255, 255, 255)
 BG_COLOR: tuple[int, int, int] = (20, 20, 20)
 WINDOW_ALPHA: int = 153
+# Shared shades of PRIMARY_COLOR so the window chrome reads as one system
+TEXT_ALPHA: int = 255  # Typed and reply text, and controls under the mouse
+CONTROL_ALPHA: int = 200  # Idle icons, buttons and labels
+LINE_ALPHA: int = 128  # Borders and outlines
+DISABLED_ALPHA: int = 96
 DANGER_COLOR: tuple[int, int, int] = (255, 77, 69)
 WARNING_COLOR: tuple[int, int, int] = (255, 184, 77)
 SPEAKING_COLOR: tuple[int, int, int] = (52, 199, 89)

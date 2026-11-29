@@ -6,7 +6,14 @@ from PyQt6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
 from core.model_catalog import ModelOption
 from ui.input.selection_dropdown import SelectionDropdown
-from ui.theme import DANGER_COLOR, PRIMARY_COLOR, qcolor, qss
+from ui.theme import (
+    CONTROL_ALPHA,
+    DANGER_COLOR,
+    PRIMARY_COLOR,
+    TEXT_ALPHA,
+    qcolor,
+    qss,
+)
 
 
 class InputSettings(QWidget):
@@ -155,8 +162,8 @@ class InputSettings(QWidget):
         )  # Line up with the text edit's left padding
         directory_layout.setSpacing(4)
         self.directory_widget.setStyleSheet(f"""
-            QPushButton {{ color: {qss(PRIMARY_COLOR, 200)}; background: transparent; border: none; padding: 0; }}
-            QPushButton:hover {{ color: {qss(PRIMARY_COLOR)}; }}
+            QPushButton {{ color: {qss(PRIMARY_COLOR, CONTROL_ALPHA)}; background: transparent; border: none; padding: 0; }}
+            QPushButton:hover {{ color: {qss(PRIMARY_COLOR, TEXT_ALPHA)}; }}
         """)
         for button in (self.directory_button, self.clear_directory_button):
             font = button.font()
@@ -215,7 +222,9 @@ class _RecordButton(QPushButton):
         if self.isChecked():
             color = qcolor(DANGER_COLOR)
         else:
-            color = qcolor(PRIMARY_COLOR, 255 if self.underMouse() else 200)
+            color = qcolor(
+                PRIMARY_COLOR, TEXT_ALPHA if self.underMouse() else CONTROL_ALPHA
+            )
         center = self.width() / 2
         pen = QPen(color, 1.4)
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
@@ -245,7 +254,9 @@ class _StopButton(QPushButton):
         """Paint the stop square in the idle or hover color."""
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        color = qcolor(PRIMARY_COLOR, 255 if self.underMouse() else 200)
+        color = qcolor(
+            PRIMARY_COLOR, TEXT_ALPHA if self.underMouse() else CONTROL_ALPHA
+        )
         painter.setPen(QPen(color, 1.4))
         painter.drawRoundedRect(QRectF(5, 5, 14, 14), 4, 4)
         painter.setPen(Qt.PenStyle.NoPen)

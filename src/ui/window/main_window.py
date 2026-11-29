@@ -35,7 +35,16 @@ from ui.chat.chat_bubble import ChatBubble
 from ui.chat.speech_text import source_offset
 from ui.directory_picker import choose_directory
 from ui.input.input_field import InputField
-from ui.theme import BG_COLOR, DANGER_COLOR, PRIMARY_COLOR, WINDOW_ALPHA, qcolor, qss
+from ui.theme import (
+    BG_COLOR,
+    CONTROL_ALPHA,
+    DANGER_COLOR,
+    LINE_ALPHA,
+    PRIMARY_COLOR,
+    WINDOW_ALPHA,
+    qcolor,
+    qss,
+)
 from ui.window.header_icon_button import HeaderIconButton
 from ui.window.history_sidebar import HistorySidebar
 from ui.window.screenshot_tray import ScreenshotTray
@@ -481,7 +490,7 @@ class MainWindow(QWidget):
         self.settings_button = QPushButton("Settings", self)
         self.settings_button.setAccessibleName("AI settings")
         self.settings_button.setStyleSheet(
-            f"QPushButton {{ color: {qss(PRIMARY_COLOR, 230)}; background: transparent; border: none; padding: 6px; }}"
+            f"QPushButton {{ color: {qss(PRIMARY_COLOR, CONTROL_ALPHA)}; background: transparent; border: none; padding: 6px; }}"
         )
         self.settings_button.clicked.connect(self.show_settings)
         header_layout.addWidget(self.settings_button)
@@ -490,7 +499,7 @@ class MainWindow(QWidget):
         self.min_btn.clicked.connect(self.hide)
         self.min_btn.setStyleSheet(f"""
             QPushButton {{
-                color: {qss(PRIMARY_COLOR, 200)};
+                color: {qss(PRIMARY_COLOR, CONTROL_ALPHA)};
                 border: none;
                 font-size: 24px;
                 font-weight: bold;
@@ -509,7 +518,7 @@ class MainWindow(QWidget):
         self.close_btn.clicked.connect(self.quit_app)
         self.close_btn.setStyleSheet(f"""
             QPushButton {{
-            color: {qss(PRIMARY_COLOR, 200)};
+            color: {qss(PRIMARY_COLOR, CONTROL_ALPHA)};
                 border: none;
                 font-size: 24px;
                 font-weight: bold;
@@ -828,7 +837,9 @@ class MainWindow(QWidget):
         )
         painter.setBrush(Qt.BrushStyle.NoBrush)
         border_color = (
-            qcolor(PRIMARY_COLOR, 128) if self.capture_hidden else qcolor(DANGER_COLOR)
+            qcolor(PRIMARY_COLOR, LINE_ALPHA)
+            if self.capture_hidden
+            else qcolor(DANGER_COLOR)
         )
         pen = QPen(border_color, border_width)
         if self.click_through:

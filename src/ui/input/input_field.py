@@ -27,7 +27,16 @@ from PyQt6.QtWidgets import (
 )
 
 from ui.input.input_settings import InputSettings
-from ui.theme import BG_COLOR, PRIMARY_COLOR, qcolor, qss
+from ui.theme import (
+    BG_COLOR,
+    CONTROL_ALPHA,
+    DISABLED_ALPHA,
+    LINE_ALPHA,
+    PRIMARY_COLOR,
+    TEXT_ALPHA,
+    qcolor,
+    qss,
+)
 
 INPUT_CORNER_RADIUS = 8
 INPUT_SPACING = 8
@@ -62,7 +71,7 @@ class InputField(QWidget):
         self.input_container.setStyleSheet(f"""
             QWidget#inputContainer {{
                 background-color: transparent;
-                border: 1px solid {qss(PRIMARY_COLOR, 200)};
+                border: 1px solid {qss(PRIMARY_COLOR, LINE_ALPHA)};
                 border-radius: {INPUT_CORNER_RADIUS}px;
             }}
         """)
@@ -87,7 +96,7 @@ class InputField(QWidget):
         self.input_field.setStyleSheet(f"""
             QTextEdit {{
                 background-color: transparent;
-                color: {qss(PRIMARY_COLOR, 255)};
+                color: {qss(PRIMARY_COLOR, TEXT_ALPHA)};
                 border: none;
                 padding: 2px 6px 2px 6px;  /* top, right, bottom, left */
             }}
@@ -198,7 +207,9 @@ class _SendButton(QPushButton):
         enabled = self.isEnabled()
         pressed = self.isDown()
         highlighted = enabled and self.underMouse() and not pressed
-        painter.setPen(QPen(qcolor(PRIMARY_COLOR, 200 if enabled else 96), 1))
+        painter.setPen(
+            QPen(qcolor(PRIMARY_COLOR, LINE_ALPHA if enabled else DISABLED_ALPHA), 1)
+        )
         painter.setBrush(
             qcolor(PRIMARY_COLOR if highlighted else BG_COLOR)
             if highlighted or pressed
@@ -213,7 +224,7 @@ class _SendButton(QPushButton):
         glyph_color = (
             qcolor(BG_COLOR)
             if highlighted
-            else qcolor(PRIMARY_COLOR, 255 if enabled else 128)
+            else qcolor(PRIMARY_COLOR, CONTROL_ALPHA if enabled else DISABLED_ALPHA)
         )
         pen = QPen(glyph_color, 1)
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)

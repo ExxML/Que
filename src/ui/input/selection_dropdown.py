@@ -12,7 +12,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QApplication, QScrollArea, QVBoxLayout, QWidget
 
-from ui.theme import BG_COLOR, PRIMARY_COLOR, qcolor, qss
+from ui.theme import BG_COLOR, CONTROL_ALPHA, LINE_ALPHA, PRIMARY_COLOR, qcolor, qss
 
 ITEM_HORIZONTAL_PADDING = 8
 ITEM_VERTICAL_PADDING = 6
@@ -137,7 +137,7 @@ class SelectionDropdown(QWidget):
     def paintEvent(self, _event: QPaintEvent | None) -> None:
         """Draw the current option label right-aligned."""
         painter = QPainter(self)
-        painter.setPen(qcolor(PRIMARY_COLOR, 128))
+        painter.setPen(qcolor(PRIMARY_COLOR, CONTROL_ALPHA))
         painter.setFont(self.font())
         painter.drawText(
             QRect(0, 0, self.width(), self.height()),
@@ -263,7 +263,7 @@ class _SelectionPopup(QWidget):
         path.addRoundedRect(rect, 8, 8)
 
         painter.fillPath(path, qcolor(BG_COLOR, 153))
-        painter.strokePath(path, QPen(qcolor(PRIMARY_COLOR, 128), 1))
+        painter.strokePath(path, QPen(qcolor(PRIMARY_COLOR, LINE_ALPHA), 1))
         painter.end()
 
     def _init_UI(self, current_value: str) -> None:

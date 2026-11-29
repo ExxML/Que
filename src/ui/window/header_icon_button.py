@@ -2,7 +2,7 @@ from PyQt6.QtCore import QPoint, QRectF
 from PyQt6.QtGui import QColor, QPainter, QPaintEvent
 from PyQt6.QtWidgets import QPushButton, QWidget
 
-from ui.theme import PRIMARY_COLOR, qcolor
+from ui.theme import CONTROL_ALPHA, PRIMARY_COLOR, qcolor
 
 
 class HeaderIconButton(QPushButton):
@@ -34,7 +34,9 @@ class HeaderIconButton(QPushButton):
         thickness = max(1, round(1.25 * dpr))
         # Match the hover and idle glyph colors of the other title bar buttons
         color = (
-            QColor(0, 0, 0, 153) if self.underMouse() else qcolor(PRIMARY_COLOR, 200)
+            QColor(0, 0, 0, 153)
+            if self.underMouse()
+            else qcolor(PRIMARY_COLOR, CONTROL_ALPHA)
         )
 
         # Strokes as (x, y, width, height) in window device pixels; none may overlap
