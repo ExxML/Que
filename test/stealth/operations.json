@@ -13710,7 +13710,7 @@
     "source": "ui/window/settings_page.py",
     "line": 205,
     "expression": "def _init_UI(self) -> None:",
-    "sha256": "642534332f96cb0b3721f3f510c38ca977e978e95ab661105125361e68da55c6"
+    "sha256": "eaae7a8c38b387b02ce40824e80b5adf076187889d945f57ff127fa67b6acba6"
   },
   "ui/window/settings_page.py:681:routine": {
     "category": "routine",
