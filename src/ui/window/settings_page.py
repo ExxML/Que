@@ -848,13 +848,6 @@ class SettingsPage(QWidget):
         self.capture_provider_combo.addItem("Same as reply (default effort)", "")
         self.capture_provider_combo.addItem("Gemini", "gemini")
         self.capture_provider_combo.addItem("Claude", "claude")
-        form = QFormLayout()
-        form.addRow("Provider", self.capture_provider_combo)
-        layout.addLayout(form)
-
-        self.capture_options = QWidget()
-        options = QFormLayout(self.capture_options)
-        options.setContentsMargins(0, 0, 0, 0)
         self.capture_model_combo = _SettingsComboBox()
         self.capture_model_combo.setAccessibleName("Capture extraction model")
         self.capture_model_combo.setMinimumContentsLength(18)
@@ -868,12 +861,19 @@ class SettingsPage(QWidget):
         self.capture_status.setTextFormat(Qt.TextFormat.PlainText)
         self.capture_status.setWordWrap(True)
         self.capture_status.setAccessibleName("Capture extraction status")
-        options.addRow("Model", self.capture_model_combo)
-        options.addRow("Effort", self.capture_effort_combo)
-        options.addRow(self.capture_refresh_button)
-        options.addRow(self.capture_status)
-        self.capture_options.hide()
-        layout.addWidget(self.capture_options)
+        self.capture_options = QWidget()
+        refresh_row = QHBoxLayout(self.capture_options)
+        refresh_row.setContentsMargins(0, 0, 0, 0)
+        refresh_row.addWidget(self.capture_refresh_button)
+        refresh_row.addWidget(self.capture_status, 1)
+        # One form keeps every label column the same width, so the combos line up.
+        self.capture_form = QFormLayout()
+        self.capture_form.addRow("Provider", self.capture_provider_combo)
+        self.capture_form.addRow("Model", self.capture_model_combo)
+        self.capture_form.addRow("Effort", self.capture_effort_combo)
+        self.capture_form.addRow("", self.capture_options)
+        self._set_capture_options_visible(False)
+        layout.addLayout(self.capture_form)
         layout.addSpacing(8)
         self.capture_models: tuple[ModelOption, ...] = ()
         self.capture_provider_combo.currentIndexChanged.connect(
@@ -914,6 +914,15 @@ class SettingsPage(QWidget):
             )
         self._refresh_capture_models()
 
+    def _set_capture_options_visible(self, visible: bool) -> None:
+        """Show or hide the extraction model, effort and refresh rows below Provider.
+
+        Args:
+            visible (bool): Whether an explicit extraction provider is selected.
+        """
+        for row in range(1, self.capture_form.rowCount()):
+            self.capture_form.setRowVisible(row, visible)
+
     def _on_capture_provider_changed(self) -> None:
         """Apply the default immediately and verify any explicitly chosen provider."""
         self._refresh_capture_models()
@@ -935,7 +944,7 @@ class SettingsPage(QWidget):
         self.capture_effort_combo.setEnabled(False)
         self.capture_model_combo.setPlaceholderText("Select a model")
         self.capture_effort_combo.setPlaceholderText("Select a model first")
-        self.capture_options.setVisible(bool(provider))
+        self._set_capture_options_visible(bool(provider))
         if not provider:
             return
         self.capture_refresh_button.setEnabled(True)
