@@ -467,6 +467,7 @@ class SenderPrewarmTests(unittest.TestCase):
         self.sender.set_models(CLAUDE)
         chat = MagicMock()
         chat.streaming_bubble = None
+        chat.streaming_text = ""
         receiver = AIReceiver(self.sender, chat)
 
         def send(_request: Any, _on_chunk: Any, stop_flag: Any, on_status: Any) -> None:

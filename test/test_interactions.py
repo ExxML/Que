@@ -416,6 +416,7 @@ class InteractionsTests(unittest.TestCase):
         """Cancel a capture turn before Qt displays its queued extraction status."""
         chat = MagicMock()
         chat.streaming_bubble = None
+        chat.streaming_text = ""
         receiver = AIReceiver(self.sender, chat)
         entered, release = threading.Event(), threading.Event()
         assert self.sender.client is not None
@@ -626,6 +627,7 @@ class InteractionsTests(unittest.TestCase):
         self.assertEqual(states, [])
         receiver.handle_message("hello")
         chat.streaming_bubble = MagicMock()  # ChatArea pre-creates the loading bubble
+        chat.streaming_text = "Partial"
         assert receiver.ai_thread is not None
         receiver.ai_thread.join(timeout=5)
         receiver.cancel()

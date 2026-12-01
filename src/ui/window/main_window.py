@@ -93,7 +93,9 @@ class MainWindow(QWidget):
         self.window_policy.failed.connect(self.on_window_policy_failed)
         for error in self.window_policy.errors:
             self.status_banner.show_warning(error, critical=True)
+        self.worker.turn_started.connect(self._on_turn_started)
         self.worker.turn_committed.connect(self._on_turn_committed)
+        self.worker.reply_interrupted.connect(self._on_reply_interrupted)
         stop_button = self.input_field.input_settings.stop_button
         stop_button.clicked.connect(self.worker.cancel)
         self.worker.generating_changed.connect(stop_button.setVisible)
@@ -904,18 +906,11 @@ class MainWindow(QWidget):
         if self.pages.currentIndex() == 0:
             self.input_field.input_field.setFocus()
 
-    def _on_turn_committed(
-        self,
-        interaction_request: InteractionRequest,
-        interaction_id: str,
-        response: str,
-    ) -> None:
-        """Save a completed turn to the conversation of its provider.
+    def _on_turn_started(self, interaction_request: InteractionRequest) -> None:
+        """Save a sent user message before its reply starts streaming.
 
         Args:
-            interaction_request (InteractionRequest): The completed request snapshot.
-            interaction_id (str): The accepted server interaction identifier.
-            response (str): The full assistant response text.
+            interaction_request (InteractionRequest): The sent request snapshot.
         """
         provider = interaction_request.provider
         conversation = self.conversations[provider]
@@ -924,7 +919,6 @@ class MainWindow(QWidget):
             title = " ".join(shown.split())[:80]
             conversation = Conversation(provider, title or "Untitled chat")
             self.conversations[provider] = conversation
-        self.transcriber.mark_sent(interaction_request.transcript_seq)
         user_message: dict[str, Any] = {
             "role": "user",
             "text": shown,
@@ -937,11 +931,50 @@ class MainWindow(QWidget):
         if screenshots:
             user_message["screenshots"] = screenshots
         conversation.messages.append(user_message)
+        self._save_conversation(conversation)
+
+    def _on_turn_committed(
+        self,
+        interaction_request: InteractionRequest,
+        interaction_id: str,
+        response: str,
+    ) -> None:
+        """Save a completed reply and update the provider's resume position.
+
+        Args:
+            interaction_request (InteractionRequest): The completed request snapshot.
+            interaction_id (str): The accepted server interaction identifier.
+            response (str): The full assistant response text.
+        """
+        provider = interaction_request.provider
+        conversation = self.conversations[provider]
+        assert conversation is not None
+        self.transcriber.mark_sent(interaction_request.transcript_seq)
         conversation.messages.append({"role": "assistant", "text": response})
         conversation.interaction_id = interaction_id
         conversation.session_id = (
             interaction_request.session_id if provider == "claude" else ""
         )
+        self._save_conversation(conversation)
+
+    def _on_reply_interrupted(self, provider: str, response: str) -> None:
+        """Save a partial reply to the conversation that received it.
+
+        Args:
+            provider (str): The provider that received the request.
+            response (str): The assistant text that streamed before interruption.
+        """
+        conversation = self.conversations[provider]
+        assert conversation is not None
+        conversation.messages.append({"role": "assistant", "text": response})
+        self._save_conversation(conversation)
+
+    def _save_conversation(self, conversation: Conversation) -> None:
+        """Write the conversation to disk and update the open history sidebar.
+
+        Args:
+            conversation (Conversation): The conversation that changed.
+        """
         conversation.updated = time.time()
         try:
             self.chat_history.save(conversation)
@@ -994,15 +1027,15 @@ class MainWindow(QWidget):
         Args:
             conversation_id (str): The saved conversation identifier.
         """
-        try:
-            self.chat_history.delete(conversation_id)
-        except OSError as e:
-            print(f"Error saving chat history: {e!s}")
         if any(
             conversation is not None and conversation.conversation_id == conversation_id
             for conversation in self.conversations.values()
         ):
             self._clear_all_chat()
+        try:
+            self.chat_history.delete(conversation_id)
+        except OSError as e:
+            print(f"Error saving chat history: {e!s}")
         self._refresh_history()
 
     # Set cursor as default texture regardless of where it is hovering on the main window

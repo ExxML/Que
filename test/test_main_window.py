@@ -13,11 +13,11 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 from PyQt6.QtCore import QPoint, QPointF, Qt
-from PyQt6.QtGui import QMouseEvent, QPen
+from PyQt6.QtGui import QImage, QMouseEvent, QPen
 from PyQt6.QtWidgets import QApplication, QScrollArea
 from qt_application import application
 
-from core.ai_sender import AISender, InteractionRequest
+from core.ai_sender import AISender
 from core.capture_evidence import CapturedUtterance
 from core.chat_history import ChatHistory, Conversation
 from core.model_catalog import ModelOption
@@ -244,6 +244,7 @@ class ModelAndPresetTests(WindowTestCase):
         with patch.object(self.window.chat_area, "show_stream_error") as error:
             self.window.send_message("hello")
         error.assert_called_once()
+        self.assertEqual(self.history.conversations(), [])
 
     def test_send_snapshots_transcript_sources(self) -> None:
         """Pass recorder metadata separately and leave speech pending until commit."""
@@ -338,39 +339,115 @@ class ModelAndPresetTests(WindowTestCase):
 class HistoryTests(WindowTestCase):
     """Save, reopen and delete conversations."""
 
-    def commit(self, message: str = "Question", transcript: str = "") -> Conversation:
-        """Commit one turn.
+    def start_turn(self, message: str = "Question", display: str = "") -> None:
+        """Send through the window with provider work replaced by a stub.
 
         Args:
             message (str): The user's message.
-            transcript (str): Any audio transcript sent with it.
+            display (str): The label shown instead of the message.
+        """
+        self.load_models()
+        worker = self.window.worker
+        with patch.object(worker, "_run"):
+            self.window.send_message(message, display)
+            assert worker.ai_thread is not None
+            worker.ai_thread.join(timeout=5)
+            self.assertFalse(worker.ai_thread.is_alive())
+
+    def commit(self) -> Conversation:
+        """Send a message and deliver a completed reply.
 
         Returns:
             Conversation: The saved conversation.
         """
-        request = InteractionRequest(
-            message,
-            (),
-            "flash",
-            "low",
-            None,
-            0,
-            provider=self.sender.provider,
-            transcript=transcript,
-        )
-        self.window._on_turn_committed(request, "interaction-1", "Answer")
+        self.start_turn()
+        worker = self.window.worker
+        worker.progress.emit("Answer", worker.stream_id)
+        worker.finished.emit("interaction-1", worker.stream_id)
         conversation = self.window.conversations[self.sender.provider]
         assert conversation is not None
         return conversation
 
-    def test_turns_are_saved_with_their_transcript(self) -> None:
-        """Save each turn, its transcript and the reply, and refresh an open sidebar."""
+    def test_turns_are_saved_with_their_attachments(self) -> None:
+        """Save the displayed message, transcript and screenshot before generation."""
+        capture = self.history.path.with_name("capture.png")
+        image = QImage(2, 2, QImage.Format.Format_RGB32)
+        image.fill(Qt.GlobalColor.black)
+        self.assertTrue(image.save(str(capture)))
+        self.screenshots.pending_paths.append(str(capture))
+        transcriber = self.window.transcriber
+        transcriber.segments[:] = [TranscriptSegment(1, "them", "hello")]
         self.window.history_sidebar.opened = True
-        with patch.object(self.window, "_refresh_history") as refresh:
-            conversation = self.commit(transcript="[Them] hello")
-        refresh.assert_called_once()
-        self.assertEqual(conversation.messages[0]["transcript"], "[Them] hello")
-        self.assertEqual(self.history.get(conversation.conversation_id), conversation)
+        self.start_turn("Full prompt", "Question")
+
+        [pending] = ChatHistory(self.history.path).conversations()
+        [message] = pending.messages
+        self.assertEqual(pending.title, "Question")
+        self.assertEqual(message["text"], "Question")
+        self.assertEqual(message["transcript"], "[Them] hello")
+        [screenshot] = self.history.screenshot_paths(message)
+        self.assertTrue(Path(screenshot).is_file())
+        self.assertEqual(self.window.history_sidebar.conversation_list.currentRow(), 0)
+        self.assertEqual(transcriber.sent_seq, 0)
+
+        worker = self.window.worker
+        worker.progress.emit("Answer", worker.stream_id)
+        worker.finished.emit("interaction-1", worker.stream_id)
+        [completed] = ChatHistory(self.history.path).conversations()
+        self.assertEqual(completed.conversation_id, pending.conversation_id)
+        self.assertEqual(
+            completed.messages, [message, {"role": "assistant", "text": "Answer"}]
+        )
+        self.assertEqual(completed.interaction_id, "interaction-1")
+        self.assertEqual(transcriber.sent_seq, 1)
+
+    def test_canceling_first_reply_keeps_the_conversation(self) -> None:
+        """Keep a sent message and any streamed text when the first reply is stopped."""
+        worker = self.window.worker
+        for partial in ("", "Partial reply"):
+            with self.subTest(partial=partial):
+                self.start_turn()
+                stream_id = worker.stream_id
+                if partial:
+                    worker.progress.emit(partial, stream_id)
+                worker.cancel()
+                worker.finished.emit("late", stream_id)
+                self.window._new_chat()
+
+                [saved] = ChatHistory(self.history.path).conversations()
+                expected = [{"role": "user", "text": "Question"}]
+                if partial:
+                    expected.append({"role": "assistant", "text": partial})
+                self.assertEqual(saved.messages, expected)
+                self.assertIsNone(saved.interaction_id)
+                self.assertEqual(saved.session_id, "")
+                self.window._open_conversation(saved.conversation_id)
+                self.assertIsNone(self.sender.previous_interaction_id)
+                self.window._delete_conversation(saved.conversation_id)
+
+    def test_sending_again_saves_the_partial_reply_in_order(self) -> None:
+        """Save an interrupted reply before the next user message."""
+        self.commit()
+        self.start_turn("Follow up")
+        worker = self.window.worker
+        worker.progress.emit("Partial reply", worker.stream_id)
+        self.start_turn("Try again")
+        worker.progress.emit("Another partial reply", worker.stream_id)
+        worker.error.emit("Connection interrupted", worker.stream_id)
+
+        [saved] = ChatHistory(self.history.path).conversations()
+        self.assertEqual(
+            [message["text"] for message in saved.messages],
+            [
+                "Question",
+                "Answer",
+                "Follow up",
+                "Partial reply",
+                "Try again",
+                "Another partial reply",
+            ],
+        )
+        self.assertEqual(saved.interaction_id, "interaction-1")
 
     def test_save_failures_do_not_lose_the_chat(self) -> None:
         """Keep the chat open when the history file cannot be written or deleted."""
@@ -401,12 +478,14 @@ class HistoryTests(WindowTestCase):
         self.assertEqual(self.window.conversations["claude"], saved)
 
     def test_deleting_the_open_conversation_starts_a_new_chat(self) -> None:
-        """Clear the chat when the conversation being deleted is open."""
-        conversation = self.commit()
-        self.load_models()
+        """Clear the chat and remove it from disk even while a reply is streaming."""
+        self.start_turn()
+        worker = self.window.worker
+        worker.progress.emit("Partial reply", worker.stream_id)
+        [conversation] = self.history.conversations()
         self.window._delete_conversation(conversation.conversation_id)
         self.assertIsNone(self.window.conversations[self.sender.provider])
-        self.assertIsNone(self.history.get(conversation.conversation_id))
+        self.assertEqual(ChatHistory(self.history.path).conversations(), [])
 
     def test_sidebar_toggle_and_new_chat(self) -> None:
         """Open and close the history sidebar, and close it for a new chat."""

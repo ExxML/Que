@@ -19,7 +19,9 @@ class AIReceiver(QObject):
     status = pyqtSignal(
         str, int
     )  # What the AI is doing before its next text, such as reading a file
+    turn_started = pyqtSignal(object)  # request
     turn_committed = pyqtSignal(object, str, str)  # request, interaction_id, response
+    reply_interrupted = pyqtSignal(str, str)  # provider, partial response
     generating_changed = pyqtSignal(bool)  # Whether a reply is being generated
 
     def __init__(self, ai_sender: AISender, chat_area: ChatArea) -> None:
@@ -61,6 +63,7 @@ class AIReceiver(QObject):
         """
         # Stop the current stream and finalize any in-progress bubble
         self.stop_flag.set()
+        self._end_interrupted_turn()
         if self.chat_area.streaming_bubble is not None:
             self.chat_area.finalize_assistant_stream()
 
@@ -90,6 +93,7 @@ class AIReceiver(QObject):
             transcript=transcript,
             screenshots=tuple(attachments or ()),
         )
+        self.turn_started.emit(request)
 
         # Start new thread
         self.ai_thread = threading.Thread(
@@ -109,12 +113,18 @@ class AIReceiver(QObject):
         """Signal the current stream to stop and invalidate any queued signals."""
         self.stop_flag.set()
         self.ai_sender.invalidate_requests()
-        self.request = None
+        self._end_interrupted_turn()
         self.stream_id += (
             1  # Discard any progress/finished/error signals already queued
         )
         self.generating_changed.emit(False)
         self.ai_sender.prewarm()  # The stopped turn's CLI is closing, so ready one for the retry
+
+    def _end_interrupted_turn(self) -> None:
+        """Clear the interrupted request and send its streamed text to history."""
+        request, self.request = self.request, None
+        if request is not None and self.chat_area.streaming_text.strip():
+            self.reply_interrupted.emit(request.provider, self.chat_area.streaming_text)
 
     def _run(
         self,
@@ -196,7 +206,7 @@ class AIReceiver(QObject):
         """
         if stream_id != self.stream_id:
             return
-        self.request = None
+        self._end_interrupted_turn()
         self.generating_changed.emit(False)
         error_msg = f"Error generating response: {error}"
         self.chat_area.show_stream_error(error_msg)
