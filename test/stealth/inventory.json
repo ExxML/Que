@@ -145,6 +145,7 @@
     "ui/input/input_router.py:InputRouter.__init__/self.hook_client.armed_changed.connect(self.on_armed_changed)",
     "ui/input/input_router.py:InputRouter.__init__/self.hook_client.key_input.connect(self.on_key)",
     "ui/input/input_router.py:InputRouter.__init__/self.hook_client.pointer_input.connect(self.on_pointer)",
+    "ui/input/input_router.py:InputRouter.__init__/self.shortcut_manager.focus_input_requested.connect(self.toggle_input_focus)",
     "ui/input/input_router.py:InputRouter.__init__/self.shortcut_manager.main_window.mouse_routing_changed.connect(self.set_enabled)",
     "ui/input/input_router.py:InputRouter.__init__/self.timer.timeout.connect(self.refresh_regions)",
     "ui/input/input_router.py:InputRouter.__init__/self.tooltip_timer.timeout.connect(self._show_tooltip)",

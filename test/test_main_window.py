@@ -232,7 +232,9 @@ class VisibilityTests(WindowTestCase):
     def test_show_chat_leaves_settings_and_history(self) -> None:
         """Return to the chat page with its input shown, closing history and the viewer."""
         self.window.show()
+        self.window._close_settings()  # Without a saved key the window opens on settings
         self.window.show_settings()
+        self.assertEqual(self.window.pages.currentIndex(), 1)
         with (
             patch.object(self.window.history_sidebar, "close_sidebar") as close_history,
             patch.object(self.window.screenshot_viewer, "close_viewer") as close_viewer,

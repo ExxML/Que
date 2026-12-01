@@ -562,7 +562,7 @@ class IsolationInventoryTests(unittest.TestCase):
         self.assertEqual(
             {row["configuration"]["exclusion"] for row in rows}, {True, False}
         )
-        self.assertEqual(len(HOTKEYS), 35)
+        self.assertEqual(len(HOTKEYS), 37)
         self.assertEqual(len({(mask, vk) for mask, vk, *_ in HOTKEYS}), len(HOTKEYS))
         self.assertTrue(
             any(

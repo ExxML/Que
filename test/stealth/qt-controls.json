@@ -156,6 +156,34 @@
   {
     "accessible": "",
     "class": "QListView",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QFrame"
+  },
+  {
+    "accessible": "",
+    "class": "QListView",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QFrame"
+  },
+  {
+    "accessible": "",
+    "class": "QListView",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QFrame"
+  },
+  {
+    "accessible": "",
+    "class": "QListView",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QFrame"
+  },
+  {
+    "accessible": "",
+    "class": "QListView",
     "enabled": true,
     "name": "",
     "parent_class": "QFrame"
@@ -187,6 +215,20 @@
     "accessible": "",
     "parent_class": "QFrame",
     "enabled": true
+  },
+  {
+    "accessible": "",
+    "class": "QListView",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QFrame"
+  },
+  {
+    "accessible": "",
+    "class": "QListView",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QFrame"
   },
   {
     "class": "QMenu",
@@ -236,6 +278,20 @@
     "accessible": "",
     "parent_class": "MainWindow",
     "enabled": true
+  },
+  {
+    "accessible": "",
+    "class": "QPushButton",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
+    "accessible": "",
+    "class": "QPushButton",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QWidget"
   },
   {
     "accessible": "",
@@ -518,6 +574,27 @@
     "enabled": false
   },
   {
+    "accessible": "Capture extraction effort",
+    "class": "_SettingsComboBox",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
+    "accessible": "Capture extraction model",
+    "class": "_SettingsComboBox",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
+    "accessible": "Capture extraction provider",
+    "class": "_SettingsComboBox",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
     "class": "QPushButton",
     "name": "",
     "accessible": "Claude directory",
@@ -588,6 +665,20 @@
     "enabled": true
   },
   {
+    "accessible": "Extract capture evidence prompt",
+    "class": "QPlainTextEdit",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
+    "accessible": "Fact sheet effort",
+    "class": "_SettingsComboBox",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
     "class": "QPlainTextEdit",
     "name": "",
     "accessible": "Fact sheet guidance (Claude) prompt",
@@ -595,11 +686,25 @@
     "enabled": true
   },
   {
+    "accessible": "Fact sheet model",
+    "class": "_SettingsComboBox",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
     "class": "QPlainTextEdit",
     "name": "",
     "accessible": "Fact sheet prompt",
     "parent_class": "QWidget",
     "enabled": true
+  },
+  {
+    "accessible": "Fact sheet provider",
+    "class": "_SettingsComboBox",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QWidget"
   },
   {
     "class": "QPlainTextEdit",
@@ -847,6 +952,13 @@
     "enabled": false
   },
   {
+    "accessible": "Reset the Extract capture evidence prompt to its default",
+    "class": "QPushButton",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
     "class": "QPushButton",
     "name": "",
     "accessible": "Reset the Fact sheet guidance (Claude) prompt to its default",
@@ -971,6 +1083,13 @@
     "accessible": "Reset the Unreadable file prompt to its default",
     "parent_class": "QWidget",
     "enabled": false
+  },
+  {
+    "accessible": "Reset the Use capture evidence prompt to its default",
+    "class": "QPushButton",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
   },
   {
     "class": "QPlainTextEdit",
@@ -1134,6 +1253,13 @@
     "enabled": true
   },
   {
+    "accessible": "Use capture evidence prompt",
+    "class": "QPlainTextEdit",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
     "class": "QPushButton",
     "name": "",
     "accessible": "Use no directory",
@@ -1149,132 +1275,6 @@
   },
   {
     "accessible": "You \u00b7 Microphone",
-    "class": "_SettingsComboBox",
-    "enabled": true,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "",
-    "class": "QListView",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QFrame"
-  },
-  {
-    "accessible": "",
-    "class": "QListView",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QFrame"
-  },
-  {
-    "accessible": "",
-    "class": "QListView",
-    "enabled": true,
-    "name": "",
-    "parent_class": "QFrame"
-  },
-  {
-    "accessible": "",
-    "class": "QPushButton",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "Capture extraction effort",
-    "class": "_SettingsComboBox",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "Capture extraction model",
-    "class": "_SettingsComboBox",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "Capture extraction provider",
-    "class": "_SettingsComboBox",
-    "enabled": true,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "Extract capture evidence prompt",
-    "class": "QPlainTextEdit",
-    "enabled": true,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "Reset the Extract capture evidence prompt to its default",
-    "class": "QPushButton",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "Reset the Use capture evidence prompt to its default",
-    "class": "QPushButton",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "Use capture evidence prompt",
-    "class": "QPlainTextEdit",
-    "enabled": true,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "",
-    "class": "QListView",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QFrame"
-  },
-  {
-    "accessible": "",
-    "class": "QListView",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QFrame"
-  },
-  {
-    "accessible": "",
-    "class": "QListView",
-    "enabled": true,
-    "name": "",
-    "parent_class": "QFrame"
-  },
-  {
-    "accessible": "",
-    "class": "QPushButton",
-    "enabled": true,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "Fact sheet effort",
-    "class": "_SettingsComboBox",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "Fact sheet model",
-    "class": "_SettingsComboBox",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QWidget"
-  },
-  {
-    "accessible": "Fact sheet provider",
     "class": "_SettingsComboBox",
     "enabled": true,
     "name": "",
