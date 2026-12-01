@@ -101,6 +101,11 @@ class SettingsPage(QWidget):
         self.capture_catalog.completed.connect(self._on_capture_models_loaded)
         self.capture_catalog.failed.connect(self._on_capture_models_failed)
         self.capture_revision = -1
+        self.fact_catalog = ProviderCatalog(claude_bridge)
+        self.fact_catalog.completed.connect(self._on_fact_models_loaded)
+        self.fact_catalog.failed.connect(self._on_fact_models_failed)
+        self.fact_revision = -1
+        self.fact_models: tuple[ModelOption, ...] = ()
         self.revision = 0
         self.provider = settings_store.provider()
         self.models: tuple[ModelOption, ...] = ()
@@ -161,6 +166,7 @@ class SettingsPage(QWidget):
         self._show_documents()
         self._show_resume_details()
         self._show_fact_sheets()
+        self._load_fact_settings()
         self._show_screenshots_size()
         self._show_prompts()
         with QSignalBlocker(self.prompt_protection_checkbox):
@@ -545,6 +551,7 @@ class SettingsPage(QWidget):
         details_group.addWidget(details_list)
         details_group.addLayout(link_row)
         details_group.addWidget(self.fact_sheets_status)
+        self._init_fact_sheet_settings(details_group)
         details_group.addWidget(details_hint)
         documents_layout.addLayout(details_group)
         documents_layout.addStretch(1)
@@ -744,6 +751,8 @@ class SettingsPage(QWidget):
             self._show_resume_details()
         if selected & {"resume_details", "fact_sheets"}:
             self._show_fact_sheets()
+        if "fact_sheet_writer" in selected:
+            self._load_fact_settings()
         if "whisper_model" in selected:
             self.keep_voice_preference = True
             self._select_whisper(store.whisper_model())
@@ -998,20 +1007,9 @@ class SettingsPage(QWidget):
             effort (str): The preferred effort.
             restore (bool): Preserve an unavailable saved effort until the user changes it.
         """
-        combo = self.capture_effort_combo
-        with QSignalBlocker(combo):
-            combo.clear()
-            combo.setPlaceholderText(
-                "Select an effort" if index >= 0 else "Select a model first"
-            )
-            if 0 <= index < len(self.capture_models):
-                for level in self.capture_models[index].effort_levels:
-                    combo.addItem(level.title(), level)
-                selection = combo.findData(effort)
-                combo.setCurrentIndex(selection if restore else max(0, selection))
-            combo.setEnabled(
-                combo.count() > 1 or (combo.count() == 1 and combo.currentIndex() == -1)
-            )
+        _fill_efforts(
+            self.capture_effort_combo, self.capture_models, index, effort, restore
+        )
 
     def _on_capture_model_changed(self, index: int) -> None:
         """Apply a selected extraction model with a compatible effort.
@@ -1049,6 +1047,186 @@ class SettingsPage(QWidget):
         self.capture_status.clear()
         self.save_status.setText("Changes saved automatically.")
         self.extraction_saved.emit()
+
+    def _init_fact_sheet_settings(self, layout: QVBoxLayout) -> None:
+        """Add the provider, model and effort that write fact sheets.
+
+        Args:
+            layout (QVBoxLayout): The resume details group.
+        """
+        self.fact_provider_combo = _SettingsComboBox()
+        self.fact_provider_combo.setAccessibleName("Fact sheet provider")
+        self.fact_provider_combo.addItem("Same as Claude default", "")
+        self.fact_provider_combo.addItem("Claude", "claude")
+        self.fact_model_combo = _SettingsComboBox()
+        self.fact_model_combo.setAccessibleName("Fact sheet model")
+        self.fact_model_combo.setMinimumContentsLength(18)
+        self.fact_model_combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        self.fact_effort_combo = _SettingsComboBox()
+        self.fact_effort_combo.setAccessibleName("Fact sheet effort")
+        self.fact_refresh_button = QPushButton("Refresh fact sheet models")
+        self.fact_status = QLabel()
+        self.fact_status.setTextFormat(Qt.TextFormat.PlainText)
+        self.fact_status.setWordWrap(True)
+        self.fact_status.setAccessibleName("Fact sheet model status")
+        self.fact_options = QWidget()
+        refresh_row = QHBoxLayout(self.fact_options)
+        refresh_row.setContentsMargins(0, 0, 0, 0)
+        refresh_row.addWidget(self.fact_refresh_button)
+        refresh_row.addWidget(self.fact_status, 1)
+        # One form keeps every label column the same width, so the combos line up
+        self.fact_form = QFormLayout()
+        self.fact_form.addRow("Fact sheet provider", self.fact_provider_combo)
+        self.fact_form.addRow("Model", self.fact_model_combo)
+        self.fact_form.addRow("Effort", self.fact_effort_combo)
+        self.fact_form.addRow("", self.fact_options)
+        for row in range(1, self.fact_form.rowCount()):
+            self.fact_form.setRowVisible(row, False)
+        layout.addLayout(self.fact_form)
+        self.fact_provider_combo.currentIndexChanged.connect(
+            self._on_fact_provider_changed
+        )
+        self.fact_model_combo.currentIndexChanged.connect(self._on_fact_model_changed)
+        self.fact_effort_combo.currentIndexChanged.connect(self._save_fact_selection)
+        self.fact_refresh_button.clicked.connect(self._refresh_fact_models)
+
+    def _load_fact_settings(self) -> None:
+        """Restore the saved fact sheet selection and refresh an explicitly chosen provider."""
+        with QSignalBlocker(self.fact_provider_combo):
+            self.fact_provider_combo.setCurrentIndex(
+                self.fact_provider_combo.findData(
+                    self.settings_store.fact_sheet_writer().provider
+                )
+            )
+        self._refresh_fact_models()
+
+    def _on_fact_provider_changed(self) -> None:
+        """Apply the default immediately and load models for an explicitly chosen provider."""
+        self._refresh_fact_models()
+        if not self.fact_provider_combo.currentData():
+            self._save_fact_selection()
+
+    def _refresh_fact_models(self) -> None:
+        """Load fact sheet models independently of the reply connection."""
+        provider = str(self.fact_provider_combo.currentData())
+        self.fact_revision = -1
+        self.fact_models = ()
+        with (
+            QSignalBlocker(self.fact_model_combo),
+            QSignalBlocker(self.fact_effort_combo),
+        ):
+            self.fact_model_combo.clear()
+            self.fact_effort_combo.clear()
+        self.fact_model_combo.setEnabled(False)
+        self.fact_effort_combo.setEnabled(False)
+        self.fact_model_combo.setPlaceholderText("Select a model")
+        self.fact_effort_combo.setPlaceholderText("Select a model first")
+        for row in range(1, self.fact_form.rowCount()):
+            self.fact_form.setRowVisible(row, bool(provider))
+        if not provider:
+            return
+        self.fact_refresh_button.setEnabled(False)
+        self.fact_status.setText("Loading fact sheet models…")
+        self.fact_revision = self.fact_catalog.refresh(provider, "")
+
+    def _on_fact_models_loaded(self, revision: int, result: ProviderResult) -> None:
+        """Offer verified fact sheet models and restore the saved one when available.
+
+        Args:
+            revision (int): The completed fact sheet model discovery.
+            result (ProviderResult): The verified provider catalog.
+        """
+        if (
+            revision != self.fact_revision
+            or result.provider != self.fact_provider_combo.currentData()
+        ):
+            return
+        self.fact_models = result.models
+        self.fact_refresh_button.setEnabled(True)
+        saved = self.settings_store.fact_sheet_writer()
+        same_provider = saved.provider == result.provider
+        with QSignalBlocker(self.fact_model_combo):
+            self.fact_model_combo.clear()
+            for model in self.fact_models:
+                self.fact_model_combo.addItem(model.display_name, model.model_id)
+            index = self.fact_model_combo.findData(saved.model) if same_provider else -1
+            self.fact_model_combo.setCurrentIndex(index)
+        self.fact_model_combo.setEnabled(bool(self.fact_models))
+        _fill_efforts(
+            self.fact_effort_combo, self.fact_models, index, saved.effort, True
+        )
+        if same_provider and (
+            index == -1 or self.fact_effort_combo.currentIndex() == -1
+        ):
+            self.fact_status.setText(
+                "The saved fact sheet model or effort is unavailable. Choose a supported option."
+            )
+        else:
+            self.fact_status.setText(
+                "Select a model to apply this provider." if index == -1 else ""
+            )
+
+    def _on_fact_models_failed(self, revision: int, error: str) -> None:
+        """Display the fact sheet provider's connection error.
+
+        Args:
+            revision (int): The failed fact sheet model discovery.
+            error (str): The provider error.
+        """
+        if revision == self.fact_revision:
+            self.fact_refresh_button.setEnabled(True)
+            self.fact_status.setText(error)
+
+    def _on_fact_model_changed(self, index: int) -> None:
+        """Apply a selected fact sheet model with a compatible effort.
+
+        Args:
+            index (int): The new model index.
+        """
+        _fill_efforts(
+            self.fact_effort_combo,
+            self.fact_models,
+            index,
+            str(self.fact_effort_combo.currentData() or "default"),
+            False,
+        )
+        self._save_fact_selection()
+
+    def _save_fact_selection(self) -> None:
+        """Save a complete fact sheet selection without changing reply settings."""
+        provider = self.fact_provider_combo.currentData()
+        model = self.fact_model_combo.currentData()
+        effort = self.fact_effort_combo.currentData()
+        if provider and (model is None or effort is None):
+            return
+        selection = (
+            ExtractionSettings(str(provider), str(model), str(effort))
+            if provider
+            else ExtractionSettings()
+        )
+        if selection == self.settings_store.fact_sheet_writer():
+            return
+        try:
+            self.settings_store.save_fact_sheet_writer(selection)
+        except (OSError, ValueError):
+            self._load_fact_settings()
+            self.save_status.setText("The fact sheet settings could not be saved.")
+            return
+        self.fact_status.clear()
+        self.save_status.setText("Changes saved automatically.")
+
+    def _fact_sheet_model(self) -> tuple[str, str]:
+        """Return the Claude model and effort that write fact sheets.
+
+        Returns:
+            tuple[str, str]: The chosen model and effort, or the Claude default's.
+        """
+        selection = self.settings_store.fact_sheet_writer()
+        if selection.provider:
+            return selection.model, selection.effort
+        return self.settings_store.defaults("claude")
 
     def _init_prompts_tab(self) -> None:
         """Add an editor with a reset button for every prompt Que sends to the AI."""
@@ -1743,7 +1921,7 @@ class SettingsPage(QWidget):
         if not self._save_resume_details([*details, (name, path)]):
             return
         if folder:
-            model, effort = self.settings_store.defaults("claude")
+            model, effort = self._fact_sheet_model()
             self.resume_facts.refresh(
                 [(name, path)],
                 model,
@@ -1798,7 +1976,7 @@ class SettingsPage(QWidget):
             for name, path in self.settings_store.resume_details()
             if path in self.fact_marks and self.fact_marks[path][0].isChecked()
         ]
-        model, effort = self.settings_store.defaults("claude")
+        model, effort = self._fact_sheet_model()
         self.resume_facts.refresh(
             selected,
             model,
@@ -2582,3 +2760,34 @@ class _ResumeDetailNameEdit(QLineEdit):
             Qt.FocusReason.ActiveWindowFocusReason,
         ):
             self.setCursorPosition(0)
+
+
+def _fill_efforts(
+    combo: QComboBox,
+    models: tuple[ModelOption, ...],
+    index: int,
+    effort: str,
+    restore: bool,
+) -> None:
+    """Fill the verified effort choices for a selected model.
+
+    Args:
+        combo (QComboBox): The effort dropdown.
+        models (tuple[ModelOption, ...]): The models offered in the paired model dropdown.
+        index (int): The selected model index.
+        effort (str): The preferred effort.
+        restore (bool): Preserve an unavailable saved effort until the user changes it.
+    """
+    with QSignalBlocker(combo):
+        combo.clear()
+        combo.setPlaceholderText(
+            "Select an effort" if index >= 0 else "Select a model first"
+        )
+        if 0 <= index < len(models):
+            for level in models[index].effort_levels:
+                combo.addItem(level.title(), level)
+            selection = combo.findData(effort)
+            combo.setCurrentIndex(selection if restore else max(0, selection))
+        combo.setEnabled(
+            combo.count() > 1 or (combo.count() == 1 and combo.currentIndex() == -1)
+        )

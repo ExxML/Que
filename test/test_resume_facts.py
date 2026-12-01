@@ -15,10 +15,12 @@ from PyQt6.QtWidgets import QPushButton, QWidget
 from qt_application import application
 
 from core.ai_sender import AISender
+from core.capture_evidence import ExtractionSettings
 from core.chat_history import ChatHistory
 from core.claude_bridge import ClaudeBridge
 from core.model_catalog import ModelOption
 from core.prompts import FACT_SHEET_REQUEST
+from core.provider_catalog import ProviderResult
 from core.resume_facts import (
     ResumeFacts,
     _sheet_path,
@@ -28,6 +30,8 @@ from core.resume_facts import (
 )
 from core.settings import SettingsStore, facts_directory
 from ui.window.settings_page import SettingsPage
+
+HAIKU = ModelOption("haiku", "Haiku", ("low", "high"))
 
 
 def wait_until(condition: Callable[[], bool], timeout: float = 5) -> bool:
@@ -422,6 +426,72 @@ class FactSheetSettingsTests(unittest.TestCase):
             self.page._apply_imported_config({"resume_details"})
         refresh.assert_not_called()
         self.assertEqual(set(self.page.fact_marks), {str(self.project), str(other)})
+
+    def test_chosen_fact_sheet_model_writes_sheets(self) -> None:
+        """Write sheets with the chosen Claude model and effort, and restore the default."""
+        self.store.save_resume_details([("Que", str(self.project))])
+        self.page.open_settings()
+        provider = self.page.fact_provider_combo
+        self.assertEqual(provider.currentData(), "")
+        self.assertTrue(self.page.fact_options.isHidden())
+        with patch.object(self.page.fact_catalog, "refresh", return_value=3) as load:
+            provider.setCurrentIndex(provider.findData("claude"))
+        load.assert_called_once_with("claude", "")
+        self.assertFalse(self.page.fact_options.isHidden())
+        self.page._save_fact_selection()  # No model yet, so nothing is saved
+        self.page._on_fact_models_failed(2, "stale")
+        self.page._on_fact_models_loaded(2, ProviderResult("claude", (HAIKU,), "ok"))
+        self.assertEqual(self.page.fact_model_combo.count(), 0)
+        self.assertNotEqual(self.page.fact_status.text(), "stale")
+        self.page._on_fact_models_failed(3, "Claude Code is not signed in.")
+        self.assertEqual(self.page.fact_status.text(), "Claude Code is not signed in.")
+        self.page._on_fact_models_loaded(3, ProviderResult("claude", (HAIKU,), "ok"))
+        self.assertEqual(self.store.fact_sheet_writer(), ExtractionSettings())
+        self.page.fact_model_combo.setCurrentIndex(0)
+        self.page.fact_effort_combo.setCurrentIndex(1)
+        self.assertEqual(
+            self.store.fact_sheet_writer(),
+            ExtractionSettings("claude", "haiku", "high"),
+        )
+        self.page.fact_marks[str(self.project)][0].setChecked(True)
+        with patch.object(self.page.resume_facts, "refresh") as refresh:
+            self.page.fact_sheets_button.click()
+        refresh.assert_called_once_with(
+            [("Que", str(self.project))],
+            "haiku",
+            "high",
+            rewrite=True,
+            request=FACT_SHEET_REQUEST,
+        )
+        with patch.object(self.store, "save_fact_sheet_writer", side_effect=OSError):
+            provider.setCurrentIndex(provider.findData(""))
+        self.assertIn("could not be saved", self.page.save_status.text())
+        provider.setCurrentIndex(provider.findData(""))
+        self.assertEqual(self.store.fact_sheet_writer(), ExtractionSettings())
+        self.page.save_status.clear()
+        self.page._save_fact_selection()  # Unchanged, so not saved again
+        self.assertEqual(self.page.save_status.text(), "")
+        self.assertEqual(self.page._fact_sheet_model(), ("sonnet", "high"))
+
+    def test_fact_sheet_model_backup_and_validation(self) -> None:
+        """Round-trip the choice through a backup and reject providers without file tools."""
+        with self.assertRaisesRegex(ValueError, "Invalid fact sheet"):
+            self.store.save_fact_sheet_writer(ExtractionSettings("gemini", "flash"))
+        selection = ExtractionSettings("claude", "haiku", "low")
+        self.store.save_fact_sheet_writer(selection)
+        with tempfile.TemporaryDirectory() as directory:
+            backup = Path(directory) / "backup.json"
+            self.store.export_config(backup)
+            self.store.save_fact_sheet_writer(ExtractionSettings())
+            values, _ = self.store.read_config(backup)
+        self.store.import_config({"fact_sheet_writer": values["fact_sheet_writer"]})
+        with patch.object(self.page.fact_catalog, "refresh", return_value=4):
+            self.page._apply_imported_config({"fact_sheet_writer"})
+        self.page._on_fact_models_loaded(4, ProviderResult("claude", (HAIKU,), "ok"))
+        self.assertEqual(self.store.fact_sheet_writer(), selection)
+        self.assertEqual(self.page.fact_effort_combo.currentData(), "low")
+        self.page._on_fact_models_loaded(4, ProviderResult("claude", (), "ok"))
+        self.assertIn("unavailable", self.page.fact_status.text())
 
 
 class _ShownWindows(QObject):

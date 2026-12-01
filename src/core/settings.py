@@ -46,6 +46,7 @@ CONFIG_GROUPS: dict[str, dict[str, str]] = {
         },
         "resume_details": "Resume detail links",
         "fact_sheets": "Resume fact sheets",
+        "fact_sheet_writer": "Fact sheet provider, model and effort",
     },
     "Voice": {
         "whisper_model": "Transcription model",
@@ -122,6 +123,21 @@ class SettingsStore:
         values = self.data.get("capture_extraction")
         if isinstance(values, dict) and _valid_config_value(
             "capture_extraction", values
+        ):
+            return ExtractionSettings(
+                values["provider"], values["model"], values["effort"]
+            )
+        return ExtractionSettings()
+
+    def fact_sheet_writer(self) -> ExtractionSettings:
+        """Load the model that writes fact sheets, defaulting to the Claude default.
+
+        Returns:
+            ExtractionSettings: The saved selection.
+        """
+        values = self.data.get("fact_sheet_writer")
+        if isinstance(values, dict) and _valid_config_value(
+            "fact_sheet_writer", values
         ):
             return ExtractionSettings(
                 values["provider"], values["model"], values["effort"]
@@ -380,6 +396,17 @@ class SettingsStore:
             raise ValueError("Invalid capture extraction settings.")
         self._write({**self.data, "capture_extraction": values})
 
+    def save_fact_sheet_writer(self, selection: ExtractionSettings) -> None:
+        """Atomically save the model that writes fact sheets.
+
+        Args:
+            selection (ExtractionSettings): The default or an explicit Claude model.
+        """
+        values = asdict(selection)
+        if not _valid_config_value("fact_sheet_writer", values):
+            raise ValueError("Invalid fact sheet settings.")
+        self._write({**self.data, "fact_sheet_writer": values})
+
     def save_prompt_protection(self, enabled: bool) -> None:
         """Atomically save whether captured inputs should be protected.
 
@@ -583,6 +610,7 @@ class SettingsStore:
                 for _name, path in self.resume_details()
                 if (record := sheet_record(facts_directory(self), Path(path)))
             ],
+            "fact_sheet_writer": asdict(self.fact_sheet_writer()),
             "whisper_model": self.whisper_model(),
             "speech_volume": self.speech_volume(),
             "speech_speed": self.speech_speed(),
@@ -755,12 +783,14 @@ def _valid_config_value(key: str, value: Any) -> bool:
         return isinstance(value, bool)
     if key in ("gemini", "claude") or key.startswith("presets."):
         return _has_string_fields(value, "model", "effort")
-    if key == "capture_extraction":
+    if key in ("capture_extraction", "fact_sheet_writer"):
         if not _has_string_fields(value, "provider", "model", "effort"):
             return False
         if value["provider"] == "":
             return bool(value["model"] == "" and value["effort"] == "default")
-        return value["provider"] in ("gemini", "claude") and bool(
+        # Fact sheets need Claude's file tools to read a folder
+        providers = ("claude",) if key == "fact_sheet_writer" else ("gemini", "claude")
+        return value["provider"] in providers and bool(
             value["model"].strip() and value["effort"].strip()
         )
     if key.startswith("context_documents."):
