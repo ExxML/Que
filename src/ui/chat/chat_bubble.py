@@ -191,7 +191,7 @@ class ChatBubble(QWidget):
                     background-color: transparent;
                     border: 1px solid {qss(PRIMARY_COLOR, 255)};
                     border-radius: 8px;
-                    padding: 4px;
+                    padding: 4px 4px 4px 5px;
                 }}
             """)
 

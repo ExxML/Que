@@ -8600,7 +8600,7 @@
     "source": "ui/chat/chat_bubble.py",
     "line": 163,
     "expression": "def _init_UI(self) -> None:",
-    "sha256": "b120f254393c3175cc80237f26c60a1b71fcf2f626855968ed7b568d0b6a7d0c"
+    "sha256": "025ecbe32fa98ff2a212c5e2b387a269489d7c8a896a3eac3004eadd7b47e555"
   },
   "ui/chat/chat_bubble.py:230:routine": {
     "category": "routine",
@@ -8796,7 +8796,7 @@
     "source": "ui/chat/chat_bubble.py",
     "line": 186,
     "expression": "if self.is_user:",
-    "sha256": "033ce3a8bca9cab9abec8d6fec52907e06564c66faa6c3f52c5c30f841ff94d4"
+    "sha256": "15e6f9bdefa1f71d58de28810832e140dd7cbbdd123283e991f9ea724e01095a"
   },
   "ui/chat/chat_bubble.py:239:branch": {
     "category": "branch",
