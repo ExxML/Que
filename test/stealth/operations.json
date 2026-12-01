@@ -11939,7 +11939,7 @@
     "source": "ui/input/input_settings.py",
     "line": 100,
     "expression": "def set_recording(self, recording: bool) -> None:",
-    "sha256": "b36e2c13cbe28686d79881accda781e8ddd611af5d6fe87c8c567ee0e9e26192"
+    "sha256": "e676863037f78a5d832044c2ab93555553eb2f6159ea61c2c1e8a1469ced4e8b"
   },
   "ui/input/input_settings.py:114:routine": {
     "category": "routine",
@@ -13941,7 +13941,7 @@
     "source": "ui/window/settings_page.py",
     "line": 205,
     "expression": "def _init_UI(self) -> None:",
-    "sha256": "eaae7a8c38b387b02ce40824e80b5adf076187889d945f57ff127fa67b6acba6"
+    "sha256": "9e09d36276705ad0eedc2004017584e42124501076d2cf9af2d013ef3a0e7e59"
   },
   "ui/window/settings_page.py:681:routine": {
     "category": "routine",
@@ -14102,7 +14102,7 @@
     "source": "ui/window/settings_page.py",
     "line": 1292,
     "expression": "def _init_speech_settings(self, layout: QVBoxLayout, form: QFormLayout) -> None:",
-    "sha256": "e54d595e6ddb9bce4c9a432c7707ef1316f10498e229608943ebdf9b940b292d"
+    "sha256": "c67e21aae9b54d916f0584bd9a008861567a2ccfa78f1c098139b0615269f326"
   },
   "ui/window/settings_page.py:1330:routine": {
     "category": "routine",
@@ -14144,7 +14144,7 @@
     "source": "ui/window/settings_page.py",
     "line": 1449,
     "expression": "def _init_audio_tab(self) -> None:",
-    "sha256": "a3cd364e9600d18d8cbd5a5ddc12f9a613733a6be2e170e281ba773c69ca5d69"
+    "sha256": "a5c7e68bb5b664fddb19be74d95c9396eb342256ada5b988b1d8534532399124"
   },
   "ui/window/settings_page.py:1509:routine": {
     "category": "routine",

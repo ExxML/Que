@@ -41,12 +41,12 @@ VK_SPACE = 0x20
 # (modifier mask, virtual key, action name, repeats while held, active while hidden)
 HOTKEYS: tuple[tuple[int, int, str, bool, bool], ...] = (
     (MOD_QUE, ord("E"), "toggle_window_visibility", False, True),
-    (MOD_QUE | MOD_SHIFT, ord("R"), "toggle_recording", False, True),
+    (MOD_QUE | MOD_ALT, ord("R"), "toggle_recording", False, True),
     (MOD_QUE | MOD_ALT | MOD_SHIFT, ord("Q"), "close_app", False, True),
-    (MOD_QUE, ord("V"), "speak_latest", False, True),
+    (MOD_QUE, ord("R"), "speak_latest", False, True),
     (MOD_QUE, VK_SPACE, "toggle_speech", False, True),
     (MOD_QUE, ord("Z"), "rewind_speech", False, True),
-    (MOD_QUE | MOD_SHIFT, ord("X"), "skip_speech", False, True),
+    (MOD_QUE, ord("X"), "skip_speech", False, True),
     (MOD_QUE, VK_LEFT, "move_window_left", True, False),
     (MOD_QUE, VK_RIGHT, "move_window_right", True, False),
     (MOD_QUE, VK_UP, "move_window_up", True, False),
@@ -57,14 +57,14 @@ HOTKEYS: tuple[tuple[int, int, str, bool, bool], ...] = (
     (MOD_QUE | MOD_ALT, ord("S"), "resize_window_taller", True, False),
     (MOD_QUE, ord("W"), "scroll_up", True, False),
     (MOD_QUE, ord("S"), "scroll_down", True, False),
-    (MOD_QUE, ord("F"), "screenshot", False, False),
-    (MOD_QUE, ord("X"), "toggle_click_through", False, False),
+    (MOD_QUE, ord("D"), "screenshot", False, False),
+    (MOD_QUE | MOD_ALT, ord("X"), "toggle_click_through", False, False),
     (MOD_QUE, ord("N"), "new_chat", False, False),
     (MOD_QUE, ord("H"), "toggle_history", False, False),
     (MOD_QUE, ord("C"), "answer", False, False),
     (MOD_QUE, ord("T"), "toggle_prompt_protection", False, False),
     (MOD_QUE, VK_ESCAPE, "stop_generation", False, False),
-    (MOD_QUE, ord("D"), "dismiss_warnings", False, False),
+    (MOD_QUE, ord("A"), "dismiss_warnings", False, False),
     *(
         (MOD_QUE, ord(str(slot % 10)), f"preset_{slot}", False, False)
         for slot in range(1, PRESET_COUNT + 1)

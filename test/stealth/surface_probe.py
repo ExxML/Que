@@ -252,8 +252,8 @@ def run() -> dict[str, object]:
             warning_focus = native.GetForegroundWindow()
             with patch("core.hook_engine.user32") as api:
                 key(QUE_KEY)
-                key(ord("D"))
-                key(ord("D"), False)
+                key(ord("A"))
+                key(ord("A"), False)
                 key(QUE_KEY, False)
                 api.CallNextHookEx.assert_not_called()
             assert native.GetForegroundWindow() == warning_focus, (

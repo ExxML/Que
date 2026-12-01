@@ -11,6 +11,7 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 from stealth.hooks import EXTENDED_MODIFIERS, chord_groups
+from stealth.manifest import HOTKEYS as EXPECTED_HOTKEYS
 
 from core.hook_engine import (
     HOTKEYS,
@@ -236,6 +237,29 @@ class NativeHookEquivalenceTests(unittest.TestCase):
         self.addCleanup(driver.close)
         driver.apply({"type": "visible", "value": visible})
         return driver
+
+    def test_hotkeys_dispatch_reviewed_actions(self) -> None:
+        """Verify both engines consume the reviewed chords and dispatch the expected actions."""
+        self.assertEqual(HOTKEYS, tuple(EXPECTED_HOTKEYS))
+        for mask, vk, name, repeat, always in EXPECTED_HOTKEYS:
+            modifiers = [group[0] for group in chord_groups(mask)]
+            for visible in (True, False):
+                with self.subTest(action=name, visible=visible):
+                    driver = self.driver(visible)
+                    for modifier in modifiers:
+                        self.assertEqual(driver.key(modifier), 1)
+                    self.assertEqual(driver.key(vk), 1)
+                    self.assertEqual(driver.key(vk), 1)
+                    self.assertEqual(driver.key(vk, False), 1)
+                    for modifier in reversed(modifiers):
+                        self.assertEqual(driver.key(modifier, False), 1)
+                    expected = (
+                        [{"type": "action", "name": name}] if visible or always else []
+                    )
+                    self.assertEqual(
+                        driver.native_out.events, expected * (2 if repeat else 1)
+                    )
+                    driver.api.CallNextHookEx.assert_not_called()
 
     def test_every_hotkey_chord_variant_and_release_order(self) -> None:
         """Mirror the audit's chord families: modifier variants, orders, visibility, early release, system keys."""

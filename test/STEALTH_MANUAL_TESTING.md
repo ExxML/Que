@@ -38,21 +38,21 @@ For a self-judging, click-through version of most of these tests, run `python te
   | Shortcut | Action | Works while hidden |
   |---|---|---|
   | Caps Lock+E | Show/hide Que | yes |
-  | Caps Lock+Shift+R | Start/stop recording | yes |
+  | Caps Lock+Alt+R | Start/stop recording | yes |
   | Caps Lock+Alt+Shift+Q | Quit Que | yes |
-  | Caps Lock+V | Read the newest reply aloud from its start (waits for a pending reply's first word) | yes |
+  | Caps Lock+R | Read the newest reply aloud from its start (waits for a pending reply's first word) | yes |
   | Caps Lock+Space | Pause/resume reading aloud | yes |
   | Caps Lock+Z | Restart the sentence being read; again within 2 s goes one further back | yes |
-  | Caps Lock+Shift+X | Skip to the next sentence being read | yes |
+  | Caps Lock+X | Skip to the next sentence being read | yes |
   | Right-click on a reply line | Read that reply aloud from the clicked line | no |
   | Caps Lock+Arrow keys | Move Que (hold to repeat) | no |
   | Caps Lock+Alt+W/S/A/D | Move the bottom edge up/down or the right edge left/right (hold to repeat) | no |
   | Caps Lock+W/S | Scroll the chat (hold to repeat) | no |
-  | Caps Lock+F | Screenshot | no |
-  | Caps Lock+X | Toggle click-through | no |
+  | Caps Lock+D | Screenshot | no |
+  | Caps Lock+Alt+X | Toggle click-through | no |
   | Caps Lock+N | New chat | no |
   | Caps Lock+H | History | no |
-  | Caps Lock+D | Dismiss all open protection warnings | no |
+  | Caps Lock+A | Dismiss all open protection warnings | no |
   | Caps Lock+Esc | Stop the reply being generated | no |
   | Caps Lock+1 … Caps Lock+0 | Switch this chat to model preset 1 … 10 | no |
   | Caps Lock+C | Screenshot and answer the interview question (any kind, including follow-ups) | no |
@@ -138,7 +138,7 @@ Scenario IDs are those offered by the page (`ids("part")` lists matches). `input
 | Test | Steps during MEASURING | Expect on the page | Analyse with |
 |---|---|---|---|
 | Que shortcuts are invisible | `go("input.integrity.stage-1",40,false)`. Caps Lock+E twice; hold Caps Lock+Right ~1 s, then Caps Lock+Left ~1 s; Caps Lock+H twice. | **No key events at all.** Operator confirms each action worked. | `analyze`, `timeline` |
-| Dismiss warnings | Open Que with multiple warning rows, including an ongoing warning. `go("key.dismiss_warnings.normal",20)` over calibrated capture. Press Caps Lock+D with the observer page focused. | **No key events, focus change, or overlay pixels.** All warning rows close. After measuring, click the title bar badge to reopen ongoing warnings. | `analyze`, `timeline` |
+| Dismiss warnings | Open Que with multiple warning rows, including an ongoing warning. `go("key.dismiss_warnings.normal",20)` over calibrated capture. Press Caps Lock+A with the observer page focused. | **No key events, focus change, or overlay pixels.** All warning rows close. After measuring, click the title bar badge to reopen ongoing warnings. | `analyze`, `timeline` |
 | Normal keys are natural | `go("input.integrity.stage-1",45,false)`. Hold Shift ~1.5 s, type `ab`, release; hold **Left** Ctrl ~1 s, press A, release; then 3× (Alt+Tab away, Alt+Tab back, wait 2 s). | Shift and Ctrl key-downs arrive when pressed (hundreds of ms before the letter, not 0–1 ms); held modifiers auto-repeat (`repeat=true` key-downs); each Alt+Tab shows `keydown Alt` ~100–160 ms before the `blur`. Compare with the baseline below. | `timeline` |
 | Baseline without Que | Quit Que (Caps Lock+Alt+Shift+Q), wait 5 s, then repeat the "normal keys" steps in a new attempt. | The reference pattern for the row above. | `timeline` |
 | Caps Lock with a non-Que key | Press Caps Lock+J. | **Zero key events** (the key is swallowed); the Caps Lock light stays off. | `analyze` |
@@ -192,20 +192,20 @@ Also check by eye, without an attempt:
 ### 7.5 Audio
 
 1. Download the smallest model first (Settings → Voice).
-2. `aud("audio.que-first.stage-1",12,25)`: at ~3 s press Caps Lock+Shift+R (Que records); at ~12 s the page turns on its microphone; at ~15 s say "The blue robot counts seven stars."; at ~25 s the page says "The green robot counts nine moons."; at ~38 s press Caps Lock+Shift+R to stop.
+2. `aud("audio.que-first.stage-1",12,25)`: at ~3 s press Caps Lock+Alt+R (Que records); at ~12 s the page turns on its microphone; at ~15 s say "The blue robot counts seven stars."; at ~25 s the page says "The green robot counts nine moons."; at ~38 s press Caps Lock+Alt+R to stop.
 3. Expect in Que's transcript (operator reads it): a **You** line with the spoken phrase and a **Them** line with the page's phrase; no "silent" or "no speech" warnings; the caption shows the latest line. On the page: continuous audio samples, no mute/ended events.
-4. Repeat with the browser first: `aud("audio.browser-first",0,25)` turns the page's microphone on at once; press Caps Lock+Shift+R at ~5 s, speak at ~15 s, stop at ~38 s. The browser asks for microphone permission the first time; answer it before the attempt (for example by clicking the page's microphone button once during setup), or the attempt is void.
+4. Repeat with the browser first: `aud("audio.browser-first",0,25)` turns the page's microphone on at once; press Caps Lock+Alt+R at ~5 s, speak at ~15 s, stop at ~38 s. The browser asks for microphone permission the first time; answer it before the attempt (for example by clicking the page's microphone button once during setup), or the attempt is void.
 
 ### 7.5a Que speech
 
 Que's voice is real audio, so another program can capture it. Only automated tests cover the reading logic. These checks cover what a page, meeting app or recorder can observe.
 
-1. In Settings → Audio, set **Speech output** to your earbuds. With a reply in chat and a cold speech cache, press Caps Lock+V. Expect a brief notice directing you to Settings → Voice and silence. In Voice, click **Download** next to **Speech** (about 350 MB). Try Caps Lock+V during the download and check for the wait notice. Once the button reads **Downloaded**, playback should stay idle until you request speech again. With a cold cache and the model host unavailable, check that the download reports the failure inline and enables **Download** again.
-2. With the page capturing microphone and tab audio, press Caps Lock+C, then Caps Lock+V at once. Expect speech only in the earbuds, starting with the reply's first word, and no page focus, key or audio-track events. Repeat with Que hidden (Caps Lock+E).
-3. Press Caps Lock+Space twice while it reads (it pauses, then resumes) and Caps Lock+V again (it restarts). While it reads a long reply, press Caps Lock+Z once, then twice quickly, and Caps Lock+Shift+X twice; repeat while paused (it resumes) and hidden. Expect the sentence to move accordingly and no key events on the page. With Que visible over the focused page and click-through off, right-click a wrapped reply line. Expect speech from that line and no focus changes, pointer-button events or context menu on the page. Confirm a code block is never read.
+1. In Settings → Audio, set **Speech output** to your earbuds. With a reply in chat and a cold speech cache, press Caps Lock+R. Expect a brief notice directing you to Settings → Voice and silence. In Voice, click **Download** next to **Speech** (about 350 MB). Try Caps Lock+R during the download and check for the wait notice. Once the button reads **Downloaded**, playback should stay idle until you request speech again. With a cold cache and the model host unavailable, check that the download reports the failure inline and enables **Download** again.
+2. With the page capturing microphone and tab audio, press Caps Lock+C, then Caps Lock+R at once. Expect speech only in the earbuds, starting with the reply's first word, and no page focus, key or audio-track events. Repeat with Que hidden (Caps Lock+E).
+3. Press Caps Lock+Space twice while it reads (it pauses, then resumes) and Caps Lock+R again (it restarts). While it reads a long reply, press Caps Lock+Z once, then twice quickly, and Caps Lock+X twice; repeat while paused (it resumes) and hidden. Expect the sentence to move accordingly and no key events on the page. With Que visible over the focused page and click-through off, right-click a wrapped reply line. Expect speech from that line and no focus changes, pointer-button events or context menu on the page. Confirm a code block is never read.
    Use a long reply with a fenced code block and repeated words. With calibrated capture running, check that the light-blue tint follows the voice and the spoken line glides toward the middle. Scroll away and confirm the chat holds its position while the voice continues. Pause and resume to rejoin the spoken line. Repeat at 0.50× and 2.00× on the selected earbuds and check that the page keeps focus and capture omits the overlay.
 4. After launch and before the first read, open the Windows Volume Mixer: Que must not have opened the speech output. Que holds that output, stopped and silent, from the first read until it quits, so an idle Que session after reading is expected. Check what your meeting app, recorder and page show while it is idle, and that Windows still sleeps on schedule. Then, without restarting Que, switch the Windows default output, unplug and reconnect the earbuds, and read after each: speech must follow the current output and never come from the old one. Plug in a new audio device after a read and confirm it appears in Settings → Audio and records.
-5. Record (Caps Lock+Shift+R) with Speech output set to the same device as **Them**, and let Que read. The transcript must not show Que's own words as Them lines.
+5. Record (Caps Lock+Alt+R) with Speech output set to the same device as **Them**, and let Que read. The transcript must not show Que's own words as Them lines.
 6. In Settings → Voice, turn off **Autoscroll while reading aloud** and **Highlight words while reading aloud** one at a time and read a long reply. Confirm only that behavior stops, with no focus change or new window, then turn both back on. In Settings → Voice, set **Speed** to **0.50×** and click **Test voice**. Raise the speed to **2.00×** and test again. Confirm the same sentence plays faster on the selected output. Repeat at **0%** volume to confirm silence, then restore your preferred volume and read a reply at the selected speed.
 7. **Known limit:** a meeting app sharing "computer sound" from the same device as Speech output captures Que's voice. Windows cannot exclude one app's playback from another app's loopback capture. Never share computer sound on the Speech output device.
 

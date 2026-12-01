@@ -627,7 +627,7 @@ class SettingsPage(QWidget):
         self._add_toggle(
             window_layout,
             self.click_through_checkbox,
-            "Mouse clicks pass through Que to the windows behind it, so you can't click Que itself. Press Caps Lock+X to turn click-through on or off.",
+            "Mouse clicks pass through Que to the windows behind it, so you can't click Que itself. Press Caps Lock+Alt+X to turn click-through on or off.",
         )
         self.elevation_checkbox = QCheckBox("Allow shortcuts in admin apps")
         self.elevation_checkbox.setChecked(self.settings_store.elevate_helper())
@@ -1320,7 +1320,7 @@ class SettingsPage(QWidget):
         self.voice_download_status.setAccessibleName("Speech model download status")
         self.voice_download_status.hide()
         layout.addWidget(self.voice_download_status)
-        hint = QLabel("Download Que's voice once to read replies aloud (Caps Lock+V).")
+        hint = QLabel("Download Que's voice once to read replies aloud (Caps Lock+R).")
         hint.setWordWrap(True)
         layout.addWidget(hint)
         self._init_speech_follow(layout)
@@ -1465,7 +1465,7 @@ class SettingsPage(QWidget):
             (
                 "speaker",
                 "Speech output",
-                "Choose where Que reads replies aloud (Caps Lock+V), such as your earbuds.",
+                "Choose where Que reads replies aloud (Caps Lock+R), such as your earbuds.",
             ),
         ):
             title = QLabel(label)

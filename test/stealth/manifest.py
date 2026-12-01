@@ -6,12 +6,12 @@ from typing import Any
 
 HOTKEYS = [
     (8, 69, "toggle_window_visibility", False, True),
-    (12, 82, "toggle_recording", False, True),
+    (10, 82, "toggle_recording", False, True),
     (14, 81, "close_app", False, True),
-    (8, 86, "speak_latest", False, True),
+    (8, 82, "speak_latest", False, True),
     (8, 32, "toggle_speech", False, True),
     (8, 90, "rewind_speech", False, True),
-    (12, 88, "skip_speech", False, True),
+    (8, 88, "skip_speech", False, True),
     (8, 37, "move_window_left", True, False),
     (8, 39, "move_window_right", True, False),
     (8, 38, "move_window_up", True, False),
@@ -22,14 +22,14 @@ HOTKEYS = [
     (10, 83, "resize_window_taller", True, False),
     (8, 87, "scroll_up", True, False),
     (8, 83, "scroll_down", True, False),
-    (8, 70, "screenshot", False, False),
-    (8, 88, "toggle_click_through", False, False),
+    (8, 68, "screenshot", False, False),
+    (10, 88, "toggle_click_through", False, False),
     (8, 78, "new_chat", False, False),
     (8, 72, "toggle_history", False, False),
     (8, 67, "answer", False, False),
     (8, 84, "toggle_prompt_protection", False, False),
     (8, 27, "stop_generation", False, False),
-    (8, 68, "dismiss_warnings", False, False),
+    (8, 65, "dismiss_warnings", False, False),
     *((8, 48 + slot % 10, f"preset_{slot}", False, False) for slot in range(1, 11)),
 ]
 SURFACES = [
@@ -204,7 +204,7 @@ def scenarios(inventory: dict[str, Any]) -> list[Scenario]:
         ),
         (
             "audio.speech",
-            "Use a cold speech cache for download stages and Settings → Voice to start the download. For playback stages with the model installed, press Caps Lock+V, Caps Lock+Space, Caps Lock+Z and Caps Lock+Shift+X and right-click a reply line while the browser captures audio and Que records. Repeat on a nondefault Speech output device and repeat the keyboard shortcuts while Que is hidden.",
+            "Use a cold speech cache for download stages and Settings → Voice to start the download. For playback stages with the model installed, press Caps Lock+R, Caps Lock+Space, Caps Lock+Z and Caps Lock+X and right-click a reply line while the browser captures audio and Que records. Repeat on a nondefault Speech output device and repeat the keyboard shortcuts while Que is hidden.",
             "Verify missing and downloading notices, inline download results, and idle audio until a new playback request. For playback, verify speech on the selected output, first streamed words, pause/resume, restart from the right-clicked line and session closure. Verify word tint and centered follow on a long wrapped reply. Scroll away during playback and pause/resume to rejoin the spoken line. Turn off Settings → Voice → Autoscroll while reading aloud and Highlight words while reading aloud one at a time and confirm only that behavior stops. Adjust Settings → Voice → Volume while reading and confirm silence at 0%. Change Speed and verify the voice and tint stay synchronized on the next reply. With the model downloaded, use Test voice to play one sentence at different speeds and volumes. Confirm the saved settings survive reopening. Record calibrated capture, browser audio continuity, page focus, key and pointer-button events, context menus, and the Them transcript.",
             "audio",
         ),
