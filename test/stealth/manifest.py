@@ -12,6 +12,7 @@ HOTKEYS = [
     (8, 32, "toggle_speech", False, True),
     (8, 90, "rewind_speech", False, True),
     (8, 88, "skip_speech", False, True),
+    (8, 70, "focus_input", False, True),
     (8, 37, "move_window_left", True, False),
     (8, 39, "move_window_right", True, False),
     (8, 38, "move_window_up", True, False),

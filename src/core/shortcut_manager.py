@@ -39,6 +39,8 @@ class ShortcutManager(QObject):
     toggle_prompt_protection_signal = pyqtSignal()
     hook_failed = pyqtSignal(str)
     move_direction = pyqtSignal(int, int)
+    # Handled by InputRouter, which owns typing focus
+    focus_input_requested = pyqtSignal()
 
     def __init__(
         self, main_window: MainWindow, screenshot_manager: ScreenshotManager
@@ -220,6 +222,10 @@ class ShortcutManager(QObject):
     def _toggle_window_visibility(self) -> None:
         """Toggle the main window visibility."""
         self.toggle_signal.emit()
+
+    def _focus_input(self) -> None:
+        """Type into Que's input, or return typing to the other window if it already has it."""
+        self.focus_input_requested.emit()
 
     def _move_by_direction(self, dx: int, dy: int) -> None:
         """Calculate and start a shortcut move on the Qt thread.

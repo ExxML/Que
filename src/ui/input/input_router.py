@@ -120,6 +120,7 @@ class InputRouter(QObject):
         self.hook_client.pointer_input.connect(self.on_pointer)
         self.hook_client.key_input.connect(self.on_key)
         self.hook_client.armed_changed.connect(self.on_armed_changed)
+        self.shortcut_manager.focus_input_requested.connect(self.toggle_input_focus)
         self.shortcut_manager.main_window.mouse_routing_changed.connect(
             self.set_enabled
         )
@@ -168,6 +169,25 @@ class InputRouter(QObject):
         if clear_returns:
             self.return_targets.clear()
         self.translator.reset()
+
+    def toggle_input_focus(self) -> None:
+        """Type into the chat input as a click on it would, or hand typing back to the other window.
+
+        Que never takes operating-system focus, so leaving typing mode is all it takes for
+        keys to reach the foreground window again. Que stays visible either way.
+        """
+        main_window = self.shortcut_manager.main_window
+        field = main_window.input_field.input_field
+        if self.target is field and field.isVisible():
+            self.disarm()
+            return
+        if not main_window.isVisible():
+            main_window.toggle_window_visibility()
+        if QApplication.activeModalWidget() is not None:
+            return  # A file dialog keeps typing until it closes
+        main_window.show_chat()
+        self._close_popups()
+        self._focus(field)
 
     def refresh_regions(self) -> None:
         """Publish native hit rectangles without exposing widgets to either low-level hook."""

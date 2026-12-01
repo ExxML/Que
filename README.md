@@ -26,6 +26,8 @@ Settings stay inside the existing overlay. The Gemini credential and provider de
 
 Press **Caps Lock+A** to dismiss all open protection warnings while Que is visible. Click the title bar’s warning badge to reopen ongoing warnings.
 
+**Typing without the mouse:** **Caps Lock+F** works like clicking Que's input. It shows Que if it is hidden, returns to the chat from Settings or History, and sends what you type to Que while the other window keeps its own cursor and focus. Press it again while Que's input has the cursor to send typing back to that window. Que stays visible. It works with click-through on.
+
 Run backend and UI regression tests without API calls from PowerShell:
 ```powershell
 $env:PYTHONPATH = "src"

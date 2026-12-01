@@ -107,6 +107,13 @@ class ActionTests(ShortcutTestCase):
                 self.manager._run_action(name)
                 handler.assert_called()
 
+    def test_focus_input_asks_the_router(self) -> None:
+        """Hand Caps+F to the input router, which owns typing focus."""
+        requested = MagicMock()
+        self.manager.focus_input_requested.connect(requested)
+        self.manager._run_action("focus_input")
+        requested.assert_called_once_with()
+
     def test_scrolling_moves_the_open_page_by_a_step(self) -> None:
         """Scroll the open page up and down by one step."""
         self.manager._run_action("scroll_up")

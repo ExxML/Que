@@ -229,6 +229,22 @@ class VisibilityTests(WindowTestCase):
             self.assertEqual(scrollbar.value(), 0)
             chat_scroll.assert_called_once()
 
+    def test_show_chat_leaves_settings_and_history(self) -> None:
+        """Return to the chat page with its input shown, closing history and the viewer."""
+        self.window.show()
+        self.window.show_settings()
+        with (
+            patch.object(self.window.history_sidebar, "close_sidebar") as close_history,
+            patch.object(self.window.screenshot_viewer, "close_viewer") as close_viewer,
+        ):
+            self.window.show_chat()
+            self.assertEqual(self.window.pages.currentIndex(), 0)
+            self.assertTrue(self.window.input_field.isVisible())
+            self.window.show_chat()  # Already on the chat page: stays there
+        self.assertEqual(self.window.pages.currentIndex(), 0)
+        self.assertEqual(close_history.call_count, 2)
+        self.assertEqual(close_viewer.call_count, 2)
+
     def test_input_growth_grows_the_window(self) -> None:
         """Grow the window downward with the input field."""
         height = self.window.height()

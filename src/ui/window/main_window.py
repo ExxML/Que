@@ -345,6 +345,13 @@ class MainWindow(QWidget):
         self.transcript_panel.hide()
         self.settings_button.setText("Back to chat")
 
+    def show_chat(self) -> None:
+        """Return to the chat and its input from settings, history or the screenshot viewer."""
+        self.history_sidebar.close_sidebar()
+        self.screenshot_viewer.close_viewer()
+        if self.pages.currentIndex() == 1:
+            self._close_settings()
+
     def shortcut_scroll(self, amount: int) -> None:
         """Scroll whichever page is open, the chat or the settings.
 

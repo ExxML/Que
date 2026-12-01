@@ -44,6 +44,7 @@ For a self-judging, click-through version of most of these tests, run `python te
   | Caps Lock+Space | Pause/resume reading aloud | yes |
   | Caps Lock+Z | Restart the sentence being read; again within 2 s goes one further back | yes |
   | Caps Lock+X | Skip to the next sentence being read | yes |
+  | Caps Lock+F | Type into Que's input (shows Que and the chat); again while the input has the cursor returns typing to the other window | yes |
   | Right-click on a reply line | Read that reply aloud from the clicked line | no |
   | Caps Lock+Arrow keys | Move Que (hold to repeat) | no |
   | Caps Lock+Alt+W/S/A/D | Move the bottom edge up/down or the right edge left/right (hold to repeat) | no |

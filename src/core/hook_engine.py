@@ -47,6 +47,7 @@ HOTKEYS: tuple[tuple[int, int, str, bool, bool], ...] = (
     (MOD_QUE, VK_SPACE, "toggle_speech", False, True),
     (MOD_QUE, ord("Z"), "rewind_speech", False, True),
     (MOD_QUE, ord("X"), "skip_speech", False, True),
+    (MOD_QUE, ord("F"), "focus_input", False, True),
     (MOD_QUE, VK_LEFT, "move_window_left", True, False),
     (MOD_QUE, VK_RIGHT, "move_window_right", True, False),
     (MOD_QUE, VK_UP, "move_window_up", True, False),

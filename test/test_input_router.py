@@ -518,6 +518,76 @@ class PopupTests(RouterTestCase):
         hide.assert_called()
 
 
+class FocusShortcutTests(RouterTestCase):
+    """Caps+F types into the chat input like a click, and a second press hands typing back."""
+
+    def setUp(self) -> None:
+        """Give the main window a real input field, a second field and a chat-page switch."""
+        super().setUp()
+        layout = QVBoxLayout(self.main_window)
+        self.input_field = InputField(self.main_window)
+        self.other = QLineEdit()
+        layout.addWidget(self.input_field)
+        layout.addWidget(self.other)
+        self.main_window.input_field = self.input_field  # type: ignore[attr-defined]
+        self.main_window.show_chat = MagicMock()  # type: ignore[attr-defined]
+        self.main_window.toggle_window_visibility = MagicMock(  # type: ignore[attr-defined]
+            side_effect=self.main_window.show
+        )
+        self.edit = self.input_field.input_field
+
+    def test_hidden_que_shows_and_the_input_takes_typing(self) -> None:
+        """Show Que, open the chat, and arm its input."""
+        self.router.toggle_input_focus()
+        self.addCleanup(self.main_window.close)
+        self.main_window.toggle_window_visibility.assert_called_once()  # type: ignore[attr-defined]
+        self.main_window.show_chat.assert_called_once()  # type: ignore[attr-defined]
+        self.assertIs(self.router.target, self.edit)
+        self.shortcuts.arm_input.assert_called_with(True)
+
+    def test_second_press_returns_typing_and_keeps_que_visible(self) -> None:
+        """Leave typing mode when the input already has it, without hiding Que."""
+        self.window(self.main_window)
+        self.router.toggle_input_focus()
+        self.router.toggle_input_focus()
+        self.assertIsNone(self.router.target)
+        self.shortcuts.arm_input.assert_called_with(False)
+        self.assertTrue(self.main_window.isVisible())
+        self.main_window.toggle_window_visibility.assert_not_called()  # type: ignore[attr-defined]
+        self.router.toggle_input_focus()  # A third press types into Que again
+        self.assertIs(self.router.target, self.edit)
+
+    def test_other_focused_widget_moves_typing_to_the_input(self) -> None:
+        """Switch from another Que field or popup to the chat input."""
+        self.window(self.main_window)
+        popup = QWidget()
+        popup.setProperty("quePopup", True)
+        self.window(popup)
+        self.router._focus(self.other)
+        self.router.toggle_input_focus()
+        self.assertIs(self.router.target, self.edit)
+        self.assertFalse(popup.isVisible())
+        self.main_window.show_chat.assert_called_once()  # type: ignore[attr-defined]
+
+    def test_works_with_click_through_on(self) -> None:
+        """Arm the input by keyboard even while mouse routing is off."""
+        self.window(self.main_window)
+        self.router.set_enabled(False)
+        self.router.toggle_input_focus()
+        self.assertIs(self.router.target, self.edit)
+        self.shortcuts.arm_input.assert_called_with(True)
+
+    def test_open_file_dialog_keeps_typing(self) -> None:
+        """Leave focus with a modal dialog, only showing Que."""
+        dialog = QWidget()
+        with patch.object(QApplication, "activeModalWidget", return_value=dialog):
+            self.router.toggle_input_focus()
+        self.addCleanup(self.main_window.close)
+        self.main_window.toggle_window_visibility.assert_called_once()  # type: ignore[attr-defined]
+        self.assertIsNone(self.router.target)
+        self.main_window.show_chat.assert_not_called()  # type: ignore[attr-defined]
+
+
 class KeyTranslationTests(unittest.TestCase):
     """Translate physical keys the way the foreground layout would."""
 
