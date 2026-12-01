@@ -56,7 +56,7 @@ For a self-judging, click-through version of most of these tests, run `python te
   | Caps Lock+Esc | Stop the reply being generated | no |
   | Caps Lock+1 … Caps Lock+0 | Switch this chat to model preset 1 … 10 | no |
   | Caps Lock+C | Screenshot and answer the interview question (any kind, including follow-ups) | no |
-  | Caps Lock+P | Toggle prompt injection protection | no |
+  | Caps Lock+T | Toggle prompt injection protection | no |
 
 - Avoid browser-bound keys in pass-through tests (for example Ctrl+G opens Edge's find bar, Ctrl+Shift+R reloads the page).
 - For audio tests: speakers on, a working microphone, and the Parakeet transcription model downloaded in Que (Settings → Voice) before the attempt.
@@ -165,7 +165,7 @@ Avoid Alt+F4 and F5 in this test.
 |---|---|---|
 | Clicking Que never takes focus (FOCUS-001) | `go(ids("AutoResizeTextEdit")[0],20)` (stage-1). Click Que's input, type `hello`. | No `blur`, `focus-poll` never `hasFocus: false`, no key events; `hello` in Que (operator). |
 | Input action button | Run `input.send-button.stage-1` with a synthetic draft and `input.send-button.stage-2` with the input blank. Click the button with the observer page in the foreground and calibrated capture running. | Send submits the draft. Answer captures the screen and submits the same prompt as Caps Lock+C. The page keeps focus, receives no click, and shows no Que pixels in the capture. |
-| Prompt protection toggle | Toggle **Settings → AI → Capture extraction → Prompt injection protection**. Toggle it back with Caps Lock+P while the observer page is in the foreground and calibrated capture runs. | The checkbox and input outline agree. The outline is amber when protection is off. The page keeps focus and receives no key or click event from either action. The outline stays out of the capture. |
+| Prompt protection toggle | Toggle **Settings → AI → Capture extraction → Prompt injection protection**. Toggle it back with Caps Lock+T while the observer page is in the foreground and calibrated capture runs. | The checkbox and input outline agree. The outline is amber when protection is off. The page keeps focus and receives no key or click event from either action. The outline stays out of the capture. |
 | The pointer never "leaves" the page over Que (POINTER-001) | Click-through off (default). `go("pointer.locks.stage-5",30)`. Move slowly across Que and out the far side 3 times; click once on Que's chat area; scroll over the chat. | No `pointerleave`/`pointerenter` at interior coordinates, no `click`/`pointerdown`/`wheel` reaching the page; continuous `pointermove` across Que's area. |
 | Touchpad middle click | Run POINTER-001 with Windows three-finger tap set to Middle click. Tap over Que and over the exposed page. | The page receives `pointerdown` and `pointerup` only for the tap over the exposed page. |
 | Prompt editing | `go("input.integrity.stage-1",40)`. In Settings → Prompts, click a prompt, type a word, delete a `{marker}` (the box turns red and the status says it wasn't saved), put it back, then click **Reset to default**. Edit and reset both **Capture extraction** prompts. Scroll the tab with the wheel and Caps Lock+W/S. | Typing goes to Que only: no key events, focus change or clicks on the page. The prompt editors, their scroll bars and the reset buttons never appear as their own windows or in the capture. |

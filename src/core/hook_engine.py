@@ -62,7 +62,7 @@ HOTKEYS: tuple[tuple[int, int, str, bool, bool], ...] = (
     (MOD_QUE, ord("N"), "new_chat", False, False),
     (MOD_QUE, ord("H"), "toggle_history", False, False),
     (MOD_QUE, ord("C"), "answer", False, False),
-    (MOD_QUE, ord("P"), "toggle_prompt_protection", False, False),
+    (MOD_QUE, ord("T"), "toggle_prompt_protection", False, False),
     (MOD_QUE, VK_ESCAPE, "stop_generation", False, False),
     (MOD_QUE, ord("D"), "dismiss_warnings", False, False),
     *(

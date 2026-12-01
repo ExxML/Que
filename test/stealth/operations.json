@@ -10658,7 +10658,7 @@
     "source": "ui/input/input_field.py",
     "line": 59,
     "expression": "def set_prompt_protection(self, enabled: bool) -> None:",
-    "sha256": "4627d8852a63a97f01a0c7c3d9813e6b81e2a1b9bc3e52f202e1ab5a46296fd4"
+    "sha256": "8eb3a9a35bad423907c35885ce1b5c61df3583b0dd83a9bf256ddbdf771bc964"
   },
   "ui/input/input_field.py:78:routine": {
     "category": "routine",
@@ -13698,6 +13698,13 @@
     "expression": "def _apply_imported_config(self, selected: set[str]) -> None:",
     "sha256": "6cc116c80bdd577b12fecdb2da446c4de6cf46427df3fdd0440b8c2b96225fa5"
   },
+  "ui/window/settings_page.py:823:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 823,
+    "expression": "def _init_capture_settings(self, layout: QVBoxLayout) -> None:",
+    "sha256": "06545a1ba7c1f9a39ab457538939dc7da76e0006a0934159bb914eea5f2ae138"
+  },
   "ui/window/settings_page.py:890:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
@@ -15503,13 +15510,6 @@
     "line": 260,
     "expression": "if self.transcriber.recording:",
     "sha256": "03650126fa25524da494d777e747701f4bdccdc68d68859a2b795f272f8f205e"
-  },
-  "ui/window/settings_page.py:814:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 814,
-    "expression": "def _init_capture_settings(self, layout: QVBoxLayout) -> None:",
-    "sha256": "dfc8ead5082be306783f214817edfd48f5df2a835f59f95d31c96b4377aad073"
   },
   "ui/window/settings_page.py:914:routine": {
     "category": "routine",

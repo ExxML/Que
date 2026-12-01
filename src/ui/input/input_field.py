@@ -72,7 +72,7 @@ class InputField(QWidget):
         """)
         state = "on" if enabled else "off"
         self.input_field.setAccessibleDescription(
-            f"Prompt injection protection is {state}. Press Caps Lock+P to toggle it."
+            f"Prompt injection protection is {state}. Press Caps Lock+T to toggle it."
         )
 
     def _init_UI(self) -> None:
