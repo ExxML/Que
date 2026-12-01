@@ -58,6 +58,7 @@ HOTKEYS: tuple[tuple[int, int, str, bool, bool], ...] = (
     (MOD_QUE, ord("W"), "scroll_up", True, False),
     (MOD_QUE, ord("S"), "scroll_down", True, False),
     (MOD_QUE, ord("D"), "screenshot", False, False),
+    (MOD_QUE | MOD_SHIFT, ord("D"), "remove_screenshot", False, False),
     (MOD_QUE | MOD_ALT, ord("X"), "toggle_click_through", False, False),
     (MOD_QUE, ord("N"), "new_chat", False, False),
     (MOD_QUE, ord("H"), "toggle_history", False, False),

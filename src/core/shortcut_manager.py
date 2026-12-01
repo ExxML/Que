@@ -348,6 +348,10 @@ class ShortcutManager(QObject):
         """Take a screenshot of the screen Que is on."""
         self.screenshot_signal.emit(int(self.main_window.winId()))
 
+    def _remove_screenshot(self) -> None:
+        """Remove the most recently added screenshot from the next message."""
+        self.main_window.screenshot_tray.remove_latest()
+
     def _new_chat(self) -> None:
         """Start a new chat."""
         self.new_chat_signal.emit()

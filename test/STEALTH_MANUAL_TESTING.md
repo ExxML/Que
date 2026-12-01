@@ -49,6 +49,7 @@ For a self-judging, click-through version of most of these tests, run `python te
   | Caps Lock+Alt+W/S/A/D | Move the bottom edge up/down or the right edge left/right (hold to repeat) | no |
   | Caps Lock+W/S | Scroll the chat (hold to repeat) | no |
   | Caps Lock+D | Screenshot | no |
+  | Caps Lock+Shift+D | Remove the newest screenshot queued for the next message | no |
   | Caps Lock+Alt+X | Toggle click-through | no |
   | Caps Lock+N | New chat | no |
   | Caps Lock+H | History | no |

@@ -39,6 +39,7 @@ class FakeMainWindow(QWidget):
         self.finish_quit = MagicMock()
         self.quit_requested = MagicMock()
         self.status_banner = MagicMock()
+        self.screenshot_tray = MagicMock()
         self._new_chat = MagicMock()
         self.toggle_window_visibility = MagicMock()
         self.toggle_history = MagicMock()
@@ -95,6 +96,7 @@ class ActionTests(ShortcutTestCase):
             "toggle_click_through": window.settings_page.click_through_checkbox.toggle,
             "toggle_prompt_protection": window.settings_page.prompt_protection_checkbox.toggle,
             "dismiss_warnings": window.status_banner.dismiss_all,
+            "remove_screenshot": window.screenshot_tray.remove_latest,
             "speak_latest": window.speak_latest,
             "toggle_speech": window.speaker.toggle_pause,
             "rewind_speech": window.speaker.rewind,

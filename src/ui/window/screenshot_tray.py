@@ -117,6 +117,11 @@ class ScreenshotTray(QWidget):
         self.setVisible(False)
         self.visibility_changed.emit()
 
+    def remove_latest(self) -> None:
+        """Remove the most recently added pending screenshot, if there is one."""
+        if self.screenshot_manager.pending_paths:
+            self._on_thumbnail_removed(self.screenshot_manager.pending_paths[-1])
+
     def _add_thumbnail(self, path: str) -> None:
         """Add a thumbnail for a newly captured screenshot.
 

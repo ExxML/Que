@@ -23,6 +23,7 @@ HOTKEYS = [
     (8, 87, "scroll_up", True, False),
     (8, 83, "scroll_down", True, False),
     (8, 68, "screenshot", False, False),
+    (12, 68, "remove_screenshot", False, False),
     (10, 88, "toggle_click_through", False, False),
     (8, 78, "new_chat", False, False),
     (8, 72, "toggle_history", False, False),
