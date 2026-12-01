@@ -1,199 +1,24 @@
 {
-  "core/ai_receiver.py:27:routine": {
+  "core/ai_receiver.py:107:routine": {
     "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 27,
-    "expression": "def __init__(self, ai_sender: AISender, chat_area: ChatArea) -> None:",
-    "sha256": "978eabf792a9561a5f68861ed438600bb7601a3e966cec1765e31bd3a906fc5b"
-  },
-  "core/ai_receiver.py:44:routine": {
-    "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 44,
-    "expression": "def handle_message(self, message: str, attachments: list[str] | None=None, transcript: str='', transcript_seq: int=0, display: str='', *, utterances: tuple[CapturedUtterance, ...]=()) -> None:",
-    "sha256": "1b5f78b2bc0e6436800c3784dfd661a6950f64b1e4e28b65d73cd39d42997207"
-  },
-  "core/ai_receiver.py:105:routine": {
-    "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 105,
-    "expression": "def cancel(self) -> None:",
-    "sha256": "287f33f350ab00733c93a727ee8afc0f319c2e6ea600090db7abab2627f6a63b"
-  },
-  "core/ai_receiver.py:112:routine": {
-    "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 112,
-    "expression": "def stop(self) -> None:",
-    "sha256": "ef1b6fbb312ba222dd6740dab4901304d9c2254cbac1a2a0ff9335a7e2d7787b"
-  },
-  "core/ai_receiver.py:123:routine": {
-    "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 123,
-    "expression": "def _end_interrupted_turn(self) -> None:",
-    "sha256": "89f38efdc9bfdf39ea84bde5984b7051f751682b6b98aa5f663e544ac6958c86"
-  },
-  "core/ai_receiver.py:129:routine": {
-    "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 129,
-    "expression": "def _run(self, interaction_request: InteractionRequest, stream_id: int, stop_flag: threading.Event) -> None:",
-    "sha256": "ba1dd51473ee6c26eba9878149a7c11e47c6df2910e722d5450f44a072bc74a9"
-  },
-  "core/ai_receiver.py:158:routine": {
-    "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 158,
-    "expression": "def _on_chunk(self, text: str, stream_id: int, stop_flag: threading.Event) -> None:",
-    "sha256": "8cdfd77f098e1a5eac37401875450cd009cd3edfd502452a52b471872336b4ec"
-  },
-  "core/ai_receiver.py:169:routine": {
-    "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 169,
-    "expression": "def _on_status(self, text: str, stream_id: int, stop_flag: threading.Event) -> None:",
-    "sha256": "b3cfe5375575aa135dea7ed9096d2cfa32c1133f75ee9bcd3d2b002037ece29b"
-  },
-  "core/ai_receiver.py:180:routine": {
-    "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 180,
-    "expression": "def _on_response_ready(self, interaction_id: str, stream_id: int) -> None:",
-    "sha256": "4b823cc033b3b009fb35e435ee373e699bcd028a6f7bca77f4de227f13cb8b46"
-  },
-  "core/ai_receiver.py:200:routine": {
-    "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 200,
-    "expression": "def _on_response_error(self, error: str, stream_id: int) -> None:",
-    "sha256": "6bd5f2c315e7453561c8aa0ab019d9d9002fcbcca1a77da15a4292a27e6f8e70"
-  },
-  "core/ai_receiver.py:215:routine": {
-    "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 215,
-    "expression": "def _on_response_chunk(self, chunk: str, stream_id: int) -> None:",
-    "sha256": "068ee6ef8c70acd2f329df54edb73186b2954d197771f21e1c18e5236d79300e"
-  },
-  "core/ai_receiver.py:229:routine": {
-    "category": "routine",
-    "source": "core/ai_receiver.py",
-    "line": 229,
-    "expression": "def _on_response_status(self, status: str, stream_id: int) -> None:",
-    "sha256": "57b3788b519cc76511cbbdd408690ad7f19cb90e4a1b0713216ef9816d9e64aa"
-  },
-  "core/ai_receiver.py:67:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 67,
-    "expression": "if self.chat_area.streaming_bubble is not None:",
-    "sha256": "7ac55043e712418cd9565e054c0b5a2f6a266ad046991de144325bbac2c47301"
-  },
-  "core/ai_receiver.py:107:branch": {
-    "category": "branch",
     "source": "core/ai_receiver.py",
     "line": 107,
-    "expression": "if self.request is None:",
-    "sha256": "9e2112656db7922bfadcace2b2d484387bd3e7296b282a678f4ebea127b3481a"
+    "expression": "def cancel(self) -> None:",
+    "sha256": "0da7df1cd6b880e27d5881b187666a86a754632bf269a4629a5dcf4c9c546053"
   },
-  "core/ai_receiver.py:126:branch": {
-    "category": "branch",
+  "core/ai_receiver.py:126:routine": {
+    "category": "routine",
     "source": "core/ai_receiver.py",
     "line": 126,
-    "expression": "if request is not None and self.chat_area.streaming_text.strip():",
-    "sha256": "b93b602dd74de9ffe4f78c1fe68bad3bbbd66004437f3ba17d30255c95a7e65b"
+    "expression": "def _end_interrupted_turn(self, stopped: bool=False) -> None:",
+    "sha256": "a645e8ca5d0edad124bebd560461ee0c8c38472fc38d53ff9e31e468ea8e6c7b"
   },
-  "core/ai_receiver.py:166:branch": {
+  "core/ai_receiver.py:133:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 166,
-    "expression": "if text and (not stop_flag.is_set()):",
-    "sha256": "f06539b6ab252ceb294899246eb33e173a4187ff4c27481ee5f4daeb3d9c57d4"
-  },
-  "core/ai_receiver.py:177:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 177,
-    "expression": "if not stop_flag.is_set():",
-    "sha256": "14a9db37d493ca6f02fe734e55a35198b735cc398b8c23ba12e0a239c59f2706"
-  },
-  "core/ai_receiver.py:187:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 187,
-    "expression": "if stream_id != self.stream_id or self.stop_flag.is_set() or self.request is None:",
-    "sha256": "a74e1c199fe6f97fdd39e624edeaf87ce29c7fcf434aede3856ee2478cf94acd"
-  },
-  "core/ai_receiver.py:195:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 195,
-    "expression": "if not self.ai_sender.commit_interaction(request, interaction_id):",
-    "sha256": "34274d80b8371d2e149f5d1a3e991c1d9d696e2591da3be2327e62b84a02fd19"
-  },
-  "core/ai_receiver.py:207:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 207,
-    "expression": "if stream_id != self.stream_id:",
-    "sha256": "ee1f48e2b0727dfdf9a5fe0c2c17db0c0e5c5b3cc5d7f6b274f9834f6819d3b1"
-  },
-  "core/ai_receiver.py:222:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 222,
-    "expression": "if stream_id != self.stream_id:",
-    "sha256": "ee1f48e2b0727dfdf9a5fe0c2c17db0c0e5c5b3cc5d7f6b274f9834f6819d3b1"
-  },
-  "core/ai_receiver.py:225:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 225,
-    "expression": "if self.chat_area.streaming_bubble is None:",
-    "sha256": "a014b009779fe0a5ab8b11403acbb74d6c068834b4723991d12950b257d34d44"
-  },
-  "core/ai_receiver.py:236:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 236,
-    "expression": "if stream_id != self.stream_id:",
-    "sha256": "ee1f48e2b0727dfdf9a5fe0c2c17db0c0e5c5b3cc5d7f6b274f9834f6819d3b1"
-  },
-  "core/ai_receiver.py:238:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 238,
-    "expression": "if self.chat_area.streaming_bubble is None:",
-    "sha256": "a014b009779fe0a5ab8b11403acbb74d6c068834b4723991d12950b257d34d44"
-  },
-  "core/ai_receiver.py:99:background": {
-    "category": "background",
-    "source": "core/ai_receiver.py",
-    "line": 99,
-    "expression": "threading.Thread(target=self._run, args=(request, current_id, local_flag), daemon=True)",
-    "sha256": "869f0a93d136a4f4d16f0ce8c5088635088264c079c4331e4e21c3b1ce48f442"
-  },
-  "core/ai_receiver.py:150:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 150,
-    "expression": "if interaction_id is not None and (not stop_flag.is_set()):",
-    "sha256": "5891c70d53e0c4bbf22f846ce5502e59277faa37c8cbb031f5d2fc4307b74e44"
-  },
-  "core/ai_receiver.py:153:failure": {
-    "category": "failure",
-    "source": "core/ai_receiver.py",
-    "line": 153,
-    "expression": "except Exception as e:",
-    "sha256": "c61682b4e83ac760d6272e3df729ce4ed1a992a6bf932f2877ab156cd0f55e58"
-  },
-  "core/ai_receiver.py:155:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 155,
-    "expression": "if not stop_flag.is_set():",
-    "sha256": "17fc4b07a06cb367aa8031af77e2f2195d6031fd92542cbed318835f1c379bf9"
+    "line": 133,
+    "expression": "if request is not None and (stopped or self.chat_area.streaming_text.strip()):",
+    "sha256": "042ca7facd8e0bdfb6ee3ebbd53a8b592b9712db6a1477a8379d6955a164eafb"
   },
   "core/ai_sender.py:583:routine": {
     "category": "routine",
@@ -7283,239 +7108,8 @@
     "category": "routine",
     "source": "ui/chat/chat_area.py",
     "line": 237,
-    "expression": "def load_messages(self, messages: list[tuple[str, bool, str, tuple[str, ...]]]) -> None:",
-    "sha256": "2863a42c3484cb4672b7bc5247a39ee3a77af991c95de6f3566c55f3a8a40e09"
-  },
-  "ui/chat/chat_area.py:255:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 255,
-    "expression": "def latest_reply(self) -> ChatBubble | None:",
-    "sha256": "cb28fa7c29121c0be9ef8516e4b3d56d08990c75b0dcea9e6589f20a9909188f"
-  },
-  "ui/chat/chat_area.py:270:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 270,
-    "expression": "def reply_text(self, chat_bubble: ChatBubble) -> tuple[str, bool]:",
-    "sha256": "182ba90d21e4b97dcd5c7d711603b2cc79fdea6297da431ef351a8b084d7086a"
-  },
-  "ui/chat/chat_area.py:283:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 283,
-    "expression": "def shortcut_scroll(self, amount: int) -> None:",
-    "sha256": "1b1fea5c1ed1d73f2980fbcceecffd8de0daec49195e36b523a2c3cf37ddd994"
-  },
-  "ui/chat/chat_area.py:294:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 294,
-    "expression": "def set_reading_state(self, reply: object, phase: str, position: ReadingPosition | None) -> None:",
-    "sha256": "4d8aae6fd3218108c7bbf064c0fc8ee041f2ba505cfb7c7c34ded94c55da144d"
-  },
-  "ui/chat/chat_area.py:329:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 329,
-    "expression": "def set_speech_autoscroll(self, enabled: bool) -> None:",
-    "sha256": "ee9a5e2851f8953d8175a4a591451347df0166ecd24958fd23cccfa7a7b7759c"
-  },
-  "ui/chat/chat_area.py:340:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 340,
-    "expression": "def set_speech_highlight(self, enabled: bool) -> None:",
-    "sha256": "d7a6970cebbd503e456bc5a6a0f8959f88b576bfd1124c51a1ac40d3910d510f"
-  },
-  "ui/chat/chat_area.py:349:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 349,
-    "expression": "def resizeEvent(self, event: QResizeEvent | None) -> None:",
-    "sha256": "7aac798dd78f974d633b322ea097db176765f38282c9bef616b966fb8cde96cf"
-  },
-  "ui/chat/chat_area.py:356:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 356,
-    "expression": "def showEvent(self, event: QShowEvent | None) -> None:",
-    "sha256": "e5bab971cf95dc1d1fac66de1e46e84abc6ac4ea8280141200e2d18a8746127e"
-  },
-  "ui/chat/chat_area.py:363:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 363,
-    "expression": "def hideEvent(self, event: QHideEvent | None) -> None:",
-    "sha256": "1421d881ac3d8227bea7bc7afc97c6a8db2205c74f65605be56d0dafa707ffd4"
-  },
-  "ui/chat/chat_area.py:368:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 368,
-    "expression": "def _init_UI(self) -> None:",
-    "sha256": "5010cf8c5c0c87bce59554f0df0f3638c8f6b5d3c3e1a09562cb55ede063e8c3"
-  },
-  "ui/chat/chat_area.py:416:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 416,
-    "expression": "def _bubble(self, message: str, is_user: bool, transcript: str, screenshots: tuple[str, ...]) -> ChatBubble:",
-    "sha256": "dc6b926567edb1fbdf8e2d82605141208282d6114a7e19306c568fdfc3800952"
-  },
-  "ui/chat/chat_area.py:438:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 438,
-    "expression": "def _update_fade_visibility(self) -> None:",
-    "sha256": "2ce68ee3f1f522b46291bd309b45ea1ad8544380fb676e3be812d5f0c657ab24"
-  },
-  "ui/chat/chat_area.py:448:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 448,
-    "expression": "def _on_scroll_range_changed(self, _minimum: int, _maximum: int) -> None:",
-    "sha256": "5f9d976c436bffce2b82bbcbd144647581bc890be7d8c4e152b73f4a977c499a"
-  },
-  "ui/chat/chat_area.py:453:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 453,
-    "expression": "def _on_scrollbar_action(self, _action: int) -> None:",
-    "sha256": "5764a2d03235e835f0ce30939015ebd98bd7830a02b45c6ee99b7dde01b26aff"
-  },
-  "ui/chat/chat_area.py:457:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 457,
-    "expression": "def _suspend_speech_follow(self) -> None:",
-    "sha256": "946f8a3d4f5eb6ee0e871bdafdd3306fac8cd526cf2db4c5ee9af1f1404c9f58"
-  },
-  "ui/chat/chat_area.py:463:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 463,
-    "expression": "def _stop_speech_scroll(self) -> None:",
-    "sha256": "71b14f2bf7f0103355f4acaffabd197e7e67fe29fe39c6d9fbf06f866dd2ccc7"
-  },
-  "ui/chat/chat_area.py:469:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 469,
-    "expression": "def _queue_reading_refresh(self) -> None:",
-    "sha256": "d8c4bd61bed4d81bdf2e5f2d2b351d74817262b54bf6de5a1c3e1bbbcad36251"
-  },
-  "ui/chat/chat_area.py:475:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 475,
-    "expression": "def _refresh_reading(self) -> None:",
-    "sha256": "099cf9311fffd501f68ecf7009c270365e8dfef286a004e7d82ac8112d10cf3c"
-  },
-  "ui/chat/chat_area.py:507:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 507,
-    "expression": "def _center_reading_line(self, line: QRectF) -> None:",
-    "sha256": "212daf0995ea65cca2cbc213b03a7e7e334250c8fd18bf00937e444caf616512"
-  },
-  "ui/chat/chat_area.py:538:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 538,
-    "expression": "def _queue_message_scroll(self, chat_bubble: ChatBubble) -> None:",
-    "sha256": "c06e00d1a57445bac69ac483315dda9d7188027edc6fd4bdf009c0bce496491e"
-  },
-  "ui/chat/chat_area.py:547:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 547,
-    "expression": "def _scroll_to_pending_message(self) -> None:",
-    "sha256": "cac0be1375e7fcbfe816af16731f64a3c13de9fcd36cfe216fdbcff5ca7b4af6"
-  },
-  "ui/chat/chat_area.py:577:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 577,
-    "expression": "def _scroll_to_reply_start(self, chat_bubble: ChatBubble, *, move: bool=True) -> None:",
-    "sha256": "f185c082b1e874515047dfd321aea551e81b00c7d72b17f92205ea8e34559e9d"
-  },
-  "ui/chat/chat_area.py:603:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 603,
-    "expression": "def _refit_reply_scroll_space(self) -> None:",
-    "sha256": "048ab83201ed5749f779e72b3a2b34277bb77316f244a6fb6d39e55911b60b9e"
-  },
-  "ui/chat/chat_area.py:609:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 609,
-    "expression": "def _reserve_reply_scroll_space(self, reply_top: int) -> int:",
-    "sha256": "86a04c60069d130f318b9a18521ed00eb96236fa2a4e69a72e9fa42674898ae4"
-  },
-  "ui/chat/chat_area.py:624:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 624,
-    "expression": "def _jump_to_bottom(self) -> None:",
-    "sha256": "b1d21fb041197412447db5fd88f22fb7c62a1224f2d79e23426aa058c1bff072"
-  },
-  "ui/chat/chat_area.py:628:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 628,
-    "expression": "def _reset_stream(self) -> None:",
-    "sha256": "8bcf1b7a0e583dc96c945a15b60544e87c93552b113621c193304186135e39fd"
-  },
-  "ui/chat/chat_area.py:634:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 634,
-    "expression": "def _render_stream(self) -> None:",
-    "sha256": "dd8c54313ee72a39219708bced144366966e72fc162a44795824a1553b219cb1"
-  },
-  "ui/chat/chat_area.py:641:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 641,
-    "expression": "def _init_scroll_animation(self) -> None:",
-    "sha256": "629c18b4e015598f171c8a3d550755ba2cd3628be873822f078f8e50aec91a65"
-  },
-  "ui/chat/chat_area.py:647:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 647,
-    "expression": "def wheelEvent(self, event: QWheelEvent | None) -> None:",
-    "sha256": "0deab73e71d460676ca283ab35e0a9c814546cf2b6915695233630fcad6afec5"
-  },
-  "ui/chat/chat_area.py:679:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 679,
-    "expression": "def _animate_to(self, target: int, duration: int) -> None:",
-    "sha256": "985414465e487eb421f29c0cd0cdde677c2ee62fe27eea018bf5ca064b30534f"
-  },
-  "ui/chat/chat_area.py:706:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 706,
-    "expression": "def __init__(self, parent: QObject | None=None) -> None:",
-    "sha256": "5a6565c191b4c3a9ce6e664a5e5d8b6cc16b694d62cffb7374fee254a72d7bbf"
-  },
-  "ui/chat/chat_area.py:711:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 711,
-    "expression": "def _set_exponential_stops(self, gradient: QLinearGradient, *, edge_at_start: bool, strength: float) -> None:",
-    "sha256": "d13d0f94546b9865ebf575ee1c9aaadbe8f8941cca6ee6a47e73011a5e27dc08"
-  },
-  "ui/chat/chat_area.py:726:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_area.py",
-    "line": 726,
-    "expression": "def draw(self, painter: QPainter | None) -> None:",
-    "sha256": "51214eb18f982832e483b85ed38e0e51eb85322da9e89599440882f44c4473e6"
+    "expression": "def load_messages(self, messages: list[tuple[str, bool, str, tuple[str, ...], bool]]) -> None:",
+    "sha256": "beef3fc0d61cd5cd6873281edebc9447a86590c2f1f5356d4381171d99a77372"
   },
   "ui/chat/chat_area.py:113:branch": {
     "category": "branch",
@@ -7601,97 +7195,6 @@
     "expression": "if self.streaming_bubble is self.reading_bubble:",
     "sha256": "6cc19b8a699d8241fbb54c49b1a82aa68b0e7551576a6fb6cf71e790c5bf12d1"
   },
-  "ui/chat/chat_area.py:261:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 261,
-    "expression": "if self.streaming_bubble is not None:",
-    "sha256": "b2c6398335830083effd6165867f65e2b02c56b03a00b4455268e5c9283009fe"
-  },
-  "ui/chat/chat_area.py:279:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 279,
-    "expression": "if chat_bubble is self.streaming_bubble:",
-    "sha256": "ee5c160f3d6ca0c548a9a3e10d6a9b1ffd8773b650cee9ff4f4396a3297b15b2"
-  },
-  "ui/chat/chat_area.py:304:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 304,
-    "expression": "if phase in ('start', 'finish'):",
-    "sha256": "7fccfe3ead98b77aa0abe0e9226deb3cc884f7e6486ee362bc72db99b59d9a17"
-  },
-  "ui/chat/chat_area.py:316:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 316,
-    "expression": "if self.reading_bubble is None or reply is not self.reading_bubble:",
-    "sha256": "00529aa9bafda9d6d46968d28be3d3c8478769b65f69f5fd4f778f1d62fb1922"
-  },
-  "ui/chat/chat_area.py:318:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 318,
-    "expression": "if phase == 'pause':",
-    "sha256": "7a7cc0cc52d3434163cb91eb869d41d8de3ef7082e2eee7f5625b14ac66498d0"
-  },
-  "ui/chat/chat_area.py:322:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 322,
-    "expression": "if phase in ('resume', 'jump'):",
-    "sha256": "37ab45d28ef9b316440862a11c0407d64ad433bca962a608a835bb53bf512e77"
-  },
-  "ui/chat/chat_area.py:336:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 336,
-    "expression": "if not enabled:",
-    "sha256": "e202425e2e6bb7fd95237b34720be72bd9ededd3b2fb75fa95b984801f847a81"
-  },
-  "ui/chat/chat_area.py:352:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 352,
-    "expression": "if self.reply_scroll_anchor is not None:",
-    "sha256": "3110aad9c0ebf3c7e8143d14c4609c3153caa0666a9cbc6bfac2ebd692e5bec3"
-  },
-  "ui/chat/chat_area.py:359:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 359,
-    "expression": "if self.pending_message_scroll is not None:",
-    "sha256": "1e34ed83f462dd40f49a20b05ff66dc7f88562c67219f6d86fa23ec0b17a178c"
-  },
-  "ui/chat/chat_area.py:459:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 459,
-    "expression": "if self.reading_bubble is not None:",
-    "sha256": "634e96449934af7c979f3db564f7be91c23d163e40436023e7ed1e4cc7a78e9f"
-  },
-  "ui/chat/chat_area.py:465:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 465,
-    "expression": "if self.speech_scroll_target is not None:",
-    "sha256": "411be03c1dbf80e7362da1828ce053320b13d80d7e38844338ca06b174bc98fb"
-  },
-  "ui/chat/chat_area.py:471:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 471,
-    "expression": "if self.reading_bubble is not None and (not self.reading_refresh_pending):",
-    "sha256": "23077ca7a7838cf4b2ffce8a5e3e0e81fdaccb1ebfe803d1d083a691757b6333"
-  },
-  "ui/chat/chat_area.py:479:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 479,
-    "expression": "if bubble is None or not self.isVisible():",
-    "sha256": "621bde4b7d9681129d9a78d6e6fa17f97c69f7912da4e4bf6bbee6dd0be1bb0a"
-  },
   "ui/chat/chat_area.py:482:branch": {
     "category": "branch",
     "source": "ui/chat/chat_area.py",
@@ -7713,47 +7216,12 @@
     "expression": "if line is None:",
     "sha256": "ef3a1bb37018620e1f254dccabc386dbbb07a32d8c0e897bb403a9b014b7cafc"
   },
-  "ui/chat/chat_area.py:500:branch": {
+  "ui/chat/chat_area.py:491:branch": {
     "category": "branch",
     "source": "ui/chat/chat_area.py",
-    "line": 500,
-    "expression": "if line is not None and self.speech_autoscroll and (not (self.reading_paused or self.follow_suspended)):",
-    "sha256": "dc25540957da9f41cf185b9467ac82089917abb4edb1bd3ec56cc46320c37f3f"
-  },
-  "ui/chat/chat_area.py:512:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 512,
-    "expression": "if height <= 0:",
-    "sha256": "0e418f0bb6b5baea2b42a8759cdbc36aa2707d904f670b33f520538f3f00a697"
-  },
-  "ui/chat/chat_area.py:520:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 520,
-    "expression": "if target == self.speech_scroll_target:",
-    "sha256": "98ed546811c8ce546213f2d7d14db787769f7631c4ad5067b0277162bce36b9c"
-  },
-  "ui/chat/chat_area.py:524:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 524,
-    "expression": "if target == current:",
-    "sha256": "d82a03447a4453b847da36abc104d8d654ac640eae5e419762677d1ae860346b"
-  },
-  "ui/chat/chat_area.py:533:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 533,
-    "expression": "if line.top() < top or line.bottom() > bottom:",
-    "sha256": "fb8caaeb1c27ff72e86bb7da3e25b175e3fcc8822760c39864e21f532c7b5565"
-  },
-  "ui/chat/chat_area.py:550:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 550,
-    "expression": "if bubble is None or not self.isVisible():",
-    "sha256": "621bde4b7d9681129d9a78d6e6fa17f97c69f7912da4e4bf6bbee6dd0be1bb0a"
+    "line": 491,
+    "expression": "if previous is not None and previous.unit == position.unit and (previous.word is not None):",
+    "sha256": "6645d79e6de730296a5c964b99c12fca9ebcd8320b52524dfded698b094f02d9"
   },
   "ui/chat/chat_area.py:553:branch": {
     "category": "branch",
@@ -7762,82 +7230,12 @@
     "expression": "if bubble is self.reading_bubble and (self.speech_autoscroll and self.reading_position is not None or self.follow_suspended):",
     "sha256": "aa00284385a2d05ca934bf638ccc42236ae7a7fde578110fa1a793a859788d4f"
   },
-  "ui/chat/chat_area.py:560:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 560,
-    "expression": "if not bubble.is_user:",
-    "sha256": "2d342b2cba2ee87c8a31bf5fccb8cbe043fbfd023d448e427f5f662b62d89149"
-  },
-  "ui/chat/chat_area.py:600:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 600,
-    "expression": "if move:",
-    "sha256": "53e9dcdcd40ef3b90d18bcfd83d13134af2592815e80fdc6fe943ddf1c23c8cc"
-  },
-  "ui/chat/chat_area.py:605:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 605,
-    "expression": "if self.reply_scroll_anchor is not None:",
-    "sha256": "5e9b3f6da2f13510b2cc7eb0989d520769833b17e3bb4ad7bb30ee2e4fac1795"
-  },
-  "ui/chat/chat_area.py:637:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 637,
-    "expression": "if self.streaming_bubble is not None and self.streaming_text:",
-    "sha256": "cef2ea1b54162e92308809e9860b8f3704296b108577ffb3d0b4a15675423e4e"
-  },
-  "ui/chat/chat_area.py:656:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 656,
-    "expression": "if event is None:",
-    "sha256": "6e0635e1f832534424b9656e9e25888b1c010a2d0ab856a88f90273d0a3e25f9"
-  },
   "ui/chat/chat_area.py:659:branch": {
     "category": "branch",
     "source": "ui/chat/chat_area.py",
     "line": 659,
     "expression": "if delta == 0:",
     "sha256": "c81ef476a9227f31568a93f039bfcf2c0590d026832ba2ca67ad5b0e575d448b"
-  },
-  "ui/chat/chat_area.py:664:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 664,
-    "expression": "if step == 0:",
-    "sha256": "c4c2f67fa14ce925b1f14235c1c2decf0bb5661625327cb2a7c414d7b2abd919"
-  },
-  "ui/chat/chat_area.py:687:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 687,
-    "expression": "if anim.state() == QAbstractAnimation.State.Running:",
-    "sha256": "946d6bf338e120a351820649b7f46619030db402074c5ec1364fb6f54360bf1d"
-  },
-  "ui/chat/chat_area.py:732:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 732,
-    "expression": "if painter is None:",
-    "sha256": "1cb090e9218dbd64d959b4b2b3b34aefc716393ac6c982dc6a4a90e65fb6169f"
-  },
-  "ui/chat/chat_area.py:740:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 740,
-    "expression": "if pixmap.isNull() or offset is None:",
-    "sha256": "792ac7fe81c70df53c0e83ea8463ba48c7783244baf9ad76a1182327efd867a4"
-  },
-  "ui/chat/chat_area.py:750:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 750,
-    "expression": "if height > 2 * fade_px:",
-    "sha256": "67a81de28e358b4346cde5223eac7660d08b175d25f1ff232772b9757b79f04b"
   },
   "ui/chat/chat_area.py:81:background": {
     "category": "background",
@@ -7860,68 +7258,12 @@
     "expression": "if item is not None:",
     "sha256": "4ad2dbc0c69d0248e7cb90e2c2ea2bbc4dc8398f58fcf7d6f68dcc9e138fdd94"
   },
-  "ui/chat/chat_area.py:249:branch": {
+  "ui/chat/chat_area.py:252:branch": {
     "category": "branch",
     "source": "ui/chat/chat_area.py",
-    "line": 249,
-    "expression": "if not is_user:",
-    "sha256": "7942ff298ce05b599fa8a155f68bb63e11e62c50fcba3b2ef32a0de6976a6db3"
-  },
-  "ui/chat/chat_area.py:253:background": {
-    "category": "background",
-    "source": "ui/chat/chat_area.py",
-    "line": 253,
-    "expression": "QTimer.singleShot(0, self._jump_to_bottom)",
-    "sha256": "e0025a761b599bf029b02109d79c5ff4a795209e7547ab36d2b5a0b7e15df988"
-  },
-  "ui/chat/chat_area.py:266:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 266,
-    "expression": "if isinstance(widget, ChatBubble) and (not widget.is_user):",
-    "sha256": "cc320c52e63869817a08c97c28eb75a937e6176deabcbf254dd1a74190133cc0"
-  },
-  "ui/chat/chat_area.py:306:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 306,
-    "expression": "if self.reading_bubble is not None:",
-    "sha256": "3ec6d30a286ed2478d28badde70a8e14ff5940d2668271b2ef9b2612c601b6c5"
-  },
-  "ui/chat/chat_area.py:450:background": {
-    "category": "background",
-    "source": "ui/chat/chat_area.py",
-    "line": 450,
-    "expression": "QTimer.singleShot(0, self._update_fade_visibility)",
-    "sha256": "1d1744aa14d298bace064c1e41d5c4762198f6d5695276414c9109d33b0c330c"
-  },
-  "ui/chat/chat_area.py:491:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 491,
-    "expression": "if previous is not None and previous.unit == position.unit and (previous.word is not None):",
-    "sha256": "6645d79e6de730296a5c964b99c12fca9ebcd8320b52524dfded698b094f02d9"
-  },
-  "ui/chat/chat_area.py:545:background": {
-    "category": "background",
-    "source": "ui/chat/chat_area.py",
-    "line": 545,
-    "expression": "QTimer.singleShot(0, self._scroll_to_pending_message)",
-    "sha256": "16cc37c3b140932f4cd7f01b7baae9dc40cdc02d5e50288b270d30b9fbe14919"
-  },
-  "ui/chat/chat_area.py:756:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 756,
-    "expression": "if self.top_strength > 0.0:",
-    "sha256": "9fb448b19ec88625c982b51a3cc8a57447a7b09d3c546de7e41ea741ba93311f"
-  },
-  "ui/chat/chat_area.py:765:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_area.py",
-    "line": 765,
-    "expression": "if self.bottom_strength > 0.0:",
-    "sha256": "eeebb7718ffaf1e361d032dcd525d5f4646adebd4887094de759701d3feb1a12"
+    "line": 252,
+    "expression": "if stopped:",
+    "sha256": "f775eb04a58be2c837db51cda828070c496e40bc19aa10098b006c983ce3fed9"
   },
   "ui/chat/chat_area.py:234:branch": {
     "category": "branch",
@@ -7929,34 +7271,6 @@
     "line": 234,
     "expression": "if widget is not None:",
     "sha256": "af09b91c7d54a4eb994fcd6344966481205e35406cf50efcb63ba1ea7107a3ed"
-  },
-  "ui/chat/chat_area.py:353:background": {
-    "category": "background",
-    "source": "ui/chat/chat_area.py",
-    "line": 353,
-    "expression": "QTimer.singleShot(0, self._refit_reply_scroll_space)",
-    "sha256": "3a7f941f3e1f5087a62ec4b96876be159c174f996232f53e96566adaf01b4436"
-  },
-  "ui/chat/chat_area.py:360:background": {
-    "category": "background",
-    "source": "ui/chat/chat_area.py",
-    "line": 360,
-    "expression": "QTimer.singleShot(0, self._scroll_to_pending_message)",
-    "sha256": "16cc37c3b140932f4cd7f01b7baae9dc40cdc02d5e50288b270d30b9fbe14919"
-  },
-  "ui/chat/chat_area.py:473:background": {
-    "category": "background",
-    "source": "ui/chat/chat_area.py",
-    "line": 473,
-    "expression": "QTimer.singleShot(0, self._refresh_reading)",
-    "sha256": "8423ac87f6779d193775dcf3bce75b12bf6ae66ae1d72a6912efa440e7c9972b"
-  },
-  "ui/chat/chat_area.py:410:background": {
-    "category": "background",
-    "source": "ui/chat/chat_area.py",
-    "line": 410,
-    "expression": "QTimer.singleShot(0, self._update_fade_visibility)",
-    "sha256": "1d1744aa14d298bace064c1e41d5c4762198f6d5695276414c9109d33b0c330c"
   },
   "ui/chat/chat_bubble.py:801:routine": {
     "category": "routine",
@@ -12659,57 +11973,15 @@
     "category": "routine",
     "source": "ui/window/main_window.py",
     "line": 960,
-    "expression": "def _on_reply_interrupted(self, provider: str, response: str) -> None:",
-    "sha256": "12d90d666335ffdc76eb2dacd7d8305ccc758dca09e938c3e6855fc1881c023d"
+    "expression": "def _on_reply_interrupted(self, provider: str, response: str, stopped: bool) -> None:",
+    "sha256": "b4940f81f38684162ee837e9f7c71b68023b92d57efc15fcac6143509f59cbcb"
   },
-  "ui/window/main_window.py:972:routine": {
+  "ui/window/main_window.py:992:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 972,
-    "expression": "def _save_conversation(self, conversation: Conversation) -> None:",
-    "sha256": "f4175deefebfeb8d4c54c91db65747de9b47f838576c842600bd2e9d2ee3e2c7"
-  },
-  "ui/window/main_window.py:986:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 986,
+    "line": 992,
     "expression": "def _open_conversation(self, conversation_id: str) -> None:",
-    "sha256": "1e60c9e2b7925b49763e8f10d75010022fe174517f3613757e7deb13f4f6a96c"
-  },
-  "ui/window/main_window.py:1024:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 1024,
-    "expression": "def _delete_conversation(self, conversation_id: str) -> None:",
-    "sha256": "0d6bbd33128db7ca266543e6a0cd37da661c5794e0feb04948bd1f3e5d448c2a"
-  },
-  "ui/window/main_window.py:1042:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 1042,
-    "expression": "def _unset_cursor_recursive(self, widget: QWidget) -> None:",
-    "sha256": "3334937ac5c41d9a46c08373e42bc6764d44f8cc4d01e9dca79aa93a4efd4bde"
-  },
-  "ui/window/main_window.py:1054:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 1054,
-    "expression": "def _on_input_height_changed(self, delta_height: int) -> None:",
-    "sha256": "e2da17bbd9d5c9bf44f09448040a19662d3f52217d0387b0d781f58596e16acf"
-  },
-  "ui/window/main_window.py:1062:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 1062,
-    "expression": "def _ensure_window_visible(self) -> None:",
-    "sha256": "1ad972d39dba160dcbb990101d55752a551f1e0289b69e3d59d57ecfd213de2f"
-  },
-  "ui/window/main_window.py:1067:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 1067,
-    "expression": "def _is_topmost_window(self) -> bool | None:",
-    "sha256": "eacbb9d05e3185dbe7941fd816c9b5ddac33019a01c209130ea6505c8a78af03"
+    "sha256": "81bbeb4d8751eeb46faf8e342939d09ee1fe2ddc0ee6b819f7d9f35e7775b3dc"
   },
   "ui/window/main_window.py:154:branch": {
     "category": "branch",
@@ -12942,26 +12214,12 @@
     "expression": "if screenshots:",
     "sha256": "61dc2a67cbafb8ae9d922369468e00e709d2e5c48cb77e44e967776d6a404ce6"
   },
-  "ui/window/main_window.py:983:branch": {
+  "ui/window/main_window.py:973:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 983,
-    "expression": "if self.history_sidebar.opened:",
-    "sha256": "5b6a050f0f61404a87d503aad068f63c8cae061fc82b1d48ce25b431ade95b93"
-  },
-  "ui/window/main_window.py:994:branch": {
-    "category": "branch",
-    "source": "ui/window/main_window.py",
-    "line": 994,
-    "expression": "if self.pages.currentIndex() == 1:",
-    "sha256": "f258fa6029b5f42f8a042a4415e9a1df9ec85ad53068b06ccb4dd4c28d71a947"
-  },
-  "ui/window/main_window.py:997:branch": {
-    "category": "branch",
-    "source": "ui/window/main_window.py",
-    "line": 997,
-    "expression": "if conversation is None or conversation in self.conversations.values():",
-    "sha256": "5ecdc42960833a4163735c112c83421921118528f2b7aa778e930f1b57b2eb8e"
+    "line": 973,
+    "expression": "if stopped:",
+    "sha256": "e4d5110b0d0ccaf356de641478f3fa8dc28752296420217df17f36e88cd1287a"
   },
   "ui/window/main_window.py:1000:branch": {
     "category": "branch",
@@ -12969,20 +12227,6 @@
     "line": 1000,
     "expression": "if conversation.provider != self.ai_sender.provider:",
     "sha256": "5ff95ea1e1c23402e10678f4fec35c8ea557a43f3cfa123830029ed119d72974"
-  },
-  "ui/window/main_window.py:1030:branch": {
-    "category": "branch",
-    "source": "ui/window/main_window.py",
-    "line": 1030,
-    "expression": "if any((conversation is not None and conversation.conversation_id == conversation_id for conversation in self.conversations.values())):",
-    "sha256": "9c1376e446ad620ec023a0cff99174a7e1f1739358b0c71ecaa6601031da5c2d"
-  },
-  "ui/window/main_window.py:1064:branch": {
-    "category": "branch",
-    "source": "ui/window/main_window.py",
-    "line": 1064,
-    "expression": "if self.isVisible() and self._is_topmost_window() is False:",
-    "sha256": "97b41d318fa96104f2130bb647d73698403da50fd5bedd23ef42d421bdf6419f"
   },
   "ui/window/main_window.py:145:background": {
     "category": "background",
@@ -13033,61 +12277,12 @@
     "expression": "if provider in selected and self.ai_sender.models:",
     "sha256": "41224e52616996ba685843fc76bb7eb2dd1c2e743e6437125db202160b11387c"
   },
-  "ui/window/main_window.py:981:failure": {
-    "category": "failure",
-    "source": "ui/window/main_window.py",
-    "line": 981,
-    "expression": "except OSError as e:",
-    "sha256": "2cf5ff96cca80cc7475630380bad3e7ba58a4e980c21a8478068002f1c7b35a6"
-  },
-  "ui/window/main_window.py:1037:failure": {
-    "category": "failure",
-    "source": "ui/window/main_window.py",
-    "line": 1037,
-    "expression": "except OSError as e:",
-    "sha256": "2cf5ff96cca80cc7475630380bad3e7ba58a4e980c21a8478068002f1c7b35a6"
-  },
-  "ui/window/main_window.py:1107:branch": {
-    "category": "branch",
-    "source": "ui/window/main_window.py",
-    "line": 1107,
-    "expression": "if self.topmost_error:",
-    "sha256": "cec17613e08b9a68efd3a7543505cb517bdde9d0178449634633a86afd286c75"
-  },
-  "ui/window/main_window.py:1111:failure": {
-    "category": "failure",
-    "source": "ui/window/main_window.py",
-    "line": 1111,
-    "expression": "except Exception as error:",
-    "sha256": "7c1cb994403c8fe9a01c509f316adfa89fc1b57b3f8bb9b07a5b6ece6f7b2af7"
-  },
   "ui/window/main_window.py:312:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
     "line": 312,
     "expression": "if model not in input_settings.models or effort not in input_settings.models[model].effort_levels:",
     "sha256": "b145aca4824786356bcbe1a1cb14c7982eb334120496442f3bbc5793c66b470a"
-  },
-  "ui/window/main_window.py:1101:branch": {
-    "category": "branch",
-    "source": "ui/window/main_window.py",
-    "line": 1101,
-    "expression": "if hwnd_at_pt:",
-    "sha256": "7d4be610f1bc308cbcbe67b1c6aa413e8fbdc27b888d739303f0da8543227209"
-  },
-  "ui/window/main_window.py:1113:branch": {
-    "category": "branch",
-    "source": "ui/window/main_window.py",
-    "line": 1113,
-    "expression": "if self.topmost_error != message:",
-    "sha256": "b2a4db73a801078743996a1c171fe80240d060b8f1c6bbbb10fa89f1414aeb6f"
-  },
-  "ui/window/main_window.py:1105:branch": {
-    "category": "branch",
-    "source": "ui/window/main_window.py",
-    "line": 1105,
-    "expression": "if int(target_root) in windows_above:",
-    "sha256": "d832c73f021c7bb5a45f769988c89d599b8ff5d6cd65acf6398ef858d7dc7baf"
   },
   "ui/window/screenshot_tray.py:18:routine": {
     "category": "routine",
@@ -15181,6 +14376,825 @@
     "line": 260,
     "expression": "if self.transcriber.recording:",
     "sha256": "03650126fa25524da494d777e747701f4bdccdc68d68859a2b795f272f8f205e"
+  },
+  "core/ai_receiver.py:27:routine": {
+    "category": "routine",
+    "source": "core/ai_receiver.py",
+    "line": 27,
+    "expression": "def __init__(self, ai_sender: AISender, chat_area: ChatArea) -> None:",
+    "sha256": "978eabf792a9561a5f68861ed438600bb7601a3e966cec1765e31bd3a906fc5b"
+  },
+  "core/ai_receiver.py:44:routine": {
+    "category": "routine",
+    "source": "core/ai_receiver.py",
+    "line": 44,
+    "expression": "def handle_message(self, message: str, attachments: list[str] | None=None, transcript: str='', transcript_seq: int=0, display: str='', *, utterances: tuple[CapturedUtterance, ...]=()) -> None:",
+    "sha256": "1b5f78b2bc0e6436800c3784dfd661a6950f64b1e4e28b65d73cd39d42997207"
+  },
+  "core/ai_receiver.py:112:routine": {
+    "category": "routine",
+    "source": "core/ai_receiver.py",
+    "line": 112,
+    "expression": "def stop(self) -> None:",
+    "sha256": "ef1b6fbb312ba222dd6740dab4901304d9c2254cbac1a2a0ff9335a7e2d7787b"
+  },
+  "core/ai_receiver.py:129:routine": {
+    "category": "routine",
+    "source": "core/ai_receiver.py",
+    "line": 129,
+    "expression": "def _run(self, interaction_request: InteractionRequest, stream_id: int, stop_flag: threading.Event) -> None:",
+    "sha256": "ba1dd51473ee6c26eba9878149a7c11e47c6df2910e722d5450f44a072bc74a9"
+  },
+  "core/ai_receiver.py:158:routine": {
+    "category": "routine",
+    "source": "core/ai_receiver.py",
+    "line": 158,
+    "expression": "def _on_chunk(self, text: str, stream_id: int, stop_flag: threading.Event) -> None:",
+    "sha256": "8cdfd77f098e1a5eac37401875450cd009cd3edfd502452a52b471872336b4ec"
+  },
+  "core/ai_receiver.py:169:routine": {
+    "category": "routine",
+    "source": "core/ai_receiver.py",
+    "line": 169,
+    "expression": "def _on_status(self, text: str, stream_id: int, stop_flag: threading.Event) -> None:",
+    "sha256": "b3cfe5375575aa135dea7ed9096d2cfa32c1133f75ee9bcd3d2b002037ece29b"
+  },
+  "core/ai_receiver.py:180:routine": {
+    "category": "routine",
+    "source": "core/ai_receiver.py",
+    "line": 180,
+    "expression": "def _on_response_ready(self, interaction_id: str, stream_id: int) -> None:",
+    "sha256": "4b823cc033b3b009fb35e435ee373e699bcd028a6f7bca77f4de227f13cb8b46"
+  },
+  "core/ai_receiver.py:200:routine": {
+    "category": "routine",
+    "source": "core/ai_receiver.py",
+    "line": 200,
+    "expression": "def _on_response_error(self, error: str, stream_id: int) -> None:",
+    "sha256": "6bd5f2c315e7453561c8aa0ab019d9d9002fcbcca1a77da15a4292a27e6f8e70"
+  },
+  "core/ai_receiver.py:215:routine": {
+    "category": "routine",
+    "source": "core/ai_receiver.py",
+    "line": 215,
+    "expression": "def _on_response_chunk(self, chunk: str, stream_id: int) -> None:",
+    "sha256": "068ee6ef8c70acd2f329df54edb73186b2954d197771f21e1c18e5236d79300e"
+  },
+  "core/ai_receiver.py:229:routine": {
+    "category": "routine",
+    "source": "core/ai_receiver.py",
+    "line": 229,
+    "expression": "def _on_response_status(self, status: str, stream_id: int) -> None:",
+    "sha256": "57b3788b519cc76511cbbdd408690ad7f19cb90e4a1b0713216ef9816d9e64aa"
+  },
+  "core/ai_receiver.py:67:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 67,
+    "expression": "if self.chat_area.streaming_bubble is not None:",
+    "sha256": "7ac55043e712418cd9565e054c0b5a2f6a266ad046991de144325bbac2c47301"
+  },
+  "core/ai_receiver.py:107:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 107,
+    "expression": "if self.request is None:",
+    "sha256": "9e2112656db7922bfadcace2b2d484387bd3e7296b282a678f4ebea127b3481a"
+  },
+  "core/ai_receiver.py:166:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 166,
+    "expression": "if text and (not stop_flag.is_set()):",
+    "sha256": "f06539b6ab252ceb294899246eb33e173a4187ff4c27481ee5f4daeb3d9c57d4"
+  },
+  "core/ai_receiver.py:177:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 177,
+    "expression": "if not stop_flag.is_set():",
+    "sha256": "14a9db37d493ca6f02fe734e55a35198b735cc398b8c23ba12e0a239c59f2706"
+  },
+  "core/ai_receiver.py:187:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 187,
+    "expression": "if stream_id != self.stream_id or self.stop_flag.is_set() or self.request is None:",
+    "sha256": "a74e1c199fe6f97fdd39e624edeaf87ce29c7fcf434aede3856ee2478cf94acd"
+  },
+  "core/ai_receiver.py:195:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 195,
+    "expression": "if not self.ai_sender.commit_interaction(request, interaction_id):",
+    "sha256": "34274d80b8371d2e149f5d1a3e991c1d9d696e2591da3be2327e62b84a02fd19"
+  },
+  "core/ai_receiver.py:207:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 207,
+    "expression": "if stream_id != self.stream_id:",
+    "sha256": "ee1f48e2b0727dfdf9a5fe0c2c17db0c0e5c5b3cc5d7f6b274f9834f6819d3b1"
+  },
+  "core/ai_receiver.py:222:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 222,
+    "expression": "if stream_id != self.stream_id:",
+    "sha256": "ee1f48e2b0727dfdf9a5fe0c2c17db0c0e5c5b3cc5d7f6b274f9834f6819d3b1"
+  },
+  "core/ai_receiver.py:225:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 225,
+    "expression": "if self.chat_area.streaming_bubble is None:",
+    "sha256": "a014b009779fe0a5ab8b11403acbb74d6c068834b4723991d12950b257d34d44"
+  },
+  "core/ai_receiver.py:236:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 236,
+    "expression": "if stream_id != self.stream_id:",
+    "sha256": "ee1f48e2b0727dfdf9a5fe0c2c17db0c0e5c5b3cc5d7f6b274f9834f6819d3b1"
+  },
+  "core/ai_receiver.py:238:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 238,
+    "expression": "if self.chat_area.streaming_bubble is None:",
+    "sha256": "a014b009779fe0a5ab8b11403acbb74d6c068834b4723991d12950b257d34d44"
+  },
+  "core/ai_receiver.py:99:background": {
+    "category": "background",
+    "source": "core/ai_receiver.py",
+    "line": 99,
+    "expression": "threading.Thread(target=self._run, args=(request, current_id, local_flag), daemon=True)",
+    "sha256": "869f0a93d136a4f4d16f0ce8c5088635088264c079c4331e4e21c3b1ce48f442"
+  },
+  "core/ai_receiver.py:150:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 150,
+    "expression": "if interaction_id is not None and (not stop_flag.is_set()):",
+    "sha256": "5891c70d53e0c4bbf22f846ce5502e59277faa37c8cbb031f5d2fc4307b74e44"
+  },
+  "core/ai_receiver.py:153:failure": {
+    "category": "failure",
+    "source": "core/ai_receiver.py",
+    "line": 153,
+    "expression": "except Exception as e:",
+    "sha256": "c61682b4e83ac760d6272e3df729ce4ed1a992a6bf932f2877ab156cd0f55e58"
+  },
+  "core/ai_receiver.py:155:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 155,
+    "expression": "if not stop_flag.is_set():",
+    "sha256": "17fc4b07a06cb367aa8031af77e2f2195d6031fd92542cbed318835f1c379bf9"
+  },
+  "ui/chat/chat_area.py:255:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 255,
+    "expression": "def latest_reply(self) -> ChatBubble | None:",
+    "sha256": "cb28fa7c29121c0be9ef8516e4b3d56d08990c75b0dcea9e6589f20a9909188f"
+  },
+  "ui/chat/chat_area.py:270:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 270,
+    "expression": "def reply_text(self, chat_bubble: ChatBubble) -> tuple[str, bool]:",
+    "sha256": "182ba90d21e4b97dcd5c7d711603b2cc79fdea6297da431ef351a8b084d7086a"
+  },
+  "ui/chat/chat_area.py:283:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 283,
+    "expression": "def shortcut_scroll(self, amount: int) -> None:",
+    "sha256": "1b1fea5c1ed1d73f2980fbcceecffd8de0daec49195e36b523a2c3cf37ddd994"
+  },
+  "ui/chat/chat_area.py:294:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 294,
+    "expression": "def set_reading_state(self, reply: object, phase: str, position: ReadingPosition | None) -> None:",
+    "sha256": "4d8aae6fd3218108c7bbf064c0fc8ee041f2ba505cfb7c7c34ded94c55da144d"
+  },
+  "ui/chat/chat_area.py:329:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 329,
+    "expression": "def set_speech_autoscroll(self, enabled: bool) -> None:",
+    "sha256": "ee9a5e2851f8953d8175a4a591451347df0166ecd24958fd23cccfa7a7b7759c"
+  },
+  "ui/chat/chat_area.py:340:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 340,
+    "expression": "def set_speech_highlight(self, enabled: bool) -> None:",
+    "sha256": "d7a6970cebbd503e456bc5a6a0f8959f88b576bfd1124c51a1ac40d3910d510f"
+  },
+  "ui/chat/chat_area.py:349:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 349,
+    "expression": "def resizeEvent(self, event: QResizeEvent | None) -> None:",
+    "sha256": "7aac798dd78f974d633b322ea097db176765f38282c9bef616b966fb8cde96cf"
+  },
+  "ui/chat/chat_area.py:356:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 356,
+    "expression": "def showEvent(self, event: QShowEvent | None) -> None:",
+    "sha256": "e5bab971cf95dc1d1fac66de1e46e84abc6ac4ea8280141200e2d18a8746127e"
+  },
+  "ui/chat/chat_area.py:363:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 363,
+    "expression": "def hideEvent(self, event: QHideEvent | None) -> None:",
+    "sha256": "1421d881ac3d8227bea7bc7afc97c6a8db2205c74f65605be56d0dafa707ffd4"
+  },
+  "ui/chat/chat_area.py:368:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 368,
+    "expression": "def _init_UI(self) -> None:",
+    "sha256": "5010cf8c5c0c87bce59554f0df0f3638c8f6b5d3c3e1a09562cb55ede063e8c3"
+  },
+  "ui/chat/chat_area.py:416:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 416,
+    "expression": "def _bubble(self, message: str, is_user: bool, transcript: str, screenshots: tuple[str, ...]) -> ChatBubble:",
+    "sha256": "dc6b926567edb1fbdf8e2d82605141208282d6114a7e19306c568fdfc3800952"
+  },
+  "ui/chat/chat_area.py:438:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 438,
+    "expression": "def _update_fade_visibility(self) -> None:",
+    "sha256": "2ce68ee3f1f522b46291bd309b45ea1ad8544380fb676e3be812d5f0c657ab24"
+  },
+  "ui/chat/chat_area.py:448:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 448,
+    "expression": "def _on_scroll_range_changed(self, _minimum: int, _maximum: int) -> None:",
+    "sha256": "5f9d976c436bffce2b82bbcbd144647581bc890be7d8c4e152b73f4a977c499a"
+  },
+  "ui/chat/chat_area.py:453:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 453,
+    "expression": "def _on_scrollbar_action(self, _action: int) -> None:",
+    "sha256": "5764a2d03235e835f0ce30939015ebd98bd7830a02b45c6ee99b7dde01b26aff"
+  },
+  "ui/chat/chat_area.py:457:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 457,
+    "expression": "def _suspend_speech_follow(self) -> None:",
+    "sha256": "946f8a3d4f5eb6ee0e871bdafdd3306fac8cd526cf2db4c5ee9af1f1404c9f58"
+  },
+  "ui/chat/chat_area.py:463:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 463,
+    "expression": "def _stop_speech_scroll(self) -> None:",
+    "sha256": "71b14f2bf7f0103355f4acaffabd197e7e67fe29fe39c6d9fbf06f866dd2ccc7"
+  },
+  "ui/chat/chat_area.py:469:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 469,
+    "expression": "def _queue_reading_refresh(self) -> None:",
+    "sha256": "d8c4bd61bed4d81bdf2e5f2d2b351d74817262b54bf6de5a1c3e1bbbcad36251"
+  },
+  "ui/chat/chat_area.py:475:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 475,
+    "expression": "def _refresh_reading(self) -> None:",
+    "sha256": "099cf9311fffd501f68ecf7009c270365e8dfef286a004e7d82ac8112d10cf3c"
+  },
+  "ui/chat/chat_area.py:507:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 507,
+    "expression": "def _center_reading_line(self, line: QRectF) -> None:",
+    "sha256": "212daf0995ea65cca2cbc213b03a7e7e334250c8fd18bf00937e444caf616512"
+  },
+  "ui/chat/chat_area.py:538:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 538,
+    "expression": "def _queue_message_scroll(self, chat_bubble: ChatBubble) -> None:",
+    "sha256": "c06e00d1a57445bac69ac483315dda9d7188027edc6fd4bdf009c0bce496491e"
+  },
+  "ui/chat/chat_area.py:547:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 547,
+    "expression": "def _scroll_to_pending_message(self) -> None:",
+    "sha256": "cac0be1375e7fcbfe816af16731f64a3c13de9fcd36cfe216fdbcff5ca7b4af6"
+  },
+  "ui/chat/chat_area.py:577:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 577,
+    "expression": "def _scroll_to_reply_start(self, chat_bubble: ChatBubble, *, move: bool=True) -> None:",
+    "sha256": "f185c082b1e874515047dfd321aea551e81b00c7d72b17f92205ea8e34559e9d"
+  },
+  "ui/chat/chat_area.py:603:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 603,
+    "expression": "def _refit_reply_scroll_space(self) -> None:",
+    "sha256": "048ab83201ed5749f779e72b3a2b34277bb77316f244a6fb6d39e55911b60b9e"
+  },
+  "ui/chat/chat_area.py:609:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 609,
+    "expression": "def _reserve_reply_scroll_space(self, reply_top: int) -> int:",
+    "sha256": "86a04c60069d130f318b9a18521ed00eb96236fa2a4e69a72e9fa42674898ae4"
+  },
+  "ui/chat/chat_area.py:624:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 624,
+    "expression": "def _jump_to_bottom(self) -> None:",
+    "sha256": "b1d21fb041197412447db5fd88f22fb7c62a1224f2d79e23426aa058c1bff072"
+  },
+  "ui/chat/chat_area.py:628:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 628,
+    "expression": "def _reset_stream(self) -> None:",
+    "sha256": "8bcf1b7a0e583dc96c945a15b60544e87c93552b113621c193304186135e39fd"
+  },
+  "ui/chat/chat_area.py:634:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 634,
+    "expression": "def _render_stream(self) -> None:",
+    "sha256": "dd8c54313ee72a39219708bced144366966e72fc162a44795824a1553b219cb1"
+  },
+  "ui/chat/chat_area.py:641:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 641,
+    "expression": "def _init_scroll_animation(self) -> None:",
+    "sha256": "629c18b4e015598f171c8a3d550755ba2cd3628be873822f078f8e50aec91a65"
+  },
+  "ui/chat/chat_area.py:647:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 647,
+    "expression": "def wheelEvent(self, event: QWheelEvent | None) -> None:",
+    "sha256": "0deab73e71d460676ca283ab35e0a9c814546cf2b6915695233630fcad6afec5"
+  },
+  "ui/chat/chat_area.py:679:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 679,
+    "expression": "def _animate_to(self, target: int, duration: int) -> None:",
+    "sha256": "985414465e487eb421f29c0cd0cdde677c2ee62fe27eea018bf5ca064b30534f"
+  },
+  "ui/chat/chat_area.py:706:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 706,
+    "expression": "def __init__(self, parent: QObject | None=None) -> None:",
+    "sha256": "5a6565c191b4c3a9ce6e664a5e5d8b6cc16b694d62cffb7374fee254a72d7bbf"
+  },
+  "ui/chat/chat_area.py:711:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 711,
+    "expression": "def _set_exponential_stops(self, gradient: QLinearGradient, *, edge_at_start: bool, strength: float) -> None:",
+    "sha256": "d13d0f94546b9865ebf575ee1c9aaadbe8f8941cca6ee6a47e73011a5e27dc08"
+  },
+  "ui/chat/chat_area.py:726:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_area.py",
+    "line": 726,
+    "expression": "def draw(self, painter: QPainter | None) -> None:",
+    "sha256": "51214eb18f982832e483b85ed38e0e51eb85322da9e89599440882f44c4473e6"
+  },
+  "ui/chat/chat_area.py:261:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 261,
+    "expression": "if self.streaming_bubble is not None:",
+    "sha256": "b2c6398335830083effd6165867f65e2b02c56b03a00b4455268e5c9283009fe"
+  },
+  "ui/chat/chat_area.py:279:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 279,
+    "expression": "if chat_bubble is self.streaming_bubble:",
+    "sha256": "ee5c160f3d6ca0c548a9a3e10d6a9b1ffd8773b650cee9ff4f4396a3297b15b2"
+  },
+  "ui/chat/chat_area.py:304:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 304,
+    "expression": "if phase in ('start', 'finish'):",
+    "sha256": "7fccfe3ead98b77aa0abe0e9226deb3cc884f7e6486ee362bc72db99b59d9a17"
+  },
+  "ui/chat/chat_area.py:316:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 316,
+    "expression": "if self.reading_bubble is None or reply is not self.reading_bubble:",
+    "sha256": "00529aa9bafda9d6d46968d28be3d3c8478769b65f69f5fd4f778f1d62fb1922"
+  },
+  "ui/chat/chat_area.py:318:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 318,
+    "expression": "if phase == 'pause':",
+    "sha256": "7a7cc0cc52d3434163cb91eb869d41d8de3ef7082e2eee7f5625b14ac66498d0"
+  },
+  "ui/chat/chat_area.py:322:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 322,
+    "expression": "if phase in ('resume', 'jump'):",
+    "sha256": "37ab45d28ef9b316440862a11c0407d64ad433bca962a608a835bb53bf512e77"
+  },
+  "ui/chat/chat_area.py:336:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 336,
+    "expression": "if not enabled:",
+    "sha256": "e202425e2e6bb7fd95237b34720be72bd9ededd3b2fb75fa95b984801f847a81"
+  },
+  "ui/chat/chat_area.py:352:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 352,
+    "expression": "if self.reply_scroll_anchor is not None:",
+    "sha256": "3110aad9c0ebf3c7e8143d14c4609c3153caa0666a9cbc6bfac2ebd692e5bec3"
+  },
+  "ui/chat/chat_area.py:359:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 359,
+    "expression": "if self.pending_message_scroll is not None:",
+    "sha256": "1e34ed83f462dd40f49a20b05ff66dc7f88562c67219f6d86fa23ec0b17a178c"
+  },
+  "ui/chat/chat_area.py:459:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 459,
+    "expression": "if self.reading_bubble is not None:",
+    "sha256": "634e96449934af7c979f3db564f7be91c23d163e40436023e7ed1e4cc7a78e9f"
+  },
+  "ui/chat/chat_area.py:465:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 465,
+    "expression": "if self.speech_scroll_target is not None:",
+    "sha256": "411be03c1dbf80e7362da1828ce053320b13d80d7e38844338ca06b174bc98fb"
+  },
+  "ui/chat/chat_area.py:471:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 471,
+    "expression": "if self.reading_bubble is not None and (not self.reading_refresh_pending):",
+    "sha256": "23077ca7a7838cf4b2ffce8a5e3e0e81fdaccb1ebfe803d1d083a691757b6333"
+  },
+  "ui/chat/chat_area.py:479:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 479,
+    "expression": "if bubble is None or not self.isVisible():",
+    "sha256": "621bde4b7d9681129d9a78d6e6fa17f97c69f7912da4e4bf6bbee6dd0be1bb0a"
+  },
+  "ui/chat/chat_area.py:500:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 500,
+    "expression": "if line is not None and self.speech_autoscroll and (not (self.reading_paused or self.follow_suspended)):",
+    "sha256": "dc25540957da9f41cf185b9467ac82089917abb4edb1bd3ec56cc46320c37f3f"
+  },
+  "ui/chat/chat_area.py:512:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 512,
+    "expression": "if height <= 0:",
+    "sha256": "0e418f0bb6b5baea2b42a8759cdbc36aa2707d904f670b33f520538f3f00a697"
+  },
+  "ui/chat/chat_area.py:520:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 520,
+    "expression": "if target == self.speech_scroll_target:",
+    "sha256": "98ed546811c8ce546213f2d7d14db787769f7631c4ad5067b0277162bce36b9c"
+  },
+  "ui/chat/chat_area.py:524:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 524,
+    "expression": "if target == current:",
+    "sha256": "d82a03447a4453b847da36abc104d8d654ac640eae5e419762677d1ae860346b"
+  },
+  "ui/chat/chat_area.py:533:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 533,
+    "expression": "if line.top() < top or line.bottom() > bottom:",
+    "sha256": "fb8caaeb1c27ff72e86bb7da3e25b175e3fcc8822760c39864e21f532c7b5565"
+  },
+  "ui/chat/chat_area.py:550:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 550,
+    "expression": "if bubble is None or not self.isVisible():",
+    "sha256": "621bde4b7d9681129d9a78d6e6fa17f97c69f7912da4e4bf6bbee6dd0be1bb0a"
+  },
+  "ui/chat/chat_area.py:560:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 560,
+    "expression": "if not bubble.is_user:",
+    "sha256": "2d342b2cba2ee87c8a31bf5fccb8cbe043fbfd023d448e427f5f662b62d89149"
+  },
+  "ui/chat/chat_area.py:600:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 600,
+    "expression": "if move:",
+    "sha256": "53e9dcdcd40ef3b90d18bcfd83d13134af2592815e80fdc6fe943ddf1c23c8cc"
+  },
+  "ui/chat/chat_area.py:605:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 605,
+    "expression": "if self.reply_scroll_anchor is not None:",
+    "sha256": "5e9b3f6da2f13510b2cc7eb0989d520769833b17e3bb4ad7bb30ee2e4fac1795"
+  },
+  "ui/chat/chat_area.py:637:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 637,
+    "expression": "if self.streaming_bubble is not None and self.streaming_text:",
+    "sha256": "cef2ea1b54162e92308809e9860b8f3704296b108577ffb3d0b4a15675423e4e"
+  },
+  "ui/chat/chat_area.py:656:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 656,
+    "expression": "if event is None:",
+    "sha256": "6e0635e1f832534424b9656e9e25888b1c010a2d0ab856a88f90273d0a3e25f9"
+  },
+  "ui/chat/chat_area.py:664:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 664,
+    "expression": "if step == 0:",
+    "sha256": "c4c2f67fa14ce925b1f14235c1c2decf0bb5661625327cb2a7c414d7b2abd919"
+  },
+  "ui/chat/chat_area.py:687:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 687,
+    "expression": "if anim.state() == QAbstractAnimation.State.Running:",
+    "sha256": "946d6bf338e120a351820649b7f46619030db402074c5ec1364fb6f54360bf1d"
+  },
+  "ui/chat/chat_area.py:732:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 732,
+    "expression": "if painter is None:",
+    "sha256": "1cb090e9218dbd64d959b4b2b3b34aefc716393ac6c982dc6a4a90e65fb6169f"
+  },
+  "ui/chat/chat_area.py:740:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 740,
+    "expression": "if pixmap.isNull() or offset is None:",
+    "sha256": "792ac7fe81c70df53c0e83ea8463ba48c7783244baf9ad76a1182327efd867a4"
+  },
+  "ui/chat/chat_area.py:750:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 750,
+    "expression": "if height > 2 * fade_px:",
+    "sha256": "67a81de28e358b4346cde5223eac7660d08b175d25f1ff232772b9757b79f04b"
+  },
+  "ui/chat/chat_area.py:249:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 249,
+    "expression": "if not is_user:",
+    "sha256": "7942ff298ce05b599fa8a155f68bb63e11e62c50fcba3b2ef32a0de6976a6db3"
+  },
+  "ui/chat/chat_area.py:253:background": {
+    "category": "background",
+    "source": "ui/chat/chat_area.py",
+    "line": 253,
+    "expression": "QTimer.singleShot(0, self._jump_to_bottom)",
+    "sha256": "e0025a761b599bf029b02109d79c5ff4a795209e7547ab36d2b5a0b7e15df988"
+  },
+  "ui/chat/chat_area.py:266:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 266,
+    "expression": "if isinstance(widget, ChatBubble) and (not widget.is_user):",
+    "sha256": "cc320c52e63869817a08c97c28eb75a937e6176deabcbf254dd1a74190133cc0"
+  },
+  "ui/chat/chat_area.py:306:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 306,
+    "expression": "if self.reading_bubble is not None:",
+    "sha256": "3ec6d30a286ed2478d28badde70a8e14ff5940d2668271b2ef9b2612c601b6c5"
+  },
+  "ui/chat/chat_area.py:450:background": {
+    "category": "background",
+    "source": "ui/chat/chat_area.py",
+    "line": 450,
+    "expression": "QTimer.singleShot(0, self._update_fade_visibility)",
+    "sha256": "1d1744aa14d298bace064c1e41d5c4762198f6d5695276414c9109d33b0c330c"
+  },
+  "ui/chat/chat_area.py:545:background": {
+    "category": "background",
+    "source": "ui/chat/chat_area.py",
+    "line": 545,
+    "expression": "QTimer.singleShot(0, self._scroll_to_pending_message)",
+    "sha256": "16cc37c3b140932f4cd7f01b7baae9dc40cdc02d5e50288b270d30b9fbe14919"
+  },
+  "ui/chat/chat_area.py:756:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 756,
+    "expression": "if self.top_strength > 0.0:",
+    "sha256": "9fb448b19ec88625c982b51a3cc8a57447a7b09d3c546de7e41ea741ba93311f"
+  },
+  "ui/chat/chat_area.py:765:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_area.py",
+    "line": 765,
+    "expression": "if self.bottom_strength > 0.0:",
+    "sha256": "eeebb7718ffaf1e361d032dcd525d5f4646adebd4887094de759701d3feb1a12"
+  },
+  "ui/chat/chat_area.py:353:background": {
+    "category": "background",
+    "source": "ui/chat/chat_area.py",
+    "line": 353,
+    "expression": "QTimer.singleShot(0, self._refit_reply_scroll_space)",
+    "sha256": "3a7f941f3e1f5087a62ec4b96876be159c174f996232f53e96566adaf01b4436"
+  },
+  "ui/chat/chat_area.py:360:background": {
+    "category": "background",
+    "source": "ui/chat/chat_area.py",
+    "line": 360,
+    "expression": "QTimer.singleShot(0, self._scroll_to_pending_message)",
+    "sha256": "16cc37c3b140932f4cd7f01b7baae9dc40cdc02d5e50288b270d30b9fbe14919"
+  },
+  "ui/chat/chat_area.py:473:background": {
+    "category": "background",
+    "source": "ui/chat/chat_area.py",
+    "line": 473,
+    "expression": "QTimer.singleShot(0, self._refresh_reading)",
+    "sha256": "8423ac87f6779d193775dcf3bce75b12bf6ae66ae1d72a6912efa440e7c9972b"
+  },
+  "ui/chat/chat_area.py:410:background": {
+    "category": "background",
+    "source": "ui/chat/chat_area.py",
+    "line": 410,
+    "expression": "QTimer.singleShot(0, self._update_fade_visibility)",
+    "sha256": "1d1744aa14d298bace064c1e41d5c4762198f6d5695276414c9109d33b0c330c"
+  },
+  "ui/window/main_window.py:972:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 972,
+    "expression": "def _save_conversation(self, conversation: Conversation) -> None:",
+    "sha256": "f4175deefebfeb8d4c54c91db65747de9b47f838576c842600bd2e9d2ee3e2c7"
+  },
+  "ui/window/main_window.py:1024:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 1024,
+    "expression": "def _delete_conversation(self, conversation_id: str) -> None:",
+    "sha256": "0d6bbd33128db7ca266543e6a0cd37da661c5794e0feb04948bd1f3e5d448c2a"
+  },
+  "ui/window/main_window.py:1042:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 1042,
+    "expression": "def _unset_cursor_recursive(self, widget: QWidget) -> None:",
+    "sha256": "3334937ac5c41d9a46c08373e42bc6764d44f8cc4d01e9dca79aa93a4efd4bde"
+  },
+  "ui/window/main_window.py:1054:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 1054,
+    "expression": "def _on_input_height_changed(self, delta_height: int) -> None:",
+    "sha256": "e2da17bbd9d5c9bf44f09448040a19662d3f52217d0387b0d781f58596e16acf"
+  },
+  "ui/window/main_window.py:1062:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 1062,
+    "expression": "def _ensure_window_visible(self) -> None:",
+    "sha256": "1ad972d39dba160dcbb990101d55752a551f1e0289b69e3d59d57ecfd213de2f"
+  },
+  "ui/window/main_window.py:1067:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 1067,
+    "expression": "def _is_topmost_window(self) -> bool | None:",
+    "sha256": "eacbb9d05e3185dbe7941fd816c9b5ddac33019a01c209130ea6505c8a78af03"
+  },
+  "ui/window/main_window.py:983:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 983,
+    "expression": "if self.history_sidebar.opened:",
+    "sha256": "5b6a050f0f61404a87d503aad068f63c8cae061fc82b1d48ce25b431ade95b93"
+  },
+  "ui/window/main_window.py:994:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 994,
+    "expression": "if self.pages.currentIndex() == 1:",
+    "sha256": "f258fa6029b5f42f8a042a4415e9a1df9ec85ad53068b06ccb4dd4c28d71a947"
+  },
+  "ui/window/main_window.py:997:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 997,
+    "expression": "if conversation is None or conversation in self.conversations.values():",
+    "sha256": "5ecdc42960833a4163735c112c83421921118528f2b7aa778e930f1b57b2eb8e"
+  },
+  "ui/window/main_window.py:1030:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 1030,
+    "expression": "if any((conversation is not None and conversation.conversation_id == conversation_id for conversation in self.conversations.values())):",
+    "sha256": "9c1376e446ad620ec023a0cff99174a7e1f1739358b0c71ecaa6601031da5c2d"
+  },
+  "ui/window/main_window.py:1064:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 1064,
+    "expression": "if self.isVisible() and self._is_topmost_window() is False:",
+    "sha256": "97b41d318fa96104f2130bb647d73698403da50fd5bedd23ef42d421bdf6419f"
+  },
+  "ui/window/main_window.py:981:failure": {
+    "category": "failure",
+    "source": "ui/window/main_window.py",
+    "line": 981,
+    "expression": "except OSError as e:",
+    "sha256": "2cf5ff96cca80cc7475630380bad3e7ba58a4e980c21a8478068002f1c7b35a6"
+  },
+  "ui/window/main_window.py:1037:failure": {
+    "category": "failure",
+    "source": "ui/window/main_window.py",
+    "line": 1037,
+    "expression": "except OSError as e:",
+    "sha256": "2cf5ff96cca80cc7475630380bad3e7ba58a4e980c21a8478068002f1c7b35a6"
+  },
+  "ui/window/main_window.py:1107:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 1107,
+    "expression": "if self.topmost_error:",
+    "sha256": "cec17613e08b9a68efd3a7543505cb517bdde9d0178449634633a86afd286c75"
+  },
+  "ui/window/main_window.py:1111:failure": {
+    "category": "failure",
+    "source": "ui/window/main_window.py",
+    "line": 1111,
+    "expression": "except Exception as error:",
+    "sha256": "7c1cb994403c8fe9a01c509f316adfa89fc1b57b3f8bb9b07a5b6ece6f7b2af7"
+  },
+  "ui/window/main_window.py:1101:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 1101,
+    "expression": "if hwnd_at_pt:",
+    "sha256": "7d4be610f1bc308cbcbe67b1c6aa413e8fbdc27b888d739303f0da8543227209"
+  },
+  "ui/window/main_window.py:1113:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 1113,
+    "expression": "if self.topmost_error != message:",
+    "sha256": "b2a4db73a801078743996a1c171fe80240d060b8f1c6bbbb10fa89f1414aeb6f"
+  },
+  "ui/window/main_window.py:1105:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 1105,
+    "expression": "if int(target_root) in windows_above:",
+    "sha256": "d832c73f021c7bb5a45f769988c89d599b8ff5d6cd65acf6398ef858d7dc7baf"
   },
   "core/hook_engine.py:611:routine": {
     "category": "routine",

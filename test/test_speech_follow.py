@@ -48,7 +48,7 @@ class SpeechFollowTests(unittest.TestCase):
 
     def load_reply(self, markdown: str) -> ChatBubble:
         """Load a reply and return the displayed assistant bubble."""
-        self.chat.load_messages([(markdown, False, "", ())])
+        self.chat.load_messages([(markdown, False, "", (), False)])
         wait(80)
         bubble = self.chat.latest_reply()
         assert bubble is not None

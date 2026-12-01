@@ -32,9 +32,9 @@ class ChatWrapTests(unittest.TestCase):
         layout.addWidget(chat)
         chat.load_messages(
             [
-                ("word " * 200, True, "", ()),
-                ("short", True, "", ()),
-                ("reply " * 300, False, "", ()),
+                ("word " * 200, True, "", (), False),
+                ("short", True, "", (), False),
+                ("reply " * 300, False, "", (), False),
             ]
         )
         window.show()
@@ -98,15 +98,22 @@ class ChatWrapTests(unittest.TestCase):
         code = "`homePage.tapWorkoutsTab().tapFirstWorkout().assertTitle()`"
         chat.load_messages(
             [
-                (f"Then {code} chains calls.", False, "", ()),
+                (f"Then {code} chains calls.", False, "", (), False),
                 (
                     f"- **Structure:**\n  - Tests read like {code} so they stay short.",
                     False,
                     "",
                     (),
+                    False,
                 ),
-                (f"| Call | Use |\n|---|---|\n| {code} | Chains |", False, "", ()),
-                ("https://example.com/" + "segment" * 30, True, "", ()),
+                (
+                    f"| Call | Use |\n|---|---|\n| {code} | Chains |",
+                    False,
+                    "",
+                    (),
+                    False,
+                ),
+                ("https://example.com/" + "segment" * 30, True, "", (), False),
             ]
         )
         window.resize(300, 600)
@@ -525,7 +532,7 @@ class ChatScrollTests(unittest.TestCase):
 
     def test_sent_message_scrolls_when_shown_before_reply(self) -> None:
         """Reveal a new message below existing history when the chat is reopened."""
-        self.chat.load_messages([("Previous reply " * 100, False, "", ())])
+        self.chat.load_messages([("Previous reply " * 100, False, "", (), False)])
         wait(20)
         self.chat.scrollbar.setValue(0)
         self.window.hide()

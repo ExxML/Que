@@ -402,7 +402,7 @@ class HistoryTests(WindowTestCase):
         self.assertEqual(transcriber.sent_seq, 1)
 
     def test_canceling_first_reply_keeps_the_conversation(self) -> None:
-        """Keep a sent message and any streamed text when the first reply is stopped."""
+        """Keep a sent message and any streamed text marked stopped when the first reply is stopped."""
         worker = self.window.worker
         for partial in ("", "Partial reply"):
             with self.subTest(partial=partial):
@@ -415,14 +415,21 @@ class HistoryTests(WindowTestCase):
                 self.window._new_chat()
 
                 [saved] = ChatHistory(self.history.path).conversations()
-                expected = [{"role": "user", "text": "Question"}]
-                if partial:
-                    expected.append({"role": "assistant", "text": partial})
-                self.assertEqual(saved.messages, expected)
+                self.assertEqual(
+                    saved.messages,
+                    [
+                        {"role": "user", "text": "Question"},
+                        {"role": "assistant", "text": partial, "stopped": True},
+                    ],
+                )
                 self.assertIsNone(saved.interaction_id)
                 self.assertEqual(saved.session_id, "")
                 self.window._open_conversation(saved.conversation_id)
                 self.assertIsNone(self.sender.previous_interaction_id)
+                reply = self.window.chat_area.latest_reply()
+                assert reply is not None
+                self.assertIn("Stopped.", reply.message_label.text())
+                self.assertEqual(reply.message, partial)
                 self.window._delete_conversation(saved.conversation_id)
 
     def test_sending_again_saves_the_partial_reply_in_order(self) -> None:
@@ -628,8 +635,8 @@ class SpeechTests(WindowTestCase):
         chat = self.window.chat_area
         chat.load_messages(
             [
-                ("Q", True, "", ()),
-                ("First paragraph.\n\nSecond paragraph.", False, "", ()),
+                ("Q", True, "", (), False),
+                ("First paragraph.\n\nSecond paragraph.", False, "", (), False),
             ]
         )
         self.window.show()

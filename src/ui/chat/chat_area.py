@@ -235,19 +235,22 @@ class ChatArea(QScrollArea):
                     widget.deleteLater()
 
     def load_messages(
-        self, messages: list[tuple[str, bool, str, tuple[str, ...]]]
+        self, messages: list[tuple[str, bool, str, tuple[str, ...], bool]]
     ) -> None:
         """Replace the chat with a saved transcript and scroll to its end.
 
         Args:
-            messages (list[tuple[str, bool, str, tuple[str, ...]]]): Message texts with whether
-                each is from the user, its audio transcript, and its screenshot files.
+            messages (list[tuple[str, bool, str, tuple[str, ...], bool]]): Message texts with whether
+                each is from the user, its audio transcript, its screenshot files, and whether the
+                user stopped it.
         """
         self.clear_chat_messages()
-        for message, is_user, transcript, screenshots in messages:
+        for message, is_user, transcript, screenshots, stopped in messages:
             bubble = self._bubble(message, is_user, transcript, screenshots)
             if not is_user:
                 bubble.set_bot_message(message)
+            if stopped:
+                bubble.mark_stopped()
             self.chat_layout.insertWidget(self.chat_layout.count() - 1, bubble)
         # Bound methods, unlike lambdas, are dropped if this widget is deleted before the timer fires
         QTimer.singleShot(0, self._jump_to_bottom)

@@ -24,7 +24,7 @@ class DeferredUpdateTests(unittest.TestCase):
         application()
         parent = QWidget()
         chat = ChatArea(parent)
-        chat.load_messages([("Saved", True, "", ())])
+        chat.load_messages([("Saved", True, "", (), False)])
         chat.add_message("New", True)
         chat.append_to_stream("Reply")
         field = InputField(parent)

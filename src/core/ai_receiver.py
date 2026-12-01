@@ -21,7 +21,9 @@ class AIReceiver(QObject):
     )  # What the AI is doing before its next text, such as reading a file
     turn_started = pyqtSignal(object)  # request
     turn_committed = pyqtSignal(object, str, str)  # request, interaction_id, response
-    reply_interrupted = pyqtSignal(str, str)  # provider, partial response
+    reply_interrupted = pyqtSignal(
+        str, str, bool
+    )  # provider, partial response, stopped
     generating_changed = pyqtSignal(bool)  # Whether a reply is being generated
 
     def __init__(self, ai_sender: AISender, chat_area: ChatArea) -> None:
@@ -106,6 +108,7 @@ class AIReceiver(QObject):
         """Stop the reply being generated at the user's request, keeping what has streamed so far."""
         if self.request is None:
             return
+        self._end_interrupted_turn(stopped=True)
         self.stop()
         self.chat_area.stop_assistant_stream()
 
@@ -120,11 +123,17 @@ class AIReceiver(QObject):
         self.generating_changed.emit(False)
         self.ai_sender.prewarm()  # The stopped turn's CLI is closing, so ready one for the retry
 
-    def _end_interrupted_turn(self) -> None:
-        """Clear the interrupted request and send its streamed text to history."""
+    def _end_interrupted_turn(self, stopped: bool = False) -> None:
+        """Clear the interrupted request and send its streamed text to history.
+
+        Args:
+            stopped (bool): Whether the user stopped the reply, which is saved even without text.
+        """
         request, self.request = self.request, None
-        if request is not None and self.chat_area.streaming_text.strip():
-            self.reply_interrupted.emit(request.provider, self.chat_area.streaming_text)
+        if request is not None and (stopped or self.chat_area.streaming_text.strip()):
+            self.reply_interrupted.emit(
+                request.provider, self.chat_area.streaming_text, stopped
+            )
 
     def _run(
         self,

@@ -225,7 +225,10 @@ class ScreenshotDisplayTests(unittest.TestCase):
         opened: list[int] = []
         chat.screenshot_opened.connect(lambda _paths, index: opened.append(index))
         chat.load_messages(
-            [("Saved", True, "", (self.paths[0],)), ("Reply", False, "", ())]
+            [
+                ("Saved", True, "", (self.paths[0],), False),
+                ("Reply", False, "", (), False),
+            ]
         )
         chat.add_message("New", True, "", (self.paths[1], self.paths[2]))
         bubbles = chat.chat_container.findChildren(ChatBubble)

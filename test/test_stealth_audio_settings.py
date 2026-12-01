@@ -506,7 +506,7 @@ class SpeechPlaybackTests(WindowTestCase):
         window = self.window
         chat = window.chat_area
         speaker = window.speaker
-        chat.load_messages([("One two.", False, "", ())])
+        chat.load_messages([("One two.", False, "", (), False)])
         bubble = chat.latest_reply()
         assert bubble is not None
         window.pages.setCurrentIndex(0)

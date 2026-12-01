@@ -957,16 +957,22 @@ class MainWindow(QWidget):
         )
         self._save_conversation(conversation)
 
-    def _on_reply_interrupted(self, provider: str, response: str) -> None:
+    def _on_reply_interrupted(
+        self, provider: str, response: str, stopped: bool
+    ) -> None:
         """Save a partial reply to the conversation that received it.
 
         Args:
             provider (str): The provider that received the request.
             response (str): The assistant text that streamed before interruption.
+            stopped (bool): Whether the user stopped the reply, so reopening shows it as stopped.
         """
         conversation = self.conversations[provider]
         assert conversation is not None
-        conversation.messages.append({"role": "assistant", "text": response})
+        message: dict[str, Any] = {"role": "assistant", "text": response}
+        if stopped:
+            message["stopped"] = True
+        conversation.messages.append(message)
         self._save_conversation(conversation)
 
     def _save_conversation(self, conversation: Conversation) -> None:
@@ -1016,6 +1022,7 @@ class MainWindow(QWidget):
                     message["role"] == "user",
                     message.get("transcript", ""),
                     self.chat_history.screenshot_paths(message),
+                    message.get("stopped", False),
                 )
                 for message in conversation.messages
             ]
