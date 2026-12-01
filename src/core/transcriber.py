@@ -15,6 +15,7 @@ import pyaudiowpatch  # type: ignore[import-untyped]
 from numpy.typing import NDArray
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
+from core.capture_evidence import CapturedUtterance
 from core.settings import WHISPER_MODELS, SettingsStore
 
 SAMPLE_RATE: Final = 16000
@@ -233,11 +234,24 @@ class Transcriber(QObject):
         Returns:
             tuple[str, int]: The labeled transcript lines and the last included seq.
         """
+        text, seq, _utterances = self.pending_capture()
+        return text, seq
+
+    def pending_capture(self) -> tuple[str, int, tuple[CapturedUtterance, ...]]:
+        """Snapshot unsent speech with recorder-assigned speaker labels.
+
+        Returns:
+            tuple: Display text, the last included sequence, and the ordered utterances.
+        """
         rows = [segment for segment in self.segments if segment.seq > self.sent_seq]
-        text = "\n".join(
-            f"[{SOURCE_LABELS[segment.source]}] {segment.text}" for segment in rows
+        utterances = tuple(
+            CapturedUtterance(SOURCE_LABELS[segment.source], segment.text)
+            for segment in rows
         )
-        return text, rows[-1].seq if rows else self.sent_seq
+        text = "\n".join(
+            f"[{utterance.speaker}] {utterance.text}" for utterance in utterances
+        )
+        return text, rows[-1].seq if rows else self.sent_seq, utterances
 
     def mark_sent(self, seq: int) -> None:
         """Mark segments up to a seq as delivered so they are never sent again.

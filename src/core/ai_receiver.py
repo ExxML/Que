@@ -3,6 +3,7 @@ import threading
 from PyQt6.QtCore import QObject, pyqtSignal
 
 from core.ai_sender import AISender, InteractionRequest
+from core.capture_evidence import CapturedUtterance
 from ui.chat.chat_area import ChatArea
 
 
@@ -45,6 +46,8 @@ class AIReceiver(QObject):
         transcript: str = "",
         transcript_seq: int = 0,
         display: str = "",
+        *,
+        utterances: tuple[CapturedUtterance, ...] = (),
     ) -> None:
         """Handle a user message by displaying it and starting AI generation.
 
@@ -54,6 +57,7 @@ class AIReceiver(QObject):
             transcript (str): Audio transcript recorded since the last committed turn.
             transcript_seq (int): The last transcript segment included.
             display (str): Text shown in the chat instead of the message, if any.
+            utterances (tuple[CapturedUtterance, ...]): Recorded speech with trusted speaker labels.
         """
         # Stop the current stream and finalize any in-progress bubble
         self.stop_flag.set()
@@ -70,7 +74,12 @@ class AIReceiver(QObject):
         local_flag = self.stop_flag
 
         request = self.ai_sender.prepare_request(
-            message, attachments, transcript, transcript_seq, display
+            message,
+            attachments,
+            transcript,
+            transcript_seq,
+            display,
+            utterances=utterances,
         )
         self.request = request
 
@@ -91,7 +100,7 @@ class AIReceiver(QObject):
 
     def cancel(self) -> None:
         """Stop the reply being generated at the user's request, keeping what has streamed so far."""
-        if self.chat_area.streaming_bubble is None:
+        if self.request is None:
             return
         self.stop()
         self.chat_area.stop_assistant_stream()
@@ -171,12 +180,11 @@ class AIReceiver(QObject):
             or self.request is None
         ):
             return
+        request, self.request = self.request, None
         self.generating_changed.emit(False)
-        if not self.ai_sender.commit_interaction(self.request, interaction_id):
+        if not self.ai_sender.commit_interaction(request, interaction_id):
             return
-        self.turn_committed.emit(
-            self.request, interaction_id, self.chat_area.streaming_text
-        )
+        self.turn_committed.emit(request, interaction_id, self.chat_area.streaming_text)
         self.chat_area.finalize_assistant_stream()
 
     def _on_response_error(self, error: str, stream_id: int) -> None:
@@ -188,6 +196,7 @@ class AIReceiver(QObject):
         """
         if stream_id != self.stream_id:
             return
+        self.request = None
         self.generating_changed.emit(False)
         error_msg = f"Error generating response: {error}"
         self.chat_area.show_stream_error(error_msg)

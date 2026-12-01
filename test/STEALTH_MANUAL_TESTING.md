@@ -56,6 +56,7 @@ For a self-judging, click-through version of most of these tests, run `python te
   | Caps Lock+Esc | Stop the reply being generated | no |
   | Caps Lock+1 … Caps Lock+0 | Switch this chat to model preset 1 … 10 | no |
   | Caps Lock+C | Screenshot and answer the interview question (any kind, including follow-ups) | no |
+  | Caps Lock+P | Toggle prompt injection protection | no |
 
 - Avoid browser-bound keys in pass-through tests (for example Ctrl+G opens Edge's find bar, Ctrl+Shift+R reloads the page).
 - For audio tests: speakers on, a working microphone, and the Parakeet transcription model downloaded in Que (Settings → Voice) before the attempt.
@@ -164,9 +165,10 @@ Avoid Alt+F4 and F5 in this test.
 |---|---|---|
 | Clicking Que never takes focus (FOCUS-001) | `go(ids("AutoResizeTextEdit")[0],20)` (stage-1). Click Que's input, type `hello`. | No `blur`, `focus-poll` never `hasFocus: false`, no key events; `hello` in Que (operator). |
 | Input action button | Run `input.send-button.stage-1` with a synthetic draft and `input.send-button.stage-2` with the input blank. Click the button with the observer page in the foreground and calibrated capture running. | Send submits the draft. Answer captures the screen and submits the same prompt as Caps Lock+C. The page keeps focus, receives no click, and shows no Que pixels in the capture. |
+| Prompt protection toggle | Toggle **Settings → AI → Capture extraction → Prompt injection protection**. Toggle it back with Caps Lock+P while the observer page is in the foreground and calibrated capture runs. | The checkbox and input outline agree. The outline is amber when protection is off. The page keeps focus and receives no key or click event from either action. The outline stays out of the capture. |
 | The pointer never "leaves" the page over Que (POINTER-001) | Click-through off (default). `go("pointer.locks.stage-5",30)`. Move slowly across Que and out the far side 3 times; click once on Que's chat area; scroll over the chat. | No `pointerleave`/`pointerenter` at interior coordinates, no `click`/`pointerdown`/`wheel` reaching the page; continuous `pointermove` across Que's area. |
 | Touchpad middle click | Run POINTER-001 with Windows three-finger tap set to Middle click. Tap over Que and over the exposed page. | The page receives `pointerdown` and `pointerup` only for the tap over the exposed page. |
-| Prompt editing | `go("input.integrity.stage-1",40)`. In Settings → Prompts, click a prompt, type a word, delete a `{marker}` (the box turns red and the status says it wasn't saved), put it back, then click **Reset to default**. Scroll the tab with the wheel and Caps Lock+W/S. | Typing goes to Que only: no key events, focus change or clicks on the page. The prompt editors, their scroll bars and the reset buttons never appear as their own windows or in the capture. |
+| Prompt editing | `go("input.integrity.stage-1",40)`. In Settings → Prompts, click a prompt, type a word, delete a `{marker}` (the box turns red and the status says it wasn't saved), put it back, then click **Reset to default**. Edit and reset both **Capture extraction** prompts. Scroll the tab with the wheel and Caps Lock+W/S. | Typing goes to Que only: no key events, focus change or clicks on the page. The prompt editors, their scroll bars and the reset buttons never appear as their own windows or in the capture. |
 | Config transfer | Run each `config.transfer` stage with a synthetic backup. Use pointer and keyboard in the file pickers and import review, then cancel or apply. | Foreground, focus, fullscreen, and ordinary page input remain stable. Only selected settings change after confirmation. |
 
 ### 7.4 Capture (needs calibration)
@@ -209,11 +211,13 @@ Que's voice is real audio, so another program can capture it. Only automated tes
 
 ### 7.6 Claude CLI processes
 
-With Claude selected, Que keeps one hidden `claude.exe` started and waiting for the next message: after the models load, after each reply, and after changing model, effort, chat or directory. It closes after 10 idle minutes and when Que quits. Linking a folder in Settings → Context, or clicking **Write selected fact sheets**, starts up to three more hidden `claude.exe` processes that write fact sheets.
+Que can keep a hidden `claude.exe` waiting for the next reply and a separate one waiting for capture extraction. Each starts when its own provider is Claude, expires after 10 idle minutes, and exits when Que quits. The extractor waits only while prompt protection is on. Linking a folder in Settings → Context or clicking **Write selected fact sheets** can start additional processes.
 
 | Test | Steps | Expect |
 |---|---|---|
-| Pre-started CLI stays invisible | `go("input.integrity.stage-1",30)`. Send a Claude message, wait for the reply, then wait 5 s. | No focus change, no key events, no new window, taskbar button or console flash. One `claude.exe` child of Que remains in the process list. |
+| Waiting CLI processes | `go("input.integrity.stage-1",30)`. Enable prompt protection, select Claude for replies and extraction, send a message, wait for the reply, then wait 5 s. | No focus change, key events, new window, taskbar button or console flash. Two `claude.exe` children wait with their respective arguments. |
+| Claude capture extraction | Send a screenshot with a transcript, then repeat and cancel while Que reads the captured context. | The waiting extractor handles the capture without a visible window, focus change or taskbar button. It exits on completion or cancellation, and the canceled turn starts no answer request. |
+| Capture provider controls | In **Settings → AI → Capture extraction**, open each dropdown and select a verified provider, model and effort. Repeat while screen capture is active. | The settings save independently of the reply choices. The dropdowns stay capture-excluded and operating them introduces no foreground or focus change. |
 | Fact sheets stay invisible | `go("input.integrity.stage-1",60)`. In Settings → Context, link at least two folders, click **Select all** (it becomes **Clear selection**), untick one folder's checkbox and click **Write selected fact sheets**. | Same as above while the sheets are written. Each selected folder's status dot shows it being written, then up to date; the unticked folder is not rewritten. The status line counts the sheets as they finish. No checkbox or dot appears as its own window or black box. |
 | Nothing lingers | Quit Que (Caps Lock+Alt+Shift+Q). | No `claude.exe` started by Que remains. |
 

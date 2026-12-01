@@ -1153,5 +1153,82 @@
     "enabled": true,
     "name": "",
     "parent_class": "QWidget"
+  },
+  {
+    "accessible": "",
+    "class": "QListView",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QFrame"
+  },
+  {
+    "accessible": "",
+    "class": "QListView",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QFrame"
+  },
+  {
+    "accessible": "",
+    "class": "QListView",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QFrame"
+  },
+  {
+    "accessible": "",
+    "class": "QPushButton",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
+    "accessible": "Capture extraction effort",
+    "class": "_SettingsComboBox",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
+    "accessible": "Capture extraction model",
+    "class": "_SettingsComboBox",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
+    "accessible": "Capture extraction provider",
+    "class": "_SettingsComboBox",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
+    "accessible": "Extract capture evidence prompt",
+    "class": "QPlainTextEdit",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
+    "accessible": "Reset the Extract capture evidence prompt to its default",
+    "class": "QPushButton",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
+    "accessible": "Reset the Use capture evidence prompt to its default",
+    "class": "QPushButton",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
+    "accessible": "Use capture evidence prompt",
+    "class": "QPlainTextEdit",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QWidget"
   }
 ]

@@ -9,11 +9,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+from PyQt6.QtCore import QSignalBlocker
 from PyQt6.QtGui import QWheelEvent
 from test_main_window import FLASH, WindowTestCase
 
+from core.capture_evidence import ExtractionSettings
 from core.provider_catalog import ProviderResult
-from core.settings import WHISPER_MODELS
+from core.settings import WHISPER_MODELS, SettingsStore
+from ui.theme import WARNING_COLOR, qss
 from ui.window.settings_page import _SettingsComboBox
 
 UNWRITABLE = "Check that Que's data folder is writable."
@@ -38,6 +41,140 @@ class SettingsTestCase(WindowTestCase):
         return str(self.page.save_status.text())
 
 
+class CaptureExtractionTests(SettingsTestCase):
+    """Choose a capture provider independently of the active reply."""
+
+    def test_selection_is_verified_saved_and_restored_independently(self) -> None:
+        """Save the chosen provider only when a model has been selected."""
+        self.load_models()
+        provider = self.page.capture_provider_combo
+        model = self.page.capture_model_combo
+        effort = self.page.capture_effort_combo
+        self.assertEqual(self.store.capture_extraction(), ExtractionSettings())
+        self.assertTrue(self.page.capture_options.isHidden())
+        self.page._save_capture_selection()
+        with patch.object(
+            self.page.capture_catalog, "refresh", return_value=4
+        ) as refresh:
+            provider.setCurrentIndex(provider.findData("claude"))
+            refresh.assert_called_once_with("claude", "")
+            self.page._on_capture_models_loaded(
+                3, ProviderResult("claude", (FLASH,), "stale")
+            )
+            self.assertEqual(model.count(), 0)
+            self.page._on_capture_models_loaded(
+                4, ProviderResult("claude", (FLASH,), "ok")
+            )
+            self.assertEqual(model.currentIndex(), -1)
+            self.page._save_capture_selection()
+            self.assertEqual(self.store.capture_extraction(), ExtractionSettings())
+            model.setCurrentIndex(0)
+            effort.setCurrentIndex(effort.findData("high"))
+            saved = ExtractionSettings("claude", "flash", "high")
+            self.assertEqual(self.store.capture_extraction(), saved)
+            self.assertEqual(self.sender.provider, "gemini")
+            self.assertEqual(self.sender.effort_level, "low")
+            self.page._load_capture_settings()
+            self.page._on_capture_models_loaded(
+                4, ProviderResult("claude", (FLASH,), "ok")
+            )
+            self.assertEqual(effort.currentData(), "high")
+            provider.setCurrentIndex(0)
+            self.assertTrue(self.page.capture_options.isHidden())
+        self.assertEqual(self.store.capture_extraction(), ExtractionSettings())
+
+    def test_failed_or_missing_provider_preserves_saved_settings(self) -> None:
+        """Keep the previous selection through a failed save or missing credential."""
+        provider = self.page.capture_provider_combo
+        provider.setCurrentIndex(provider.findData("gemini"))
+        self.assertIn("Gemini API key", self.page.capture_status.text())
+        self.assertEqual(self.store.capture_extraction(), ExtractionSettings())
+        with patch.object(self.page.capture_catalog, "refresh", return_value=5):
+            provider.setCurrentIndex(provider.findData("claude"))
+            self.page._on_capture_models_failed(4, "stale")
+            self.assertNotEqual(self.page.capture_status.text(), "stale")
+            self.page._on_capture_models_failed(5, "unavailable")
+            self.assertEqual(self.page.capture_status.text(), "unavailable")
+            self.page.capture_refresh_button.click()
+            self.page._on_capture_models_loaded(
+                5, ProviderResult("claude", (FLASH,), "ok")
+            )
+            with patch.object(
+                self.store, "save_capture_extraction", side_effect=OSError
+            ):
+                self.page.capture_model_combo.setCurrentIndex(0)
+        self.assertEqual(provider.currentData(), "")
+        self.assertIn("could not be saved", self.status())
+
+    def test_backup_round_trips_the_extractor_selection(self) -> None:
+        """Include the capture configuration in selective settings backups."""
+        selection = ExtractionSettings("claude", "flash", "high")
+        self.store.save_capture_extraction(selection)
+        with tempfile.TemporaryDirectory() as directory:
+            backup = Path(directory) / "backup.json"
+            self.store.export_config(backup)
+            self.store.save_capture_extraction(ExtractionSettings())
+            values, _ = self.store.read_config(backup)
+        self.store.import_config({"capture_extraction": values["capture_extraction"]})
+        with patch.object(self.page.capture_catalog, "refresh", return_value=6):
+            self.page._apply_imported_config({"capture_extraction"})
+            self.page._on_capture_models_loaded(
+                6, ProviderResult("claude", (FLASH,), "ok")
+            )
+        self.assertEqual(self.store.capture_extraction(), selection)
+        self.assertEqual(self.page.capture_effort_combo.currentData(), "high")
+
+    def test_unavailable_saved_gemini_effort_requires_an_explicit_choice(self) -> None:
+        """Keep the saved route until the user chooses an available effort."""
+        selection = ExtractionSettings("gemini", "flash", "retired-effort")
+        self.store.save_capture_extraction(selection)
+        with (
+            patch.object(self.store, "gemini_key", return_value="saved-key"),
+            patch.object(
+                self.page.capture_catalog, "refresh", return_value=8
+            ) as refresh,
+        ):
+            self.page._load_capture_settings()
+        refresh.assert_called_once_with("gemini", "saved-key")
+        self.page._on_capture_models_loaded(8, ProviderResult("gemini", (FLASH,), "ok"))
+        self.assertEqual(self.page.capture_effort_combo.currentIndex(), -1)
+        self.assertIn("unavailable", self.page.capture_status.text())
+        self.assertEqual(self.store.capture_extraction(), selection)
+        self.page.capture_effort_combo.setCurrentIndex(0)
+        self.assertEqual(
+            self.store.capture_extraction(),
+            ExtractionSettings("gemini", "flash", "low"),
+        )
+
+    def test_invalid_extraction_settings_are_rejected(self) -> None:
+        """Reject an invalid provider and an incomplete capture backup entry."""
+        with self.assertRaisesRegex(ValueError, "Invalid capture extraction"):
+            self.store.save_capture_extraction(ExtractionSettings("unknown", "m"))
+        backup = self.store.path.with_name("incomplete.json")
+        backup.write_text(
+            '{"format":"que-settings","version":1,"settings":{"capture_extraction":{"provider":"claude"}}}',
+            encoding="utf-8",
+        )
+        with self.assertRaises(ValueError):
+            self.store.read_config(backup)
+        self.assertEqual(self.store.capture_extraction(), ExtractionSettings())
+
+    def test_saved_gemini_key_refreshes_extraction_models(self) -> None:
+        """Reload an open extraction choice using the newly verified key."""
+        provider = self.page.capture_provider_combo
+        provider.setCurrentIndex(provider.findData("gemini"))
+        with QSignalBlocker(self.page.key_input):
+            self.page.key_input.setText("synthetic-key")
+        self.page.revision = 10
+        with (
+            patch.object(self.store, "save") as save,
+            patch.object(self.page, "_refresh_capture_models") as refresh,
+        ):
+            self.page._on_loaded(10, ProviderResult("gemini", (FLASH,), "ok"))
+        save.assert_called_once_with("gemini", "flash", "low", "synthetic-key")
+        refresh.assert_called_once_with()
+
+
 class ToggleTests(SettingsTestCase):
     """Apply an on/off setting only once it is saved."""
 
@@ -57,6 +194,43 @@ class ToggleTests(SettingsTestCase):
         self.page.click_through_checkbox.setChecked(True)
         self.assertEqual(applied, [True])
         self.assertTrue(self.store.click_through())
+
+    def test_prompt_protection_updates_the_outline_and_saved_setting(self) -> None:
+        """Apply the checkbox to the next send and restore it through configuration."""
+        checkbox = self.page.prompt_protection_checkbox
+        field = self.window.input_field
+        self.assertTrue(checkbox.isChecked())
+        self.assertTrue(self.store.prompt_protection())
+        style = field.input_container.styleSheet()
+        checkbox.toggle()
+        self.assertFalse(self.store.prompt_protection())
+        self.assertFalse(SettingsStore(self.store.path).prompt_protection())
+        self.assertFalse(self.store.config_values()["prompt_protection"])
+        self.assertIn(qss(WARNING_COLOR), field.input_container.styleSheet())
+        self.assertIn("off", field.input_field.accessibleDescription())
+        self.assertEqual(field.input_field.placeholderText(), "How can I help you?")
+        with tempfile.TemporaryDirectory() as directory:
+            backup = Path(directory) / "protection.json"
+            backup.write_text(
+                '{"format":"que-settings","version":1,"settings":{"prompt_protection":true}}',
+                encoding="utf-8",
+            )
+            values, _ = self.store.read_config(backup)
+            self.store.import_config(values)
+        self.page._apply_imported_config({"prompt_protection"})
+        self.assertTrue(checkbox.isChecked())
+        self.assertEqual(field.input_container.styleSheet(), style)
+
+    def test_prompt_protection_write_failure_rolls_back_the_checkbox(self) -> None:
+        """Keep the input indicator and checkbox consistent with the persisted setting."""
+        checkbox = self.page.prompt_protection_checkbox
+        field = self.window.input_field
+        style = field.input_container.styleSheet()
+        with patch.object(self.store, "save_prompt_protection", side_effect=OSError):
+            checkbox.toggle()
+        self.assertTrue(checkbox.isChecked())
+        self.assertEqual(field.input_container.styleSheet(), style)
+        self.assertIn("could not be saved", self.status())
 
 
 class SaveFailureTests(SettingsTestCase):

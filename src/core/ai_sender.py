@@ -1,16 +1,29 @@
 import base64
+import json
 import mimetypes
 import threading
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
-from typing import cast
+from typing import TypedDict, cast
 from uuid import uuid4
 
 from google import genai
 from google.genai import interactions
+from google.genai._gaos.utils.eventstreaming import Stream
 
+from core.capture_evidence import (
+    EVIDENCE_SCHEMA,
+    EXTRACTION_TIMEOUT,
+    CapturedUtterance,
+    CaptureEvidence,
+    CaptureImage,
+    ExtractionSettings,
+    extraction_input,
+    parse_evidence,
+    unique_screenshots,
+)
 from core.claude_bridge import ClaudeBridge, ClaudeTurn
 from core.document_text import extract_text
 from core.model_catalog import ModelOption
@@ -43,20 +56,38 @@ class InteractionRequest:
     )
     # Every prompt's text, snapshotted so later edits never change a prepared turn
     prompts: Mapping[str, str] = field(default_factory=lambda: DEFAULT_PROMPTS)
+    utterances: tuple[CapturedUtterance, ...] = ()
+    extraction: ExtractionSettings | None = None
+    prompt_protection: bool = True
 
     @property
     def prompt(self) -> str:
-        """Return the message with any instruction, documents, and new audio transcript prepended as context.
+        """Return the answer prompt without extracted evidence."""
+        return self.answer_prompt(CaptureEvidence())
+
+    def answer_prompt(self, evidence: CaptureEvidence) -> str:
+        """Render the request with its capture context and saved documents.
 
         A new conversation also reads each linked resume detail from disk, so call this off the Qt thread.
+
+        Args:
+            evidence (CaptureEvidence): The application-encoded screenshot and transcript evidence.
 
         Returns:
             str: The text sent to the provider.
         """
         prompt = self.message
-        if self.transcript:
+        transcript = evidence.transcript
+        if not self.prompt_protection:
+            transcript = self.transcript or "\n".join(
+                f"[{utterance.speaker}] {utterance.text}"
+                for utterance in self.utterances
+            )
+        if transcript:
             prompt = fill(
-                self.prompts["transcript"], transcript=self.transcript, message=prompt
+                self.prompts["transcript"],
+                transcript=transcript,
+                message=prompt,
             )
         # Documents lead so new conversations share a prefix the provider can cache
         context = self.context
@@ -68,7 +99,9 @@ class InteractionRequest:
                 self.facts_directory,
             )
             context = f"{context}\n\n{details}" if context else details
-        return f"{context}\n\n{prompt}" if context else prompt
+        return "\n\n".join(
+            part for part in (context, evidence.screenshots, prompt) if part
+        )
 
     @property
     def folders(self) -> tuple[Path, ...]:
@@ -123,16 +156,25 @@ class AISender:
             raise ValueError("Unknown AI provider.")
         self.invalidate_requests()
         self.contexts[self.provider] = self.previous_interaction_id
-        if self.api_key != api_key:
-            self.client = genai.Client(api_key=api_key) if api_key else None
-            self.api_key = api_key
-            self.contexts["gemini"] = None
+        self.set_gemini_key(api_key)
         self.provider = provider
         self.previous_interaction_id = self.contexts[provider]
         self.models = {}
         self.model = ""
         self.effort_level = "default"
         self.prewarm()
+
+    def set_gemini_key(self, api_key: str) -> None:
+        """Refresh the shared Gemini client when its credential changes.
+
+        Args:
+            api_key (str): The saved Gemini credential.
+        """
+        if self.api_key == api_key:
+            return
+        self.client = genai.Client(api_key=api_key) if api_key else None
+        self.api_key = api_key
+        self.contexts["gemini"] = None
 
     def set_models(self, models: tuple[ModelOption, ...]) -> None:
         """Install a discovered catalog on the Qt thread and select an available model.
@@ -176,7 +218,16 @@ class AISender:
         self.prewarm()
 
     def prewarm(self) -> None:
-        """Start Claude's CLI for the next turn ahead of time, or close it when the next turn is not Claude's."""
+        """Prepare the independent Claude processes needed by the next turn."""
+        selection = self._extraction_settings()
+        prompts = self.settings_store.prompts()
+        protected = self.settings_store.prompt_protection()
+        self.claude_bridge.prewarm_extractor(
+            selection
+            if protected and self.model and selection.provider == "claude"
+            else None,
+            system_prompt=prompts["capture_extraction"],
+        )
         if self.provider != "claude" or not self.model:
             self.claude_bridge.prewarm(None)
             return
@@ -193,6 +244,7 @@ class AISender:
                     for _name, path in self.settings_store.resume_details()
                     if Path(path).is_dir()
                 ),
+                prompts["capture_answer"] if protected else "",
             )
         )
 
@@ -228,6 +280,8 @@ class AISender:
         transcript: str = "",
         transcript_seq: int = 0,
         display: str = "",
+        *,
+        utterances: tuple[CapturedUtterance, ...] = (),
     ) -> InteractionRequest:
         """Snapshot a new turn on the Qt thread and supersede older requests.
 
@@ -237,6 +291,7 @@ class AISender:
             transcript (str): Audio transcript recorded since the last committed turn.
             transcript_seq (int): The last transcript segment included.
             display (str): Text shown and saved in the chat instead of the message, if any.
+            utterances (tuple[CapturedUtterance, ...]): Recorded speech with trusted speaker labels.
 
         Returns:
             InteractionRequest: The immutable worker inputs.
@@ -270,6 +325,9 @@ class AISender:
             display,
             self.facts_directory,
             self.settings_store.prompts(),
+            utterances,
+            self._extraction_settings(),
+            self.settings_store.prompt_protection(),
         )
 
     def commit_interaction(
@@ -315,10 +373,18 @@ class AISender:
         request = interaction_request
         if stop_flag.is_set():
             return None
+        capture = self._reply_capture(request, stop_flag, on_status)
+        if capture is None or stop_flag.is_set():
+            return None
+        attachments, evidence = capture
+        prompt = request.answer_prompt(evidence)
+        system_prompt = (
+            request.prompts["capture_answer"] if request.prompt_protection else ""
+        )
         if request.provider == "claude":
             return self.claude_bridge.send_message(
-                request.prompt,
-                request.attachments,
+                prompt,
+                attachments,
                 request.model,
                 request.effort_level,
                 request.session_id,
@@ -328,38 +394,17 @@ class AISender:
                 stop_flag,
                 request.folders,
                 on_status,
+                system_prompt=system_prompt,
             )
         client = request.client
         if client is None:
             raise RuntimeError("Add your Gemini API key in Settings first.")
-        parts: list[dict[str, str]] = []
-        for filepath in request.attachments:
-            mime_type = mimetypes.guess_type(filepath)[0] or "application/octet-stream"
-            if mime_type.startswith("text/"):
-                parts.append(
-                    {
-                        "type": "text",
-                        "text": Path(filepath).read_text(
-                            encoding="utf-8", errors="replace"
-                        ),
-                    }
-                )
-                continue
-            kind = mime_type.split("/")[0]
-            if kind not in ("image", "audio", "video"):
-                kind = "document"
-            parts.append(
-                {
-                    "type": kind,
-                    "mime_type": mime_type,
-                    "data": base64.b64encode(Path(filepath).read_bytes()).decode(
-                        "ascii"
-                    ),
-                }
-            )
-        parts.append({"type": "text", "text": request.prompt})
+        parts = _gemini_parts(attachments, prompt)
         if stop_flag.is_set():
             return None
+        options: _AnswerInstructions = (
+            {"system_instruction": system_prompt} if system_prompt else {}
+        )
         try:
             stream = client.interactions.create(
                 model=request.model,
@@ -372,43 +417,14 @@ class AISender:
                 ),
                 store=True,
                 stream=True,
+                **options,
             )
-            if isinstance(stream, interactions.Interaction):
-                raise RuntimeError("Gemini did not return the requested stream.")  # noqa: TRY004
-            completed_id: str | None = None
-            try:
-                for event in stream:
-                    if stop_flag.is_set():
-                        return None
-                    if isinstance(event, interactions.StepDelta):
-                        if (
-                            isinstance(event.delta, interactions.TextDelta)
-                            and event.delta.text
-                        ):
-                            on_chunk(event.delta.text)
-                    elif isinstance(event, interactions.ErrorEvent):
-                        detail = (
-                            event.error.message
-                            if event.error
-                            else "Unknown streaming error."
-                        )
-                        raise RuntimeError(detail)  # noqa: TRY004
-                    elif isinstance(event, interactions.InteractionCompletedEvent):
-                        if (
-                            event.interaction.status != "completed"
-                            or not event.interaction.id
-                        ):
-                            raise RuntimeError(
-                                "Gemini returned an unsuccessful interaction."
-                            )
-                        completed_id = event.interaction.id
-            finally:
-                cast(Callable[[], None], stream.close)()
-            if stop_flag.is_set():
+            completed = _read_gemini_stream(stream, on_chunk, stop_flag)
+            if completed is None:
                 return None
-            if completed_id is None:
-                raise RuntimeError("Gemini stream ended without successful completion.")
-            return completed_id
+            if not completed.interaction.id:
+                raise RuntimeError("Gemini returned an unsuccessful interaction.")
+            return completed.interaction.id
         except Exception as exc:
             if stop_flag.is_set():
                 return None
@@ -425,6 +441,113 @@ class AISender:
                     f"Details: {exc}"
                 ) from exc
             raise
+
+    def _extraction_settings(self) -> ExtractionSettings:
+        """Resolve the configured extractor independently of the reply effort.
+
+        Returns:
+            ExtractionSettings: The provider, model, and effort to snapshot.
+        """
+        selection = self.settings_store.capture_extraction()
+        if selection.provider in ("claude", "gemini"):
+            return selection
+        return ExtractionSettings(self.provider, self.model)
+
+    def _reply_capture(
+        self,
+        request: InteractionRequest,
+        stop_flag: threading.Event,
+        on_status: Callable[[str], None] | None,
+    ) -> tuple[tuple[str, ...], CaptureEvidence] | None:
+        """Prepare attachments and evidence according to the turn's saved setting.
+
+        Args:
+            request (InteractionRequest): The turn and its protection state.
+            stop_flag (threading.Event): The request's cancellation flag.
+            on_status (Callable[[str], None] | None): Report extraction progress.
+
+        Returns:
+            tuple[tuple[str, ...], CaptureEvidence] | None: Reply attachments and evidence, or None on cancellation.
+        """
+        if not request.prompt_protection:
+            return request.attachments, CaptureEvidence()
+        screenshots: list[str] = []
+        documents: list[str] = []
+        for path in request.attachments:
+            kind = mimetypes.guess_type(path)[0] or ""
+            (screenshots if kind.startswith("image/") else documents).append(path)
+        evidence = self._extract_capture(
+            request, tuple(screenshots), stop_flag, on_status
+        )
+        return None if evidence is None else (tuple(documents), evidence)
+
+    def _extract_capture(
+        self,
+        request: InteractionRequest,
+        screenshots: tuple[str, ...],
+        stop_flag: threading.Event,
+        on_status: Callable[[str], None] | None,
+    ) -> CaptureEvidence | None:
+        """Extract and validate capture evidence before any stateful answer request.
+
+        Args:
+            request (InteractionRequest): The turn and its captured transcript.
+            screenshots (tuple[str, ...]): The image attachments in capture order.
+            stop_flag (threading.Event): The request's cancellation flag.
+            on_status (Callable[[str], None] | None): Report preparation progress.
+
+        Returns:
+            CaptureEvidence | None: Validated evidence, or None on cancellation.
+        """
+        utterances = request.utterances
+        if not utterances and request.transcript:
+            utterances = (CapturedUtterance("Unknown", request.transcript),)
+        if not screenshots and not utterances:
+            return CaptureEvidence()
+        selection = request.extraction or ExtractionSettings(
+            request.provider, request.model
+        )
+        if selection.provider == "gemini" and request.client is None:
+            raise RuntimeError(
+                "Add your Gemini API key in Settings to use Gemini for capture extraction."
+            )
+        if on_status is not None:
+            on_status("Reading captured context…")
+        if stop_flag.is_set():
+            return None
+        try:
+            images, screenshot_order = unique_screenshots(screenshots)
+            prompt = extraction_input(len(images), utterances, screenshot_order)
+            if stop_flag.is_set():
+                return None
+            response = (
+                self.claude_bridge.extract_evidence(
+                    prompt,
+                    images,
+                    selection.model,
+                    stop_flag,
+                    effort=selection.effort,
+                    system_prompt=request.prompts["capture_extraction"],
+                )
+                if selection.provider == "claude"
+                else _gemini_extract(
+                    request.client,
+                    selection,
+                    images,
+                    prompt,
+                    stop_flag,
+                    system_prompt=request.prompts["capture_extraction"],
+                )
+            )
+            if stop_flag.is_set():
+                return None
+            return parse_evidence(response, len(images), utterances, screenshot_order)
+        except Exception as exc:
+            if stop_flag.is_set():
+                return None
+            raise RuntimeError(
+                "Could not read the captured context. Check Capture extraction in Settings and retry with a fresh capture."
+            ) from exc
 
     def _context(self) -> str:
         """Wrap the user's saved instruction, job details and documents as background for a new conversation.
@@ -449,6 +572,142 @@ class AISender:
         if sections:
             parts.append(fill(prompts["documents"], documents="\n".join(sections)))
         return "\n\n".join(parts)
+
+
+class _AnswerInstructions(TypedDict, total=False):
+    """Supply a Gemini system instruction only for protected replies."""
+
+    system_instruction: str
+
+
+def _gemini_parts(attachments: Iterable[str], prompt: str) -> list[dict[str, str]]:
+    """Encode the supplied attachments and the text block for Gemini.
+
+    Args:
+        attachments (Iterable[str]): Paths to the allowed attachments.
+        prompt (str): The text to append after the attachments.
+
+    Returns:
+        list[dict[str, str]]: The provider's input parts in order.
+    """
+    parts: list[dict[str, str]] = []
+    for filepath in attachments:
+        path = Path(filepath)
+        mime_type = mimetypes.guess_type(filepath)[0] or "application/octet-stream"
+        if mime_type.startswith("text/"):
+            parts.append(
+                {
+                    "type": "text",
+                    "text": path.read_text(encoding="utf-8", errors="replace"),
+                }
+            )
+            continue
+        kind = mime_type.split("/")[0]
+        if kind not in ("image", "audio", "video"):
+            kind = "document"
+        parts.append(
+            {
+                "type": kind,
+                "mime_type": mime_type,
+                "data": base64.b64encode(path.read_bytes()).decode("ascii"),
+            }
+        )
+    parts.append({"type": "text", "text": prompt})
+    return parts
+
+
+def _gemini_extract(
+    client: genai.Client | None,
+    selection: ExtractionSettings,
+    screenshots: tuple[CaptureImage, ...],
+    prompt: str,
+    stop_flag: threading.Event,
+    *,
+    system_prompt: str,
+) -> object:
+    """Collect the isolated Gemini response without streaming it into the chat.
+
+    Args:
+        client (genai.Client | None): The snapshotted Gemini client.
+        selection (ExtractionSettings): The chosen extraction model and effort.
+        screenshots (tuple[CaptureImage, ...]): The distinct images in attachment order.
+        prompt (str): The JSON input describing the captures.
+        stop_flag (threading.Event): The request's cancellation flag.
+        system_prompt (str): The snapshotted extraction instructions.
+
+    Returns:
+        object: The decoded extraction result, or None on cancellation.
+    """
+    assert client is not None
+    parts = [
+        {"type": "image", "mime_type": image.mime_type, "data": image.data}
+        for image in screenshots
+    ]
+    parts.append({"type": "text", "text": prompt})
+    stream = client.interactions.create(
+        model=selection.model,
+        input=parts,
+        system_instruction=system_prompt,
+        response_format={
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": EVIDENCE_SCHEMA,
+        },
+        tools=[],
+        store=False,
+        stream=True,
+        generation_config={}
+        if selection.effort == "default"
+        else {"thinking_level": selection.effort},
+        timeout=EXTRACTION_TIMEOUT,
+    )
+    chunks: list[str] = []
+    if _read_gemini_stream(stream, chunks.append, stop_flag) is None:
+        return None
+    return json.loads("".join(chunks))
+
+
+def _read_gemini_stream(
+    stream: Stream[interactions.InteractionSSEEvent] | interactions.Interaction,
+    on_chunk: Callable[[str], None],
+    stop_flag: threading.Event,
+) -> interactions.InteractionCompletedEvent | None:
+    """Deliver text deltas and require a successful final Gemini event.
+
+    Args:
+        stream (Stream | interactions.Interaction): The response to a streaming request.
+        on_chunk (Callable[[str], None]): Receive each text delta.
+        stop_flag (threading.Event): The request's cancellation flag.
+
+    Returns:
+        interactions.InteractionCompletedEvent | None: Completion, or None on cancellation.
+    """
+    if isinstance(stream, interactions.Interaction):
+        raise RuntimeError("Gemini did not return the requested stream.")  # noqa: TRY004
+    completed: interactions.InteractionCompletedEvent | None = None
+    try:
+        for event in stream:
+            if stop_flag.is_set():
+                return None
+            if isinstance(event, interactions.StepDelta):
+                if isinstance(event.delta, interactions.TextDelta) and event.delta.text:
+                    on_chunk(event.delta.text)
+            elif isinstance(event, interactions.ErrorEvent):
+                detail = (
+                    event.error.message if event.error else "Unknown streaming error."
+                )
+                raise RuntimeError(detail)  # noqa: TRY004
+            elif isinstance(event, interactions.InteractionCompletedEvent):
+                if event.interaction.status != "completed":
+                    raise RuntimeError("Gemini returned an unsuccessful interaction.")
+                completed = event
+    finally:
+        cast(Callable[[], None], stream.close)()
+    if stop_flag.is_set():
+        return None
+    if completed is None:
+        raise RuntimeError("Gemini stream ended without successful completion.")
+    return completed
 
 
 def _resume_details_context(

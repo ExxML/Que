@@ -48,6 +48,7 @@ WORKFLOWS = {
         "import one setting by keyboard or pointer while leaving another unchecked",
         "open an invalid backup and verify the inline error",
         "edit a prompt in Settings Prompts, export, reset it to the default, then import the edit",
+        "edit and reset both Capture extraction prompts, then submit a synthetic captured turn",
     ),
     "audio.devices": (
         "record silence with speakers",
@@ -178,6 +179,24 @@ def expand_cases(items: list[Scenario]) -> list[Scenario]:
                     "discover with missing CLI fixture",
                     "write selected fact sheets from Settings Context, including Select all and per-folder checkboxes",
                 )
+            )
+            stages += (
+                "extract screenshot and transcript evidence before answering",
+                "cancel during capture extraction",
+                "invalid capture evidence fixture",
+            )
+            if item.id.endswith("claude"):
+                stages += ("start and reap the standalone Claude capture extractor",)
+            stages += (
+                "select a separate capture provider, model and effort in AI settings",
+                "send a repeated screenshot with a distinct screenshot between the copies",
+            )
+            if item.id.endswith("claude"):
+                stages += (
+                    "use the waiting Claude extractor and verify the reply process stays independent",
+                )
+            stages += (
+                "switch prompt protection off and on while keeping the reply context",
             )
         elif item.id.startswith("control."):
             stages = (

@@ -34,6 +34,7 @@ from ui.theme import (
     LINE_ALPHA,
     PRIMARY_COLOR,
     TEXT_ALPHA,
+    WARNING_COLOR,
     qcolor,
     qss,
 )
@@ -55,6 +56,25 @@ class InputField(QWidget):
         super().__init__(main_window)
         self._init_UI()
 
+    def set_prompt_protection(self, enabled: bool) -> None:
+        """Display the capture protection setting on the input outline.
+
+        Args:
+            enabled (bool): Whether new turns use capture extraction.
+        """
+        color = qss(PRIMARY_COLOR, LINE_ALPHA) if enabled else qss(WARNING_COLOR)
+        self.input_container.setStyleSheet(f"""
+            QWidget#inputContainer {{
+                background-color: transparent;
+                border: 1px solid {color};
+                border-radius: {INPUT_CORNER_RADIUS}px;
+            }}
+        """)
+        state = "on" if enabled else "off"
+        self.input_field.setAccessibleDescription(
+            f"Prompt injection protection is {state}. Press Caps Lock+P to toggle it."
+        )
+
     def _init_UI(self) -> None:
         """Initialize the input field UI layout and resizable text field."""
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -68,13 +88,6 @@ class InputField(QWidget):
         self.input_container = QWidget()
         self.input_container.setObjectName("inputContainer")
         self.input_container.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.input_container.setStyleSheet(f"""
-            QWidget#inputContainer {{
-                background-color: transparent;
-                border: 1px solid {qss(PRIMARY_COLOR, LINE_ALPHA)};
-                border-radius: {INPUT_CORNER_RADIUS}px;
-            }}
-        """)
 
         input_container_layout = QVBoxLayout(self.input_container)
         input_container_layout.setContentsMargins(
@@ -149,6 +162,7 @@ class InputField(QWidget):
         input_container_layout.addLayout(footer)
 
         root_layout.addWidget(self.input_container)
+        self.set_prompt_protection(True)
 
     def _update_send_button(self) -> None:
         """Show the action available for the current draft and model choices."""

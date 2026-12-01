@@ -105,6 +105,8 @@ class MainWindow(QWidget):
         self.model_catalog.failed.connect(self._on_models_failed)
         self.input_field.input_settings.reload_requested.connect(self._refresh_models)
         self.settings_page.saved.connect(self._on_settings_saved)
+        self.settings_page.extraction_saved.connect(self.ai_sender.prewarm)
+        self.settings_page.prompt_protection_saved.connect(self.set_prompt_protection)
         self.settings_page.config_ai_saved.connect(self._on_config_ai_saved)
         self.settings_page.directory_saved.connect(self._set_claude_directory)
         self.settings_page.capture_hidden_saved.connect(self.set_capture_hidden)
@@ -116,6 +118,7 @@ class MainWindow(QWidget):
             self.chat_area.set_speech_highlight
         )
         settings_store = ai_sender.settings_store
+        self.input_field.set_prompt_protection(settings_store.prompt_protection())
         self.chat_area.set_speech_autoscroll(settings_store.speech_autoscroll())
         self.chat_area.set_speech_highlight(settings_store.speech_highlight())
         self.input_field.input_settings.directory_requested.connect(
@@ -210,6 +213,15 @@ class MainWindow(QWidget):
         self.mouse_routing_changed.emit(not enabled)
         self.update()
 
+    def set_prompt_protection(self, enabled: bool) -> None:
+        """Show the saved protection state and prepare the next turn.
+
+        Args:
+            enabled (bool): Whether to protect the next captured message.
+        """
+        self.input_field.set_prompt_protection(enabled)
+        self.ai_sender.prewarm()
+
     def speak_latest(self) -> None:
         """Read the newest reply aloud from its start, waiting for its first words if needed."""
         reply = self.chat_area.latest_reply()
@@ -247,9 +259,14 @@ class MainWindow(QWidget):
         )
         self.screenshot_tray.clear()
         # The transcript stays pending until the turn commits, so failed turns resend it
-        transcript, transcript_seq = self.transcriber.pending()
+        transcript, transcript_seq, utterances = self.transcriber.pending_capture()
         self.worker.handle_message(
-            message, attachments or None, transcript, transcript_seq, display
+            message,
+            attachments or None,
+            transcript,
+            transcript_seq,
+            display,
+            utterances=utterances,
         )
 
     def send_prompt(self, label: str, prompt: str) -> None:
@@ -696,6 +713,8 @@ class MainWindow(QWidget):
             self._apply_models(
                 ProviderResult(provider, tuple(self.ai_sender.models.values()), "")
             )
+        if "gemini_key" in selected and provider == "claude":
+            self.ai_sender.set_gemini_key(self.ai_sender.settings_store.gemini_key())
 
     def _apply_saved_connection(self, provider: str) -> bool:
         """Reconfigure the sender if the saved provider or credential has changed."""

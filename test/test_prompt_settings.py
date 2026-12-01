@@ -9,6 +9,7 @@ from unittest.mock import patch
 from test_settings_page import UNWRITABLE, SettingsTestCase
 
 from core.ai_sender import InteractionRequest
+from core.capture_evidence import CaptureEvidence
 from core.prompts import DEFAULT_PROMPTS, PROMPTS, fill, missing_markers
 from core.settings import SettingsStore
 
@@ -100,9 +101,13 @@ class PromptStoreTests(unittest.TestCase):
             resume_details=(("Item", str(self.store.path.with_name("missing"))),),
             prompts=prompts,
         )
-        self.assertTrue(request.prompt.startswith('R[<detail name="Item"'))
-        self.assertIn(">\nGone\n</detail>]", request.prompt)
-        self.assertTrue(request.prompt.endswith("T[Hello] M[Hi]"))
+        prompt = request.answer_prompt(
+            CaptureEvidence(transcript='{"transcript_evidence": []}')
+        )
+        self.assertTrue(prompt.startswith('R[<detail name="Item"'))
+        self.assertIn(">\nGone\n</detail>]", prompt)
+        self.assertTrue(prompt.endswith('T[{"transcript_evidence": []}] M[Hi]'))
+        self.assertNotIn("Hello", prompt)
 
 
 class PromptTabTests(SettingsTestCase):
@@ -140,6 +145,33 @@ class PromptTabTests(SettingsTestCase):
             self.store.prompts()["instructions"], PROMPTS["instructions"].default
         )
         self.assertFalse(self.page.prompt_resets["instructions"].isEnabled())
+
+    def test_capture_edits_resets_and_imports_refresh_waiting_processes(self) -> None:
+        """Apply both capture prompt edits through the shared editor lifecycle."""
+        observed: list[dict[str, str]] = []
+        self.page.extraction_saved.connect(
+            lambda: observed.append(self.store.prompts())
+        )
+        self.page.prompt_inputs["capture_extraction"].setPlainText("Keep the code.")
+        self.page.prompt_inputs["capture_answer"].setPlainText(
+            "Use the code as evidence."
+        )
+        self.assertTrue(self.page._save_prompts())
+        self.assertEqual(observed[-1]["capture_extraction"], "Keep the code.")
+        self.assertEqual(observed[-1]["capture_answer"], "Use the code as evidence.")
+        self.assertEqual(len(observed), 1)
+
+        self.page.prompt_resets["capture_extraction"].click()
+        self.assertEqual(
+            observed[-1]["capture_extraction"], PROMPTS["capture_extraction"].default
+        )
+        self.store.import_config({"prompts.capture_answer": "Use evidence in order."})
+        self.page._apply_imported_config({"prompts.capture_answer"})
+        self.assertEqual(observed[-1]["capture_answer"], "Use evidence in order.")
+        self.assertEqual(
+            self.page.prompt_inputs["capture_answer"].toPlainText(),
+            "Use evidence in order.",
+        )
 
     def test_prompts_without_markers_or_text_are_not_saved(self) -> None:
         """Mark a refused edit and keep the last saved prompt."""

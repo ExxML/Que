@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import base64
 import json
 import mimetypes
@@ -8,16 +10,28 @@ import subprocess
 import threading
 import time
 from collections.abc import Callable, Generator
-from contextlib import closing
+from contextlib import ExitStack, closing, suppress
 from dataclasses import dataclass
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any
 from uuid import uuid4
 
+from core.capture_evidence import (
+    EVIDENCE_SCHEMA,
+    EXTRACTION_TIMEOUT,
+    CaptureImage,
+    ExtractionSettings,
+)
 from core.model_catalog import ModelOption
+from core.prompts import ANSWER_INSTRUCTION, EXTRACTION_INSTRUCTION
 
 WARM_DELAY = 0.3  # Seconds a turn's settings must stay unchanged before its CLI starts
 WARM_IDLE = 600.0  # Seconds an unused pre-started CLI waits before it is closed
+SYSTEM_PROMPT_DEFAULTS = {
+    "--system-prompt": EXTRACTION_INSTRUCTION,
+    "--append-system-prompt": ANSWER_INSTRUCTION,
+}
 
 
 @dataclass(frozen=True)
@@ -30,6 +44,7 @@ class ClaudeTurn:
     checkpoint: str | None
     directory: Path | None
     folders: tuple[Path, ...]
+    system_prompt: str = ANSWER_INSTRUCTION
 
 
 class ClaudeBridge:
@@ -45,20 +60,19 @@ class ClaudeBridge:
         self.lock = threading.Lock()
         self.process_lock = threading.Lock()
         self.processes: set[subprocess.Popen[str]] = set()
+        self.prompt_files: dict[subprocess.Popen[str], ExitStack] = {}
         self.closed = threading.Event()
         self.warm_lock = threading.Lock()
-        self.warm_turn: ClaudeTurn | None = None
-        self.warm: tuple[list[str], Path, subprocess.Popen[str]] | None = None
-        self.warm_timer: threading.Timer | None = None
+        self.answer_warm = _WarmProcess()
+        self.extractor_warm = _WarmProcess()
 
     def close(self) -> None:
         """Terminate owned CLI processes when Que exits without waiting on the UI thread."""
         self.closed.set()
         with self.warm_lock:
-            self.warm_turn = None
-            self.warm = None
-            if self.warm_timer is not None:
-                self.warm_timer.cancel()
+            for slot in (self.answer_warm, self.extractor_warm):
+                slot.turn = None
+                self._discard_warm(slot)
         with self.process_lock:
             for process in self.processes:
                 if process.poll() is None:
@@ -178,19 +192,26 @@ class ClaudeBridge:
         Args:
             turn (ClaudeTurn | None): The next turn's settings, or None when no Claude turn is expected.
         """
-        if not self.live:
-            return
-        with self.warm_lock:
-            if turn == self.warm_turn:
-                return
-            self.warm_turn = turn
-            self._discard_warm()
-            if turn is None or self.closed.is_set():
-                return
-            # Wait for the settings to settle so choosing a model and effort starts one CLI, not several
-            self.warm_timer = threading.Timer(WARM_DELAY, self._start_warm, (turn,))
-            self.warm_timer.daemon = True
-            self.warm_timer.start()
+        self._schedule_warm(self.answer_warm, turn)
+
+    def prewarm_extractor(
+        self,
+        selection: ExtractionSettings | None,
+        *,
+        system_prompt: str = EXTRACTION_INSTRUCTION,
+    ) -> None:
+        """Prepare a fresh standalone extractor with an empty input pipe.
+
+        Args:
+            selection (ExtractionSettings | None): The next Claude extractor, if any.
+            system_prompt (str): The saved extraction instructions.
+        """
+        turn = (
+            _ClaudeExtraction(selection.model, selection.effort, system_prompt)
+            if selection is not None
+            else None
+        )
+        self._schedule_warm(self.extractor_warm, turn)
 
     def ask(
         self,
@@ -223,7 +244,7 @@ class ClaudeBridge:
             "message": {"role": "user", "content": [{"type": "text", "text": prompt}]},
         }
         with closing(
-            self._events(arguments, payload, stop_flag, 900, directory, warm=False)
+            self._events(arguments, payload, stop_flag, 900, directory)
         ) as events:
             for event in events:
                 if event.get("type") != "result":
@@ -251,6 +272,8 @@ class ClaudeBridge:
         stop_flag: threading.Event,
         folders: tuple[Path, ...] = (),
         on_status: Callable[[str], None] | None = None,
+        *,
+        system_prompt: str = ANSWER_INSTRUCTION,
     ) -> str | None:
         """Resume one Que chat at its last accepted assistant message.
 
@@ -266,6 +289,7 @@ class ClaudeBridge:
             stop_flag (threading.Event): Cancel a running or queued turn.
             folders (tuple[Path, ...]): More folders Claude may read, such as linked resume projects.
             on_status (Callable[[str], None], optional): Show what Claude is doing while it uses a tool.
+            system_prompt (str): The instructions for using extracted evidence.
 
         Returns:
             str | None: A completed assistant UUID, or None after cancellation.
@@ -277,7 +301,9 @@ class ClaudeBridge:
             if stop_flag.is_set():
                 return None
             content = self._content(message, attachments)
-            arguments = self._arguments(model, effort, session_id, checkpoint)
+            arguments = self._arguments(
+                model, effort, session_id, checkpoint, system_prompt
+            )
             payload = {
                 "type": "user",
                 "session_id": session_id,
@@ -288,7 +314,15 @@ class ClaudeBridge:
             streamed = False
             separate = False
             with closing(
-                self._events(arguments, payload, stop_flag, 600, directory, folders)
+                self._events(
+                    arguments,
+                    payload,
+                    stop_flag,
+                    600,
+                    directory,
+                    folders,
+                    self.answer_warm,
+                )
             ) as events:
                 for event in events:
                     kind = event.get("type")
@@ -332,9 +366,97 @@ class ClaudeBridge:
         finally:
             self.lock.release()
 
+    def extract_evidence(
+        self,
+        message: str,
+        screenshots: tuple[CaptureImage, ...],
+        model: str,
+        stop_flag: threading.Event,
+        *,
+        effort: str = "default",
+        system_prompt: str = EXTRACTION_INSTRUCTION,
+    ) -> object:
+        """Read captures in a standalone CLI session with no history or file tools.
+
+        Args:
+            message (str): The JSON description of the captures and transcript.
+            screenshots (tuple[CaptureImage, ...]): Distinct images in attachment order.
+            model (str): The selected Claude model identifier.
+            stop_flag (threading.Event): Cancel the extraction or subsequent reply.
+            effort (str): The extractor's independent reasoning effort.
+            system_prompt (str): The instructions for extracting evidence.
+
+        Returns:
+            object: The structured result to validate, or None on cancellation.
+        """
+        arguments = self._extract_arguments(model, effort, system_prompt)
+        content = [
+            {
+                "type": "image",
+                "source": {
+                    "type": "base64",
+                    "media_type": image.mime_type,
+                    "data": image.data,
+                },
+            }
+            for image in screenshots
+        ]
+        content.append({"type": "text", "text": message})
+        payload = {
+            "type": "user",
+            "session_id": "",
+            "client_composed": True,
+            "message": {"role": "user", "content": content},
+        }
+        with closing(
+            self._events(
+                arguments,
+                payload,
+                stop_flag,
+                EXTRACTION_TIMEOUT,
+                None,
+                warm_slot=self.extractor_warm,
+            )
+        ) as events:
+            for event in events:
+                if event.get("type") != "result":
+                    continue
+                if event.get("is_error") or event.get("subtype") != "success":
+                    break
+                return event.get("structured_output")
+        if stop_flag.is_set():
+            return None
+        raise RuntimeError("Claude could not extract capture evidence.")
+
+    @staticmethod
+    def _extract_arguments(model: str, effort: str, system_prompt: str) -> list[str]:
+        """Build the same standalone command for waiting and on-demand extractors.
+
+        Args:
+            model (str): The chosen Claude model.
+            effort (str): The extraction effort.
+            system_prompt (str): The instructions for the extractor.
+
+        Returns:
+            list[str]: Flags that keep capture extraction outside any saved session.
+        """
+        arguments = [
+            f"--model={model}",
+            "--no-session-persistence",
+            f"--system-prompt={system_prompt}",
+            f"--json-schema={json.dumps(EVIDENCE_SCHEMA)}",
+        ]
+        if effort != "default":
+            arguments.append(f"--effort={effort}")
+        return arguments
+
     @staticmethod
     def _arguments(
-        model: str, effort: str, session_id: str, checkpoint: str | None
+        model: str,
+        effort: str,
+        session_id: str,
+        checkpoint: str | None,
+        system_prompt: str,
     ) -> list[str]:
         """Build the per-turn CLI flags.
 
@@ -343,11 +465,17 @@ class ClaudeBridge:
             effort (str): The advertised effort or default.
             session_id (str): The conversation UUID owned by the Que chat.
             checkpoint (str | None): The last accepted assistant UUID, or None for a new chat.
+            system_prompt (str): The instructions for the reply model.
 
         Returns:
             list[str]: The model, effort and session flags.
         """
-        arguments = [f"--model={model}"]
+        arguments = [
+            f"--model={model}",
+            "--system-prompt-snapshot=off",
+        ]
+        if system_prompt:
+            arguments.append(f"--append-system-prompt={system_prompt}")
         if effort != "default":
             arguments.append(f"--effort={effort}")
         if checkpoint:
@@ -458,7 +586,7 @@ class ClaudeBridge:
         timeout: float,
         directory: Path | None,
         folders: tuple[Path, ...] = (),
-        warm: bool = True,
+        warm_slot: _WarmProcess | None = None,
     ) -> Generator[dict[str, Any], None, None]:
         """Drain CLI pipes while supporting cancellation even before the first token.
 
@@ -469,13 +597,15 @@ class ClaudeBridge:
             timeout (float): Maximum request duration in seconds.
             directory (Path | None): The directory that confines read-only file tools, or None to run without tools.
             folders (tuple[Path, ...]): More folders the read-only file tools may open.
-            warm (bool): Whether this chat turn uses the matching pre-started CLI and closes any other.
+            warm_slot (_WarmProcess | None): The matching waiting process for this kind of request.
 
         Yields:
             dict[str, Any]: Parsed protocol messages.
         """
         command, cwd = self._launch(arguments, directory, folders)
-        process = self._take_warm(command, cwd) if warm else None
+        process = (
+            self._take_warm(warm_slot, command, cwd) if warm_slot is not None else None
+        )
         with self.process_lock:
             if self.closed.is_set() or stop_flag.is_set():
                 if process is not None:
@@ -536,9 +666,7 @@ class ClaudeBridge:
                 process.wait(timeout=5)
             reader.join(timeout=2)
             error_reader.join(timeout=2)
-            self._close_pipes(process)
-            with self.process_lock:
-                self.processes.discard(process)
+            self._finish_process(process)
 
     def _launch(
         self, arguments: list[str], directory: Path | None, folders: tuple[Path, ...]
@@ -587,39 +715,113 @@ class ClaudeBridge:
         Returns:
             subprocess.Popen[str]: The started process.
         """
-        process = subprocess.Popen(
-            command,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            cwd=cwd,
-            env=self._environment(),
-            creationflags=subprocess.CREATE_NO_WINDOW,
-        )
-        self.processes.add(process)
+        with ExitStack() as prompt_files:
+            process = subprocess.Popen(
+                self._prompt_command(command, prompt_files),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                cwd=cwd,
+                env=self._environment(),
+                creationflags=subprocess.CREATE_NO_WINDOW,
+            )
+            self.processes.add(process)
+            self.prompt_files[process] = prompt_files.pop_all()
         return process
 
-    def _start_warm(self, turn: ClaudeTurn) -> None:
+    def _prompt_command(self, command: list[str], cleanup: ExitStack) -> list[str]:
+        """Pass edited instructions through a temporary file owned by the CLI launch.
+
+        Args:
+            command (list[str]): The logical command used to match a waiting process.
+            cleanup (ExitStack): The lifetime of any temporary prompt file.
+
+        Returns:
+            list[str]: The actual command line to launch.
+        """
+        for index, argument in enumerate(command):
+            flag, _, prompt = argument.partition("=")
+            if (
+                flag not in SYSTEM_PROMPT_DEFAULTS
+                or prompt == SYSTEM_PROMPT_DEFAULTS[flag]
+            ):
+                continue
+            # User-edited text can exceed Windows' command-line limit.
+            with NamedTemporaryFile(
+                "w",
+                encoding="utf-8",
+                newline="\n",
+                dir=self.directory,
+                prefix="prompt-",
+                suffix=".txt",
+                delete=False,
+            ) as stream:
+                path = Path(stream.name)
+                cleanup.callback(path.unlink, missing_ok=True)
+                stream.write(prompt)
+            return [*command[:index], f"{flag}-file={path}", *command[index + 1 :]]
+        return command
+
+    def _schedule_warm(
+        self, slot: _WarmProcess, turn: ClaudeTurn | _ClaudeExtraction | None
+    ) -> None:
+        """Replace or cancel one kind of waiting CLI when its settings change.
+
+        Args:
+            slot (_WarmProcess): The answer or extraction slot.
+            turn (ClaudeTurn | _ClaudeExtraction | None): The settings for its next request.
+        """
+        if not self.live:
+            return
+        with self.warm_lock:
+            if turn == slot.turn:
+                return
+            slot.turn = turn
+            self._discard_warm(slot)
+            if turn is None or self.closed.is_set():
+                return
+            # Debounce changes to model and effort before starting the CLI.
+            slot.timer = threading.Timer(WARM_DELAY, self._start_warm, (slot, turn))
+            slot.timer.daemon = True
+            slot.timer.start()
+
+    def _start_warm(
+        self, slot: _WarmProcess, turn: ClaudeTurn | _ClaudeExtraction
+    ) -> None:
         """Start the CLI for a pending turn if it is still the expected one.
 
         Args:
-            turn (ClaudeTurn): The expected next turn's settings.
+            slot (_WarmProcess): The answer or extraction slot.
+            turn (ClaudeTurn | _ClaudeExtraction): The expected next turn's settings.
         """
         try:
-            command, cwd = self._launch(
-                self._arguments(
-                    turn.model, turn.effort, turn.session_id, turn.checkpoint
-                ),
-                turn.directory,
-                turn.folders,
-            )
+            if isinstance(turn, ClaudeTurn):
+                command, cwd = self._launch(
+                    self._arguments(
+                        turn.model,
+                        turn.effort,
+                        turn.session_id,
+                        turn.checkpoint,
+                        turn.system_prompt,
+                    ),
+                    turn.directory,
+                    turn.folders,
+                )
+            else:
+                command, cwd = self._launch(
+                    self._extract_arguments(
+                        turn.model, turn.effort, turn.system_prompt
+                    ),
+                    None,
+                    (),
+                )
         except (OSError, RuntimeError):
             return  # Sending reports the problem; a pre-start stays silent
         with self.warm_lock:
-            if self.warm_turn != turn or self.warm is not None:
+            if slot.turn != turn or slot.waiting is not None:
                 return
             with self.process_lock:
                 if self.closed.is_set():
@@ -628,16 +830,19 @@ class ClaudeBridge:
                     process = self._spawn(command, cwd)
                 except OSError:
                     return
-            self.warm = (command, cwd, process)
+            slot.waiting = (command, cwd, process)
             # Close an unused CLI after a while instead of keeping it for the rest of the session
-            self.warm_timer = threading.Timer(WARM_IDLE, self._expire_warm, (process,))
-            self.warm_timer.daemon = True
-            self.warm_timer.start()
+            slot.timer = threading.Timer(WARM_IDLE, self._expire_warm, (slot, process))
+            slot.timer.daemon = True
+            slot.timer.start()
 
-    def _take_warm(self, command: list[str], cwd: Path) -> subprocess.Popen[str] | None:
+    def _take_warm(
+        self, slot: _WarmProcess, command: list[str], cwd: Path
+    ) -> subprocess.Popen[str] | None:
         """Claim the pre-started CLI when it matches this turn, and close it otherwise.
 
         Args:
+            slot (_WarmProcess): The answer or extraction slot.
             command (list[str]): The command line this turn needs.
             cwd (Path): The working directory this turn needs.
 
@@ -645,11 +850,11 @@ class ClaudeBridge:
             subprocess.Popen[str] | None: The waiting process, or None to start a new one.
         """
         with self.warm_lock:
-            warm, self.warm = self.warm, None
-            self.warm_turn = None
-            if self.warm_timer is not None:
-                self.warm_timer.cancel()
-                self.warm_timer = None
+            warm, slot.waiting = slot.waiting, None
+            slot.turn = None
+            if slot.timer is not None:
+                slot.timer.cancel()
+                slot.timer = None
         if warm is None:
             return None
         if warm[0] == command and warm[1] == cwd and warm[2].poll() is None:
@@ -657,25 +862,30 @@ class ClaudeBridge:
         self._reap(warm[2])
         return None
 
-    def _expire_warm(self, process: subprocess.Popen[str]) -> None:
+    def _expire_warm(self, slot: _WarmProcess, process: subprocess.Popen[str]) -> None:
         """Close a pre-started CLI that waited too long.
 
         Args:
+            slot (_WarmProcess): The slot the timer belongs to.
             process (subprocess.Popen[str]): The process the idle timer was set for.
         """
         with self.warm_lock:
-            if self.warm is not None and self.warm[2] is process:
-                self.warm_turn = None
-                self._discard_warm()
+            if slot.waiting is not None and slot.waiting[2] is process:
+                slot.turn = None
+                self._discard_warm(slot)
 
-    def _discard_warm(self) -> None:
-        """Close the pre-started CLI and cancel any pending start; call with the warm lock held."""
-        if self.warm_timer is not None:
-            self.warm_timer.cancel()
-            self.warm_timer = None
-        if self.warm is not None:
-            self._reap(self.warm[2])
-            self.warm = None
+    def _discard_warm(self, slot: _WarmProcess) -> None:
+        """Close the waiting CLI and cancel its timer with the warm lock held.
+
+        Args:
+            slot (_WarmProcess): The slot to clear.
+        """
+        if slot.timer is not None:
+            slot.timer.cancel()
+            slot.timer = None
+        if slot.waiting is not None:
+            self._reap(slot.waiting[2])
+            slot.waiting = None
 
     def _reap(self, process: subprocess.Popen[str]) -> None:
         """Terminate an unused CLI and release it on a background thread.
@@ -700,9 +910,21 @@ class ClaudeBridge:
         except subprocess.TimeoutExpired:
             process.kill()
             process.wait(timeout=5)
+        self._finish_process(process)
+
+    def _finish_process(self, process: subprocess.Popen[str]) -> None:
+        """Release the finished subprocess's pipes and temporary prompt file.
+
+        Args:
+            process (subprocess.Popen[str]): The finished process.
+        """
         self._close_pipes(process)
         with self.process_lock:
             self.processes.discard(process)
+            prompt_files = self.prompt_files.pop(process, None)
+        if prompt_files is not None:
+            with suppress(OSError):
+                prompt_files.close()
 
     @staticmethod
     def _close_pipes(process: subprocess.Popen[str]) -> None:
@@ -748,6 +970,24 @@ class ClaudeBridge:
         for line in process.stderr:
             errors.append(line)
             del errors[:-20]
+
+
+@dataclass
+class _WarmProcess:
+    """Keep the pending launch, waiting process, and timer for one request path."""
+
+    turn: ClaudeTurn | _ClaudeExtraction | None = None
+    waiting: tuple[list[str], Path, subprocess.Popen[str]] | None = None
+    timer: threading.Timer | None = None
+
+
+@dataclass(frozen=True)
+class _ClaudeExtraction:
+    """Identify the model, effort, and instruction for a waiting extractor."""
+
+    model: str
+    effort: str
+    system_prompt: str
 
 
 def _tool_status(block: dict[str, Any]) -> str:

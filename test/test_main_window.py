@@ -18,12 +18,14 @@ from PyQt6.QtWidgets import QApplication, QScrollArea
 from qt_application import application
 
 from core.ai_sender import AISender, InteractionRequest
+from core.capture_evidence import CapturedUtterance
 from core.chat_history import ChatHistory, Conversation
 from core.model_catalog import ModelOption
 from core.provider_catalog import ProviderResult
 from core.screenshot_manager import ScreenshotManager
 from core.settings import SettingsStore
 from core.speaker import Speaker
+from core.transcriber import TranscriptSegment
 from ui.window.history_sidebar import _ConversationRow
 from ui.window.main_window import MainWindow
 
@@ -242,6 +244,34 @@ class ModelAndPresetTests(WindowTestCase):
         with patch.object(self.window.chat_area, "show_stream_error") as error:
             self.window.send_message("hello")
         error.assert_called_once()
+
+    def test_send_snapshots_transcript_sources(self) -> None:
+        """Pass recorder metadata separately and leave speech pending until commit."""
+        self.load_models()
+        transcriber = self.window.transcriber
+        transcriber.segments[:] = [
+            TranscriptSegment(1, "you", "Earlier"),
+            TranscriptSegment(2, "them", "What changed?"),
+            TranscriptSegment(3, "you", "The input size."),
+        ]
+        transcriber.mark_sent(1)
+        self.assertEqual(
+            transcriber.pending(), ("[Them] What changed?\n[You] The input size.", 3)
+        )
+        with patch.object(self.window.worker, "handle_message") as send:
+            self.window.send_message("Explain it")
+        send.assert_called_once_with(
+            "Explain it",
+            None,
+            "[Them] What changed?\n[You] The input size.",
+            3,
+            "",
+            utterances=(
+                CapturedUtterance("Them", "What changed?"),
+                CapturedUtterance("You", "The input size."),
+            ),
+        )
+        self.assertEqual(transcriber.sent_seq, 1)
 
     def test_preset_problems_are_explained(self) -> None:
         """Explain an empty, not-yet-loaded or unavailable preset."""

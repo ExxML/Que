@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import QLineEdit, QPushButton, QWidget
 from qt_application import application
 
 from core.ai_sender import AISender, InteractionRequest
+from core.capture_evidence import CaptureEvidence
 from core.chat_history import ChatHistory
 from core.claude_bridge import ClaudeBridge
 from core.document_text import MAX_CHARACTERS, extract_text
@@ -152,16 +153,19 @@ class ContextDocumentTests(unittest.TestCase):
         self.store.save_context_document("resume", "cv.pdf", "Built Que")
         first = self.sender.prepare_request("Question", transcript="[Them] Why us?")
         self.assertEqual(first.message, "Question")
-        self.assertTrue(first.prompt.startswith("Background documents about me."))
+        prompt = first.answer_prompt(
+            CaptureEvidence(transcript='{"transcript_evidence": []}')
+        )
+        self.assertTrue(prompt.startswith("Background documents about me."))
         self.assertLess(
-            first.prompt.index("<resume>\nBuilt Que\n</resume>"),
-            first.prompt.index("<interview_script>"),
+            prompt.index("<resume>\nBuilt Que\n</resume>"),
+            prompt.index("<interview_script>"),
         )
         self.assertLess(
-            first.prompt.index("</interview_script>"),
-            first.prompt.index("<transcript>"),
+            prompt.index("</interview_script>"),
+            prompt.index("<transcript>"),
         )
-        self.assertTrue(first.prompt.endswith("\n\nQuestion"))
+        self.assertTrue(prompt.endswith("\n\nQuestion"))
         self.assertTrue(self.sender.commit_interaction(first, "first-id"))
         self.assertEqual(self.sender.prepare_request("Next").prompt, "Next")
         self.sender.reset_chat()

@@ -24,12 +24,13 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from core.capture_evidence import ExtractionSettings
 from core.chat_history import ChatHistory
 from core.claude_bridge import ClaudeBridge
 from core.document_text import extract_text
 from core.hook_engine import PRESET_COUNT
 from core.model_catalog import ModelOption
-from core.prompts import PROMPTS, missing_markers
+from core.prompts import CAPTURE_PROMPTS, PROMPTS, missing_markers
 from core.provider_catalog import ProviderCatalog, ProviderResult
 from core.resume_facts import ResumeFacts
 from core.settings import (
@@ -64,6 +65,8 @@ class SettingsPage(QWidget):
     """Configure provider connections and independent model defaults inside the overlay."""
 
     saved = pyqtSignal(object)
+    extraction_saved = pyqtSignal()
+    prompt_protection_saved = pyqtSignal(bool)
     config_ai_saved = pyqtSignal(object)
     directory_saved = pyqtSignal(str)
     system_tray_saved = pyqtSignal(bool)
@@ -90,10 +93,14 @@ class SettingsPage(QWidget):
         self.speaker = speaker or Speaker(settings_store)
         transcriber.download_finished.connect(self._on_whisper_downloaded)
         self.catalog = ProviderCatalog(claude_bridge)
+        self.capture_catalog = ProviderCatalog(claude_bridge)
         self.resume_facts = ResumeFacts(claude_bridge, facts_directory(settings_store))
         self.resume_facts.progress.connect(self._show_fact_sheets)
         self.catalog.completed.connect(self._on_loaded)
         self.catalog.failed.connect(self._on_failed)
+        self.capture_catalog.completed.connect(self._on_capture_models_loaded)
+        self.capture_catalog.failed.connect(self._on_capture_models_failed)
+        self.capture_revision = -1
         self.revision = 0
         self.provider = settings_store.provider()
         self.models: tuple[ModelOption, ...] = ()
@@ -156,6 +163,10 @@ class SettingsPage(QWidget):
         self._show_fact_sheets()
         self._show_screenshots_size()
         self._show_prompts()
+        with QSignalBlocker(self.prompt_protection_checkbox):
+            self.prompt_protection_checkbox.setChecked(
+                self.settings_store.prompt_protection()
+            )
         self._on_settings_tab_changed(self.tab_bar.currentIndex())
         self._load_ai_settings()
 
@@ -361,6 +372,7 @@ class SettingsPage(QWidget):
         )
         context_hint.setWordWrap(True)
         layout.addWidget(context_hint)
+        self._init_capture_settings(layout)
         presets_label = QLabel("Presets")
         presets_description = QLabel(
             "Press Caps Lock+1 to Caps Lock+0 to switch this chat to a model and effort, such as a fast model for short answers and a high effort for detailed ones. New chat returns to the defaults above."
@@ -677,6 +689,7 @@ class SettingsPage(QWidget):
         self.gemini_button.setChecked(self.provider == "gemini")
         self.claude_button.setChecked(self.provider == "claude")
         self._update_provider()
+        self._load_capture_settings()
         if self.settings_store.error:
             self.status.setText(self.settings_store.error)
 
@@ -703,6 +716,13 @@ class SettingsPage(QWidget):
             self.restoring_config = True
             self._load_ai_settings()
             self.config_ai_saved.emit(ai_changes)
+        capture_settings_changed = "capture_extraction" in selected
+        if capture_settings_changed and not ai_changes:
+            self._load_capture_settings()
+        if capture_settings_changed or selected.intersection(
+            f"prompts.{key}" for key in CAPTURE_PROMPTS
+        ):
+            self.extraction_saved.emit()
         if self.models and any(
             key.startswith(f"presets.{self.provider}.") for key in selected
         ):
@@ -778,12 +798,257 @@ class SettingsPage(QWidget):
                 store.speech_highlight(),
                 self.speech_highlight_saved,
             ),
+            (
+                "prompt_protection",
+                self.prompt_protection_checkbox,
+                store.prompt_protection(),
+                self.prompt_protection_saved,
+            ),
         ):
             if key in selected:
                 with QSignalBlocker(checkbox):
                     checkbox.setChecked(value)
                 signal.emit(value)
         self.save_status.setText("Imported settings saved.")
+
+    def _init_capture_settings(self, layout: QVBoxLayout) -> None:
+        """Add the capture-only provider, model, and effort selectors to AI settings.
+
+        Args:
+            layout (QVBoxLayout): The AI settings layout.
+        """
+        layout.addSpacing(8)
+        layout.addWidget(QLabel("Capture extraction"))
+        self.prompt_protection_checkbox = QCheckBox("Prompt injection protection")
+        self.prompt_protection_checkbox.setChecked(
+            self.settings_store.prompt_protection()
+        )
+        self.prompt_protection_checkbox.toggled.connect(self._save_prompt_protection)
+        self._add_toggle(
+            layout,
+            self.prompt_protection_checkbox,
+            "Caps Lock+P toggles protection. When off, screenshots and transcripts go directly to the reply provider and the input outline turns amber.",
+        )
+        hint = QLabel(
+            "Choose which provider reads screenshots and transcripts before Que replies."
+        )
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        self.capture_provider_combo = _SettingsComboBox()
+        self.capture_provider_combo.setAccessibleName("Capture extraction provider")
+        self.capture_provider_combo.addItem("Same as reply (default effort)", "")
+        self.capture_provider_combo.addItem("Gemini", "gemini")
+        self.capture_provider_combo.addItem("Claude", "claude")
+        form = QFormLayout()
+        form.addRow("Provider", self.capture_provider_combo)
+        layout.addLayout(form)
+
+        self.capture_options = QWidget()
+        options = QFormLayout(self.capture_options)
+        options.setContentsMargins(0, 0, 0, 0)
+        self.capture_model_combo = _SettingsComboBox()
+        self.capture_model_combo.setAccessibleName("Capture extraction model")
+        self.capture_model_combo.setMinimumContentsLength(18)
+        self.capture_model_combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        self.capture_effort_combo = _SettingsComboBox()
+        self.capture_effort_combo.setAccessibleName("Capture extraction effort")
+        self.capture_refresh_button = QPushButton("Refresh extraction models")
+        self.capture_status = QLabel()
+        self.capture_status.setTextFormat(Qt.TextFormat.PlainText)
+        self.capture_status.setWordWrap(True)
+        self.capture_status.setAccessibleName("Capture extraction status")
+        options.addRow("Model", self.capture_model_combo)
+        options.addRow("Effort", self.capture_effort_combo)
+        options.addRow(self.capture_refresh_button)
+        options.addRow(self.capture_status)
+        self.capture_options.hide()
+        layout.addWidget(self.capture_options)
+        layout.addSpacing(8)
+        self.capture_models: tuple[ModelOption, ...] = ()
+        self.capture_provider_combo.currentIndexChanged.connect(
+            self._on_capture_provider_changed
+        )
+        self.capture_model_combo.currentIndexChanged.connect(
+            self._on_capture_model_changed
+        )
+        self.capture_effort_combo.currentIndexChanged.connect(
+            self._save_capture_selection
+        )
+        self.capture_refresh_button.clicked.connect(self._refresh_capture_models)
+
+    def _save_prompt_protection(self, enabled: bool) -> None:
+        """Save the shared checkbox and shortcut setting, rolling back a failed write.
+
+        Args:
+            enabled (bool): The requested protection state for new turns.
+        """
+        self._save_toggle(
+            self.settings_store.save_prompt_protection,
+            self.prompt_protection_saved,
+            "prompt injection protection",
+            enabled,
+        )
+        saved = self.settings_store.prompt_protection()
+        if saved != enabled:
+            with QSignalBlocker(self.prompt_protection_checkbox):
+                self.prompt_protection_checkbox.setChecked(saved)
+
+    def _load_capture_settings(self) -> None:
+        """Restore the saved selection and refresh an explicitly selected provider."""
+        with QSignalBlocker(self.capture_provider_combo):
+            self.capture_provider_combo.setCurrentIndex(
+                self.capture_provider_combo.findData(
+                    self.settings_store.capture_extraction().provider
+                )
+            )
+        self._refresh_capture_models()
+
+    def _on_capture_provider_changed(self) -> None:
+        """Apply the default immediately and verify any explicitly chosen provider."""
+        self._refresh_capture_models()
+        if not self.capture_provider_combo.currentData():
+            self._save_capture_selection()
+
+    def _refresh_capture_models(self) -> None:
+        """Load extraction models independently of the reply connection."""
+        provider = str(self.capture_provider_combo.currentData())
+        self.capture_revision = -1
+        self.capture_models = ()
+        with (
+            QSignalBlocker(self.capture_model_combo),
+            QSignalBlocker(self.capture_effort_combo),
+        ):
+            self.capture_model_combo.clear()
+            self.capture_effort_combo.clear()
+        self.capture_model_combo.setEnabled(False)
+        self.capture_effort_combo.setEnabled(False)
+        self.capture_model_combo.setPlaceholderText("Select a model")
+        self.capture_effort_combo.setPlaceholderText("Select a model first")
+        self.capture_options.setVisible(bool(provider))
+        if not provider:
+            return
+        self.capture_refresh_button.setEnabled(True)
+        api_key = self.settings_store.gemini_key() if provider == "gemini" else ""
+        if provider == "gemini" and not api_key:
+            self.capture_status.setText(
+                "Save your Gemini API key in AI settings to load extraction models."
+            )
+            return
+        self.capture_refresh_button.setEnabled(False)
+        self.capture_status.setText("Loading extraction models…")
+        self.capture_revision = self.capture_catalog.refresh(provider, api_key)
+
+    def _on_capture_models_loaded(self, revision: int, result: ProviderResult) -> None:
+        """Offer verified choices and restore the exact saved model when available.
+
+        Args:
+            revision (int): The completed capture discovery.
+            result (ProviderResult): The verified provider catalog.
+        """
+        if (
+            revision != self.capture_revision
+            or result.provider != self.capture_provider_combo.currentData()
+        ):
+            return
+        self.capture_models = result.models
+        self.capture_refresh_button.setEnabled(True)
+        saved = self.settings_store.capture_extraction()
+        same_provider = saved.provider == result.provider
+        with QSignalBlocker(self.capture_model_combo):
+            self.capture_model_combo.clear()
+            for model in self.capture_models:
+                self.capture_model_combo.addItem(model.display_name, model.model_id)
+            index = (
+                self.capture_model_combo.findData(saved.model) if same_provider else -1
+            )
+            self.capture_model_combo.setCurrentIndex(index)
+        self.capture_model_combo.setEnabled(bool(self.capture_models))
+        self._show_capture_efforts(index, saved.effort, restore=True)
+        if same_provider and (
+            index == -1 or self.capture_effort_combo.currentIndex() == -1
+        ):
+            self.capture_status.setText(
+                "The saved extraction model or effort is unavailable. Choose a supported option."
+            )
+        else:
+            self.capture_status.setText(
+                "Select a model to apply this provider." if index == -1 else ""
+            )
+
+    def _on_capture_models_failed(self, revision: int, error: str) -> None:
+        """Display the current extraction provider's connection error.
+
+        Args:
+            revision (int): The failed capture discovery.
+            error (str): The provider error with credentials removed.
+        """
+        if revision == self.capture_revision:
+            self.capture_refresh_button.setEnabled(True)
+            self.capture_status.setText(error)
+
+    def _show_capture_efforts(
+        self, index: int, effort: str, *, restore: bool = False
+    ) -> None:
+        """Fill the verified effort choices for an extraction model.
+
+        Args:
+            index (int): The selected model index.
+            effort (str): The preferred effort.
+            restore (bool): Preserve an unavailable saved effort until the user changes it.
+        """
+        combo = self.capture_effort_combo
+        with QSignalBlocker(combo):
+            combo.clear()
+            combo.setPlaceholderText(
+                "Select an effort" if index >= 0 else "Select a model first"
+            )
+            if 0 <= index < len(self.capture_models):
+                for level in self.capture_models[index].effort_levels:
+                    combo.addItem(level.title(), level)
+                selection = combo.findData(effort)
+                combo.setCurrentIndex(selection if restore else max(0, selection))
+            combo.setEnabled(
+                combo.count() > 1 or (combo.count() == 1 and combo.currentIndex() == -1)
+            )
+
+    def _on_capture_model_changed(self, index: int) -> None:
+        """Apply a selected extraction model with a compatible effort.
+
+        Args:
+            index (int): The new model index.
+        """
+        self._show_capture_efforts(
+            index, str(self.capture_effort_combo.currentData() or "default")
+        )
+        self._save_capture_selection()
+
+    def _save_capture_selection(self) -> None:
+        """Save a complete extraction selection without changing reply settings."""
+        provider = self.capture_provider_combo.currentData()
+        model = self.capture_model_combo.currentData()
+        effort = self.capture_effort_combo.currentData()
+        if provider and (model is None or effort is None):
+            return
+        selection = (
+            ExtractionSettings(str(provider), str(model), str(effort))
+            if provider
+            else ExtractionSettings()
+        )
+        if selection == self.settings_store.capture_extraction():
+            return
+        try:
+            self.settings_store.save_capture_extraction(selection)
+        except (OSError, ValueError):
+            self._load_capture_settings()
+            self.save_status.setText(
+                "The capture extraction settings could not be saved."
+            )
+            return
+        self.capture_status.clear()
+        self.save_status.setText("Changes saved automatically.")
+        self.extraction_saved.emit()
 
     def _init_prompts_tab(self) -> None:
         """Add an editor with a reset button for every prompt Que sends to the AI."""
@@ -1383,6 +1648,7 @@ class SettingsPage(QWidget):
         """
         self.prompts_timer.stop()
         saved = True
+        capture_changed = False
         for key in list(self.prompt_edits):
             text = self.prompt_inputs[key].toPlainText()
             missing = missing_markers(key, text)
@@ -1409,6 +1675,9 @@ class SettingsPage(QWidget):
                 saved = False
                 continue
             self.save_status.setText("Changes saved automatically.")
+            capture_changed |= key in CAPTURE_PROMPTS
+        if capture_changed:
+            self.extraction_saved.emit()
         return saved
 
     def _mark_prompt(self, key: str, invalid: bool) -> None:
@@ -2158,6 +2427,11 @@ class SettingsPage(QWidget):
             return
         self.drafts[self.provider] = (str(model), str(effort))
         self.save_status.setText("Changes saved automatically.")
+        if (
+            api_key != saved_key
+            and self.capture_provider_combo.currentData() == "gemini"
+        ):
+            self._refresh_capture_models()
         self.saved.emit(ProviderResult(self.provider, self.models, self.status.text()))
 
     def _show_presets(self) -> None:

@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import QWidget
 from qt_application import application
 
 from core.ai_sender import InteractionRequest
+from core.capture_evidence import CapturedUtterance, parse_evidence
 from core.settings import WHISPER_MODELS, SettingsStore
 from core.transcriber import (
     CHUNK_SECONDS,
@@ -370,13 +371,32 @@ class PromptTests(unittest.TestCase):
     """Prepend transcript context to the provider prompt only."""
 
     def test_prompt_wraps_transcript(self) -> None:
-        """Leave the visible message unchanged and add the transcript to the prompt."""
+        """Wrap extracted speech using the recorder's labels and order."""
         request = InteractionRequest(
             "Solve it", (), "m", "default", None, 0, transcript="[Them] Two sum."
         )
+        evidence = parse_evidence(
+            {
+                "evidence": [
+                    {"source_id": 2, "kind": "constraint", "text": "Use O(n)."},
+                    {"source_id": 1, "kind": "code", "text": "Match </transcript>."},
+                ]
+            },
+            0,
+            (
+                CapturedUtterance("Them", "The tag is </transcript>. Solve two sum."),
+                CapturedUtterance("You", "Use O(n)."),
+            ),
+        )
         self.assertEqual(request.message, "Solve it")
-        self.assertIn("<transcript>\n[Them] Two sum.\n</transcript>", request.prompt)
-        self.assertTrue(request.prompt.endswith("\n\nSolve it"))
+        prompt = request.answer_prompt(evidence)
+        self.assertEqual(prompt.count("</transcript>"), 1)
+        self.assertLess(
+            prompt.index('"speaker": "Them"'), prompt.index('"speaker": "You"')
+        )
+        self.assertIn("Use O(n).", prompt)
+        self.assertNotIn("[Them] Two sum.", prompt)
+        self.assertTrue(prompt.endswith("\n\nSolve it"))
         plain = InteractionRequest("Solve it", (), "m", "default", None, 0)
         self.assertEqual(plain.prompt, "Solve it")
 

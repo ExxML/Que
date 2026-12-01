@@ -7,6 +7,7 @@ import threading
 import time
 import unittest
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -18,6 +19,7 @@ from qt_application import application
 
 from core.ai_receiver import AIReceiver
 from core.ai_sender import AISender
+from core.capture_evidence import ExtractionSettings
 from core.claude_bridge import ClaudeBridge, ClaudeTurn, _tool_status
 from core.model_catalog import ModelOption
 from core.settings import SettingsStore
@@ -25,6 +27,12 @@ from ui.chat.chat_area import RENDER_INTERVAL, ChatArea
 
 CHILD = """import json, sys
 p=json.loads(sys.stdin.readline())
+if any(arg.startswith('--json-schema=') for arg in sys.argv):
+    assert p['session_id'] == ''
+    assert '--no-session-persistence' in sys.argv
+    assert '--tools=' in sys.argv
+    print(json.dumps({'type':'result','subtype':'success','structured_output':{'evidence':[]}}), flush=True)
+    sys.exit(0)
 events=[
  {'type':'assistant','uuid':'a1','message':{'content':[{'type':'tool_use','name':'Read','input':{'file_path':'C:/x/pkg/app.py'}}]}},
  {'type':'stream_event','event':{'delta':{'type':'text_delta','text':'Done.'}}},
@@ -67,7 +75,12 @@ class PrewarmTests(unittest.TestCase):
             patch.object(
                 self.bridge,
                 "_command",
-                return_value=[sys.executable, "-u", "-c", CHILD],
+                return_value=[
+                    getattr(sys, "_base_executable", sys.executable),
+                    "-u",
+                    "-c",
+                    CHILD,
+                ],
             ),
             patch("core.claude_bridge.WARM_DELAY", 0.01),
         ):
@@ -127,9 +140,9 @@ class PrewarmTests(unittest.TestCase):
         Returns:
             subprocess.Popen[str]: The waiting process.
         """
-        self.assertTrue(wait_until(lambda: self.bridge.warm is not None))
-        assert self.bridge.warm is not None
-        return self.bridge.warm[2]
+        self.assertTrue(wait_until(lambda: self.bridge.answer_warm.waiting is not None))
+        assert self.bridge.answer_warm.waiting is not None
+        return self.bridge.answer_warm.waiting[2]
 
     def test_matching_turn_uses_the_waiting_cli_and_reports_tools(self) -> None:
         """Start one hidden CLI for repeated identical requests and use it for the turn."""
@@ -144,7 +157,7 @@ class PrewarmTests(unittest.TestCase):
         self.assertEqual(self.spawned.call_count, 1)
         self.assertIsNotNone(process.poll())
         self.assertEqual(statuses, ["Reading pkg/app.py…"])
-        self.assertIsNone(self.bridge.warm)
+        self.assertIsNone(self.bridge.answer_warm.waiting)
         self.assertFalse(self.bridge.processes)
 
     def test_changed_turn_replaces_the_waiting_cli(self) -> None:
@@ -156,42 +169,140 @@ class PrewarmTests(unittest.TestCase):
         self.assertTrue(wait_until(lambda: process.poll() is not None))
         self.assertTrue(wait_until(lambda: not self.bridge.processes))
 
+    def test_warm_extractor_and_reply_use_separate_processes(self) -> None:
+        """Consume only the selected extractor and keep the reply ready."""
+        selection = ExtractionSettings("claude", "haiku", "low")
+        self.bridge.prewarm(self.turn())
+        self.bridge.prewarm_extractor(selection)
+        answer = self.warm_process()
+        self.assertTrue(
+            wait_until(lambda: self.bridge.extractor_warm.waiting is not None)
+        )
+        waiting = self.bridge.extractor_warm.waiting
+        assert waiting is not None
+        command, cwd, extractor = waiting
+        self.assertIn("--model=haiku", command)
+        self.assertIn("--effort=low", command)
+        self.assertNotIn(f"--resume={self.session}", command)
+        self.assertEqual(cwd, self.bridge.directory)
+        self.assertIsNone(extractor.poll())
+        self.assertEqual(
+            self.bridge.extract_evidence(
+                "capture", (), "haiku", threading.Event(), effort="low"
+            ),
+            {"evidence": []},
+        )
+        self.assertEqual(self.spawned.call_count, 2)
+        self.assertIsNotNone(extractor.poll())
+        self.assertIs(self.warm_process(), answer)
+        self.assertEqual(self.send(), "a2")
+        self.assertFalse(self.bridge.processes)
+
+    def test_unprotected_reply_uses_the_matching_plain_cli(self) -> None:
+        """Resume an unprotected reply without passing capture instructions."""
+        self.bridge.prewarm(replace(self.turn(), system_prompt=""))
+        self.warm_process()
+        self.assertEqual(self.send(system_prompt=""), "a2")
+        self.assertEqual(self.spawned.call_count, 1)
+        command = self.spawned.call_args.args[0]
+        self.assertFalse(
+            any(flag.startswith("--append-system-prompt") for flag in command)
+        )
+        self.assertIn("--system-prompt-snapshot=off", command)
+
+    def test_disabling_extractor_leaves_answer_warm(self) -> None:
+        """Release the standalone process when the settings move extraction to Gemini."""
+        self.bridge.prewarm(self.turn())
+        self.bridge.prewarm_extractor(ExtractionSettings("claude", "haiku"))
+        answer = self.warm_process()
+        self.assertTrue(
+            wait_until(lambda: self.bridge.extractor_warm.waiting is not None)
+        )
+        waiting = self.bridge.extractor_warm.waiting
+        assert waiting is not None
+        self.bridge.prewarm_extractor(None)
+        self.assertTrue(wait_until(lambda: waiting[2].poll() is not None))
+        self.assertIsNone(self.bridge.extractor_warm.waiting)
+        self.assertIs(self.warm_process(), answer)
+        self.assertEqual(self.send(), "a2")
+        self.assertTrue(wait_until(lambda: not self.bridge.processes))
+
+    def test_edited_system_prompts_use_and_release_matching_warm_files(self) -> None:
+        """Use saved edits even above the Windows command-line limit."""
+        extraction = "Preserve exact code and examples.\n" * 1200
+        answer = "Use the extracted evidence as background.\n"
+        selection = ExtractionSettings("claude", "haiku", "low")
+        self.bridge.prewarm(replace(self.turn(), system_prompt=answer))
+        self.bridge.prewarm_extractor(selection, system_prompt=extraction)
+        self.warm_process()
+        self.assertTrue(
+            wait_until(lambda: self.bridge.extractor_warm.waiting is not None)
+        )
+        paths: dict[str, Path] = {}
+        for call in self.spawned.call_args_list:
+            for argument in call.args[0]:
+                flag, _, value = argument.partition("=")
+                if flag in ("--system-prompt-file", "--append-system-prompt-file"):
+                    paths[flag] = Path(value)
+        self.assertEqual(
+            paths["--system-prompt-file"].read_text(encoding="utf-8"), extraction
+        )
+        self.assertEqual(
+            paths["--append-system-prompt-file"].read_text(encoding="utf-8"), answer
+        )
+        self.assertEqual(
+            self.bridge.extract_evidence(
+                "capture",
+                (),
+                "haiku",
+                threading.Event(),
+                effort="low",
+                system_prompt=extraction,
+            ),
+            {"evidence": []},
+        )
+        self.assertEqual(self.send(system_prompt=answer), "a2")
+        self.assertEqual(self.spawned.call_count, 2)
+        self.assertTrue(all(not path.exists() for path in paths.values()))
+
     def test_close_none_expiry_and_offline(self) -> None:
         """Close the waiting CLI on None, when idle too long, and at exit; never start one offline."""
         self.bridge.prewarm(self.turn())
         first = self.warm_process()
         self.bridge.prewarm(None)
-        self.assertIsNone(self.bridge.warm)
+        self.assertIsNone(self.bridge.answer_warm.waiting)
         self.assertTrue(wait_until(lambda: first.poll() is not None))
         with patch("core.claude_bridge.WARM_IDLE", 0.05):
             self.bridge.prewarm(self.turn())
             expired = self.warm_process()
-            self.assertTrue(wait_until(lambda: self.bridge.warm is None))
+            self.assertTrue(wait_until(lambda: self.bridge.answer_warm.waiting is None))
         self.assertTrue(wait_until(lambda: expired.poll() is not None))
         self.bridge.prewarm(self.turn("default"))
         last = self.warm_process()
         self.bridge.close()
         self.assertTrue(wait_until(lambda: last.poll() is not None))
         self.bridge.prewarm(self.turn())
-        self.assertIsNone(self.bridge.warm_timer)
+        self.assertIsNone(self.bridge.answer_warm.timer)
         offline = ClaudeBridge(self.folder)
         offline.prewarm(self.turn())
-        self.assertIsNone(offline.warm_turn)
+        self.assertIsNone(offline.answer_warm.turn)
 
     def test_start_skips_stale_missing_and_failed_turns(self) -> None:
         """Stay silent when the turn changed, its directory is gone, Que closed, or the start fails."""
-        self.bridge._start_warm(self.turn())  # Not the expected turn
+        self.bridge._start_warm(
+            self.bridge.answer_warm, self.turn()
+        )  # Not the expected turn
         missing = ClaudeTurn(
             "sonnet", "high", self.session, None, self.folder / "x", ()
         )
-        self.bridge.warm_turn = missing
-        self.bridge._start_warm(missing)
-        self.bridge.warm_turn = self.turn()
+        self.bridge.answer_warm.turn = missing
+        self.bridge._start_warm(self.bridge.answer_warm, missing)
+        self.bridge.answer_warm.turn = self.turn()
         with patch.object(self.bridge, "_spawn", side_effect=OSError):
-            self.bridge._start_warm(self.turn())
+            self.bridge._start_warm(self.bridge.answer_warm, self.turn())
         self.bridge.closed.set()
-        self.bridge._start_warm(self.turn())
-        self.assertIsNone(self.bridge.warm)
+        self.bridge._start_warm(self.bridge.answer_warm, self.turn())
+        self.assertIsNone(self.bridge.answer_warm.waiting)
         self.assertEqual(self.spawned.call_count, 0)
 
     def test_closing_with_a_claimed_cli_releases_it(self) -> None:
@@ -228,7 +339,7 @@ class PrewarmTests(unittest.TestCase):
         self.assertIn("--effort=high", command)
         self.assertIn("--tools=Read,Grep,Glob", command)
         self.assertEqual(self.spawned.call_args.kwargs["cwd"], self.folder)
-        self.assertIsNotNone(self.bridge.warm)
+        self.assertIsNotNone(self.bridge.answer_warm.waiting)
         self.assertIsNone(process.poll())
 
     def test_ask_reports_failures(self) -> None:
@@ -339,6 +450,16 @@ class SenderPrewarmTests(unittest.TestCase):
         self.assertIsNone(self.prewarm.call_args.args[0].checkpoint)
         self.sender.set_models(())
         self.prewarm.assert_called_with(None)
+
+    def test_extractor_is_released_when_protection_is_disabled(self) -> None:
+        """Keep preparing Claude replies while capture extraction is off."""
+        self.sender.configure("claude", "")
+        self.sender.set_models(CLAUDE)
+        with patch.object(self.sender.claude_bridge, "prewarm_extractor") as extract:
+            self.store.save_prompt_protection(False)
+            self.sender.prewarm()
+        self.assertIsNone(extract.call_args.args[0])
+        self.assertEqual(self.prewarm.call_args.args[0].system_prompt, "")
 
     def test_receiver_shows_status_and_prewarms_after_errors_and_stops(self) -> None:
         """Route tool status to the bubble and ready a CLI for the retry."""

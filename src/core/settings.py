@@ -1,12 +1,14 @@
 import base64
 import json
 import os
+from dataclasses import asdict
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
 
 import win32crypt  # type: ignore[import-untyped]
 
+from core.capture_evidence import ExtractionSettings
 from core.hook_engine import PRESET_COUNT
 from core.prompts import DEFAULT_PROMPTS, PROMPTS, missing_markers
 from core.resume_facts import save_sheet, sheet_record
@@ -25,6 +27,8 @@ CONFIG_GROUPS: dict[str, dict[str, str]] = {
         "provider": "AI provider",
         "gemini": "Gemini default model and effort",
         "claude": "Claude default model and effort",
+        "capture_extraction": "Capture extraction provider, model and effort",
+        "prompt_protection": "Prompt injection protection",
         "gemini_key": "Gemini API key",
         "claude_directory": "Default Claude directory",
         **{
@@ -108,6 +112,29 @@ class SettingsStore:
         if not isinstance(values, dict):
             return "", "default"
         return str(values.get("model", "")), str(values.get("effort", "default"))
+
+    def capture_extraction(self) -> ExtractionSettings:
+        """Load the capture-only model selection, defaulting to the reply model.
+
+        Returns:
+            ExtractionSettings: The saved selection.
+        """
+        values = self.data.get("capture_extraction")
+        if isinstance(values, dict) and _valid_config_value(
+            "capture_extraction", values
+        ):
+            return ExtractionSettings(
+                values["provider"], values["model"], values["effort"]
+            )
+        return ExtractionSettings()
+
+    def prompt_protection(self) -> bool:
+        """Return whether captured inputs use prompt injection protection.
+
+        Returns:
+            bool: True unless protection has been explicitly turned off.
+        """
+        return self.data.get("prompt_protection") is not False
 
     def presets(self, provider: str) -> list[tuple[str, str]]:
         """Return a provider's model presets, one per number key shortcut.
@@ -342,6 +369,25 @@ class SettingsStore:
             }
         )
 
+    def save_capture_extraction(self, selection: ExtractionSettings) -> None:
+        """Atomically save the independent capture model selection.
+
+        Args:
+            selection (ExtractionSettings): The default or an explicit provider and model.
+        """
+        values = asdict(selection)
+        if not _valid_config_value("capture_extraction", values):
+            raise ValueError("Invalid capture extraction settings.")
+        self._write({**self.data, "capture_extraction": values})
+
+    def save_prompt_protection(self, enabled: bool) -> None:
+        """Atomically save whether captured inputs should be protected.
+
+        Args:
+            enabled (bool): Whether protection is on.
+        """
+        self._write({**self.data, "prompt_protection": enabled})
+
     def save_claude_directory(self, directory: str) -> None:
         """Atomically save the default Claude working directory.
 
@@ -506,6 +552,8 @@ class SettingsStore:
         )
         return {
             "provider": self.provider(),
+            "capture_extraction": asdict(self.capture_extraction()),
+            "prompt_protection": self.prompt_protection(),
             **{
                 provider: _model_settings(*self.defaults(provider))
                 for provider in ("gemini", "claude")
@@ -702,10 +750,19 @@ def _valid_config_value(key: str, value: Any) -> bool:
     if key in CONFIG_GROUPS["Window"] or key in (
         "speech_autoscroll",
         "speech_highlight",
+        "prompt_protection",
     ):
         return isinstance(value, bool)
     if key in ("gemini", "claude") or key.startswith("presets."):
         return _has_string_fields(value, "model", "effort")
+    if key == "capture_extraction":
+        if not _has_string_fields(value, "provider", "model", "effort"):
+            return False
+        if value["provider"] == "":
+            return bool(value["model"] == "" and value["effort"] == "default")
+        return value["provider"] in ("gemini", "claude") and bool(
+            value["model"].strip() and value["effort"].strip()
+        )
     if key.startswith("context_documents."):
         return value is None or (
             _has_string_fields(value, "name", "text") and bool(value["text"])

@@ -36,6 +36,7 @@ class ShortcutManager(QObject):
     preset_signal = pyqtSignal(int)
     toggle_recording_signal = pyqtSignal()
     toggle_click_through_signal = pyqtSignal()
+    toggle_prompt_protection_signal = pyqtSignal()
     hook_failed = pyqtSignal(str)
     move_direction = pyqtSignal(int, int)
 
@@ -79,6 +80,9 @@ class ShortcutManager(QObject):
         # Toggling the settings checkbox saves the change and applies it to the window
         self.toggle_click_through_signal.connect(
             self.main_window.settings_page.click_through_checkbox.toggle
+        )
+        self.toggle_prompt_protection_signal.connect(
+            self.main_window.settings_page.prompt_protection_checkbox.toggle
         )
         self.hook_client.action.connect(self._run_action)
         self.hook_client.quit_ready.connect(self.quit_signal)
@@ -363,6 +367,10 @@ class ShortcutManager(QObject):
     def _toggle_click_through(self) -> None:
         """Turn mouse click-through on or off for the main window."""
         self.toggle_click_through_signal.emit()
+
+    def _toggle_prompt_protection(self) -> None:
+        """Toggle prompt injection protection for the next message."""
+        self.toggle_prompt_protection_signal.emit()
 
     def _answer(self) -> None:
         """Take a screenshot then answer the interview question, whatever kind it is."""

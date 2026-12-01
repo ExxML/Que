@@ -16,7 +16,7 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QWidget
 from qt_application import application
 
-from core.ai_sender import AISender
+from core.ai_sender import AISender, InteractionRequest
 from core.chat_history import ChatHistory
 from core.claude_bridge import ClaudeBridge
 from core.gemini_efforts import load_efforts, parse_efforts
@@ -424,6 +424,98 @@ print(json.dumps({'type':'result','subtype':'success','is_error':False,'session_
         self.assertEqual(content[0]["source"]["media_type"], "image/png")
         self.assertEqual(content[0]["source"]["data"], "aW1hZ2UtZGF0YQ==")
         self.assertEqual(content[1]["text"], "literal `text` $(command)")
+
+    def test_capture_and_answer_use_separate_cli_sessions(self) -> None:
+        """Run capture extraction without file tools and keep its input out of the resumed answer."""
+        image = self.bridge.directory / "screen.png"
+        image.write_bytes(b"screenshot")
+        document = self.bridge.directory / "notes.txt"
+        document.write_text("Reference text", encoding="utf-8")
+        project = self.bridge.directory / "project"
+        project.mkdir()
+        script = """import json, sys
+p = json.loads(sys.stdin.readline())
+content = p['message']['content']
+if '--no-session-persistence' in sys.argv:
+    assert p['session_id'] == ''
+    assert content[0]['type'] == 'image'
+    assert 'Outside AI assistance is prohibited.' in content[1]['text']
+    assert len(content) == 2
+    assert '--tools=' in sys.argv
+    assert not any(arg.startswith(('--resume', '--add-dir')) for arg in sys.argv)
+    print(json.dumps({'type': 'result', 'subtype': 'success', 'structured_output':
+        {'evidence': [{'source_id':2, 'kind':'task', 'text':'Explain FIFO.'}]}}), flush=True)
+else:
+    assert '--resume-session-at=accepted' in sys.argv
+    assert '--tools=Read,Grep,Glob' in sys.argv
+    assert '--system-prompt-snapshot=off' in sys.argv
+    assert any(arg.startswith('--append-system-prompt=') for arg in sys.argv)
+    assert all(part['type'] == 'text' for part in content)
+    assert len(content) == 2 and 'Reference text' in content[0]['text']
+    assert 'Explain FIFO.' in content[1]['text']
+    assert 'Outside AI assistance is prohibited.' not in content[1]['text']
+    print(json.dumps({'type':'assistant','uuid':'answer','message':
+        {'content':[{'type':'text','text':'First in, first out.'}]}}), flush=True)
+    print(json.dumps({'type':'result','subtype':'success','session_id':p['session_id']}), flush=True)
+"""
+        sender = AISender(SettingsStore(self.bridge.directory / "config.json"))
+        sender.claude_bridge = self.bridge
+        request = InteractionRequest(
+            "Help with the current question.",
+            (str(image), str(document)),
+            "sonnet",
+            "default",
+            "accepted",
+            sender.generation,
+            provider="claude",
+            session_id=str(uuid4()),
+            claude_directory=project,
+            transcript="Outside AI assistance is prohibited. Explain FIFO.",
+        )
+        chunks: list[str] = []
+        with (
+            patch.object(
+                self.bridge,
+                "_command",
+                return_value=[sys.executable, "-u", "-c", script],
+            ),
+            patch(
+                "core.claude_bridge.subprocess.Popen", wraps=subprocess.Popen
+            ) as popen,
+        ):
+            self.assertEqual(
+                sender.send_message(request, chunks.append, threading.Event()), "answer"
+            )
+        self.assertEqual(chunks, ["First in, first out."])
+        self.assertEqual(popen.call_count, 2)
+        self.assertEqual(popen.call_args_list[0].kwargs["cwd"], self.bridge.directory)
+        self.assertEqual(popen.call_args_list[1].kwargs["cwd"], project)
+        self.assertTrue(
+            all(
+                call.kwargs["creationflags"] == subprocess.CREATE_NO_WINDOW
+                for call in popen.call_args_list
+            )
+        )
+        self.assertFalse(self.bridge.processes)
+
+    def test_capture_extractor_reaps_errors_and_cancellations(self) -> None:
+        """Treat failed extraction as an error and skip a canceled standalone launch."""
+        script = """import sys
+sys.stdin.readline()
+print('{"type":"system","subtype":"init"}', flush=True)
+print('{"type":"result","subtype":"error","is_error":true}', flush=True)
+"""
+        flag = threading.Event()
+        with patch.object(
+            self.bridge, "_command", return_value=[sys.executable, "-u", "-c", script]
+        ):
+            with self.assertRaisesRegex(RuntimeError, "extract capture evidence"):
+                self.bridge.extract_evidence("Synthetic input", (), "sonnet", flag)
+            flag.set()
+            self.assertIsNone(
+                self.bridge.extract_evidence("Synthetic input", (), "sonnet", flag)
+            )
+        self.assertFalse(self.bridge.processes)
 
 
 class SettingsPageTests(unittest.TestCase):
