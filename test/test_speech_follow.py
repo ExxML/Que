@@ -287,6 +287,73 @@ class SpeechFollowTests(unittest.TestCase):
         chat.set_reading_state(bubble, "position", position)
         self.assertIsNone(chat.reading_bubble)
 
+    def test_streamed_speech_follows_text_after_empty_blocks(self) -> None:
+        """Keep the words aligned after blocks with no visible content."""
+        chat = self.chat
+        full = ChatBubble("")
+        self.addCleanup(full.deleteLater)
+        end = "This is the final sentence."
+        for block in (
+            "```python\n\n```",
+            "> ",
+            "> ## ",
+            "- ## ",
+            "$$ $$",
+            "## `` ``",
+            "## $$ $$",
+            "`` ``",
+        ):
+            with self.subTest(block=block):
+                chat.clear_chat_messages()
+                chat.start_assistant_stream()
+                chat.append_to_stream(f"Intro.\n\n{block}")
+                chat.append_to_stream("\n\n" + "A line of ordinary text.\n" * 32 + end)
+                chat._render_stream()
+                self.app.processEvents()
+                bubble = chat.latest_reply()
+                assert bubble is not None
+                label = bubble.message_label
+                full.set_bot_message(bubble.message)
+                full.message_label.heightForWidth(label.width())
+                document = label.findChild(QTextDocument)
+                expected = full.message_label.findChild(QTextDocument)
+                assert document is not None and expected is not None
+                self.assertEqual(document.toRawText(), expected.toRawText())
+                start = bubble.message.index(end)
+                position = ReadingPosition(
+                    (start, len(bubble.message)), (start, start + len("This"))
+                )
+
+                chat.set_reading_state(bubble, "start", None)
+                chat.set_reading_state(bubble, "position", position)
+                self.assertTrue(label.tint_ranges)
+                self.assertEqual(chat.scrollbar.value(), chat.scrollbar.maximum())
+                chat.finalize_assistant_stream()
+                self.app.processEvents()
+                self.assertTrue(label.tint_ranges)
+
+    def test_speech_retries_a_failed_source_map_after_rendering(self) -> None:
+        """Recover when the displayed document and the Markdown agree again."""
+        chat = self.chat
+        chat.start_assistant_stream()
+        chat.append_to_stream("Some visible text.")
+        self.app.processEvents()
+        bubble = chat.latest_reply()
+        assert bubble is not None
+        label = bubble.message_label
+        document = label.findChild(QTextDocument)
+        assert document is not None
+        QTextCursor(document).insertText("Extra ")
+        position = ReadingPosition((0, len(bubble.message)), (0, len("Some")))
+        chat.set_reading_state(bubble, "start", None)
+        chat.set_reading_state(bubble, "position", position)
+        self.assertFalse(label.tint_ranges)
+
+        chat.finalize_assistant_stream()
+        self.app.processEvents()
+
+        self.assertTrue(label.tint_ranges)
+
 
 class _Phoneme(NamedTuple):
     """Provide the timing fields produced by Kokoro."""

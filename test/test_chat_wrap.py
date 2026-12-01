@@ -4,7 +4,8 @@ import unittest
 from collections.abc import Callable
 from typing import cast
 
-from PyQt6.QtGui import QTextDocument
+from PyQt6.QtCore import QAbstractAnimation, QPoint, QPointF, Qt
+from PyQt6.QtGui import QTextCursor, QTextDocument, QWheelEvent
 from PyQt6.QtTest import QSignalSpy, QTest
 from PyQt6.QtWidgets import QVBoxLayout, QWidget
 from qt_application import application
@@ -228,6 +229,299 @@ class ChatScrollTests(unittest.TestCase):
         self.assertEqual(
             bubble.y() - self.chat.scrollbar.value(), self.chat.fade_effect.FADE_HEIGHT
         )
+
+    def test_live_reply_updates_during_wheel_and_shortcut_scroll(self) -> None:
+        """Paint new text during both scroll animations without rebuilding the prefix."""
+        self.chat.add_message("Question", is_user=True)
+        self.chat.append_to_stream(
+            "## Answer\n\n" + "Some **formatted** text.\n\n" * 40 + "Latest line"
+        )
+        wait(20)
+        bubble = self.chat.streaming_bubble
+        assert bubble is not None
+        label = bubble.message_label
+        document = label.findChild(QTextDocument)
+        assert document is not None
+        first_block = document.begin()
+        start = self.chat.scrollbar.maximum() // 2
+        self.chat.scrollbar.setValue(start)
+        label.setSelection(0, len("Answer"))
+        label.repaint()
+        for name, target, chunk in (
+            ("wheel", start + 80, " while wheeling"),
+            ("shortcut", start, " and using shortcuts"),
+        ):
+            with self.subTest(scroll=name):
+                self.chat.append_to_stream(chunk)
+                if name == "wheel":
+                    self.chat.wheelEvent(
+                        QWheelEvent(
+                            QPointF(),
+                            QPointF(),
+                            QPoint(),
+                            QPoint(0, -120),
+                            Qt.MouseButton.NoButton,
+                            Qt.KeyboardModifier.NoModifier,
+                            Qt.ScrollPhase.NoScrollPhase,
+                            False,
+                        )
+                    )
+                else:
+                    self.chat.shortcut_scroll(-80)
+                self.chat._render_stream()
+                self.assertEqual(
+                    self.chat.scroll_animation.state(), QAbstractAnimation.State.Running
+                )
+                self.assertTrue(document.toPlainText().endswith(chunk))
+                self.assertEqual(document.begin(), first_block)
+                self.assertEqual(label.selectedText(), "Answer")
+                wait(180)
+                self.assertEqual(self.chat.scrollbar.value(), target)
+
+    def test_streamed_document_matches_full_markdown(self) -> None:
+        """Keep document contents and formatting identical as partial blocks change."""
+        self.chat.start_assistant_stream()
+        bubble = self.chat.streaming_bubble
+        assert bubble is not None
+        expected = ChatBubble("")
+        self.addCleanup(expected.deleteLater)
+        chunks = (
+            "Opening line",
+            "\n---",
+            " still in the paragraph.",
+            "\n\n## 🗂 Header\n\n```python\nx = 'a'",
+            "\nprint(x)\n```\n\n",
+            "| A | B |\n",
+            "|---|---|\n| 1 | 2 |",
+            "\n\n> Quoted\n\n- List\n  - Nested\n\nA long word " + "x" * 85,
+        )
+        for chunk in chunks:
+            self.chat.append_to_stream(chunk)
+            self.chat._render_stream()
+            expected.status = bubble.status
+            expected.set_bot_message(self.chat.streaming_text)
+            expected.message_label.heightForWidth(bubble.message_label.width())
+            document = bubble.message_label.findChild(QTextDocument)
+            full = expected.message_label.findChild(QTextDocument)
+            assert document is not None and full is not None
+            self.assertEqual(document.toHtml(), full.toHtml())
+            self.assertEqual(bubble.message_label.accessibleName(), full.toPlainText())
+        self.chat.set_stream_status("Checking files…")
+        expected.status = bubble.status
+        expected.set_bot_message(self.chat.streaming_text)
+        expected.message_label.heightForWidth(bubble.message_label.width())
+        self.assertEqual(document.toHtml(), full.toHtml())
+        self.assertEqual(bubble.message_label.accessibleName(), full.toPlainText())
+        self.chat.finalize_assistant_stream()
+        expected.status = ""
+        expected.set_bot_message(bubble.message)
+        expected.message_label.heightForWidth(bubble.message_label.width())
+        bubble.message_label.heightForWidth(bubble.message_label.width())
+        self.assertEqual(document.toHtml(), full.toHtml())
+        self.assertEqual(bubble.message_label.accessibleName(), "")
+
+    def test_streamed_empty_heading_matches_full_markdown(self) -> None:
+        """Handle an empty heading at the end and between other blocks."""
+        stream = ChatBubble("")
+        full = ChatBubble("")
+        self.addCleanup(stream.deleteLater)
+        self.addCleanup(full.deleteLater)
+        code_and_heading = "## Title\n\n```\n\n```\n\n## "
+        for text in (
+            "Intro\n\n## ",
+            "Intro\n\n## \n\nMore text",
+            "Intro\n\n## \n\nMore text, still streaming",
+            "Intro\n\n## \n\nMore text, still streaming\n\nNext paragraph",
+            code_and_heading,
+            code_and_heading + "\n\n> Quoted",
+            code_and_heading + "\n\n> Quoted\n\nNext paragraph",
+        ):
+            with self.subTest(text=text):
+                stream.set_stream_message(text)
+                full.set_bot_message(text)
+                for bubble in (stream, full):
+                    bubble.message_label.heightForWidth(400)
+                document = stream.message_label.findChild(QTextDocument)
+                expected = full.message_label.findChild(QTextDocument)
+                assert document is not None and expected is not None
+                self.assertEqual(document.toHtml(), expected.toHtml())
+
+    def test_empty_streamed_heading_clears_stale_accessible_text(self) -> None:
+        """Use the current Qt label text when a partial heading becomes empty."""
+        self.chat.start_assistant_stream()
+        self.chat.append_to_stream("##")
+        bubble = self.chat.streaming_bubble
+        assert bubble is not None
+        label = bubble.message_label
+        self.assertEqual(label.accessibleName(), "##")
+
+        self.chat.append_to_stream(" ")
+        self.chat._render_stream()
+
+        document = QTextDocument()
+        document.setHtml(label.property("text"))
+        self.assertEqual(label.accessibleName() or document.toPlainText(), "")
+
+        self.chat.append_to_stream("A heading")
+        self.chat._render_stream()
+        self.assertEqual(label.accessibleName(), "A heading")
+
+    def test_selection_does_not_grow_into_streamed_text(self) -> None:
+        """Keep selections in completed paragraphs and clear selections in the updated tail."""
+        for start, length, expected in (
+            (0, 5, "First"),
+            (0, len("First paragraph."), "First paragraph."),
+            (0, 28, ""),
+            (20, 4, ""),
+        ):
+            with self.subTest(start=start, length=length):
+                self.chat.start_assistant_stream()
+                self.chat.append_to_stream("First paragraph.\n\nLive tail words.")
+                bubble = self.chat.streaming_bubble
+                assert bubble is not None
+                label = bubble.message_label
+                label.setSelection(start, length)
+
+                self.chat.append_to_stream(" More words.")
+                self.chat._render_stream()
+
+                self.assertEqual(label.selectedText(), expected)
+                self.chat.clear_chat_messages()
+
+    def test_finishing_a_visible_reply_keeps_its_selection(self) -> None:
+        """Restore the same selection and synchronize Qt's label when streaming ends."""
+        for reply in ("🐈 A cat", "🐈 A cat\n\nA second paragraph"):
+            with self.subTest(reply=reply):
+                self.chat.start_assistant_stream()
+                self.chat.append_to_stream(reply)
+                bubble = self.chat.streaming_bubble
+                assert bubble is not None
+                label = bubble.message_label
+                label.setSelection(0, 4)
+                self.assertEqual(label.selectedText(), "🐈 A")
+
+                self.chat.finalize_assistant_stream()
+                label.heightForWidth(label.width())
+
+                self.assertEqual(label.selectionStart(), 0)
+                self.assertEqual(label.selectedText(), "🐈 A")
+                self.assertEqual(label.property("text"), label.text())
+
+    def test_finishing_an_already_displayed_reply_keeps_the_scroll_range(self) -> None:
+        """Keep the bottom in view when completion leaves the reply the same size or shorter."""
+        self.window.resize(483, 300)
+        paragraph = "layout fairly thin cell string string thin changes medium layout changes it"
+        for ending, final_chunk, status in (
+            ("", "", ""),
+            ("", " Done.", ""),
+            ("\n\n```\nprint('Hello')\n", "```", ""),
+            ("", "", "Checking files…"),
+        ):
+            with self.subTest(final_chunk=final_chunk, status=status):
+                self.chat.add_message("Could you explain this?", is_user=True)
+                self.chat.append_to_stream("## A test reply")
+                wait(20)
+                self.chat.append_to_stream(
+                    f"\n\n{paragraph}" * 8 + "\n\nA final line." + ending
+                )
+                self.chat._render_stream()
+                if status:
+                    self.chat.set_stream_status(status)
+                wait(20)
+                bottom = self.chat.scrollbar.maximum()
+                self.assertGreater(bottom, 0)
+                self.chat.scrollbar.setValue(bottom)
+                if final_chunk:
+                    self.chat.append_to_stream(final_chunk)
+
+                self.chat.finalize_assistant_stream()
+                wait(20)
+
+                self.assertLessEqual(self.chat.scrollbar.maximum(), bottom)
+                self.assertEqual(
+                    self.chat.scrollbar.value(), self.chat.scrollbar.maximum()
+                )
+                self.chat.clear_chat_messages()
+
+    def test_finishing_with_new_lines_keeps_manual_scroll_position(self) -> None:
+        """Allow the reply to grow on completion while the reader is scrolled up."""
+        self.chat.add_message("Question", is_user=True)
+        self.chat.append_to_stream("## Reply\n\n" + "Some text.\n" * 40)
+        wait(20)
+        bottom = self.chat.scrollbar.maximum()
+        self.assertGreater(bottom, 0)
+        position = bottom // 2
+        self.chat.scrollbar.setValue(position)
+        self.chat.append_to_stream("\n" + "More text.\n" * 20)
+
+        self.chat.finalize_assistant_stream()
+        wait(20)
+
+        self.assertGreater(self.chat.scrollbar.maximum(), bottom)
+        self.assertEqual(self.chat.scrollbar.value(), position)
+
+    def test_reply_scroll_range_uses_visible_height_through_stop_and_resize(
+        self,
+    ) -> None:
+        """Measure wrapping consistently during streaming, after Stop, and on resize."""
+        self.window.resize(483, 300)
+        self.chat.add_message("Could you explain this?", is_user=True)
+        self.chat.append_to_stream("## A test reply")
+        wait(20)
+        paragraph = "layout fairly thin cell string string thin changes medium layout changes it"
+        self.chat.append_to_stream(f"\n\n{paragraph}" * 8 + "\n\nA final line.")
+        self.chat._render_stream()
+        wait(20)
+        bubble = self.chat.latest_reply()
+        assert bubble is not None
+        document = bubble.message_label.findChild(QTextDocument)
+        assert document is not None
+        original_range = self.chat.scrollbar.maximum()
+        original_height = round(document.size().height())
+        self.chat.scrollbar.setValue(original_range)
+
+        self.chat.stop_assistant_stream()
+        wait(20)
+
+        stopped_range = self.chat.scrollbar.maximum()
+        stopped_height = round(document.size().height())
+        self.assertGreater(stopped_height, original_height)
+        self.assertEqual(
+            stopped_range - original_range, stopped_height - original_height
+        )
+        self.assertEqual(self.chat.scrollbar.value(), original_range)
+        self.assertTrue(document.toPlainText().endswith("Stopped."))
+        self.chat.scrollbar.setValue(stopped_range)
+
+        for width in (482, 483):
+            with self.subTest(width=width):
+                self.window.resize(width, 300)
+                wait(20)
+                self.assertEqual(
+                    self.chat.scrollbar.maximum() - stopped_range,
+                    round(document.size().height()) - stopped_height,
+                )
+
+    def test_finishing_drops_a_selection_that_no_longer_matches(self) -> None:
+        """Leave an altered or out-of-bounds selection unselected on finish."""
+        for selection in ("Extra", "Extra text longer than the reply"):
+            with self.subTest(selection=selection):
+                self.chat.start_assistant_stream()
+                self.chat.append_to_stream("Reply text")
+                bubble = self.chat.streaming_bubble
+                assert bubble is not None
+                label = bubble.message_label
+                document = label.findChild(QTextDocument)
+                assert document is not None
+                QTextCursor(document).insertText(f"{selection} ")
+                label.setSelection(0, len(selection))
+                self.assertEqual(label.selectedText(), selection)
+
+                self.chat.finalize_assistant_stream()
+                label.heightForWidth(label.width())
+
+                self.assertEqual(document.toPlainText(), "Reply text")
+                self.assertFalse(label.hasSelectedText())
 
     def test_sent_message_scrolls_when_shown_before_reply(self) -> None:
         """Reveal a new message below existing history when the chat is reopened."""

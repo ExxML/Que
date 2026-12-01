@@ -1,6 +1,6 @@
 import html
 import re
-from functools import cache
+from functools import cache, lru_cache
 
 from pygments.lexer import Lexer
 from pygments.lexers import get_lexer_by_name
@@ -154,10 +154,21 @@ def format_message(message: str, sources: RenderedSources | None = None) -> str:
     Returns:
         str: HTML-formatted message string ready for a QLabel.
     """
-    lines = _source_lines(message, sources is not None)
+    return wrap_blocks("".join(format_blocks(message, sources)))
+
+
+def format_blocks(message: str, sources: RenderedSources | None = None) -> list[str]:
+    """Render the top-level blocks of a Markdown message in order."""
+    return _render_blocks(
+        _source_lines(message, sources is not None), BLOCK_GAP, sources=sources
+    )
+
+
+def wrap_blocks(blocks: str) -> str:
+    """Give the blocks the font and whitespace rules of a reply."""
     return (
         f"<div style='font-family: {BODY_FONT}; font-size: {BODY_PT}pt; white-space: pre-wrap;'>"
-        f"{_render_blocks(lines, BLOCK_GAP, sources=sources)}</div>"
+        f"{blocks}</div>"
     )
 
 
@@ -263,7 +274,7 @@ def _render_blocks(
     gap: int,
     depth: int = 0,
     sources: RenderedSources | None = None,
-) -> str:
+) -> list[str]:
     """Render a run of Markdown lines as a sequence of block elements.
 
     Args:
@@ -273,7 +284,7 @@ def _render_blocks(
         sources (RenderedSources | None): Collect source offsets for the rendered runs.
 
     Returns:
-        str: The blocks as rich text.
+        list[str]: The blocks as rich text.
     """
     blocks: list[str] = []
     after_heading = False
@@ -338,7 +349,8 @@ def _render_blocks(
             blocks.append(
                 f"<table cellspacing='0' cellpadding='0' style='margin-top: {top}px;'><tr>"
                 f"<td width='3' style='background-color: {RULE}; font-size: 1pt;'>&nbsp;</td>"
-                f"<td style='padding-left: 10px; color: {MUTED};'>{_render_blocks(quoted, gap, depth, sources)}</td>"
+                f"<td style='padding-left: 10px; color: {MUTED};'>"
+                f"{''.join(_render_blocks(quoted, gap, depth, sources))}</td>"
                 "</tr></table>"
             )
         elif LIST_RE.match(line):
@@ -362,7 +374,7 @@ def _render_blocks(
             blocks.append(
                 f"<p style='margin: {top}px 0 0 0;'>{'<br>'.join(_inline(text, sources) for text in paragraph)}</p>"
             )
-    return "".join(blocks)
+    return blocks
 
 
 def _table_start(lines: list[SourceText], index: int) -> bool:
@@ -514,7 +526,8 @@ def _list(
         rows.append(
             f"<tr><td width='{width}' align='right' valign='top' "
             f"style='padding: {padding}px 6px 0 0;{'' if ordered else f' color: {MUTED};'}'>{marker}</td>"
-            f"<td valign='top' style='padding-top: {padding}px;'>{_render_blocks(content, ITEM_GAP + 2, depth + 1, sources)}</td></tr>"
+            f"<td valign='top' style='padding-top: {padding}px;'>"
+            f"{''.join(_render_blocks(content, ITEM_GAP + 2, depth + 1, sources))}</td></tr>"
         )
     return f"<table cellspacing='0' cellpadding='0' style='margin-top: {top}px;'>{''.join(rows)}</table>"
 
@@ -654,6 +667,7 @@ def _code_block(code: str, language: str, top: int) -> str:
     )
 
 
+@lru_cache(maxsize=16)
 def _highlight(code: str, language: str) -> str:
     """Colour code the way VS Code's Dark Modern theme does, including bracket pairs.
 
@@ -738,13 +752,11 @@ def _role(
         Token.Name.Property,
         Token.Name.Builtin,
     ):
-        called = next(
-            (
-                text.lstrip().startswith("(")
-                for _type, text in tokens[index + 1 :]
-                if text.strip()
-            ),
-            False,
+        next_index = index + 1
+        while next_index < len(tokens) and not tokens[next_index][1].strip():
+            next_index += 1
+        called = next_index < len(tokens) and tokens[next_index][1].lstrip().startswith(
+            "("
         )
         if token_type is Token.Name.Builtin:
             return "function" if called else "type"

@@ -168,7 +168,7 @@ class ChatArea(QScrollArea):
         # The loading animation draws the status with its next frame
         if not self.streaming_bubble.loading:
             self.render_timer.stop()
-            self.streaming_bubble.set_bot_message(self.streaming_text)
+            self.streaming_bubble.set_stream_message(self.streaming_text)
             self._queue_reading_refresh()
 
     def finalize_assistant_stream(self) -> None:
@@ -635,7 +635,7 @@ class ChatArea(QScrollArea):
         """Draw the streamed text received so far."""
         self.render_timer.stop()
         if self.streaming_bubble is not None and self.streaming_text:
-            self.streaming_bubble.set_bot_message(self.streaming_text)
+            self.streaming_bubble.set_stream_message(self.streaming_text)
             self._queue_reading_refresh()
 
     def _init_scroll_animation(self) -> None:

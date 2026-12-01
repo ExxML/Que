@@ -1,24 +1,29 @@
 import html
 import math
 from bisect import bisect_right
+from functools import lru_cache
 
-from PyQt6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QEvent, QPoint, QPointF, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
+    QAbstractTextDocumentLayout,
     QEnterEvent,
     QFont,
     QPainter,
     QPainterPath,
     QPaintEvent,
+    QPalette,
     QPen,
     QPixmap,
     QResizeEvent,
     QTextCharFormat,
     QTextCursor,
     QTextDocument,
+    QTextDocumentFragment,
     QTextOption,
 )
 from PyQt6.QtWidgets import (
     QAbstractButton,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -26,7 +31,13 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from ui.chat.ai_formatter import BODY_FONT, BODY_PT, format_message
+from ui.chat.ai_formatter import (
+    BODY_FONT,
+    BODY_PT,
+    format_blocks,
+    format_message,
+    wrap_blocks,
+)
 from ui.chat.source_text import RenderedSources, SourceSpan
 from ui.theme import BG_COLOR, PRIMARY_COLOR, SPOKEN_WORD_COLOR, qcolor, qss
 
@@ -76,6 +87,13 @@ class ChatBubble(QWidget):
         """
         self.message = message
         self.message_label.setText(f"{format_message(message)}{self._status_html()}")
+
+    def set_stream_message(self, message: str) -> None:
+        """Update the streaming reply while retaining its unchanged rich text."""
+        self.message = message
+        self.message_label.set_stream_blocks(
+            format_blocks(message), self._status_html()
+        )
 
     def mark_stopped(self) -> None:
         """Show a muted note after the message that the reply was stopped before it finished."""
@@ -171,7 +189,7 @@ class ChatBubble(QWidget):
         # Create message label with HTML formatting
         # Default formatting for user message only (bot message uses formatting in set_bot_message)
         html_message = f'<div style="white-space: pre-wrap;">{html.escape(self.message, quote=False)}</div>'
-        self.message_label = _MessageLabel(html_message)
+        self.message_label = _MessageLabel(html_message, is_reply=not self.is_user)
         self.message_label.setTextFormat(Qt.TextFormat.RichText)
         self.message_label.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
@@ -382,8 +400,9 @@ class _MessageLabel(QLabel):
     widened the whole list past the window so every line in it was cut off.
     """
 
-    def __init__(self, text: str) -> None:
+    def __init__(self, text: str, *, is_reply: bool) -> None:
         super().__init__(text)
+        self.is_reply = is_reply
         self.heights: dict[int, int] = {}
         self.source_positions: list[tuple[SourceSpan, int, int]] | None = None
         self.source_markdown = ""
@@ -391,6 +410,9 @@ class _MessageLabel(QLabel):
         self.source_checked = False
         self.tint_ranges: list[tuple[int, int]] = []
         self.original_formats: list[tuple[int, int, QTextCharFormat]] = []
+        self.stream_html: str | None = None
+        self.stream_prefix = ""
+        self.stream_position = 0
         # QLabel puts back its own wrap mode whenever it lays out new text, font or style
         self.wrap_pending = True
 
@@ -400,12 +422,87 @@ class _MessageLabel(QLabel):
         Args:
             text (str | None): The rich text to show.
         """
+        was_streaming = self.stream_html is not None
+        same_content = was_streaming and text == self.stream_html
+        selection = self.selectedText() if same_content else ""
+        selection_start = self.selectionStart() if selection else -1
         self.heights.clear()
         self.source_checked = False
         self.tint_ranges.clear()
         self.original_formats.clear()
         self.wrap_pending = True
+        if was_streaming and text == super().text():
+            # QLabel would otherwise leave the edited document intact.
+            super().setText("")
+        self.stream_html = None
+        self.stream_prefix = ""
         super().setText(text)
+        if was_streaming:
+            self.setAccessibleName("")
+        if selection:
+            # QLabel's selection offsets count UTF-16 code units.
+            length = _utf16_length(selection)
+            self._break_long_words(self.width())
+            document = self.findChild(QTextDocument)
+            assert document is not None
+            end = selection_start + length
+            if end < document.characterCount():
+                cursor = QTextCursor(document)
+                cursor.setPosition(selection_start)
+                cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+                if cursor.selectedText() == selection:
+                    self.setSelection(selection_start, length)
+
+    def text(self) -> str:
+        """Return the markup for the entire message, including the streaming tail."""
+        return super().text() if self.stream_html is None else self.stream_html
+
+    def set_stream_blocks(self, blocks: list[str], status: str) -> None:
+        """Replace the live tail of the document, leaving earlier Qt blocks in place."""
+        tail_start = max(0, len(blocks) - 1)
+        # Split only where Qt puts a following paragraph on a fresh block.
+        while tail_start and not _can_split_after(blocks[tail_start - 1]):
+            tail_start -= 1
+        prefix = "".join(blocks[:tail_start])
+        tail = "".join(blocks[tail_start:])
+        markup = wrap_blocks(prefix + tail) + status
+        if markup == self.text():
+            return
+        starting = self.stream_html is None
+        if starting:
+            self.setText(wrap_blocks(prefix) if prefix else markup)
+            self._break_long_words(self.width())
+        document = self.findChild(QTextDocument)
+        assert document is not None
+
+        rebuild = not self.stream_prefix or not prefix.startswith(self.stream_prefix)
+        if not starting and rebuild:
+            document.setLayoutEnabled(False)
+            document.setHtml(wrap_blocks(prefix) if prefix else markup)
+            root = document.rootFrame()
+            assert root is not None
+            frame_format = root.frameFormat()
+            frame_format.setMargin(0)
+            root.setFrameFormat(frame_format)
+            document.setLayoutEnabled(True)
+            self.tint_ranges.clear()
+            self.original_formats.clear()
+        if starting or rebuild:
+            self.stream_prefix = prefix
+            self.stream_position = document.characterCount() - 1
+
+        if prefix:
+            self._replace_stream_tail(document, prefix, tail, status)
+        accessible_text = document.toPlainText()
+        if not accessible_text:
+            self.setText(markup)
+            return
+        self.stream_prefix = prefix
+        self.stream_html = markup
+        self.heights.clear()
+        self.source_checked = False
+        self.setAccessibleName(accessible_text)
+        self.updateGeometry()
 
     def setWordWrap(self, on: bool) -> None:
         """Turn wrapping on or off and forget the heights measured with the old setting.
@@ -428,8 +525,33 @@ class _MessageLabel(QLabel):
         """
         if width not in self.heights:
             self._break_long_words(width)
-            self.heights[width] = super().heightForWidth(width)
+            if self.is_reply and width == self.width():
+                document = self.findChild(QTextDocument)
+                assert document is not None
+                margins = self.contentsMargins()
+                self.heights[width] = (
+                    math.ceil(document.size().height())
+                    + margins.top()
+                    + margins.bottom()
+                    + self._automatic_indent()
+                )
+            else:
+                self.heights[width] = super().heightForWidth(
+                    self._measurement_width(width)
+                )
         return self.heights[width]
+
+    def sizeHint(self) -> QSize:
+        """Prefer the current width for a reply that already fills the chat row."""
+        if self.stream_html is not None:
+            return QSize(self.width(), self.heightForWidth(self.width()))
+        return super().sizeHint()
+
+    def minimumSizeHint(self) -> QSize:
+        """Let the chat layout size the streaming reply at the available width."""
+        if self.stream_html is not None:
+            return QSize(1, 0)
+        return super().minimumSizeHint()
 
     def speech_line(
         self, markdown: str, source: SourceSpan | None, tint: bool
@@ -471,14 +593,16 @@ class _MessageLabel(QLabel):
             self.wrap_pending = True
         super().changeEvent(event)
 
-    def resizeEvent(self, event: QResizeEvent | None) -> None:
-        """Break long words again after a resize, which makes QLabel lay its text out afresh.
-
-        Args:
-            event (QResizeEvent): The resize event.
-        """
-        self.wrap_pending = True
-        super().resizeEvent(event)
+    def event(self, event: QEvent | None) -> bool:
+        """Keep the current text layout when only the reply's height changes."""
+        if isinstance(event, QResizeEvent):
+            if (
+                self.stream_html is not None
+                and event.size().width() == event.oldSize().width()
+            ):
+                return QFrame.event(self, event)
+            self.wrap_pending = True
+        return super().event(event)
 
     def paintEvent(self, event: QPaintEvent | None) -> None:
         """Draw the text with long words broken, even if it changed since it was last measured.
@@ -487,6 +611,32 @@ class _MessageLabel(QLabel):
             event (QPaintEvent): The paint event.
         """
         self._break_long_words(self.width())
+        if (
+            self.stream_html is not None
+            and event is not None
+            and not self.hasSelectedText()
+        ):
+            document = self.findChild(QTextDocument)
+            assert document is not None
+            layout = document.documentLayout()
+            assert layout is not None
+            rect = self.contentsRect()
+            inset = self._automatic_indent() // 2
+            rect.adjust(inset, inset, 0, 0)
+            clip = event.rect().intersected(rect).translated(-rect.topLeft())
+            context = QAbstractTextDocumentLayout.PaintContext()
+            context.clip = QRectF(clip)
+            palette = self.palette()
+            palette.setColor(
+                QPalette.ColorRole.Text, palette.color(self.foregroundRole())
+            )
+            context.palette = palette
+            painter = QPainter(self)
+            self.drawFrame(painter)
+            painter.translate(rect.topLeft())
+            painter.setClipRect(clip)
+            layout.draw(painter, context)
+            return
         super().paintEvent(event)
 
     def _map_source_positions(
@@ -518,6 +668,35 @@ class _MessageLabel(QLabel):
             block = block.next()
         return sorted(positions, key=lambda entry: entry[0][1])
 
+    def _replace_stream_tail(
+        self, document: QTextDocument, prefix: str, tail: str, status: str
+    ) -> None:
+        """Append newly stable blocks, then replace the remaining rich text."""
+        start = self.selectionStart()
+        length = _utf16_length(self.selectedText()) if start >= 0 else 0
+        end = start + length
+        boundary = self.stream_position
+        # A selection ending at the insertion point would grow with the inserted text.
+        if end >= boundary:
+            self.setSelection(start, 0)
+        self._set_tint(document, [])
+        cursor = QTextCursor(document)
+        cursor.setPosition(boundary)
+        cursor.movePosition(
+            QTextCursor.MoveOperation.End, QTextCursor.MoveMode.KeepAnchor
+        )
+        cursor.beginEditBlock()
+        extension = prefix[len(self.stream_prefix) :]
+        if extension:
+            cursor.insertFragment(_reply_fragment(extension))
+        else:
+            cursor.removeSelectedText()
+        self.stream_position = cursor.position()
+        cursor.insertFragment(_reply_fragment(tail, status))
+        cursor.endEditBlock()
+        if end == boundary:
+            self.setSelection(start, length)
+
     def _speech_sources(
         self, markdown: str, document: QTextDocument, end: int
     ) -> list[tuple[SourceSpan, int, int]]:
@@ -525,7 +704,8 @@ class _MessageLabel(QLabel):
         if not self.source_checked:
             self.source_checked = True
             if not (
-                markdown.startswith(self.source_markdown)
+                self.source_positions
+                and markdown.startswith(self.source_markdown)
                 and document.toRawText().startswith(self.source_display)
             ):
                 self.source_positions = None
@@ -599,11 +779,46 @@ class _MessageLabel(QLabel):
             return
         self.wrap_pending = False
         # Let QLabel reset the wrap mode now rather than after this, then override it in its one document
-        super().heightForWidth(width)
+        super().heightForWidth(self._measurement_width(width))
         for document in self.findChildren(QTextDocument):
             option = document.defaultTextOption()
             option.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
             document.setDefaultTextOption(option)
+
+    def _measurement_width(self, width: int) -> int:
+        """Give QLabel the width that wraps a reply exactly as it will be painted."""
+        # Qt subtracts a full x glyph for automatic indent in sizeForWidth
+        # and half of that glyph in documentRect.
+        glyph = self._automatic_indent() if self.is_reply else 0
+        return width + glyph - glyph // 2
+
+    def _automatic_indent(self) -> int:
+        """Measure the glyph Qt uses to reserve the label's default indent."""
+        return self.fontMetrics().horizontalAdvance("x") if self.frameWidth() else 0
+
+
+@lru_cache(maxsize=16)
+def _can_split_after(block: str) -> bool:
+    """Check whether Qt inserts the same separator as the reply fragment."""
+    document = QTextDocument()
+    document.setLayoutEnabled(False)
+    document.setHtml(wrap_blocks(f"{block}<p>x</p>"))
+    return document.toRawText().endswith("\u2029x")
+
+
+def _reply_fragment(blocks: str, status: str = "") -> QTextDocumentFragment:
+    """Parse a reply suffix with the paragraph break that precedes its first block."""
+    document = QTextDocument()
+    document.setHtml(wrap_blocks(f"<p>x</p>{blocks}") + status)
+    cursor = QTextCursor(document)
+    cursor.setPosition(1)
+    cursor.movePosition(QTextCursor.MoveOperation.End, QTextCursor.MoveMode.KeepAnchor)
+    return QTextDocumentFragment(cursor)
+
+
+def _utf16_length(text: str) -> int:
+    """Count the code units used by Qt text positions."""
+    return len(text.encode("utf-16-le", errors="surrogatepass")) // 2
 
 
 class _ScreenshotPreview(QAbstractButton):
