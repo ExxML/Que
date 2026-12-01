@@ -191,9 +191,9 @@ class ChatBubble(QWidget):
                     background-color: transparent;
                     border: 1px solid {qss(PRIMARY_COLOR, 255)};
                     border-radius: 8px;
-                    padding: 3px 8px 4px 8px;  /* top, right, bottom, left */
+                    padding: 4px;
                 }}
-            """)  # padding adjusted to visually center text within the bubble
+            """)
 
             # Let Qt estimate the unwrapped width of the message; resizeEvent wraps it to the chat width
             self.natural_width = self.message_label.sizeHint().width()
