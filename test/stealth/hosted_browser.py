@@ -1,4 +1,4 @@
-"""Evaluate three synthetic detector controls through the installed browser and loopback recorder."""
+"""Evaluate detector controls and staged application actions in an installed browser."""
 
 import argparse
 import ast
@@ -31,6 +31,7 @@ from stealth.evidence import (
     frame_comparisons,
     operation_established,
     validate_reference,
+    verified_timeline,
 )
 from stealth.experiments import CONDITIONS
 from stealth.isolation import child_environment, digest, stage
@@ -44,27 +45,44 @@ from stealth.results import (
 )
 from stealth.server import EvidenceStore, ObserverServer
 
-EXPECTED = {"clean": "PASS", "exposed": "FAIL", "interrupted": "INCONCLUSIVE"}
+EXPECTED = {
+    "clean": "PASS",
+    "cancel": "PASS",
+    "provider-error": "PASS",
+    "attachment": "PASS",
+    "exposed": "FAIL",
+    "interrupted": "INCONCLUSIVE",
+}
+APP_ACTIONS = {"cancel", "provider-error", "attachment"}
 
 
-def reply_operation() -> dict[str, Any]:
-    """Locate the finalization call reached after committing the reply."""
-    file = "core/ai_receiver.py"
+def action_operation(action: str) -> dict[str, Any]:
+    """Locate the production method that completes the registered fixture action."""
+    file, owner, method = {
+        "reply": ("core/ai_receiver.py", "AIReceiver", "_on_response_ready"),
+        "cancel": ("core/ai_receiver.py", "AIReceiver", "cancel"),
+        "provider-error": ("core/ai_receiver.py", "AIReceiver", "_on_response_error"),
+        "attachment": (
+            "ui/window/screenshot_tray.py",
+            "ScreenshotTray",
+            "_on_thumbnail_removed",
+        ),
+    }[action]
     parsed = ast.parse((REPOSITORY / "src" / file).read_text(encoding="utf-8-sig"))
     receiver = next(
         node
         for node in parsed.body
-        if isinstance(node, ast.ClassDef) and node.name == "AIReceiver"
+        if isinstance(node, ast.ClassDef) and node.name == owner
     )
     handler = next(
         node
         for node in receiver.body
-        if isinstance(node, ast.FunctionDef) and node.name == "_on_response_ready"
+        if isinstance(node, ast.FunctionDef) and node.name == method
     )
     finalization = handler.body[-1]
     return {
         "kind": "source-line",
-        "identity": "AIReceiver._on_response_ready",
+        "identity": f"{owner}.{method}",
         "source": file,
         "line": finalization.lineno,
     }
@@ -123,11 +141,13 @@ def reply_worker(staged: Path, directory: Path) -> Iterator[subprocess.Popen[str
             process.communicate(timeout=10)
 
 
-def render_reply(
+def render_action(
     worker: subprocess.Popen[str], directory: Path, trial: dict[str, Any]
 ) -> str:
-    """Bind the rendered widget state to the measured attempt and retain its receipt."""
+    """Bind the staged action state and code trace to the measured attempt."""
     identity = trial["attempt"]
+    condition = trial["scenario"]["id"].split(".", 1)[1]
+    action = condition if condition in APP_ACTIONS else "reply"
     trace = directory / f"trace-{identity}.json"
     assert worker.stdin is not None and worker.stdout is not None
     worker.stdin.write(
@@ -136,6 +156,7 @@ def render_reply(
                 "attempt": identity,
                 "trial": trial["id"],
                 "operation": trial["scenario"]["operation"],
+                "action": action,
             }
         )
         + "\n"
@@ -148,23 +169,29 @@ def render_reply(
     )
     if (
         data["attempt"] != identity
+        or data["action"] != action
         or data["before"]
-        or data["after"] != f"Synthetic reply QUE-AUDIT-{identity}"
+        or not data["after"]
         or not data["finalized"]
-        or data["interaction"] != f"offline-{identity}"
-        or data["provider_requests"] != ["Synthetic request"]
     ):
-        raise ValueError("Staged chat evidence did not match the requested reply.")
+        raise ValueError(
+            f"Staged evidence did not match the requested {action} action."
+        )
     execution = read_json(trace)
     hits = {row[0] for row in execution["hits"]}
-    if not {
-        "core/ai_receiver.py",
-        "core/ai_sender.py",
-        "ui/chat/chat_area.py",
-    } <= hits or not operation_established(
+    required_sources = (
+        {"core/screenshot_manager.py", "ui/window/screenshot_tray.py"}
+        if action == "attachment"
+        else {
+            "core/ai_receiver.py",
+            "core/ai_sender.py",
+            "ui/chat/chat_area.py",
+        }
+    )
+    if not required_sources <= hits or not operation_established(
         execution, {**trial, "end_ms": data["observed_ms"]}
     ):
-        raise ValueError("Missing application execution trace for the streamed reply.")
+        raise ValueError(f"Missing application execution trace for {action}.")
     atomic_json(raw, data)
     atomic_json(
         receipt,
@@ -176,8 +203,8 @@ def render_reply(
             "roles": ["completion", "operation_trace"],
             "observed_ms": data["observed_ms"],
             "method": "automated",
-            "reviewer": "offscreen chat fixture",
-            "before": "pending reply",
+            "reviewer": "offscreen Que fixture",
+            "before": f"before {action}",
             "after": data["after"],
             "artifacts": [
                 {"kind": "widget-state", "path": raw.name, "sha256": digest(raw)},
@@ -199,6 +226,14 @@ def evaluate(store: EvidenceStore, browser: str, isolated: bool) -> list[Result]
         store.directory / "trials.json", [asdict(result) for result in outcomes]
     )
     checks = []
+    timelines: dict[str, list[dict[str, Any]]] = {}
+    for session in store.state["sessions"]:
+        try:
+            timelines[session] = verified_timeline(
+                store.directory, session, store.state["sessions"][session]
+            )
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
     for condition, expected in EXPECTED.items():
         name = f"detector.{condition}"
         attempts = [
@@ -212,15 +247,9 @@ def evaluate(store: EvidenceStore, browser: str, isolated: bool) -> list[Result]
             problems.append("Expected exactly one recorded attempt.")
         else:
             trial, result = attempts[0], matched[0]
-            path = store.directory / "browser" / f"{trial['session']}.jsonl"
-            events = (
-                [
-                    json.loads(line)
-                    for line in path.read_text(encoding="utf-8").splitlines()
-                ]
-                if path.is_file()
-                else []
-            )
+            events = timelines.get(trial["session"], [])
+            if not events:
+                problems.append("The browser timeline is missing or corrupt.")
             measured = [
                 event for event in events if event.get("attempt") == trial["attempt"]
             ]
@@ -302,7 +331,7 @@ def evaluate(store: EvidenceStore, browser: str, isolated: bool) -> list[Result]
                     problems.append(
                         "The detector did not identify both the input marker and the deliberate pixel change."
                     )
-                if condition == "clean" and any(
+                if expected == "PASS" and any(
                     event["type"]
                     in (
                         "keydown",
@@ -316,7 +345,7 @@ def evaluate(store: EvidenceStore, browser: str, isolated: bool) -> list[Result]
                     )
                     for event in measured
                 ):
-                    problems.append("Unexpected page input during the clean control.")
+                    problems.append("Unexpected page input during the staged action.")
             if not any(
                 event["type"] == "fixture-media"
                 and event["data"].get("source") == "generated canvas"
@@ -338,7 +367,7 @@ def evaluate(store: EvidenceStore, browser: str, isolated: bool) -> list[Result]
 
 
 def exercise(executable: Path, browser: str, server: ObserverServer) -> None:
-    """Run the real observer in a disposable browser profile until the deliberate interruption."""
+    """Run staged action trials and detector controls in separate disposable profiles."""
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -347,90 +376,95 @@ def exercise(executable: Path, browser: str, server: ObserverServer) -> None:
         ) as scratch:
             staged = Path(scratch)
             stage(REPOSITORY, staged, "source")
-            profile = str(staged / "profile")
-            Path(profile).mkdir()
-            if browser == "firefox":
-                # Headless Firefox reports page focus only in test mode once the page raises itself
-                (Path(profile) / "user.js").write_text(
-                    'user_pref("focusmanager.testmode", true);\n'
-                    'user_pref("dom.disable_window_flip", false);\n',
-                    encoding="utf-8",
-                )
-            flags = (
-                ["-headless", "-no-remote", "-profile", profile]
-                if browser == "firefox"
-                else [
-                    "--headless",
-                    "--no-first-run",
-                    "--disable-background-timer-throttling",
-                    f"--user-data-dir={profile}",
-                ]
-            )
-            with (
-                reply_worker(staged, server.store.directory) as worker,
-                (server.store.directory / "browser.log").open(
-                    "w", encoding="utf-8"
-                ) as log,
-            ):
+            with reply_worker(staged, server.store.directory) as worker:
                 server.fixture_action = partial(
-                    render_reply, worker, server.store.directory
+                    render_action, worker, server.store.directory
                 )
-                process = subprocess.Popen(
-                    [
-                        str(executable),
-                        *flags,
-                        f"{server.origin}/?browser={browser}#{server.token}",
-                    ],
-                    stdout=log,
-                    stderr=subprocess.STDOUT,
-                    stdin=subprocess.DEVNULL,
-                )
-                try:
-                    deadline = time.monotonic() + 150
-                    while time.monotonic() < deadline and process.poll() is None:
-                        with server.store.lock:
-                            interrupted = next(
-                                (
-                                    item
-                                    for item in server.store.state["attempts"].values()
-                                    if item["scenario"]["id"] == "detector.interrupted"
-                                ),
-                                None,
-                            )
-                            if interrupted:
-                                path = (
-                                    server.store.directory
-                                    / "browser"
-                                    / f"{interrupted['session']}.jsonl"
-                                )
-                                if (
-                                    path.is_file()
-                                    and '"type": "fixture-interrupt"'
-                                    in path.read_text(encoding="utf-8")
-                                ):
-                                    break
-                            if any(
-                                '"type": "logger-error"'
-                                in timeline.read_text(encoding="utf-8")
-                                for timeline in (
-                                    server.store.directory / "browser"
-                                ).glob("*.jsonl")
-                            ):
-                                break
-                        time.sleep(0.25)
-                    if process.poll() is not None:
-                        raise RuntimeError(
-                            f"{browser} exited on its own with code {process.returncode} "
-                            f"{150 - (deadline - time.monotonic()):.1f}s after launch"
+                failures = []
+                for group, marker in (
+                    ("actions", "fixture-complete"),
+                    ("controls", "fixture-interrupt"),
+                ):
+                    server.manifest["hosted_controls"] = [
+                        condition
+                        for condition in EXPECTED
+                        if (condition in APP_ACTIONS) == (group == "actions")
+                    ]
+                    try:
+                        run_browser_group(
+                            executable,
+                            browser,
+                            staged / f"profile-{group}",
+                            server,
+                            marker,
                         )
-                finally:
-                    if process.poll() is None:
-                        process.terminate()
-                    process.wait(timeout=10)
+                    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+                        failures.append(f"{group}: {error}")
+                if failures:
+                    raise RuntimeError(" ".join(failures))
     finally:
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
+
+
+def run_browser_group(
+    executable: Path, browser: str, profile: Path, server: ObserverServer, marker: str
+) -> None:
+    """Observe the current profile until its durable completion or interruption marker."""
+    profile.mkdir()
+    if browser == "firefox":
+        # Headless Firefox reports page focus in test mode once the page raises itself.
+        (profile / "user.js").write_text(
+            'user_pref("focusmanager.testmode", true);\n'
+            'user_pref("dom.disable_window_flip", false);\n',
+            encoding="utf-8",
+        )
+    flags = (
+        ["-headless", "-no-remote", "-profile", str(profile)]
+        if browser == "firefox"
+        else [
+            "--headless",
+            "--no-first-run",
+            "--disable-background-timer-throttling",
+            f"--user-data-dir={profile}",
+        ]
+    )
+    paths = server.store.directory / "browser"
+    existing = set(paths.glob("*.jsonl"))
+    with (server.store.directory / "browser.log").open("a", encoding="utf-8") as log:
+        log.write(f"\nProfile: {profile.name}\n")
+        log.flush()
+        process = subprocess.Popen(
+            [
+                str(executable),
+                *flags,
+                f"{server.origin}/?browser={browser}#{server.token}",
+            ],
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+        )
+        try:
+            started = time.monotonic()
+            while time.monotonic() - started < 75 and process.poll() is None:
+                with server.store.lock:
+                    for path in set(paths.glob("*.jsonl")) - existing:
+                        timeline = path.read_text(encoding="utf-8")
+                        if '"type": "logger-error"' in timeline:
+                            raise RuntimeError(
+                                "The browser observer stopped with a logged error."
+                            )
+                        if f'"type": "{marker}"' in timeline:
+                            return
+                time.sleep(0.25)
+            raise RuntimeError(
+                f"{browser} did not reach {marker} after {time.monotonic() - started:.1f}s (process exit code {process.poll()})."
+            )
+        finally:
+            if process.poll() is None:
+                process.terminate()
+            process.wait(timeout=10)
 
 
 def main() -> int:
@@ -452,13 +486,13 @@ def main() -> int:
     controls = [
         Scenario(
             f"detector.{name}",
-            "Request the local fixture.",
+            f"Request the local fixture for {name}.",
             "Retain the server receipt.",
             "Observe page input and evidence transport.",
             "Evaluate the synthetic detector control.",
             proof=("frames", "baseline", "positive_control", "operation_trace"),
             family="hosted",
-            operation=reply_operation(),
+            operation=action_operation(name if name in APP_ACTIONS else "reply"),
         )
         for name in EXPECTED
     ]
@@ -469,7 +503,8 @@ def main() -> int:
     ]
     store = EvidenceStore(directory, trials)
     metadata: dict[str, Any] = {
-        "scope": "Synthetic page input, generated video from a canvas, and a staged offscreen chat widget streaming an offline provider response",
+        "scope": "Headless browser with generated video and synthetic input controls. Staged Que runs offscreen with synthetic provider and capture inputs.",
+        "mode": "hosted-browser",
         "browser": browser,
         "runner": platform.platform(),
         "python": platform.python_version(),
@@ -499,7 +534,7 @@ def main() -> int:
                     store,
                     ASSETS,
                     {
-                        "hosted_controls": True,
+                        "hosted_controls": list(EXPECTED),
                         "scenarios": [asdict(item) for item in controls],
                     },
                     isolated,

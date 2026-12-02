@@ -80,7 +80,7 @@ JOBS: dict[str, list[tuple[str, list[str]]]] = {
         browser: [
             *[
                 (
-                    f"{browser} detector controls ({condition})",
+                    f"{browser} staged actions and detector controls ({condition})",
                     [
                         PYTHON,
                         "test/stealth/hosted_browser.py",

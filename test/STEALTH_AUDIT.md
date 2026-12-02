@@ -14,12 +14,15 @@ Use the repository environment with `requirements.txt` and Node.js 22 or newer i
 python test/run_stealth.py --mode offline
 python test/run_stealth.py --mode full --target source --browser all
 python test/run_stealth.py --mode full --target source --browser all --cross-origin-isolated
+python test/run_stealth.py --mode full --target source --browser edge --scenario pointer.selection-drag --scenario lifecycle.start-stop.stage-1
 python test/run_stealth.py --mode full --target C:\build\que.dist\que.exe --browser all
 python test/run_stealth.py --resume .stealth-runs\20261114-120000
 python test/run_stealth.py --resume .stealth-runs\20261114-120000 --report-only
 ```
 
 Use `--output <new-directory>` for a named run. `--browser chrome`, `edge`, or `firefox` limits the reported scope; it does not establish coverage of the other browsers. Link a packaged run to its source compliance evidence with `--source-audit <offline-run-directory>`. The link records source hashes and report hash; it does not prove that the executable was built from those sources. Retain the build provenance separately.
+
+Repeat `--scenario PREFIX` to select guided case IDs for a new full run. The complete guide and the outstanding physical case count remain available. Resume uses the recorded selection. For timing experiments, include complete conditions and their corresponding sham and load controls.
 
 Exit codes:
 
@@ -42,7 +45,7 @@ Offline mode executes the real hook callback with `KBDLLHOOKSTRUCT` values and m
 6. After the timer ends, create hash-bound receipts for the completed action and physical configuration (below), enter their references and each required event reference, then review the timeline/frames and record exposures. A quiet timeline without action evidence cannot pass. Repeat each deterministic configuration three times. All missing matrix cells remain incomplete, including unsupported Que-window capture sources.
 7. Between intervals, `snapshot` saves screenshot/model hashes and current display information; use those paths in completion evidence. `report` writes current reports. Quit Que normally to measure clean shutdown; `launch` can then start another lifecycle. `quit` ends the runner and stops processes it still directly owns. Close any remaining windows of the dedicated test profiles before resuming.
 
-Runner commands: `launch`, `calibration`, `snapshot`, `report`, `dummy-key`, `live-key`, `stop`, `quit`. `stop` explains how to perform a normal measured application shutdown; it does not inject a quit shortcut.
+Runner commands include `launch`, `launch-after SECONDS`, `calibration`, `snapshot`, `report`, `dummy-key`, `live-key`, `stop`, and `quit`. Use `launch-after` with 5 to 60 seconds to return to the observer and start measuring before the staged process starts. `stop` explains how to perform a normal measured shutdown.
 
 The initial run copies only the saved encrypted Gemini credential, or uses `QUE_AUDIT_GEMINI_KEY` if explicitly set. It never copies the user's history/screenshots or browser profiles. Child environments allow necessary Windows/account/CLI settings and isolate temporary files, local caches, and the Claude working directory. Claude retains its existing subscription login; fresh synthetic conversations may still be retained in Claude's normal account transcript storage. No existing Claude sessions are resumed by the fixture.
 
@@ -104,7 +107,7 @@ python test/run_ci.py edge
 python test/run_ci.py firefox
 ```
 
-The three Windows browser jobs run independently. Each uses a disposable profile and runs both isolation modes. A staged offscreen Que sends a synthetic request through the real sender, receiver and chat UI with an offline Gemini transport. The recorder retains the widget state, executed application lines and hash-bound completion receipts. The browser measures canvas-generated video and simulated page input through the same observer and evaluator used for local trials. In `trials.json`, the clean interval should pass, the deliberate input marker and pixel change should fail, and the interrupted interval should be inconclusive. A missing browser, receipt, trace or control fails the hosted job.
+The three Windows browser jobs run independently in both isolation modes. Each run uses separate disposable profiles for staged actions and detector controls. The staged offscreen application streams a reply, cancels a pending reply, shows a provider error, and attaches and removes a screenshot of synthetic pixels. The recorder retains state changes, executed application lines, and hash-bound receipts. The browser observes generated video and synthetic page input. In `trials.json`, the four staged actions should pass, the deliberate input and pixel exposure should fail, and the interrupted interval should be inconclusive. Missing a browser, receipt, trace, or control fails the hosted job. The reports show a separate physical verdict and count.
 
 The regression job runs adversarial evidence tests for visibility, pointer capture, Caps Lock, and shared audio. The Chrome and Edge jobs also run the browser's real `MediaRecorder` with a generated audio/video stream. The workflow uploads the synthetic clip and its track identities with the recorder log. A physical Windows run is required to measure the system-audio picker, device routing, keyboard and pointer input, UAC, and desktop capture.
 
@@ -127,6 +130,8 @@ For shortcut cases, add `--role shortcut_action --shortcut-action ran` or `--sho
 
 For display cases, select the case first and complete a fresh baseline, positive control and restored negative control on the same shared track before every attempt. Each video callback needs a comparison with its event sequence, frame counter, media time, track, dimensions, footprint, attempt and calibration epoch. The saved action PNG also identifies the compared frame. Older timelines lacking those bindings cannot establish a complete negative. Reports keep calibrated changes and any later delivery or artifact gaps together.
 
+For `capture_extent`, review the physical recording and the browser’s selected source. Create a `capture-bounds` JSON artifact with `display_track`, `calibration_epoch`, `source` and `rectangles`. Copy the track ID, epoch and capture label from the interval start. If no label is available, use the reported `displaySurface`. List each reviewed extent as `[x, y, width, height]` in captured pixels. Include transient windows, borders, shadows, and the movement path where relevant. Each rectangle must fit inside the calibrated footprint. Add `--role capture_extent` and both the `capture-bounds` and `physical-video` artifacts to the receipt. Repeat on each affected capture source.
+
 For mapped operations, retain an `operation-trace` JSON artifact and reference it with `--role operation_trace`. The selected scenario's `operation` field in `manifest.json` gives the exact identity and expected event fields. Use schema 1 with `attempt`, `trial`, `scope` (`isolated-fixture` or `unchanged-desktop`), and measured `records`. Each record carries the attempt, identity and wall-clock milliseconds in `wall_ms`. A source operation needs a `line` event with the exact source and line. A connection needs `signal-emitted` and `handler-entered` events with a shared invocation ID and the declared owner, signal and handler. A control needs its signature or instantiated descriptor, instance ID and actual activation or disabled observation. The hosted reply fixture emits a source-line trace directly. Local mappings without a matching raw trace remain unmeasured. `coverage-map.json` lists declarations and `report.json` lists their recorded attempts.
 
 For `input.integrity.stage-1` through `stage-9`, record and review the Que-absent baseline in the same observer session before running the active case. Keep the layout, IME and starting editor state the same. The evaluator compares trusted key, selection and edit events as well as final text. Stages 8 and 9 compare ordinary Caps Lock behavior with Que running and at startup. Timing claims additionally require the recorded Windows, CPU, display and browser configuration and a passing control for the same resource and browser configuration.
@@ -137,11 +142,15 @@ Observed focus/fullscreen/pointer-lock effects have no blanket workflow exemptio
 
 The guided evaluator flags a hidden document observed by `visibilitychange` or polling. The two captured-drag cases require a trusted press, capture, movement, release and capture loss in that order. Loss before release is an observable effect. A quiet timeline without a completed drag is incomplete.
 
+For `pointer.selection-drag`, first drag the displayed control marker from an ordinary editor onto the page’s text testing area. Reference that trusted `drop` event as `drag_control`. Then start the attempt and repeat the gesture from within an existing synthetic Que selection. For `pointer.ordinary-routing`, use the baseline checkbox to record the trusted click, scroll and drag in the same observer session before repeating with Que present. Use the dedicated wheel area to keep the calibrated page viewport stable.
+
 ## Additional probes and public-origin experiment
 
 The [research ledger](STEALTH_RESEARCH.md) records primary sources, executable probes, controls, hypotheses and remaining limitations. Idle detection needs at least 65-second intervals. GPU/audio/storage/memory probes add their own workloads: enable identical probes during matched baseline/action intervals. Storage preparation happens before measurement, defaults to a 64 MiB owned OPFS fixture, and stops/removes only its own file through the dedicated button. Directory access is confined by a marker to the disposable fixtures/data directory; its hashes cover the first 64 KiB, not arbitrary large model contents.
 
 Use separate run directories for ordinary and `--cross-origin-isolated` conditions. The latter sends standard COOP/COEP/CORP headers, checks the observed isolation state and enables normal browser isolation behavior without security-disabling flags. It does not reproduce all high-resolution timer or cache attacks.
+
+Open `/permissions.html` on the local manual site to record concurrent grants in the top-level page, a same-origin frame, and a delegated cross-origin frame. Acquire camera, microphone, a display stream with audio, clipboard, and a synthetic file in the same frame. Keep the streams alive across the Que-absent and action samples. Export the observations and release the sources. These results describe the APIs and sources that returned live evidence. Use the guided media cases for a verdict on specific captured content.
 
 For an actual permissioned HTTPS origin:
 

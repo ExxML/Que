@@ -5,7 +5,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
-from stealth.manifest import Scenario
+from stealth.manifest import DESKTOP_PROOF, Scenario
 
 WORKFLOWS = {
     "input.integrity": (
@@ -389,7 +389,27 @@ def expand_cases(items: list[Scenario]) -> list[Scenario]:
                 },
             )
         )
-    ordered = []
+    ordered: list[Scenario] = []
+    ordered.extend(
+        (
+            Scenario(
+                "pointer.selection-drag",
+                "Select the displayed synthetic action marker in Que. With the observer underneath, start a second drag inside the existing selection and cross the page before releasing. Within the minute before measurement, drag the shown control marker from an ordinary app onto the observer's text testing area.",
+                "Retain the completed browser drag control and the physical selection gesture and resulting selection in Que.",
+                "Trusted drag-and-drop events, pointer continuity, focus and capture.",
+                "The page receives no external drag, drop payload or pointer cancellation from the Que selection gesture.",
+                proof=("physical_action", "state_transition", "drag_control"),
+            ),
+            Scenario(
+                "pointer.ordinary-routing",
+                "With Que absent, click once in the text testing area, scroll one notch in the wheel testing area, then Shift-drag from the text testing area through release. Reset the wheel area and repeat with Que visible in click-through mode.",
+                "Retain the matched baseline and complete trusted click, wheel and captured drag through button release.",
+                "Pointer boundaries, buttons, wheel, capture lifecycle and scroll position.",
+                "Ordinary page pointer behavior stays equivalent.",
+                proof=("physical_action", "state_transition"),
+            ),
+        )
+    )
     for item in expanded:
         if item.id.startswith("combination.") and not item.id.startswith(
             "combination.triple."
@@ -422,18 +442,7 @@ def expand_cases(items: list[Scenario]) -> list[Scenario]:
     return [
         replace(
             item,
-            proof=tuple(
-                dict.fromkeys(
-                    (
-                        *item.proof,
-                        "physical_configuration",
-                        "frames",
-                        "capture_source",
-                        "positive_control",
-                        "baseline",
-                    )
-                )
-            ),
+            proof=tuple(dict.fromkeys((*item.proof, *DESKTOP_PROOF))),
         )
         for item in ordered
     ]

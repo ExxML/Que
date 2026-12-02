@@ -44,7 +44,8 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: python test/run_ci.py ${{ matrix.browser }}
+      - name: Run staged Que actions and detector controls
+        run: python test/run_ci.py ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

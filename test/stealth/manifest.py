@@ -65,6 +65,14 @@ DISPLAYS = ["single-100", "dual-100-150-secondary-left"]
 PLACEMENTS = ["same-monitor", "different-monitors"]
 WINDOW_MODES = ["normal", "maximized", "F11", "DOM-fullscreen", "fullscreen-video"]
 CAPTURE_SOURCES = ["monitor", "window", "browser", "Que-if-offered"]
+DESKTOP_PROOF = (
+    "physical_configuration",
+    "frames",
+    "capture_source",
+    "capture_extent",
+    "positive_control",
+    "baseline",
+)
 
 
 @dataclass(frozen=True)

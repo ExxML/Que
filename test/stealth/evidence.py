@@ -3,6 +3,7 @@
 import hashlib
 import itertools
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,20 @@ EVENT_PROOF = {
     "directory_probe": {"directory-read"},
     "camera_probe": {"saved-frame"},
 }
+
+DRAG_EVENTS = {"dragstart", "dragenter", "dragover", "dragleave", "drop", "dragend"}
+POINTER_SEQUENCE = {
+    "pointerenter",
+    "pointerleave",
+    "pointerdown",
+    "pointerup",
+    "pointercancel",
+    "gotpointercapture",
+    "lostpointercapture",
+    "click",
+    "wheel",
+}
+POINTER_BASELINE = "pointer.ordinary-routing"
 
 FRAME_IDENTITY = (
     "decoded",
@@ -215,6 +230,42 @@ def artifact_path(directory: Path, relative: str) -> Path:
     return path
 
 
+def event_digest(event: dict[str, Any], redactions: tuple[str, ...] = ()) -> str:
+    """Hash the original browser record independently of the server clock."""
+    serialized = json.dumps(
+        {key: value for key, value in event.items() if key != "received_ms"},
+        sort_keys=True,
+        allow_nan=False,
+    )
+    for secret in filter(None, redactions):
+        serialized = serialized.replace(secret, "[redacted credential]")
+    return hashlib.sha256(serialized.encode()).hexdigest()
+
+
+def verified_timeline(
+    directory: Path, session: str, checkpoint: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Read the acknowledged session and verify its sequence and hash chain."""
+    path = artifact_path(directory, f"browser/{session}.jsonl")
+    records: list[dict[str, Any]] = []
+    chain = ""
+    with path.open(encoding="utf-8") as handle:
+        for sequence, line in enumerate(handle, 1):
+            event = json.loads(line)
+            if (
+                event["seq"] != sequence
+                or event.get("session", session) != session
+                or records
+                and event["wall_ms"] < records[-1]["wall_ms"]
+            ):
+                raise ValueError("Invalid persisted browser sequence or clock.")
+            chain = hashlib.sha256((chain + event_digest(event)).encode()).hexdigest()
+            records.append(event)
+    if len(records) != checkpoint.get("seq") or chain != checkpoint.get("chain"):
+        raise ValueError("Persisted browser evidence changed or lost events.")
+    return records
+
+
 def operation_established(trace: dict[str, Any], trial: dict[str, Any]) -> bool:
     """Check the exact observed action or callback against the declared inventory contract."""
     target = trial.get("scenario", {}).get("operation")
@@ -353,6 +404,42 @@ def pointer_drag(events: list[dict[str, Any]]) -> tuple[bool, bool]:
     ], False
 
 
+def pointer_observation(events: list[dict[str, Any]]) -> tuple[object, ...] | None:
+    """Describe trusted pointer actions without requiring identical cursor trajectories."""
+    bounds = [
+        row["data"]
+        for row in events
+        if row["type"] in {"interval-start", "interval-end"}
+    ]
+    if len(bounds) != 2 or any(
+        not isinstance(row.get("wheelScroll"), (int, float)) for row in bounds
+    ):
+        return None
+    rows = [
+        row
+        for row in events
+        if row["type"] in POINTER_SEQUENCE and row["data"].get("isTrusted") is True
+    ]
+    complete, _ = pointer_drag(events)
+    signature = tuple(
+        (
+            row["type"],
+            *(
+                row["data"].get(key)
+                for key in ("target", "button", "buttons", "deltaMode")
+            ),
+            math.copysign(1, row["data"]["deltaY"]) if row["data"].get("deltaY") else 0,
+        )
+        for row in rows
+    )
+    return (
+        complete and {"click", "wheel"} <= {row["type"] for row in rows},
+        bounds[0]["wheelScroll"],
+        bounds[1]["wheelScroll"] - bounds[0]["wheelScroll"],
+        signature,
+    )
+
+
 def validate_reference(
     reference: str,
     role: str,
@@ -375,6 +462,29 @@ def validate_reference(
     if reference.startswith("event:"):
         sequence = int(reference.removeprefix("event:"))
         event = next(item for item in events if item["seq"] == sequence)
+        if role == "drag_control":
+            marker = f"QUE-CONTROL-{trial['attempt']}"
+            if (
+                event["type"] != "drop"
+                or event.get("attempt")
+                or not trial["start_ms"] - 60000
+                <= event["wall_ms"]
+                <= trial["start_ms"]
+                or event["data"].get("isTrusted") is not True
+                or event["data"].get("control_marker") != marker
+                or not any(
+                    prior["type"] == "dragenter"
+                    and not prior.get("attempt")
+                    and prior["data"].get("isTrusted") is True
+                    and prior["data"].get("probe_attempt") == trial["attempt"]
+                    and prior["seq"] < sequence
+                    for prior in events
+                )
+            ):
+                raise ValueError(
+                    "Require a trusted external drag and recovered control marker before measurement."
+                )
+            return []
         if event["type"] not in EVENT_PROOF.get(role, set()):
             raise ValueError(f"Event cannot establish {role}.")
         if role not in {"baseline", "positive_control", "capture_source"} and (
@@ -439,6 +549,49 @@ def validate_reference(
         raise ValueError(
             "Capture-excluded images and native affinity do not prove physical visibility."
         )
+    if role == "capture_extent":
+        bounds_artifacts = [
+            item for item in receipt["artifacts"] if item["kind"] == "capture-bounds"
+        ]
+        capture_start = next(
+            event["data"]
+            for event in events
+            if event["type"] == "interval-start"
+            and event.get("attempt") == trial["attempt"]
+        )
+        signature = json.loads(capture_start["calibration_signature"])
+        x, y, width, height = signature["roi"]
+        if len(bounds_artifacts) != 1 or "physical-video" not in kinds:
+            raise ValueError(
+                "Retain the physical action recording and one reviewed capture-bounds artifact."
+            )
+        extent = json.loads(
+            artifact_path(directory, bounds_artifacts[0]["path"]).read_text(
+                encoding="utf-8"
+            )
+        )
+        if (
+            extent.get("display_track") != capture_start.get("display_track")
+            or extent.get("calibration_epoch") != capture_start.get("calibration_epoch")
+            or not extent.get("source")
+            or extent["source"]
+            != (capture_start.get("capture_label") or signature.get("surface"))
+            or not extent.get("rectangles")
+            or any(
+                len(rect) != 4
+                or any(type(value) is not int for value in rect)
+                or rect[0] < x
+                or rect[1] < y
+                or rect[2] <= 0
+                or rect[3] <= 0
+                or rect[0] + rect[2] > x + width
+                or rect[1] + rect[3] > y + height
+                for rect in extent["rectangles"]
+            )
+        ):
+            raise ValueError(
+                "The selected source and all reviewed action rectangles must fit inside the measured capture region."
+            )
     if role == "shortcut_action" and (
         type(receipt.get("action_ran")) is not bool
         or not kinds.intersection({"physical-video", "operation-trace"})
@@ -779,10 +932,18 @@ def observation_errors(
         samples = [
             event["data"] for event in measured if event["type"] == "audio-sample"
         ]
+        audio_starts = [
+            event["data"].get("microphone_track")
+            for event in measured
+            if event["type"] == "interval-start"
+        ]
         if (
             len(samples) < 3
             or any(
                 not row.get("track")
+                or audio_starts
+                and audio_starts[0] is not None
+                and row["track"] != audio_starts[0]
                 or row.get("live") is not True
                 or row.get("muted") is not False
                 or row.get("state") != "running"
@@ -1028,4 +1189,19 @@ def observation_errors(
         errors.append(
             "retained display frame from this attempt, track and calibration epoch"
         )
+    if "physical_configuration" in roles:
+        saved_changes = {
+            event["data"].get("frame_seq")
+            for event in measured
+            if event["type"] == "saved-frame"
+            and event["data"].get("kind") == "changed-display"
+            and event["data"].get("display_track") == track
+            and event["data"].get("calibration_epoch") == epoch
+        }
+        if any(
+            row["data"]["changed_pixels"]
+            and row["data"]["frame_seq"] not in saved_changes
+            for row in comparisons
+        ):
+            errors.append("retained images for changed display frames")
     return errors

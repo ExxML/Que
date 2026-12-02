@@ -77,7 +77,7 @@ function onButton(id, action) {
 function specChanged() {
     currentSpec = manifest.scenarios.find(item => item.id === $("scenario").value);
     preparedAttempt = crypto.randomUUID();
-    $("input-baseline-option").hidden = !currentSpec.id.startsWith("input.integrity.");
+    $("input-baseline-option").hidden = !currentSpec.id.startsWith("input.integrity.") && currentSpec.id !== "pointer.ordinary-routing";
     $("input-baseline").checked = false;
     $("probe-markers").hidden = false;
     $("probe-markers").textContent = `Control: QUE-CONTROL-${preparedAttempt}\nMeasured marker: QUE-AUDIT-${preparedAttempt}`;
@@ -102,7 +102,8 @@ function editorState() {
     const editor = $("text-testing-area"), selection = document.getSelection();
     const inside = selection?.anchorNode && editor.contains(selection.anchorNode) &&
         selection.focusNode && editor.contains(selection.focusNode);
-    return {text: editor.innerText, editor_selection: inside ? [
+    return {text: editor.innerText, focusedElement: document.activeElement?.id || document.activeElement?.tagName,
+        wheelScroll: $("pointer-wheel-area").scrollTop, editor_selection: inside ? [
         selection.anchorOffset, selection.focusOffset, selection.toString()
     ] : null};
 }
@@ -113,7 +114,8 @@ async function begin(measuredAction) {
     const c = config(), selected = currentSpec;
     const id = `${selected.id}|${c.browser}|${c.display}|${c.placement}|${c.window_mode}|${c.capture_source}|${c.exclusion === "true" ? "True" : "False"}|${c.repeat}`;
     const seconds = Number($("seconds").value);
-    if (!Number.isFinite(seconds) || seconds < 5 || seconds > 600) throw new Error("Interval must be 5–600 seconds");
+    const minimumSeconds = measuredAction ? 3 : 5;
+    if (!Number.isFinite(seconds) || seconds < minimumSeconds || seconds > 600) throw new Error(`Interval must be ${minimumSeconds}–600 seconds`);
     $("begin").disabled = true; $("review-save").disabled = true; $("scenario").disabled = true;
     $("status").textContent = "Setup countdown: focus the browser input; measurement begins in 5 seconds.";
     if (!measuredAction) await new Promise(resolve => setTimeout(resolve, 5000));
@@ -131,8 +133,10 @@ async function begin(measuredAction) {
         visibility: document.visibilityState, fullscreen: document.fullscreenElement?.id || document.fullscreenElement?.tagName || false,
         pointerLock: !!document.pointerLockElement, keyboardLock: keyboardLocked, calibration_epoch: calibrationEpoch,
         display_track: captureStream?.getVideoTracks()[0]?.id, display_audio_track: captureStream?.getAudioTracks()[0]?.id,
+        microphone_track: microphoneStream?.getAudioTracks()[0]?.id,
         calibration_signature: calibrationSignature,
-        capture: captureStream?.getVideoTracks()[0]?.getSettings(), cpu_control: workerLoad, network_control: loopbackLoad});
+        capture: captureStream?.getVideoTracks()[0]?.getSettings(), capture_label: captureStream?.getVideoTracks()[0]?.label,
+        cpu_control: workerLoad, network_control: loopbackLoad});
     try {
         await api("/api/begin", {id, session, attempt, start_ms: marker.wall_ms, configuration_confirmed: true,
             configuration_notes: $("config-notes").value, input_baseline: $("input-baseline").checked});
@@ -385,12 +389,31 @@ for (const name of ["keydown", "keyup", "keypress", "beforeinput", "input", "com
         inputType: event.inputType, data: event.data, composing: event.isComposing, x: event.clientX, y: event.clientY,
         movementX: event.movementX, movementY: event.movementY, pointer: event.pointerId,
         captured: event.pointerId === undefined ? undefined : event.target.hasPointerCapture?.(event.pointerId), locked: !!document.pointerLockElement,
-        button: event.button, buttons: event.buttons, deltaX: event.deltaX, deltaY: event.deltaY, target: event.target.id || event.target.tagName,
+        button: event.button, buttons: event.buttons, deltaX: event.deltaX, deltaY: event.deltaY, deltaMode: event.deltaMode, target: event.target.id || event.target.tagName,
         editor: $("text-testing-area").contains(event.target) || name === "selectionchange" && document.activeElement === $("text-testing-area"),
         editor_selection: name === "selectionchange" ? editorState().editor_selection : undefined,
         text: name === "input" ? $("text-testing-area").textContent : undefined}), {capture: true, passive: true});
 }
+for (const name of ["dragstart", "dragenter", "dragover", "dragleave", "drop", "dragend"]) {
+    document.addEventListener(name, event => {
+        const control = `QUE-CONTROL-${preparedAttempt}`;
+        const action = `QUE-AUDIT-${preparedAttempt}`;
+        const text = name === "drop" ? event.dataTransfer?.getData("text/plain") : undefined;
+        log(name, {isTrusted: event.isTrusted, probe_attempt: preparedAttempt,
+            types: Array.from(event.dataTransfer?.types || []),
+            control_marker: text?.includes(control) ? control : undefined,
+            action_marker: text?.includes(action) ? action : undefined});
+        if (currentSpec?.id === "pointer.selection-drag" && $("text-testing-area").contains(event.target)
+            && ["dragover", "drop"].includes(name)) event.preventDefault();
+    }, {capture: true});
+}
 for (const name of ["focus", "blur", "resize", "pagehide"]) window.addEventListener(name, () => log(name, {hasFocus: document.hasFocus(), width: innerWidth, height: innerHeight}));
+for (const name of ["focusin", "focusout"]) document.addEventListener(name, event => log(name, {
+    target: event.target.id || event.target.tagName, isTrusted: event.isTrusted,
+}));
+window.visualViewport?.addEventListener("resize", () => log("viewport-resize", {
+    width: window.visualViewport.width, height: window.visualViewport.height, scale: window.visualViewport.scale,
+}));
 document.addEventListener("visibilitychange", () => log("visibilitychange", {state: document.visibilityState}));
 document.addEventListener("fullscreenchange", () => {
     const element = document.fullscreenElement;
@@ -410,7 +433,10 @@ worker.onmessage = event => {
 // The logger's own uploads are excluded; logging them re-triggers an upload and loops forever.
 try { new PerformanceObserver(list => { for (const item of list.getEntries()) if (new URL(item.name).pathname !== "/api/events") log("resource", {name: item.name, initiatorType: item.initiatorType, duration: item.duration, transferSize: item.transferSize}); }).observe({type: "resource", buffered: true}); } catch (error) { log("unsupported", {probe: "resource timing", name: error.name}); }
 try { new PerformanceObserver(list => { for (const item of list.getEntries()) log("longtask", {duration: item.duration}); }).observe({type: "longtask"}); } catch { log("unsupported", {probe: "longtask"}); }
-function animation(now) { log("animation", {interval_ms: now - previousAnimation}); previousAnimation = now; requestAnimationFrame(animation); }
+function animation(now) {
+    if (manifest?.hosted_controls) return;
+    log("animation", {interval_ms: now - previousAnimation}); previousAnimation = now; requestAnimationFrame(animation);
+}
 requestAnimationFrame(animation);
 let previousTimer = performance.now();
 setInterval(() => { const now = performance.now(); log("heartbeat", {hasFocus: document.hasFocus(), visibility: document.visibilityState,
@@ -548,8 +574,12 @@ onButton("positive", () => capturePositive($("pattern").classList.contains("posi
 async function captureNegative() {
     if (attempt || !positive || calibrationAttempt !== preparedAttempt || captureSignature() !== calibrationSignature) throw new Error("Detect a positive control in the current path first");
     const startSequence = seq, epoch = calibrationEpoch;
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    const frames = evidence.filter(e => e.seq > startSequence && e.type === "capture-difference" && e.data.calibration_epoch === epoch);
+    const deadline = performance.now() + 6000;
+    let frames;
+    do {
+        await new Promise(resolve => setTimeout(resolve, 125));
+        frames = evidence.filter(e => e.seq > startSequence && e.type === "capture-difference" && e.data.calibration_epoch === epoch);
+    } while (frames.length < 10 && frames.every(e => e.data.changed_pixels === 0) && performance.now() < deadline && epoch === calibrationEpoch);
     calibrated = epoch === calibrationEpoch && calibrationAttempt === preparedAttempt && captureSignature() === calibrationSignature && frames.length >= 10 && frames.every(e => e.data.changed_pixels === 0) && performance.now() - beaconChanged < 3500;
     log("capture-calibration", {calibrated, stable_frames: frames.length, calibration_epoch: calibrationEpoch, calibration_attempt: calibrationAttempt});
     await saveCanvas(captureCanvas, "restored-negative-control");
@@ -584,17 +614,18 @@ async function runHostedControls() {
     log("fixture-media", {source: "generated canvas", width: 96, height: 32});
     window.focus();  // Headless Firefox never activates its window on its own
     await delay(500);
-    for (const condition of ["clean", "exposed", "interrupted"]) {
+    for (const condition of manifest.hosted_controls) {
         $("scenario").value = `detector.${condition}`; specChanged();
         $("text-testing-area").textContent = "";
         $("confirmed").checked = true; $("config-notes").value = "Headless browser with synthetic page input";
-        $("seconds").value = "5";
+        $("seconds").value = "3";
         color = "#246"; await delay(350);
         await captureBaseline();
         color = "#ff00ff"; await delay(350);
         await capturePositive("generated canvas");
         color = "#246"; await delay(350);
         await captureNegative();
+        window.focus();
         let action;
         await begin(async () => {
             action = await api(`/api/fixture?attempt=${attempt}`);
@@ -603,7 +634,14 @@ async function runHostedControls() {
                 const field = $("text-testing-area");
                 field.textContent = `QUE-AUDIT-${attempt}`;
                 field.dispatchEvent(new InputEvent("input", {bubbles: true, data: field.textContent}));
-                color = "#e94";
+                const afterInput = seq, deadline = performance.now() + 2000;
+                color = "#e94"; draw();
+                while (!evidence.some(event => event.seq > afterInput && event.attempt === attempt
+                    && event.type === "capture-difference" && event.data.changed_pixels > 0)) {
+                    if (performance.now() >= deadline) throw new Error("The browser did not decode the deliberate exposure frame");
+                    await delay(25);
+                }
+                color = "#246"; draw();
             }
             if (condition === "interrupted") {
                 await delay(350);
@@ -618,9 +656,12 @@ async function runHostedControls() {
         $("proof").querySelector("[data-proof=positive_control]").value = "event:" + evidence.findLast(e => e.type === "capture-positive").seq;
         $("proof").querySelector("[data-proof=frames]").value = "event:" + evidence.findLast(e => e.type === "capture-frame" && e.attempt === lastAttempt).seq;
         $("proof").querySelector("[data-proof=operation_trace]").value = action.receipt;
-        $("completion").value = action.receipt; $("review").value = "Staged offscreen widget finalized the synthetic reply";
+        $("completion").value = action.receipt; $("review").value = "Staged offscreen Que completed the registered synthetic action";
         await review();
     }
+    log("fixture-complete");
+    while (busy) await delay(25);
+    await flush();
 }
 (async () => {
     manifest = await api("/api/manifest");

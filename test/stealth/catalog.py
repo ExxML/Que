@@ -11,7 +11,7 @@ from capture.contracts import APPLICATIONS, diagnostic_cases
 from capture.contracts import SURFACES as RECORDED_SURFACES
 from capture.contracts import matrix as capture_matrix
 
-from stealth.manifest import HOTKEYS, SURFACES, Scenario, scenarios
+from stealth.manifest import DESKTOP_PROOF, HOTKEYS, SURFACES, Scenario, scenarios
 from stealth.results import Result, atomic_json, read_json, write_guide
 
 ASSETS = Path(__file__).resolve().parents[1]
@@ -102,7 +102,12 @@ def guided_catalog(
                 completion,
                 "Page event order, focus, visible state and native action evidence.",
                 "Record observable effects and retain independent evidence of the action.",
-                proof=("physical_action", "state_transition", "operation_trace"),
+                proof=(
+                    "physical_action",
+                    "state_transition",
+                    "operation_trace",
+                    *DESKTOP_PROOF,
+                ),
                 operation=operation,
             )
         )
@@ -137,12 +142,15 @@ def physical_catalog(
                 "worker",
                 "storage",
                 "owned-network",
+                "combined",
             ):
                 specs.append(
                     {
                         "id": f"permission.{isolation}.{context}.{probe}",
                         "action": f"Exercise {probe} in the {context} {isolation} page.",
-                        "completion": "Export the recorded grant, denial, revocation and reacquisition outcomes, including unsupported API results.",
+                        "completion": "Retain matched baseline and action samples with simultaneous camera, microphone, display-audio, file and clipboard access. Review the retained media for exposure."
+                        if probe == "combined"
+                        else "Export the recorded grant, denial, revocation and reacquisition outcomes, including unsupported API results.",
                         "observations": "Actual API response, permission transitions and effective frame policy.",
                         "runner": f"{MANUAL_RUNNER} (permissions.html)",
                     }
@@ -181,6 +189,16 @@ def publish_catalog(
         for case, count in Counter(item["id"] for item in specifications).items()
         if count > 1
     )
+    unobserved = sorted(
+        case
+        for references in entries.values()
+        for case in references
+        if case in cases
+        and (
+            cases[case]["runner"] != GUIDED_RUNNER
+            or not set(DESKTOP_PROOF).issubset(cases[case].get("proof", ()))
+        )
+    )
     atomic_json(
         directory / "coverage-map.json",
         {
@@ -189,6 +207,7 @@ def publish_catalog(
                     "scenario": case,
                     "status": "declared",
                     "operation": cases[case].get("operation"),
+                    "proof": cases[case].get("proof", ()),
                     **{
                         field: cases[case][field]
                         for field in ("observations", "completion", "runner")
@@ -203,9 +222,11 @@ def publish_catalog(
     write_guide(directory, specifications)
     return Result(
         "inventory.coverage-map",
-        "FAIL" if missing or unmapped or duplicates or not entries else "PASS",
-        f"Unknown cases: {missing}; unmapped entries: {unmapped}; duplicate cases: {duplicates}."
-        if missing or unmapped or duplicates or not entries
+        "FAIL"
+        if missing or unmapped or duplicates or unobserved or not entries
+        else "PASS",
+        f"Unknown cases: {missing}; unmapped entries: {unmapped}; duplicate cases: {duplicates}; cases missing desktop evidence: {unobserved}."
+        if missing or unmapped or duplicates or unobserved or not entries
         else f"Mapped {len(entries)} reviewed inventory entries to declared scenarios.",
         evidence=["coverage-map.json", "manifest.json"],
     )

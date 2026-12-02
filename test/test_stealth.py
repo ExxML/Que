@@ -12,6 +12,7 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 from stealth.analysis import frame_difference, paired_statistics, randomized_schedule
+from stealth.evidence import event_digest
 from stealth.experiments import METRICS, analyze_statistics
 from stealth.inventory import compare_inventory, discover
 from stealth.isolation import child_environment, stage
@@ -476,10 +477,19 @@ class CalibrationTests(unittest.TestCase):
                         measured.sort(key=lambda event: event["wall_ms"])
                         events.extend(measured)
                         clock += 17000
+            chain = ""
             for sequence, event in enumerate(events, 1):
                 event["seq"] = sequence
-            atomic_json(root / "checkpoint.json", {"attempts": attempts})
-            (root / "browser" / "fixture.jsonl").write_text(
+                chain = hashlib.sha256(
+                    (chain + event_digest(event)).encode()
+                ).hexdigest()
+            state = {
+                "attempts": attempts,
+                "sessions": {"fixture": {"seq": len(events), "chain": chain}},
+            }
+            atomic_json(root / "checkpoint.json", state)
+            timeline = root / "browser" / "fixture.jsonl"
+            timeline.write_text(
                 "\n".join(json.dumps(event) for event in events), encoding="utf-8"
             )
             results = analyze_statistics(root)
@@ -492,8 +502,21 @@ class CalibrationTests(unittest.TestCase):
                 "FAIL",
             )
             self.assertFalse(any(result.status == "PASS" for result in results))
+            original = timeline.read_text(encoding="utf-8")
+            timeline.write_text(
+                original.replace('"interval_ms": 25', '"interval_ms": 30', 1),
+                encoding="utf-8",
+            )
+            result = next(
+                result
+                for result in analyze_statistics(root)
+                if result.check.endswith("animation.mean")
+            )
+            self.assertEqual(result.status, "INCONCLUSIVE")
+            self.assertIn("changed or lost", result.reason)
+            timeline.write_text(original, encoding="utf-8")
             attempts[next(iter(attempts))]["proof"] = {}
-            atomic_json(root / "checkpoint.json", {"attempts": attempts})
+            atomic_json(root / "checkpoint.json", state)
             self.assertTrue(
                 all(
                     result.status == "INCONCLUSIVE"

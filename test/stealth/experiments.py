@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from stealth.analysis import paired_statistics
+from stealth.evidence import verified_timeline
 from stealth.results import Result, Status, assess_trial, atomic_json, read_json
 
 METRICS = {
@@ -92,6 +93,16 @@ def analyze_statistics(directory: Path) -> list[Result]:
             intervals[attempt["scenario"]["id"]] = attempt
     results = []
     comparisons = len(schedule) * len(METRICS) * 3
+    if prefixes := metadata.get("scenario_prefixes"):
+        schedule = {
+            experiment: orders
+            for experiment, orders in schedule.items()
+            if any(
+                f"stat.{experiment}.".startswith(prefix)
+                or prefix.startswith(f"stat.{experiment}.")
+                for prefix in prefixes
+            )
+        }
     summaries: dict[str, dict[str, Any]] = {}
     for experiment, orders in schedule.items():
         for event_type, metric in METRICS.items():
@@ -137,14 +148,13 @@ def analyze_statistics(directory: Path) -> list[Result]:
                                     )
                                 session = trial["session"]
                                 if session not in sessions:
-                                    sessions[session] = [
-                                        json.loads(line)
-                                        for line in (
-                                            directory / "browser" / f"{session}.jsonl"
-                                        )
-                                        .read_text(encoding="utf-8")
-                                        .splitlines()
-                                    ]
+                                    sessions[session] = verified_timeline(
+                                        directory, session, state["sessions"][session]
+                                    )
+                                if len(sessions[session]) < trial.get("final_seq", 0):
+                                    raise ValueError(
+                                        "Unacknowledged statistical interval."
+                                    )
                                 events = [
                                     event
                                     for event in sessions[session]

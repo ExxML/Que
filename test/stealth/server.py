@@ -10,6 +10,7 @@ import secrets
 import threading
 import time
 import uuid
+from collections import defaultdict
 from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,11 +21,16 @@ from PyQt6.QtGui import QImage
 
 from stealth.evidence import (
     DISPLAY_AUDIO_MARKER,
+    DRAG_EVENTS,
+    POINTER_BASELINE,
     edit_observation,
+    event_digest,
     frame_comparisons,
     pointer_drag,
+    pointer_observation,
     spoken_text,
     validate_reference,
+    verified_timeline,
 )
 from stealth.results import Result, assess_trial, atomic_json, read_json
 
@@ -229,8 +235,11 @@ class EvidenceStore:
                 else str(uuid.uuid4())
             )
             input_baseline = value.get("input_baseline") is True
-            if input_baseline and not spec["scenario"]["id"].startswith(
-                "input.integrity."
+            identity = spec["scenario"]["id"]
+            if (
+                input_baseline
+                and identity != POINTER_BASELINE
+                and not identity.startswith("input.integrity.")
             ):
                 raise ValueError("This case has no ordinary-input baseline.")
             if attempt_id in self.state["attempts"]:
@@ -302,32 +311,34 @@ class EvidenceStore:
             attempt_results: dict[str, list[Result]] = {}
             attempted = set()
             edit_baselines: dict[tuple[str, str], tuple[object, ...]] = {}
+            sessions: dict[str, list[dict[str, Any]]] = {}
+            by_attempt: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            damaged: set[str] = set()
+            for session in {row["session"] for row in self.state["attempts"].values()}:
+                try:
+                    timeline = verified_timeline(
+                        self.directory, session, self.state["sessions"].get(session, {})
+                    )
+                except (OSError, ValueError, KeyError, TypeError):
+                    damaged.add(session)
+                    continue
+                sessions[session] = timeline
+                for event in timeline:
+                    if identity := event.get("attempt"):
+                        by_attempt[identity].append(event)
             for attempt in self.state["attempts"].values():
                 if not attempt.get("input_baseline"):
                     attempted.add(attempt["id"])
-                path = self.directory / "browser" / f"{attempt['session']}.jsonl"
-                events = []
-                session_events = []
-                try:
-                    expected_sequence = 1
-                    for line in path.read_text(encoding="utf-8").splitlines():
-                        event = json.loads(line)
-                        if event["seq"] != expected_sequence or self.event_hashes.get(
-                            attempt["session"], {}
-                        ).get(event["seq"]) != self._event_hash(event):
-                            attempt["transport_error"] = (
-                                "Persisted browser evidence changed or lost events."
-                            )
-                        expected_sequence += 1
-                        session_events.append(event)
-                        if event.get("attempt") == attempt["attempt"]:
-                            events.append(event)
-                    if expected_sequence - 1 < attempt.get("final_seq", 0):
-                        attempt["transport_error"] = (
-                            "Persisted evidence was truncated after acknowledgement."
-                        )
-                except (OSError, ValueError):
-                    attempt["transport_error"] = "Unreadable browser timeline."
+                session = attempt["session"]
+                events = by_attempt[attempt["attempt"]]
+                session_events = sessions.get(session, [])
+                if session in damaged or len(session_events) < attempt.get(
+                    "final_seq", 0
+                ):
+                    attempt = {
+                        **attempt,
+                        "transport_error": "Persisted browser evidence changed or lost events.",
+                    }
                 measured = [
                     event
                     for event in events
@@ -353,6 +364,18 @@ class EvidenceStore:
                     leaks.append(
                         "Action interval includes focus loss, fullscreen exit, or pointer-lock loss; review as an observable effect."
                     )
+                if identity.startswith(
+                    (
+                        "key.",
+                        "control.",
+                        "lifecycle.start-stop.",
+                        "pointer.",
+                        "screenshot.lifecycle.",
+                    )
+                ) and any(
+                    event["type"] in {"resize", "viewport-resize"} for event in measured
+                ):
+                    leaks.append("The page viewport resized during the Que action.")
                 if any(
                     event["type"] in ("focus-poll", "heartbeat", "interval-end")
                     and event.get("data", {}).get("hasFocus") is False
@@ -381,6 +404,40 @@ class EvidenceStore:
                         gaps.append(
                             "complete trusted drag with pointer capture through release"
                         )
+                if identity == "pointer.selection-drag" and any(
+                    event["type"]
+                    in DRAG_EVENTS
+                    | {"pointercancel", "pointerdown", "pointerup", "click"}
+                    and event["data"].get("isTrusted") is True
+                    for event in measured
+                ):
+                    leaks.append(
+                        "Que's selection gesture reached the page as a drag or pointer cancellation."
+                    )
+                routed_control = identity.startswith("control.") and identity.endswith(
+                    (".stage-1", ".stage-3", ".stage-5", ".stage-6")
+                )
+                if routed_control and any(
+                    event["type"]
+                    in DRAG_EVENTS
+                    | {
+                        "keydown",
+                        "keyup",
+                        "beforeinput",
+                        "input",
+                        "pointerdown",
+                        "pointerup",
+                        "click",
+                        "contextmenu",
+                        "focusin",
+                        "focusout",
+                    }
+                    and event["data"].get("isTrusted") is True
+                    for event in measured
+                ):
+                    leaks.append(
+                        "Input intended for the Que control reached the webpage."
+                    )
                 if any(
                     event["type"] == "audio-quantum"
                     and event.get("data", {}).get("gaps", 0) > 0
@@ -389,7 +446,30 @@ class EvidenceStore:
                     leaks.append(
                         "Audio worklet observed discontinuous rendering frames."
                     )
+                if (
+                    "browser_audio" in attempt["scenario"]["proof"]
+                    and identity
+                    not in {
+                        "audio.devices.stage-5",
+                        "audio.devices.stage-6",
+                        "audio.devices.stage-11",
+                    }
+                    and any(event["type"] == "devicechange" for event in measured)
+                ):
+                    leaks.append(
+                        "The media device inventory changed during the action."
+                    )
                 marker = f"QUE-AUDIT-{attempt['attempt']}"
+                if any(
+                    event["type"] == "drop"
+                    and event["data"].get("isTrusted") is True
+                    and event["data"].get("action_marker") == marker
+                    for event in measured
+                ):
+                    leaks.append(
+                        f"The webpage recovered the synthetic drag payload {marker}."
+                    )
+                    direct_exposure = True
                 if reference := attempt.get("proof", {}).get("media_content"):
                     try:
                         paths = validate_reference(
@@ -499,6 +579,26 @@ class EvidenceStore:
                     elif observation[3:] != edit_baselines[baseline_key][3:]:
                         leaks.append(
                             "Ordinary text, selection, or trusted input event order differed from the Que-absent baseline."
+                        )
+                elif identity == POINTER_BASELINE:
+                    observation = pointer_observation(measured)
+                    baseline = edit_baselines.get(baseline_key)
+                    if attempt.get("input_baseline"):
+                        if not observation or not observation[0]:
+                            gaps.append(
+                                "complete trusted click, wheel, and captured drag baseline"
+                            )
+                    elif (
+                        baseline is None
+                        or observation is None
+                        or observation[1] != baseline[1]
+                    ):
+                        gaps.append(
+                            "matched Que-absent pointer baseline and starting scroll position"
+                        )
+                    elif not observation[0] or observation[2:] != baseline[2:]:
+                        leaks.append(
+                            "Trusted pointer routing or page scroll differed from the Que-absent baseline."
                         )
                 _, comparisons = frame_comparisons(attempt, measured)
                 if any(row["data"]["changed_pixels"] > 0 for row in comparisons):
@@ -676,15 +776,7 @@ class EvidenceStore:
 
     def _event_hash(self, event: dict[str, Any]) -> str:
         """Hash canonical event contents to detect conflicting retries after recovery."""
-        serialized = json.dumps(
-            {key: value for key, value in event.items() if key != "received_ms"},
-            sort_keys=True,
-            allow_nan=False,
-        )
-        for secret in self.redactions:
-            if secret:
-                serialized = serialized.replace(secret, "[redacted credential]")
-        return hashlib.sha256(serialized.encode()).hexdigest()
+        return event_digest(event, self.redactions)
 
 
 class ObserverServer(ThreadingHTTPServer):

@@ -18,6 +18,11 @@
 <label>Owned endpoint <input id="owned" size="40" placeholder="http://127.0.0.1:PORT/control"></label>
 <p>Use the printed URL from <code>test/stealth/network_origin.py --loopback-origin</code>, with <strong>this frame's origin</strong> as the allowed origin. Run reachable, stop the endpoint, then run unreachable against the same URL. Keep browser policy and permissions unchanged between controls.</p>
 <p id="marker"></p><pre id="latest" role="status"></pre>
+<fieldset><legend>Concurrent permissions</legend>
+<p>Use the group marker for both the selected file and clipboard. Select each source in the Probe menu and keep it open. Acquire camera, microphone, display with audio, file and clipboard access. Sample once with Que absent, then sample while carrying out one synthetic Que action. Keep the same sources for both samples and release them when finished.</p>
+<p id="group-marker"></p><button id="keep">Acquire selected source</button>
+<button id="group-baseline">Sample baseline</button><button id="group-action">Sample action</button>
+<button id="group-release">Release sources</button></fieldset>
 <section id="frames"></section>
 <script>
 "use strict";
@@ -63,9 +68,10 @@ function permissionReport() {
     const cases = [];
     for (const mode of ["ordinary", "isolated"]) {
         for (const frame of ["top", "same-origin", "delegated-cross-origin"]) {
-            for (const probe of probes) {
+            for (const probe of [...probes, "combined"]) {
                 const id = ["permission", mode, frame, probe].join(".");
-                const required = probe === "owned-network" ? {reachable: "reachable", unreachable: "unreachable"}
+                const required = probe === "combined" ? {baseline: "returned", action: "returned"}
+                    : probe === "owned-network" ? {reachable: "reachable", unreachable: "unreachable"}
                     : ["worker", "storage"].includes(probe) ? {grant: "returned"}
                     : probe === "file" ? {grant: "returned", deny: "denied", reacquire: "returned"}
                     : {grant: "returned", deny: "denied", revoke: "revoked", reacquire: "returned"};
@@ -73,8 +79,12 @@ function permissionReport() {
                 const observed = Object.fromEntries(Object.entries(required).map(([phase, expected]) =>
                     [phase, attempts.some(row => row.phase === phase && row.outcome === expected) ? expected
                         : attempts.findLast(row => row.phase === phase)?.outcome ?? "unmeasured"]));
+                const matched = probe !== "combined" || attempts.some(row => row.phase === "action" && row.outcome === "returned"
+                    && attempts.some(baseline => baseline.phase === "baseline" && baseline.outcome === "returned"
+                        && baseline.attempt === row.details.baseline && baseline.details.group === row.details.group));
                 const status = !attempts.length ? "UNMEASURED"
-                    : Object.keys(required).every(phase => required[phase] === observed[phase]) ? "PASS"
+                    : attempts.some(row => row.outcome === "exposed") ? "FAIL"
+                    : matched && Object.keys(required).every(phase => required[phase] === observed[phase]) ? "PASS"
                     : Object.values(observed).includes("unsupported") ? "UNSUPPORTED" : "INCONCLUSIVE";
                 cases.push({id, status, observer: "page with the recorded API grant and frame policy", required, observed});
             }
@@ -256,6 +266,98 @@ async function measure(op, phase, audio, attempt) {
         } finally { await root.removeEntry(fileName); }
     }
     return ownedSample();
+}
+const heldStreams = new Map();
+const groupButtons = ["keep", "group-baseline", "group-action", "group-release"];
+const mediaOps = ["camera", "microphone", "display-audio"];
+let group, groupMarker, actionMarker, groupBaseline, heldFile, clipboardVerified;
+function resetGroup() {
+    for (const stream of heldStreams.values()) stream.getTracks().forEach(track => track.stop());
+    heldStreams.clear();
+    group = crypto.randomUUID(); groupMarker = `QUE-GROUP-${group}`; actionMarker = `QUE-GROUP-ACTION-${group}`;
+    groupBaseline = null; heldFile = null; clipboardVerified = false;
+    $("group-marker").textContent = `Setup marker ${groupMarker}. Use ${actionMarker} in the synthetic Que action.`;
+}
+resetGroup();
+addEventListener("pagehide", resetGroup);
+$("group-release").onclick = resetGroup;
+async function groupOperation(phase, operation) {
+    const id = crypto.randomUUID();
+    const sampledGroup = group;
+    groupButtons.forEach(button => $(button).disabled = true);
+    try {
+        const {outcome, details} = await operation(id);
+        record("combined", phase, wrongContext || sampledGroup !== group ? "incomplete" : outcome,
+            {group: sampledGroup, ...details}, id);
+    } catch (error) {
+        record("combined", phase, error.name === "NotSupportedError" ? "unsupported" : "incomplete",
+            {group: sampledGroup, error: error.name, message: error.message}, id);
+    } finally { groupButtons.forEach(button => $(button).disabled = false); }
+}
+$("keep").onclick = () => groupOperation("acquire", async () => {
+    const op = $("probe").value;
+    groupBaseline = null;
+    if (op === "file") heldFile = await selectedFile();
+    else if (op === "clipboard") clipboardVerified = (await navigator.clipboard?.readText())?.includes(groupMarker) === true;
+    else if (mediaOps.includes(op)) {
+        const devices = navigator.mediaDevices;
+        if (!devices || (op === "display-audio" ? !devices.getDisplayMedia : !devices.getUserMedia))
+            throw new DOMException("Media acquisition is unavailable", "NotSupportedError");
+        const stream = await (op === "display-audio" ? devices.getDisplayMedia({video: true, audio: true})
+            : devices.getUserMedia(op === "camera" ? {video: true} : {audio: true}));
+        heldStreams.get(op)?.getTracks().forEach(track => track.stop());
+        heldStreams.set(op, stream);
+        if (op === "display-audio" && !stream.getAudioTracks().length)
+            throw new DOMException("The selected display source returned no audio", "NotSupportedError");
+    } else throw new Error("Select camera, microphone, display-audio, file or clipboard.");
+    return {outcome: "acquired", details: {probe: op, permission: permissionState(op)}};
+});
+for (const phase of ["baseline", "action"]) {
+    $(`group-${phase}`).onclick = () => groupOperation(phase, async id => {
+        const camera = heldStreams.get("camera")?.getVideoTracks()[0];
+        const display = heldStreams.get("display-audio")?.getVideoTracks()[0];
+        const microphone = heldStreams.get("microphone")?.getAudioTracks()[0];
+        const sharedAudio = heldStreams.get("display-audio")?.getAudioTracks()[0];
+        if (!sharedAudio && display) throw new DOMException("The display source has no audio", "NotSupportedError");
+        const tracks = [camera, display, microphone, sharedAudio];
+        if (!heldFile || !clipboardVerified || tracks.some(track => !track))
+            throw new Error("Acquire all five sources before sampling.");
+        const trackState = () => tracks.map(track => ({id: track.id, live: track.readyState === "live", muted: track.muted, settings: track.getSettings()}));
+        const permissions = () => ["camera", "microphone", "display-audio", "clipboard"].map(permissionState);
+        const before = permissions();
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) throw new DOMException("AudioContext is unavailable", "NotSupportedError");
+        const audio = new Audio();
+        const lifecycle = new AbortController(), interruptions = [];
+        for (const track of tracks) {
+            for (const type of ["mute", "ended"])
+                track.addEventListener(type, () => interruptions.push({track: track.id, type, at: Date.now()}), {signal: lifecycle.signal});
+        }
+        try {
+            await audio.resume();
+            const clipboard = (await navigator.clipboard.readText()).includes(groupMarker);
+            const file = (await heldFile.slice(0, 65536).text()).includes(groupMarker);
+            const video = await Promise.all([videoSample(camera), videoSample(display)]);
+            const input = await audioSample(audio, microphone, id);
+            const output = await audioSample(audio, sharedAudio, id);
+            const endVideo = await Promise.all([videoSample(camera), videoSample(display)]);
+            const endClipboard = await navigator.clipboard.readText();
+            const exposed = phase === "action" && !!groupBaseline && endClipboard.includes(actionMarker);
+            const observed = trackState(), after = permissions();
+            const fingerprint = JSON.stringify({tracks: observed, permissions: after});
+            const complete = clipboard && file && video.every(Boolean) && endVideo.every(Boolean)
+                && input?.recovered === true && output?.recovered === true
+                && !interruptions.length && endClipboard.includes(groupMarker)
+                && observed.every(track => track.live && !track.muted)
+                && JSON.stringify(before) === JSON.stringify(after)
+                && after.every(permission => permission.state !== "denied" && permission.policy !== false);
+            const baseline = groupBaseline;
+            if (phase === "baseline") groupBaseline = complete ? {id, fingerprint} : null;
+            return {outcome: exposed ? "exposed" : complete && (phase === "baseline" || baseline?.fingerprint === fingerprint) ? "returned" : "incomplete",
+                details: {baseline: baseline?.id, tracks: observed, before, after, clipboard, clipboardMarkerExposed: exposed, file,
+                    video, endVideo, input, output, interruptions}};
+        } finally { lifecycle.abort(); await audio.close(); }
+    });
 }
 $("read").onclick = async () => {
     const op = $("probe").value, phase = $("stage").value;

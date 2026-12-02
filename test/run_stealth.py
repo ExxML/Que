@@ -390,14 +390,29 @@ def full(
                 )
             )
         print(
-            f"Evidence: {directory}\nUse the browser scenario guide and real input. Live services/audio/downloads are required.\nClaude may retain synthetic conversations in its normal account transcripts.\nCommands: launch, calibration, snapshot, report, stop, quit. Start capture before 'launch' for startup tests."
+            f"Evidence: {directory}\nUse the browser scenario guide and real input. Live services/audio/downloads are required.\nClaude may retain synthetic conversations in its normal account transcripts.\nCommands: launch, launch-after SECONDS, calibration, snapshot, report, stop, quit. Start capture before startup tests."
         )
         while True:
             command = input("audit> ").strip().lower()
-            if command == "launch":
+            if command == "launch" or command.startswith("launch-after"):
                 if application is not None and application.poll() is None:
                     print("The isolated application is already running.")
                     continue
+                if command != "launch":
+                    _, _, delay = command.partition(" ")
+                    if (
+                        not delay.isascii()
+                        or not delay.isdecimal()
+                        or len(delay) > 2
+                        or not 5 <= int(delay) <= 60
+                    ):
+                        print("Use launch-after with 5 to 60 seconds.")
+                        continue
+                    print(
+                        f"Launching in {delay}s. Return to the observer now.",
+                        flush=True,
+                    )
+                    time.sleep(int(delay))
                 application = subprocess.Popen(
                     metadata["command"],
                     cwd=directory / "fixtures",
@@ -480,7 +495,9 @@ def full(
             elif command == "quit":
                 break
             else:
-                print("Commands: launch, calibration, snapshot, report, stop, quit.")
+                print(
+                    "Commands: launch, launch-after SECONDS, calibration, snapshot, report, stop, quit."
+                )
     except (KeyboardInterrupt, EOFError):
         metadata["interrupted"] = True
     finally:
@@ -518,6 +535,13 @@ def main() -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--report-only", action="store_true")
     parser.add_argument(
+        "--scenario",
+        action="append",
+        default=[],
+        metavar="PREFIX",
+        help="Measure only guided case IDs with this prefix. Repeat for multiple prefixes.",
+    )
+    parser.add_argument(
         "--hosted",
         action="store_true",
         help="Require the hosted offline checks and execution evidence.",
@@ -538,6 +562,14 @@ def main() -> int:
         help="Source offline run directory to link to a packaged audit",
     )
     args = parser.parse_args()
+    if args.scenario and (
+        args.mode != "full"
+        or args.resume
+        or any(not prefix for prefix in args.scenario)
+    ):
+        parser.error(
+            "--scenario requires a new full run and nonempty prefixes; resume keeps the original selection"
+        )
     if args.hosted and (
         args.allow_incomplete or args.mode != "offline" or args.target != "source"
     ):
@@ -579,6 +611,7 @@ def main() -> int:
         metadata = stage(REPOSITORY, directory, args.target)
         metadata.update(
             mode=args.mode,
+            scenario_prefixes=args.scenario,
             cross_origin_isolated=args.cross_origin_isolated,
             browsers=["chrome", "edge", "firefox"]
             if args.browser == "all"
@@ -673,6 +706,27 @@ def main() -> int:
         Counter(item["runner"] for item in catalog)
     )
     if metadata["mode"] == "full":
+        if prefixes := metadata.get("scenario_prefixes"):
+            if unknown := [
+                prefix
+                for prefix in prefixes
+                if not any(item.id.startswith(prefix) for item in specifications)
+            ]:
+                parser.error(f"No guided scenario matches {', '.join(unknown)}")
+            selected = [
+                item for item in specifications if item.id.startswith(tuple(prefixes))
+            ]
+            if len(selected) < len(specifications):
+                base.append(
+                    Result(
+                        "coverage.desktop-selection",
+                        "INCONCLUSIVE",
+                        f"This run selected {len(selected)} of {len(specifications)} guided cases. See the complete guide for outstanding cases.",
+                        "coverage",
+                        executed=False,
+                    )
+                )
+            specifications = selected
         if args.hosted:
             parser.error("--hosted requires an offline source audit")
         if args.report_only:

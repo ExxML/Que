@@ -178,6 +178,14 @@ class CoverageCatalogTests(unittest.TestCase):
             self.assertTrue(any(key.startswith("connection:") for key in mapping))
             self.assertTrue(any(key.startswith("instantiated:") for key in mapping))
             self.assertTrue(any(key.startswith("operation:") for key in mapping))
+            self.assertTrue(
+                all(
+                    {"frames", "physical_configuration", "capture_extent"}
+                    <= set(row["proof"])
+                    for rows in mapping.values()
+                    for row in rows
+                )
+            )
             self.assertIn("kbd.caps-challenge", {item["id"] for item in cases})
             counts = physical_counts(
                 directory,
@@ -194,6 +202,15 @@ class CoverageCatalogTests(unittest.TestCase):
             self.assertEqual(invalid.status, "FAIL")
             self.assertIn("addition", invalid.reason)
             self.assertIn("missing", invalid.reason)
+            stripped = [
+                {**case, "proof": []}
+                if case["id"] == "capture.main overlay.stage-1"
+                else case
+                for case in cases
+            ]
+            self.assertEqual(
+                publish_catalog(directory, stripped, entries).status, "FAIL"
+            )
 
 
 class OperationApprovalTests(unittest.TestCase):

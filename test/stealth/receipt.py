@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from stealth.evidence import artifact_path, validate_reference
+from stealth.evidence import artifact_path, validate_reference, verified_timeline
 from stealth.results import atomic_json
 
 
@@ -38,9 +38,8 @@ def main() -> None:
         help="Content read or heard in the measured media sample (empty string for none).",
     )
     args = parser.parse_args()
-    trial = json.loads((args.run / "checkpoint.json").read_text(encoding="utf-8"))[
-        "attempts"
-    ][args.attempt]
+    state = json.loads((args.run / "checkpoint.json").read_text(encoding="utf-8"))
+    trial = state["attempts"][args.attempt]
     artifacts = []
     for item in args.artifact:
         relative, kind = item.rsplit(":", 1)
@@ -80,12 +79,9 @@ def main() -> None:
     atomic_json(path, receipt)
     reference = f"receipt:{relative}#{hashlib.sha256(path.read_bytes()).hexdigest()}"
     events = []
-    if "media_content" in args.role:
-        timeline = args.run / "browser" / f"{trial['session']}.jsonl"
-        events = [
-            json.loads(line)
-            for line in timeline.read_text(encoding="utf-8").splitlines()
-        ]
+    if {"media_content", "capture_extent"}.intersection(args.role):
+        session = trial["session"]
+        events = verified_timeline(args.run, session, state["sessions"][session])
     for role in args.role:
         validate_reference(reference, role, trial, events, args.run)
     print(reference)

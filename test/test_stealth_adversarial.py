@@ -1,6 +1,7 @@
 """Reproduce false-pass paths against the actual evidence evaluator and JavaScript."""
 
 import hashlib
+import json
 import subprocess
 import tempfile
 import unittest
@@ -59,6 +60,25 @@ class AdversarialObserverTests(unittest.TestCase):
         self.assertEqual(
             self.fixture.submit(omit_modifier_sample=True).status, "INCONCLUSIVE"
         )
+
+    def test_selection_drag_reaching_the_page_fails(self) -> None:
+        """Catch native selection drag signals even when Que never takes page focus."""
+        trial = self.store.state["attempts"][self.attempt]
+        trial["scenario"]["id"] = "pointer.selection-drag"
+        trial["scenario"]["proof"].append("drag_control")
+        result = self.submit(
+            {
+                "type": "drop",
+                "data": {
+                    "isTrusted": True,
+                    "action_marker": f"QUE-AUDIT-{self.attempt}",
+                },
+            }
+        )
+        self.assertEqual(result.status, "FAIL")
+        self.assertEqual(result.kind, "direct exposure")
+        self.assertIn("selection gesture reached", result.reason)
+        self.assertTrue(any("drag_control" in gap for gap in result.gaps))
 
     def test_each_display_callback_needs_its_own_comparison(self) -> None:
         """Reject a missing middle comparison and a duplicate masking that loss."""
@@ -577,6 +597,68 @@ class EvidenceContractTests(unittest.TestCase):
                     events,
                     root,
                 )
+
+    def test_capture_extent_needs_the_selected_track_and_covered_rectangles(
+        self,
+    ) -> None:
+        """Reject a transient window beyond the ROI and an unrelated capture source."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            trial = {
+                "id": "fixture",
+                "attempt": "fixture",
+                "start_ms": 1000,
+                "end_ms": 4000,
+            }
+            events = interval_events(trial)
+            events[0]["data"].update(
+                display_track="track",
+                calibration_epoch="epoch",
+                capture_label="selected window",
+                calibration_signature=json.dumps({"roi": [10, 10, 100, 80]}),
+            )
+            action_receipt(root, trial, ["capture_extent"])
+            receipt_path = root / "fixture-receipt.json"
+            receipt = read_json(receipt_path)
+            receipt["artifacts"][0]["kind"] = "physical-video"
+            extent_path = root / "extent.json"
+            good = {
+                "display_track": "track",
+                "calibration_epoch": "epoch",
+                "source": "selected window",
+                "rectangles": [[20, 20, 40, 30]],
+            }
+            for override, valid in (
+                ({}, True),
+                ({"rectangles": [[100, 20, 30, 30]]}, False),
+                ({"display_track": "unrelated track"}, False),
+                ({"source": "another window"}, False),
+            ):
+                with self.subTest(override=override):
+                    atomic_json(extent_path, {**good, **override})
+                    receipt["artifacts"][1:] = [
+                        {
+                            "path": extent_path.name,
+                            "kind": "capture-bounds",
+                            "sha256": hashlib.sha256(
+                                extent_path.read_bytes()
+                            ).hexdigest(),
+                        }
+                    ]
+                    atomic_json(receipt_path, receipt)
+                    reference = f"receipt:{receipt_path.name}#{hashlib.sha256(receipt_path.read_bytes()).hexdigest()}"
+                    if valid:
+                        self.assertIn(
+                            extent_path.name,
+                            validate_reference(
+                                reference, "capture_extent", trial, events, root
+                            ),
+                        )
+                    else:
+                        with self.assertRaises(ValueError):
+                            validate_reference(
+                                reference, "capture_extent", trial, events, root
+                            )
 
     def test_wrong_browser_and_missing_api_samples(self) -> None:
         """Require matching browser evidence and real probe output, independently of receipts."""

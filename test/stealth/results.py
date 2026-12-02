@@ -254,10 +254,19 @@ def write_reports(
         "results": [asdict(result) for result in results],
     }
     if "physical_cases_by_runner" in metadata:
-        counts = physical_counts(directory, results)
+        counts = physical_counts(
+            directory, [] if metadata.get("hosted_verdict") else results
+        )
         metadata["physical_counts"] = counts
         metadata["outstanding_physical_cases"] = (
             counts["unmeasured"] + counts["inconclusive"] + counts["unsupported"]
+        )
+        metadata["physical_verdict"] = (
+            "FAIL"
+            if counts["failed"]
+            else "INCOMPLETE"
+            if metadata["outstanding_physical_cases"]
+            else "PASS"
         )
     if (directory / "coverage-map.json").is_file():
         declared = {
