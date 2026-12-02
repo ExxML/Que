@@ -2,12 +2,12 @@
 
 import io
 import json
-import runpy
-import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from types import FrameType, SimpleNamespace
+from typing import cast
 from unittest.mock import patch
 
 from run_stealth import full_findings, hosted_offline_result
@@ -134,19 +134,21 @@ class ExecutionGapRatchetTests(unittest.TestCase):
             (root / "__init__.py").write_text("", encoding="utf-8")
             (root / "module.py").write_text("value = 1\n", encoding="utf-8")
             coverage = SourceCoverage(root)
-            coverage.start()
-            try:
-                runpy.run_path(str(root / "__init__.py"))
-                runpy.run_path(str(root / "module.py"))
-            finally:
-                coverage.stop(native / "source-execution.json")
+            # Call the tracer directly; sys.settrace would replace the audit's own tracer
+            for name, line in (("__init__.py", 0), ("module.py", 1)):
+                frame = SimpleNamespace(
+                    f_code=SimpleNamespace(co_filename=str(root / name)),
+                    f_lineno=line,
+                )
+                coverage._trace(cast(FrameType, frame), "line", None)
+            self.assertEqual(coverage.hits, {("module.py", 1)})
             for name in (
+                "source-execution.json",
                 "hook-execution.json",
                 "source-execution-qt_inventory-1.json",
                 "source-execution-surface_probe-1.json",
             ):
-                shutil.copy(native / "source-execution.json", native / name)
-            self.assertEqual(coverage.hits, {("module.py", 1)})
+                atomic_json(native / name, {"hits": sorted(coverage.hits)})
             self.assertEqual(coverage_results(root, root)[0].status, "PASS")
 
     def test_new_and_covered_gaps_fail(self) -> None:
