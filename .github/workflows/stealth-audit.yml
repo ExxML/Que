@@ -32,7 +32,7 @@ jobs:
         run: python test/run_ci.py regression
 
   browser:
-    name: ${{ matrix.browser }} detector controls
+    name: ${{ matrix.browser }} browser observability
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -44,7 +44,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - name: Run staged Que actions and detector controls
+      - name: Run staged Que actions, permission controls, and available capture checks
         run: python test/run_ci.py ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
@@ -57,6 +57,14 @@ jobs:
             .stealth-runs/${{ matrix.browser }}-isolated/
             .stealth-runs/${{ matrix.browser }}-resource-smoke/result.log
             .stealth-runs/${{ matrix.browser }}-resource-smoke/browser/
+            .stealth-runs/${{ matrix.browser }}-desktop/report.json
+            .stealth-runs/${{ matrix.browser }}-desktop/report.html
+            .stealth-runs/${{ matrix.browser }}-desktop/junit.xml
+            .stealth-runs/${{ matrix.browser }}-desktop/attempts/*/attempt.json
+            .stealth-runs/${{ matrix.browser }}-desktop/attempts/*/actions.json
+            .stealth-runs/${{ matrix.browser }}-desktop/attempts/*/analysis.json
+            .stealth-runs/${{ matrix.browser }}-desktop/attempts/*/page-observations.json
+            .stealth-runs/${{ matrix.browser }}-desktop/attempts/*/phase-*.png
 
   compliance:
     name: Deterministic compliance audit

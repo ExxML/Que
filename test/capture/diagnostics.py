@@ -8,6 +8,61 @@ from typing import Any
 from stealth.results import Result
 
 
+def page_result(samples: list[dict[str, Any]], starts: dict[str, int]) -> Result:
+    """Compare browser focus, visibility and viewport during completed fixture phases."""
+    baseline = [row for row in samples if row["phase"] == 6]
+    geometry = {(row["width"], row["height"]) for row in baseline}
+    if (
+        len(baseline) < 2
+        or len(geometry) != 1
+        or not all(row["focus"] and row["visible"] for row in baseline)
+    ):
+        return Result(
+            "page-state",
+            "INCONCLUSIVE",
+            "Missing stable focused browser baseline.",
+            "browser",
+        )
+    missing, changed = [], []
+    for phase, start in starts.items():
+        rows = [
+            row
+            for row in samples
+            if str(row["phase"]) == phase and row["received_ns"] >= start
+        ]
+        if len(rows) < 2:
+            missing.append(phase)
+        if any(
+            not row["focus"]
+            or not row["visible"]
+            or (row["width"], row["height"]) not in geometry
+            for row in rows
+        ):
+            changed.append(phase)
+    if changed:
+        return Result(
+            "page-state",
+            "FAIL",
+            f"Browser focus, visibility or viewport changed in phases {', '.join(changed)}.",
+            "observable effect",
+            gaps=missing,
+        )
+    if missing or not starts:
+        return Result(
+            "page-state",
+            "INCONCLUSIVE",
+            "Missing browser page samples after one or more completed actions.",
+            "browser",
+            gaps=missing,
+        )
+    return Result(
+        "page-state",
+        "PASS",
+        "The browser reported stable focus, visibility and viewport during the staged actions.",
+        "browser",
+    )
+
+
 def inventory_result(
     name: str,
     before: list[dict[str, Any]],

@@ -12,6 +12,8 @@ Use the repository environment with `requirements.txt` and Node.js 22 or newer i
 
 ```powershell
 python test/run_stealth.py --mode offline
+python test/run_stealth.py --mode desktop
+python test/run_stealth.py --mode desktop-status
 python test/run_stealth.py --mode full --target source --browser all
 python test/run_stealth.py --mode full --target source --browser all --cross-origin-isolated
 python test/run_stealth.py --mode full --target source --browser edge --scenario pointer.selection-drag --scenario lifecycle.start-stop.stage-1
@@ -34,6 +36,14 @@ Exit codes:
 | 3 | Runner/setup error; no successful audit conclusion. |
 
 Offline mode executes the real hook callback with `KBDLLHOOKSTRUCT` values and mocked downstream Win32 APIs/actions. It never installs a keyboard hook. It also instantiates the real Qt UI in an isolated, offline subprocess, checks the reviewed action inventory, and runs all existing regression and harness tests with live connections denied. Windows DPAPI tests need access to the normal Windows account profile; sandbox denial is a prerequisite problem, not an application defect.
+
+## Unattended Windows desktop
+
+Install the pinned tooling in `test/requirements-capture.txt` in the project's Python 3.13 environment. Start the `--mode desktop` command from an unlocked desktop with Chrome and Edge installed. It uses temporary browser profiles and a staged source copy, selects monitor/window/tab sharing automatically, and runs three repeats on each active display. Keep the desktop on the fixture while it runs. The runner checks decoded frames, page focus, visibility, viewport, and the browser's captured tab-audio control. A single-browser run accepts `--browser chrome` or `--browser edge`.
+
+`--mode desktop-status` shows the latest attempt and last verified pass overall and by case, with UTC timestamps and local report paths. Changed source, harness, browsers, or display setup mark old evidence stale. An interrupted run or a failed retry preserves the previous passing record. Reports and staged fixtures stay in the ignored `.stealth-runs/desktop-*` directories.
+
+The desktop verdict applies to the recorder matrix selected for that run. Physical input, UAC, the ordinary browser picker, live acoustic and camera content, full permission combinations, public origins, and live providers still use the guided audit. A Firefox desktop capture adapter remains outstanding.
 
 ## Full desktop procedure
 
@@ -107,7 +117,9 @@ python test/run_ci.py edge
 python test/run_ci.py firefox
 ```
 
-The three Windows browser jobs run independently in both isolation modes. Each run uses separate disposable profiles for staged actions and detector controls. The staged offscreen application streams a reply, cancels a pending reply, shows a provider error, and attaches and removes a screenshot of synthetic pixels. The recorder retains state changes, executed application lines, and hash-bound receipts. The browser observes generated video and synthetic page input. In `trials.json`, the four staged actions should pass, the deliberate input and pixel exposure should fail, and the interrupted interval should be inconclusive. Missing a browser, receipt, trace, or control fails the hosted job. The reports show a separate physical verdict and count.
+The three Windows browser jobs run independently in both isolation modes. Each run uses separate disposable profiles for staged actions and detector controls. The staged app exercises reply streaming, cancellation, provider error and switching, screenshot attachment, history and settings persistence, recording recovery, playback state, and window initialization and shutdown. The recorder retains state changes, executed application lines, and hash-bound receipts. The browser observes generated video and the detector's input and pixel controls. Those deliberate controls must register an exposure, and interruption must remain inconclusive. Missing a required browser, receipt, trace, or control fails the hosted job.
+
+The hosted permission fixture acquires and releases a synthetic microphone in top-level, same-origin and delegated cross-origin contexts, verifies the non-delegated denial, and reacquires the microphone. A separate top-level control requires both tracks and decoded camera pixels. Chrome and Edge also attempt one calibrated monitor, window and tab capture each on the hosted desktop. An unavailable desktop is reported as incomplete coverage. The controlled hook check reports ordinary Caps Lock suppression as a difference from the same input with Que absent, even when the overlay is hidden. That check currently fails the strict offline verdict.
 
 The regression job runs adversarial evidence tests for visibility, pointer capture, Caps Lock, and shared audio. The Chrome and Edge jobs also run the browser's real `MediaRecorder` with a generated audio/video stream. The workflow uploads the synthetic clip and its track identities with the recorder log. A physical Windows run is required to measure the system-audio picker, device routing, keyboard and pointer input, UAC, and desktop capture.
 
@@ -150,7 +162,7 @@ The [research ledger](STEALTH_RESEARCH.md) records primary sources, executable p
 
 Use separate run directories for ordinary and `--cross-origin-isolated` conditions. The latter sends standard COOP/COEP/CORP headers, checks the observed isolation state and enables normal browser isolation behavior without security-disabling flags. It does not reproduce all high-resolution timer or cache attacks.
 
-Open `/permissions.html` on the local manual site to record concurrent grants in the top-level page, a same-origin frame, and a delegated cross-origin frame. Acquire camera, microphone, a display stream with audio, clipboard, and a synthetic file in the same frame. Keep the streams alive across the Que-absent and action samples. Export the observations and release the sources. These results describe the APIs and sources that returned live evidence. Use the guided media cases for a verdict on specific captured content.
+Open `/permissions.html` on the local manual site to record concurrent grants in the top-level page, a same-origin frame, and a delegated cross-origin frame. Use the non-delegated frame to check denial. Acquire camera, microphone, a display stream with audio, clipboard, and a synthetic file in the same frame. Keep the streams alive across the Que-absent and action samples. Export the observations and release the sources. The combined acquisition stays inconclusive pending content review. Use the guided media cases for a verdict on specific captured content.
 
 For an actual permissioned HTTPS origin:
 

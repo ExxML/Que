@@ -50,10 +50,24 @@ EXPECTED = {
     "cancel": "PASS",
     "provider-error": "PASS",
     "attachment": "PASS",
+    "settings": "PASS",
+    "history": "PASS",
+    "provider-switch": "PASS",
+    "recording": "PASS",
+    "playback": "PASS",
+    "lifecycle": "PASS",
     "exposed": "FAIL",
     "interrupted": "INCONCLUSIVE",
 }
-APP_ACTIONS = {"cancel", "provider-error", "attachment"}
+APP_ACTIONS = frozenset(EXPECTED) - {"clean", "exposed", "interrupted"}
+PERMISSION_CONTEXTS = (
+    "top",
+    "same-origin",
+    "delegated-cross-origin",
+    "non-delegated-cross-origin",
+    "top-reacquire",
+    "top-camera-and-microphone",
+)
 
 
 def action_operation(action: str) -> dict[str, Any]:
@@ -67,6 +81,12 @@ def action_operation(action: str) -> dict[str, Any]:
             "ScreenshotTray",
             "_on_thumbnail_removed",
         ),
+        "settings": ("core/settings.py", "SettingsStore", "save"),
+        "history": ("core/chat_history.py", "ChatHistory", "save"),
+        "provider-switch": ("core/ai_sender.py", "AISender", "configure"),
+        "recording": ("core/transcriber.py", "Transcriber", "stop"),
+        "playback": ("core/speaker.py", "Speaker", "stop"),
+        "lifecycle": ("ui/window/main_window.py", "MainWindow", "finish_quit"),
     }[action]
     parsed = ast.parse((REPOSITORY / "src" / file).read_text(encoding="utf-8-sig"))
     receiver = next(
@@ -179,15 +199,17 @@ def render_action(
         )
     execution = read_json(trace)
     hits = {row[0] for row in execution["hits"]}
-    required_sources = (
-        {"core/screenshot_manager.py", "ui/window/screenshot_tray.py"}
-        if action == "attachment"
-        else {
-            "core/ai_receiver.py",
-            "core/ai_sender.py",
-            "ui/chat/chat_area.py",
-        }
-    )
+    required_sources = {trial["scenario"]["operation"]["source"]}
+    if action == "attachment":
+        required_sources.add("core/screenshot_manager.py")
+    elif action in {"reply", "cancel", "provider-error"}:
+        required_sources.update(
+            {
+                "core/ai_receiver.py",
+                "core/ai_sender.py",
+                "ui/chat/chat_area.py",
+            }
+        )
     if not required_sources <= hits or not operation_established(
         execution, {**trial, "end_ms": data["observed_ms"]}
     ):
@@ -363,7 +385,68 @@ def evaluate(store: EvidenceStore, browser: str, isolated: bool) -> list[Result]
                 executed=bool(attempts),
             )
         )
+    checks.extend(evaluate_permissions(timelines, browser, isolated))
     return checks
+
+
+def evaluate_permissions(
+    timelines: dict[str, list[dict[str, Any]]], browser: str, isolated: bool
+) -> list[Result]:
+    """Require real permission API outcomes and positive media fixture samples."""
+    results = []
+    for context in PERMISSION_CONTEXTS:
+        events = [
+            event["data"]
+            for timeline in timelines.values()
+            for event in timeline
+            if event["type"] == "permission-control"
+            and event["data"].get("context") == context
+        ]
+        sample = events[0] if len(events) == 1 else {}
+        tracks = sample.get("tracks", [])
+        video = sample.get("video", {})
+        allowed = context != "non-delegated-cross-origin"
+        camera = context == "top-camera-and-microphone"
+        origin = sample.get("origin", "")
+        expected_origin = (
+            "http://localhost:"
+            if context.endswith("cross-origin")
+            else "http://127.0.0.1:"
+        )
+        healthy = (
+            origin.startswith(expected_origin)
+            and sample.get("isolated") is isolated
+            and (
+                sample.get("outcome") == "returned"
+                and len(tracks) == (2 if camera else 1)
+                and {track["kind"] for track in tracks}
+                == ({"video", "audio"} if camera else {"audio"})
+                and all(track.get("id") and track.get("live") for track in tracks)
+                and (
+                    not camera
+                    or (
+                        video.get("width", 0) > 0
+                        and video.get("height", 0) > 0
+                        and video.get("painted") is True
+                    )
+                )
+                and sample.get("stopped") is True
+                if allowed
+                else sample.get("outcome") == "denied"
+            )
+        )
+        results.append(
+            Result(
+                f"{browser}.permission-control.{context}",
+                "PASS" if healthy else "FAIL",
+                "Synthetic browser-device permission control returned the expected result."
+                if healthy
+                else f"Missing or unexpected API observation: {sample}",
+                "browser permission control",
+                executed=bool(events),
+            )
+        )
+    return results
 
 
 def exercise(executable: Path, browser: str, server: ObserverServer) -> None:
@@ -413,11 +496,18 @@ def run_browser_group(
 ) -> None:
     """Observe the current profile until its durable completion or interruption marker."""
     profile.mkdir()
+    permission_controls = marker == "fixture-interrupt"
     if browser == "firefox":
         # Headless Firefox reports page focus in test mode once the page raises itself.
         (profile / "user.js").write_text(
             'user_pref("focusmanager.testmode", true);\n'
-            'user_pref("dom.disable_window_flip", false);\n',
+            'user_pref("dom.disable_window_flip", false);\n'
+            + (
+                'user_pref("media.navigator.streams.fake", true);\n'
+                'user_pref("media.navigator.permission.disabled", true);\n'
+                if permission_controls
+                else ""
+            ),
             encoding="utf-8",
         )
     flags = (
@@ -427,6 +517,11 @@ def run_browser_group(
             "--headless",
             "--no-first-run",
             "--disable-background-timer-throttling",
+            *(
+                ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
+                if permission_controls
+                else []
+            ),
             f"--user-data-dir={profile}",
         ]
     )
@@ -447,7 +542,7 @@ def run_browser_group(
         )
         try:
             started = time.monotonic()
-            while time.monotonic() - started < 75 and process.poll() is None:
+            while time.monotonic() - started < 125 and process.poll() is None:
                 with server.store.lock:
                     for path in set(paths.glob("*.jsonl")) - existing:
                         timeline = path.read_text(encoding="utf-8")
@@ -510,6 +605,13 @@ def main() -> int:
         "python": platform.python_version(),
         "runner_image": os.getenv("ImageVersion"),
         "cross_origin_isolated": isolated,
+        "staged_actions": {
+            condition: action_operation(
+                condition if condition in APP_ACTIONS else "reply"
+            )
+            for condition, expected in EXPECTED.items()
+            if expected == "PASS"
+        },
     }
     executable = browser_path(browser)
     problems: list[Result] = []

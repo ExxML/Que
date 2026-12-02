@@ -20,6 +20,20 @@ def digest(path: Path) -> str:
     return result.hexdigest()
 
 
+def source_files(source: Path) -> list[Path]:
+    """List paths included in a staged source or standalone distribution."""
+    files = []
+    for path in sorted(source.rglob("*")):
+        relative = path.relative_to(source)
+        if not _stage_path(relative):
+            continue
+        if path.is_symlink():
+            raise ValueError(f"Refuse staging symbolic link: {relative}")
+        if path.is_file():
+            files.append(path)
+    return files
+
+
 def stage(repository: Path, directory: Path, target: str) -> dict[str, Any]:
     """Copy unchanged code or an entire Nuitka distribution, excluding runtime data."""
     destination = directory / "isolated"
@@ -40,27 +54,13 @@ def stage(repository: Path, directory: Path, target: str) -> dict[str, Any]:
         raise ValueError("Run directory must be outside the target distribution.")
     hashes = {}
     paths = (
-        sorted(source.rglob("*"))
+        source_files(source)
         if target == "source" or standalone
         else [Path(target).resolve()]
     )
     for path in paths:
         relative = path.relative_to(source)
-        if any(
-            part
-            in (
-                "data",
-                "__pycache__",
-                ".git",
-                ".env",
-                ".venv",
-                ".mypy_cache",
-                ".ruff_cache",
-                ".pytest_cache",
-            )
-            or part.startswith(".env.")
-            for part in relative.parts
-        ):
+        if not _stage_path(relative):
             continue
         if path.is_symlink():
             raise ValueError(f"Refuse staging symbolic link: {relative}")
@@ -166,3 +166,22 @@ def supply_gemini_credential(repository: Path, directory: Path) -> bool:
     if key:
         isolated.save("gemini", "", "default", key)
     return bool(key)
+
+
+def _stage_path(relative: Path) -> bool:
+    """Allow distribution files and omit runtime data and private caches."""
+    return not any(
+        part
+        in {
+            "data",
+            "__pycache__",
+            ".git",
+            ".env",
+            ".venv",
+            ".mypy_cache",
+            ".ruff_cache",
+            ".pytest_cache",
+        }
+        or part.startswith(".env.")
+        for part in relative.parts
+    )

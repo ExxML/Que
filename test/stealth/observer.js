@@ -598,6 +598,10 @@ async function runHostedControls() {
     await loaded;
     log("manual-catalog", {cases: catalog.contentWindow.StealthLab.catalog});
     catalog.remove();
+    if (manifest.hosted_controls.includes("clean")) {
+        window.focus();
+        await runHostedPermissionControls(log);
+    }
     const fixture = document.createElement("canvas"); fixture.width = 96; fixture.height = 32;
     const ctx = fixture.getContext("2d");
     let color = "#246", tick = 0;

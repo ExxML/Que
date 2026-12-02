@@ -2,6 +2,7 @@
 
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -15,13 +16,15 @@ RECORDER = (
 class Backdrop:
     """Own the local visual source and advance its measurement phases."""
 
-    def __init__(self, nonce: int) -> None:
-        self.state = {"nonce": nonce, "phase": 0}
+    def __init__(self, nonce: int, observe_page: bool = False) -> None:
+        self.state = {"nonce": nonce, "phase": 0, "observe_page": observe_page}
         self.presented: dict[str, int] = {}
+        self.page_samples: list[dict[str, Any]] = []
         self.condition = threading.Condition()
         state = self.state
         presented = self.presented
         condition = self.condition
+        page_samples = self.page_samples
         content = Path(__file__).with_name("backdrop.html").read_bytes()
 
         class Handler(BaseHTTPRequestHandler):
@@ -55,7 +58,7 @@ class Backdrop:
             def do_POST(self) -> None:
                 """Acknowledge a painted source phase without accepting arbitrary state changes."""
                 length = int(self.headers.get("Content-Length", "0"))
-                if self.path != "/presented" or not 0 < length <= 128:
+                if self.path != "/presented" or not 0 < length <= 512:
                     self.send_error(400)
                     return
                 try:
@@ -66,6 +69,40 @@ class Backdrop:
                     ):
                         raise ValueError("Wrong fixture identity.")
                     with condition:
+                        if (
+                            observe_page
+                            and value["client"] == "desktop"
+                            and "page" in value
+                        ):
+                            page = value["page"]
+                            if (
+                                type(page["focus"]) is not bool
+                                or type(page["visible"]) is not bool
+                                or not all(
+                                    type(page[axis]) is int and page[axis] > 0
+                                    for axis in ("width", "height")
+                                )
+                            ):
+                                raise ValueError("Invalid page observation.")
+                            page_samples.append(
+                                {
+                                    "phase": int(value["phase"]),
+                                    "received_ns": time.monotonic_ns(),
+                                    **{
+                                        key: page[key]
+                                        for key in (
+                                            "focus",
+                                            "visible",
+                                            "width",
+                                            "height",
+                                        )
+                                    },
+                                }
+                            )
+                        if value.get("change"):
+                            self.send_response(204)
+                            self.end_headers()
+                            return
                         presented[value["client"]] = int(value["phase"])
                         condition.notify_all()
                 except (ValueError, KeyError, TypeError):

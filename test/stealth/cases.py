@@ -230,12 +230,23 @@ def expand_cases(items: list[Scenario]) -> list[Scenario]:
             )
         if stages:
             for index, stage in enumerate(stages, 1):
+                expected_browser_events: tuple[str, ...] = ()
+                if item.id == "fullscreen.transitions":
+                    expected_browser_events = (
+                        *(("fullscreen-enter",) if index in {3, 5} else ()),
+                        *(("fullscreen-exit",) if index in {4, 6} else ()),
+                        "resize",
+                        "viewport-resize",
+                    )
+                elif item.id == "audio.devices" and index in {5, 6, 11}:
+                    expected_browser_events = ("devicechange",)
                 expanded.append(
                     replace(
                         item,
                         id=f"{item.id}.stage-{index}",
                         action=f"Only this stage: {stage}. Context: {item.action}",
                         completion=f"Retain before/after artifacts proving this specific stage: {stage}. {item.completion}",
+                        expected_browser_events=expected_browser_events,
                     )
                 )
         else:

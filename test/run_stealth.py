@@ -1,4 +1,4 @@
-"""Run the separate offline compliance audit or resume guided browser validation."""
+"""Run offline, unattended desktop, or guided browser observability checks."""
 
 import argparse
 import json
@@ -67,6 +67,8 @@ def hosted_offline_result(directory: Path, results: list[Result]) -> Result:
             "interrupted",
             "shared",
             "natural-modifiers",
+            "ordinary-caps-lock.False",
+            "ordinary-caps-lock.True",
         )
     )
     problems = [
@@ -524,7 +526,11 @@ def full(
 def main() -> int:
     """Create or resume an isolated audit and return 0, 1, 2, or 3 by outcome."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("offline", "full"), default="offline")
+    parser.add_argument(
+        "--mode",
+        choices=("offline", "full", "desktop", "desktop-status"),
+        default="offline",
+    )
     parser.add_argument(
         "--target", default="source", help="source or exact packaged .exe path"
     )
@@ -571,14 +577,34 @@ def main() -> int:
             "--scenario requires a new full run and nonempty prefixes; resume keeps the original selection"
         )
     if args.hosted and (
-        args.allow_incomplete or args.mode != "offline" or args.target != "source"
+        args.allow_incomplete
+        or args.mode not in {"offline", "desktop"}
+        or args.target != "source"
     ):
-        parser.error("--hosted requires an offline source audit")
+        parser.error("--hosted requires an offline or desktop source audit")
     if platform.system() != "Windows":
         print(
             "Windows is required; desktop and hook coverage is unsupported on this platform."
         )
         return 2
+    if args.mode in {"desktop", "desktop-status"}:
+        if (
+            args.target != "source"
+            or args.resume
+            or args.report_only
+            or args.source_audit
+            or args.allow_incomplete
+            or args.cross_origin_isolated
+            or (args.output and not args.hosted)
+        ):
+            parser.error(
+                "Use the desktop mode with a fresh source checkout and its default local output directory"
+            )
+        from stealth import desktop
+
+        if args.mode == "desktop-status":
+            return desktop.status(REPOSITORY)
+        return desktop.run(REPOSITORY, args.browser, args.output, args.hosted)
     sys.path.insert(0, str(REPOSITORY / "src"))
     import onnxruntime  # type: ignore[import-untyped]  # noqa: F401  # Load before PyQt6, whose older msvcp140.dll crashes onnxruntime
 

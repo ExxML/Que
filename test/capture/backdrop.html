@@ -6,6 +6,18 @@
 if(new URLSearchParams(location.search).has("tab")) document.title="Que capture audit fixture - tab";
 const canvas = document.querySelector("canvas"), context = canvas.getContext("2d", {alpha:false});
 let state = {nonce:0, phase:0}, tick = 0;
+const client = new URLSearchParams(location.search).has("tab") ? "tab" : "desktop";
+function report(phase, change) {
+    const page = state.observe_page && client === "desktop" ? {focus: document.hasFocus(),
+        visible: document.visibilityState === "visible", width: innerWidth, height: innerHeight} : undefined;
+    return fetch("/presented", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({nonce:state.nonce, phase, client, page, change})}).catch(()=>{});
+}
+for (const change of ["blur", "focus", "resize", "visibilitychange"]) {
+    (change === "visibilitychange" ? document : window).addEventListener(change, () => {
+        if (state.observe_page && client === "desktop") report(state.phase, change);
+    });
+}
 const audioContext = new AudioContext();
 const oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
 canvas.addEventListener("click",()=>audioContext.resume());
@@ -34,8 +46,8 @@ async function poll() {
     if(state.phase===3) {context.fillStyle="rgba(0,0,0,.15)";context.fillRect(200,160,500,360);}
     if(state.phase===4) {context.fillStyle="#fff";context.fillRect(200,160,500,2);}
     if(state.phase===5) {context.fillStyle="#fff";context.font="24px monospace";context.fillText("EXPOSED CONTROL",300,250);}
-    const painted={nonce:state.nonce,phase:state.phase,client:new URLSearchParams(location.search).has("tab")?"tab":"desktop"};
-    requestAnimationFrame(()=>requestAnimationFrame(()=>fetch("/presented",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(painted)}).catch(()=>{})));
+    const painted = state.phase;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>report(painted)));
 }
 setInterval(poll,100); poll();
 </script></body></html>

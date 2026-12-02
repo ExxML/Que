@@ -21,7 +21,7 @@ from stealth.evidence import (
 )
 from stealth.inventory import compare_operations, discover_operations
 from stealth.results import Result, assess_trial, atomic_json, read_json
-from stealth.server import EvidenceStore
+from stealth.server import EvidenceStore, idle_activity_without_input
 from test_stealth import action_receipt, interval_events
 
 
@@ -361,6 +361,24 @@ class AdversarialObserverTests(unittest.TestCase):
         result = self.submit({"type": "visibilitychange", "data": {"state": "hidden"}})
         self.assertEqual(result.status, "FAIL")
         self.assertIn("document became hidden", result.reason)
+
+    def test_unexpected_resize_during_provider_request_is_observable(self) -> None:
+        """Evaluate viewport effects even outside the keyboard and capture case families."""
+        self.store.state["attempts"][self.attempt]["scenario"]["id"] = (
+            "provider.gemini.stage-1"
+        )
+        result = self.submit({"type": "viewport-resize", "data": {"width": 800}})
+        self.assertEqual(result.status, "FAIL")
+        self.assertIn("viewport resized", result.reason)
+
+    def test_system_activity_without_a_page_input_event(self) -> None:
+        """Distinguish suppressed activity from a normal input after becoming idle."""
+        idle = {"type": "idle-state", "data": {"user": "idle"}}
+        active = {"type": "idle-state", "data": {"user": "active"}}
+        browser_key = {"type": "keydown", "data": {"isTrusted": True}}
+        self.assertTrue(idle_activity_without_input([browser_key, idle, active]))
+        self.assertFalse(idle_activity_without_input([idle, browser_key, idle, active]))
+        self.assertFalse(idle_activity_without_input([active]))
 
     def test_heartbeat_can_reveal_hidden_page(self) -> None:
         """Report a hidden state seen by polling even without a transition event."""

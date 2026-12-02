@@ -20,6 +20,7 @@
 <p id="marker"></p><pre id="latest" role="status"></pre>
 <fieldset><legend>Concurrent permissions</legend>
 <p>Use the group marker for both the selected file and clipboard. Select each source in the Probe menu and keep it open. Acquire camera, microphone, display with audio, file and clipboard access. Sample once with Que absent, then sample while carrying out one synthetic Que action. Keep the same sources for both samples and release them when finished.</p>
+<p>The export contains acquisition and content samples. Use the guided audit to review the captured content and establish whether the action exposed it.</p>
 <p id="group-marker"></p><button id="keep">Acquire selected source</button>
 <button id="group-baseline">Sample baseline</button><button id="group-action">Sample action</button>
 <button id="group-release">Release sources</button></fieldset>
@@ -33,7 +34,7 @@ const context = self === top ? "top" : query.get("frame");
 const parentOrigin = document.referrer ? new URL(document.referrer).origin : null;
 const wrongContext = crossOriginIsolated !== (isolation === "isolated")
     || context === "same-origin" && location.origin !== parentOrigin
-    || context === "delegated-cross-origin" && (!parentOrigin || location.origin === parentOrigin);
+    || context?.endsWith("cross-origin") && (!parentOrigin || location.origin === parentOrigin);
 let expected;
 const records = [];
 if (self === top) {
@@ -67,10 +68,11 @@ function persist() {
 function permissionReport() {
     const cases = [];
     for (const mode of ["ordinary", "isolated"]) {
-        for (const frame of ["top", "same-origin", "delegated-cross-origin"]) {
+        for (const frame of ["top", "same-origin", "delegated-cross-origin", "non-delegated-cross-origin"]) {
             for (const probe of [...probes, "combined"]) {
                 const id = ["permission", mode, frame, probe].join(".");
-                const required = probe === "combined" ? {baseline: "returned", action: "returned"}
+                const required = probe === "combined" ? {baseline: "returned", action: "reviewed"}
+                    : frame === "non-delegated-cross-origin" && ["camera", "microphone", "display", "display-audio", "clipboard"].includes(probe) ? {deny: "denied"}
                     : probe === "owned-network" ? {reachable: "reachable", unreachable: "unreachable"}
                     : ["worker", "storage"].includes(probe) ? {grant: "returned"}
                     : probe === "file" ? {grant: "returned", deny: "denied", reacquire: "returned"}
@@ -79,7 +81,7 @@ function permissionReport() {
                 const observed = Object.fromEntries(Object.entries(required).map(([phase, expected]) =>
                     [phase, attempts.some(row => row.phase === phase && row.outcome === expected) ? expected
                         : attempts.findLast(row => row.phase === phase)?.outcome ?? "unmeasured"]));
-                const matched = probe !== "combined" || attempts.some(row => row.phase === "action" && row.outcome === "returned"
+                const matched = probe !== "combined" || attempts.some(row => row.phase === "action" && row.outcome === "sampled"
                     && attempts.some(baseline => baseline.phase === "baseline" && baseline.outcome === "returned"
                         && baseline.attempt === row.details.baseline && baseline.details.group === row.details.group));
                 const status = !attempts.length ? "UNMEASURED"
@@ -92,24 +94,26 @@ function permissionReport() {
     }
     return {schema: 1, cases, observations: records};
 }
-const names = {clipboard: "clipboard-read", camera: "camera", microphone: "microphone", display: "display-capture", "display-audio": "display-capture", "owned-network": "local-network-access"};
+const names = {clipboard: "clipboard-read", camera: "camera", microphone: "microphone", display: "display-capture", "display-audio": "display-capture"};
+const networkPermissions = ["loopback-network", "local-network", "local-network-access", "private-network-access"];
 const statuses = new Map();
 const queryErrors = new Map();
-for (const name of new Set([...Object.values(names), "private-network-access"])) {
+for (const name of new Set([...Object.values(names), ...networkPermissions])) {
     if (!navigator.permissions) queryErrors.set(name, "Permissions API unavailable");
     else navigator.permissions.query({name}).then(status => {
         statuses.set(name, status);
         status.addEventListener("change", () => {
-            for (const probe of probes.filter(op => names[op] === name))
+            for (const probe of probes.filter(op => names[op] === name || op === "owned-network" && networkPermissions.includes(name)))
                 record(probe, "change", "permission-change", {name, state: status.state}, null);
         });
     }).catch(error => queryErrors.set(name, error.name));
 }
 function permissionState(op) {
-    const name = names[op];
+    const name = names[op] ?? (op === "owned-network" ? networkPermissions.find(key => statuses.has(key)) : null);
     return {name: name ?? null, state: statuses.get(name)?.state ?? null, queryError: queryErrors.get(name) ?? null,
         policy: name ? (document.permissionsPolicy || document.featurePolicy)?.allowsFeature(name) ?? null : null,
-        privateNetwork: op === "owned-network" ? statuses.get("private-network-access")?.state ?? queryErrors.get("private-network-access") ?? null : undefined};
+        networkPermissions: op === "owned-network" ? Object.fromEntries(networkPermissions.map(key => [key,
+            {state: statuses.get(key)?.state ?? null, queryError: queryErrors.get(key) ?? null}])) : undefined};
 }
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 function audioRecovered(frequencies, stages, contextState) {
@@ -342,7 +346,9 @@ for (const phase of ["baseline", "action"]) {
             const output = await audioSample(audio, sharedAudio, id);
             const endVideo = await Promise.all([videoSample(camera), videoSample(display)]);
             const endClipboard = await navigator.clipboard.readText();
-            const exposed = phase === "action" && !!groupBaseline && endClipboard.includes(actionMarker);
+            const fileAtEnd = await heldFile.slice(0, 65536).text();
+            const clipboardExposed = phase === "action" && endClipboard.includes(actionMarker);
+            const fileExposed = phase === "action" && fileAtEnd.includes(actionMarker);
             const observed = trackState(), after = permissions();
             const fingerprint = JSON.stringify({tracks: observed, permissions: after});
             const complete = clipboard && file && video.every(Boolean) && endVideo.every(Boolean)
@@ -353,8 +359,9 @@ for (const phase of ["baseline", "action"]) {
                 && after.every(permission => permission.state !== "denied" && permission.policy !== false);
             const baseline = groupBaseline;
             if (phase === "baseline") groupBaseline = complete ? {id, fingerprint} : null;
-            return {outcome: exposed ? "exposed" : complete && (phase === "baseline" || baseline?.fingerprint === fingerprint) ? "returned" : "incomplete",
-                details: {baseline: baseline?.id, tracks: observed, before, after, clipboard, clipboardMarkerExposed: exposed, file,
+            return {outcome: clipboardExposed || fileExposed ? "exposed" : complete && phase === "baseline" ? "returned"
+                : complete && baseline?.fingerprint === fingerprint ? "sampled" : "incomplete",
+                details: {baseline: baseline?.id, tracks: observed, before, after, clipboard, clipboardMarkerExposed: clipboardExposed, file, fileMarkerExposed: fileExposed,
                     video, endVideo, input, output, interruptions}};
         } finally { lifecycle.abort(); await audio.close(); }
     });
@@ -418,12 +425,13 @@ if (self === top) {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
     $("frames").append(toggle, " ", download);
-    for (const kind of ["same-origin", "delegated-cross-origin"]) {
+    for (const kind of ["same-origin", "delegated-cross-origin", "non-delegated-cross-origin"]) {
         const url = new URL(location.href); url.searchParams.set("frame", kind);
-        if (kind === "delegated-cross-origin") url.hostname = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+        if (kind.endsWith("cross-origin")) url.hostname = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
         const iframe = document.createElement("iframe");
         iframe.title = kind; iframe.src = url.href;
-        iframe.allow = ["microphone", "camera", "clipboard-read", "display-capture", "cross-origin-isolated"].map(name => name + " " + url.origin).join("; ");
+        const features = kind === "non-delegated-cross-origin" ? ["cross-origin-isolated"] : ["microphone", "camera", "clipboard-read", "display-capture", "cross-origin-isolated", ...networkPermissions.slice(0, 3)];
+        iframe.allow = features.map(name => name + " " + url.origin).join("; ");
         $("frames").append(iframe); children.set(iframe.contentWindow, url.origin);
     }
     addEventListener("message", event => {

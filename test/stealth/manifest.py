@@ -90,6 +90,7 @@ class Scenario:
     family: str = "interaction"
     action_expected: bool | None = None
     operation: dict[str, Any] | None = None
+    expected_browser_events: tuple[str, ...] = ()
 
 
 def scenarios(inventory: dict[str, Any]) -> list[Scenario]:

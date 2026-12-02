@@ -54,9 +54,11 @@ def paired_statistics(
         if not np.all(np.isfinite(values)):
             raise ValueError("Nonfinite measurements are incomplete evidence.")
         rng = np.random.default_rng(9281 + index)
-        draws = np.mean(
-            rng.choice(values, (max(10000, comparisons * 2000), len(values))), axis=1
-        )
+        draws = np.empty(max(10000, comparisons * 2000), dtype=np.float64)
+        # Keep the corrected tail probabilities without allocating every resampled pair at once.
+        for start in range(0, len(draws), 4096):
+            chunk = draws[start : start + 4096]
+            chunk[:] = rng.choice(values, (len(chunk), len(values))).mean(axis=1)
         low, high = np.quantile(draws, [0.025 / comparisons, 1 - 0.025 / comparisons])
         sd = float(np.std(values, ddof=1))
         summaries.append(

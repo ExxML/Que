@@ -90,10 +90,10 @@ vm.runInContext(permissionSource.slice(permissionSource.indexOf("function permis
 const combinedStatus = () => permissionContext.permissionReport().cases.find(row => row.id === combinedId).status;
 assert.equal(combinedStatus(), "UNMEASURED");
 permissionRecords.push({case: combinedId, attempt: "baseline", phase: "baseline", outcome: "returned", details: {group: "one"}});
-permissionRecords.push({case: combinedId, attempt: "action", phase: "action", outcome: "returned", details: {group: "two", baseline: "baseline"}});
+permissionRecords.push({case: combinedId, attempt: "action", phase: "action", outcome: "sampled", details: {group: "two", baseline: "baseline"}});
 assert.equal(combinedStatus(), "INCONCLUSIVE");
 permissionRecords[1].details.group = "one";
-assert.equal(combinedStatus(), "PASS");
+assert.equal(combinedStatus(), "INCONCLUSIVE");
 permissionRecords.push({case: combinedId, attempt: "exposure", phase: "action", outcome: "exposed", details: {group: "one"}});
 assert.equal(combinedStatus(), "FAIL");
 const spectral = vm.createContext({});

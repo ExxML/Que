@@ -10,7 +10,7 @@ import secrets
 import threading
 import time
 import uuid
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -35,6 +35,29 @@ from stealth.evidence import (
 from stealth.results import Result, assess_trial, atomic_json, read_json
 
 MODIFIERS = ("ctrl", "alt", "shift", "meta", "altGraph", "capsLock")
+
+
+def idle_activity_without_input(events: list[dict[str, Any]]) -> bool:
+    """Find an observed idle-to-active transition without input during that idle period."""
+    idle = False
+    trusted = False
+    for event in events:
+        data = event["data"]
+        if event["type"] == "idle-state":
+            if idle and data.get("user") == "active" and not trusted:
+                return True
+            if data.get("user") != "idle" or not idle:
+                trusted = False
+            idle = data.get("user") == "idle"
+        elif idle and event["type"] in {
+            "keydown",
+            "keyup",
+            "pointerdown",
+            "pointermove",
+            "wheel",
+        }:
+            trusted |= data.get("isTrusted") is True
+    return False
 
 
 def shortcut_modifiers(
@@ -354,27 +377,21 @@ class EvidenceStore:
                 action_expected = attempt["scenario"].get("action_expected")
                 observation = None
                 baseline_key = (attempt["id"], attempt["session"])
-                forbidden_effects = {"blur", "fullscreen-exit", "pointerlock-lost"}
-                if identity in {
-                    "fullscreen.transitions.stage-4",
-                    "fullscreen.transitions.stage-6",
+                expected = Counter(
+                    attempt["scenario"].get("expected_browser_events", ())
+                )
+                actual = Counter(event["type"] for event in measured)
+                unexpected = actual - expected
+                if unexpected.keys() & {
+                    "blur",
+                    "fullscreen-enter",
+                    "fullscreen-exit",
+                    "pointerlock-lost",
                 }:
-                    forbidden_effects.remove("fullscreen-exit")
-                if any(event["type"] in forbidden_effects for event in measured):
                     leaks.append(
-                        "Action interval includes focus loss, fullscreen exit, or pointer-lock loss; review as an observable effect."
+                        "Action interval includes unexpected focus loss, fullscreen transition, or pointer-lock loss."
                     )
-                if identity.startswith(
-                    (
-                        "key.",
-                        "control.",
-                        "lifecycle.start-stop.",
-                        "pointer.",
-                        "screenshot.lifecycle.",
-                    )
-                ) and any(
-                    event["type"] in {"resize", "viewport-resize"} for event in measured
-                ):
+                if unexpected.keys() & {"resize", "viewport-resize"}:
                     leaks.append("The page viewport resized during the Que action.")
                 if any(
                     event["type"] in ("focus-poll", "heartbeat", "interval-end")
@@ -446,18 +463,27 @@ class EvidenceStore:
                     leaks.append(
                         "Audio worklet observed discontinuous rendering frames."
                     )
-                if (
-                    "browser_audio" in attempt["scenario"]["proof"]
-                    and identity
-                    not in {
-                        "audio.devices.stage-5",
-                        "audio.devices.stage-6",
-                        "audio.devices.stage-11",
-                    }
-                    and any(event["type"] == "devicechange" for event in measured)
-                ):
+                if unexpected["devicechange"]:
                     leaks.append(
                         "The media device inventory changed during the action."
+                    )
+                if unexpected.keys() & {
+                    "capture-mute",
+                    "capture-ended",
+                    "capture-replaced",
+                    "camera-mute",
+                    "camera-ended",
+                    "audio-mute",
+                    "audio-ended",
+                }:
+                    leaks.append(
+                        "An active browser media track muted or ended during the action."
+                    )
+                if "idle_probe" in attempt["scenario"][
+                    "proof"
+                ] and idle_activity_without_input(measured):
+                    leaks.append(
+                        "The browser detected system activity without corresponding trusted page input."
                     )
                 marker = f"QUE-AUDIT-{attempt['attempt']}"
                 if any(
@@ -821,10 +847,18 @@ class ObserverHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         """Serve static observer assets or authenticated scenario definitions."""
-        if self.headers.get("Host") != urlsplit(self.server.origin).netloc:
+        path = urlsplit(self.path).path
+        hosted = bool(self.server.manifest.get("hosted_controls"))
+        permission_frame = hosted and path in {
+            "/permission-control",
+            "/hosted_permissions.js",
+        }
+        if self.headers.get("Host") != urlsplit(self.server.origin).netloc and not (
+            permission_frame
+            and self.headers.get("Host") == f"localhost:{self.server.server_port}"
+        ):
             self.send_error(403)
             return
-        path = urlsplit(self.path).path
         assets = {
             "/": ("web-detection-test.html", "text/html"),
             "/observer.js": ("stealth/observer.js", "text/javascript"),
@@ -833,11 +867,25 @@ class ObserverHandler(BaseHTTPRequestHandler):
             "/research.js": ("stealth/research.js", "text/javascript"),
             "/audio-worklet.js": ("stealth/audio-worklet.js", "text/javascript"),
             "/storage-worker.js": ("stealth/storage-worker.js", "text/javascript"),
+            "/hosted_permissions.js": (
+                "stealth/hosted_permissions.js",
+                "text/javascript",
+            ),
         }
         if path in assets:
             name, mime = assets[path]
-            self._send((self.server.assets / name).read_bytes(), mime)
-        elif path == "/manual-catalog" and self.server.manifest.get("hosted_controls"):
+            self._send(
+                (self.server.assets / name).read_bytes(),
+                mime,
+                permission_frame or hosted and path == "/",
+            )
+        elif path == "/permission-control" and permission_frame:
+            self._send(
+                b'<!doctype html><meta charset="utf-8"><script defer src="/hosted_permissions.js"></script>',
+                "text/html",
+                True,
+            )
+        elif path == "/manual-catalog" and hosted:
             self._send(
                 (self.server.assets / "manual_site/index.html").read_bytes(),
                 "text/html",
@@ -943,7 +991,7 @@ class ObserverHandler(BaseHTTPRequestHandler):
             )
         )
 
-    def _send(self, value: bytes, mime: str) -> None:
+    def _send(self, value: bytes, mime: str, permission_fixture: bool = False) -> None:
         """Send a bounded response without caching private session state."""
         self.send_response(200)
         self.send_header("Content-Type", f"{mime}; charset=utf-8")
@@ -951,10 +999,22 @@ class ObserverHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        if permission_fixture:
+            origins = f'self "{self.server.origin}" "http://localhost:{self.server.server_port}"'
+            self.send_header(
+                "Permissions-Policy",
+                ", ".join(
+                    f"{name}=({origins})"
+                    for name in ("camera", "microphone", "cross-origin-isolated")
+                ),
+            )
         if self.server.isolated:
             self.send_header("Cross-Origin-Opener-Policy", "same-origin")
             self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
-            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+            self.send_header(
+                "Cross-Origin-Resource-Policy",
+                "cross-origin" if permission_fixture else "same-origin",
+            )
         self.end_headers()
         self.wfile.write(value)
 

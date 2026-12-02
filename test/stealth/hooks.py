@@ -297,6 +297,22 @@ def audit_hooks() -> tuple[list[Result], list[dict[str, Any]]]:
         not driver.delivered,
         "Caps Lock+E → release Caps Lock → hold E: repeated E key-down must remain suppressed until E release.",
     )
+    ordinary_keys = [
+        (key, down)
+        for key in (ord("A"), QUE_KEY, ord("A"), QUE_KEY, ord("A"))
+        for down in (True, False)
+    ]
+    for visible in (False, True):
+        driver = HookDriver(visible)
+        for key, down in ordinary_keys:
+            driver.event(key, down)
+        record(
+            f"hook.ordinary-caps-lock.{visible}",
+            driver,
+            driver.delivered == [(key, down, False) for key, down in ordinary_keys]
+            and not driver.actions,
+            "Compare ordinary Caps Lock delivery against the Que-absent input sequence. Missing Caps Lock events change observable typing behavior.",
+        )
     for seed in range(20):
         rng = random.Random(seed)
         driver = HookDriver()

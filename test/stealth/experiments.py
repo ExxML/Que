@@ -183,7 +183,10 @@ def analyze_statistics(directory: Path) -> list[Result]:
                                         "observer-error",
                                         "pagehide",
                                         "overflow",
+                                        "blur",
                                     )
+                                    or event["type"] == "visibilitychange"
+                                    and event["data"].get("state") == "hidden"
                                     for event in events
                                 ):
                                     raise ValueError("Unhealthy statistical observer.")
@@ -220,6 +223,7 @@ def analyze_statistics(directory: Path) -> list[Result]:
                                         "userAgent": start.get("data", {}).get(
                                             "userAgent"
                                         ),
+                                        "capture": start.get("data", {}).get("capture"),
                                     },
                                     sort_keys=True,
                                 )

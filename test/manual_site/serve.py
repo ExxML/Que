@@ -82,6 +82,9 @@ class SiteHandler(BaseHTTPRequestHandler):
                         "clipboard-read",
                         "display-capture",
                         "cross-origin-isolated",
+                        "loopback-network",
+                        "local-network",
+                        "local-network-access",
                     )
                 ),
             )

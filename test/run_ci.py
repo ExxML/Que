@@ -32,7 +32,13 @@ REQUIREMENTS = {
     "static": ["requirements.txt", "test/requirements-ci.txt"],
     "regression": ["requirements.txt", "test/requirements-capture.txt"],
     "compliance": ["requirements.txt"],
-    **{browser: ["requirements.txt"] for browser in ("chrome", "edge", "firefox")},
+    **{
+        browser: [
+            "requirements.txt",
+            *(["test/requirements-capture.txt"] if browser != "firefox" else []),
+        ]
+        for browser in ("chrome", "edge", "firefox")
+    },
 }
 
 JOBS: dict[str, list[tuple[str, list[str]]]] = {
@@ -113,6 +119,20 @@ JOBS: dict[str, list[tuple[str, list[str]]]] = {
                 ]
                 if browser in ("chrome", "edge")
                 else []
+            ),
+            (
+                f"{browser} headed desktop capture when available",
+                [
+                    PYTHON,
+                    "test/run_stealth.py",
+                    "--mode",
+                    "desktop",
+                    "--hosted",
+                    "--browser",
+                    browser,
+                    "--output",
+                    f".stealth-runs/{browser}-desktop",
+                ],
             ),
         ]
         for browser in ("chrome", "edge", "firefox")

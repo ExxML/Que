@@ -7,6 +7,7 @@ import importlib
 import json
 import secrets
 import subprocess
+import time
 import uuid
 from dataclasses import asdict
 from pathlib import Path
@@ -21,7 +22,7 @@ from capture.automation import native_steps
 from capture.backdrop import Backdrop
 from capture.contracts import APPLICATIONS, SURFACES, Cell, Config, diagnostic_cases
 from capture.detector import Detector
-from capture.diagnostics import focus_result, inventory_result
+from capture.diagnostics import focus_result, inventory_result, page_result
 from capture.media import frames, media_metadata, save_frame
 from capture.process import FixtureProcess
 
@@ -138,7 +139,12 @@ def preflight(config: Config, apps: list[str]) -> list[Result]:
 
 
 def run_cell(
-    root: Path, cell: Cell, config: Config, environment: dict[str, Any]
+    root: Path,
+    cell: Cell,
+    config: Config,
+    environment: dict[str, Any],
+    *,
+    observe_page: bool = False,
 ) -> Path:
     """Acquire one complete source session with immutable evidence and cleanup reporting."""
     directory = root / "attempts" / f"{cell.id}-{uuid.uuid4().hex[:8]}"
@@ -161,7 +167,8 @@ def run_cell(
         record.update(state="incomplete", error=" ".join(missing))
         atomic_json(directory / "attempt.json", record)
         return directory
-    backdrop = Backdrop(nonce)
+    backdrop = Backdrop(nonce, observe_page=observe_page)
+    page_starts = {}
     fixture: FixtureProcess | None = None
     inspection_fixture: FixtureProcess | None = None
     stage: BrowserStage | None = None
@@ -196,6 +203,7 @@ def run_cell(
             fixture.command("capture", hidden=True)
             backdrop.phase(index)
             backdrop.wait_presented(cell.source)
+            page_starts[str(index)] = time.monotonic_ns()
             response = fixture.command("surface", surface=surface, monitor=cell.monitor)
             record["actions"][str(index)] = response
             adapter.pump(config.duration + 0.5)
@@ -239,6 +247,7 @@ def run_cell(
         shutdown_phase = 10 + SURFACES.index("shutdown")
         backdrop.phase(shutdown_phase)
         backdrop.wait_presented(cell.source)
+        page_starts[str(shutdown_phase)] = time.monotonic_ns()
         record["actions"][str(shutdown_phase)] = fixture.command(
             "surface", surface="shutdown", monitor=cell.monitor
         )
@@ -337,6 +346,12 @@ def run_cell(
             record["fixture_pid"] = fixture.process.pid
         if inspection_fixture is not None:
             atomic_json(directory / "inspection-actions.json", inspection_fixture.log)
+        if observe_page:
+            atomic_json(
+                directory / "page-observations.json",
+                {"samples": backdrop.page_samples, "starts": page_starts},
+            )
+            record["observe_page"] = True
         record["cleanup_errors"] = cleanup_errors
         record["artifacts"] = {
             path.name: digest(path)
@@ -585,6 +600,36 @@ def assess(root: Path, directory: Path, config: Config) -> list[Result]:
                     configuration=asdict(cell),
                 )
             )
+    if record.get("observe_page"):
+        name = "page-observations.json"
+        result = Result(
+            "page-state",
+            "INCONCLUSIVE",
+            "Missing verified browser page observations.",
+            "browser",
+            executed=False,
+        )
+        if name in verified:
+            page = json.loads((directory / name).read_text(encoding="utf-8"))
+            result = page_result(
+                page["samples"],
+                {
+                    phase: start
+                    for phase, start in page["starts"].items()
+                    if int(phase) in matched_phases
+                },
+            )
+            if result.status == "PASS" and (
+                reasons or len(matched_phases) != len(phases)
+            ):
+                result.status = "INCONCLUSIVE"
+                result.reason = (
+                    "Browser state was sampled for only a partial acquisition."
+                )
+            result.evidence = [f"{relative}/{name}"]
+        result.check = f"{cell.id}.{result.check}"
+        result.configuration = asdict(cell)
+        results.append(result)
     return results
 
 

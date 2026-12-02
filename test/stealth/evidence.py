@@ -1024,9 +1024,12 @@ def observation_errors(
         if (
             trial.get("end_ms", 0) - trial.get("start_ms", 0) < 65000
             or not samples
+            or not any(item.get("user") == "idle" for item in samples)
             or any(item.get("user") not in ("active", "idle") for item in samples)
         ):
-            errors.append("at least 65 seconds of valid system idle observations")
+            errors.append(
+                "at least 65 seconds of valid observations including a system-idle baseline"
+            )
     if (
         "pressure_probe" in roles
         and sum(event["type"] == "pressure-sample" for event in measured) < 2

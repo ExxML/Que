@@ -130,7 +130,12 @@ def physical_catalog(
                 "runner": MANUAL_RUNNER,
             }
         )
-    for context in ("top", "same-origin", "delegated-cross-origin"):
+    for context in (
+        "top",
+        "same-origin",
+        "delegated-cross-origin",
+        "non-delegated-cross-origin",
+    ):
         for isolation in ("ordinary", "isolated"):
             for probe in (
                 "clipboard",
@@ -156,9 +161,11 @@ def physical_catalog(
                     }
                 )
     for cell in capture_matrix(list(APPLICATIONS), (0,), 1):
+        automatic = cell.app in {"edge-local", "chrome-local"}
         for name in (
             *RECORDED_SURFACES,
             *diagnostic_cases(cell, multiple_displays=True),
+            *(("page-state",) if automatic else ()),
         ):
             specs.append(
                 {
@@ -166,7 +173,9 @@ def physical_catalog(
                     "action": f"Exercise {name} while recording {cell.source} in {cell.app} ({cell.mode}).",
                     "completion": "Retain decoded recorder or receiver media and control frames for each configured display and repeat, or record the unsupported combination.",
                     "observations": "Decoded frames, calibrated differences and receiver diagnostics.",
-                    "runner": CAPTURE_RUNNER,
+                    "runner": "test/run_stealth.py --mode desktop"
+                    if automatic and name != "shell"
+                    else CAPTURE_RUNNER,
                     "result_pattern": f"{cell.app}.{cell.source}.{cell.mode}.display-<index>.<repeat>.{name}",
                 }
             )
