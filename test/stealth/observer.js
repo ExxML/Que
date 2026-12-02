@@ -582,6 +582,7 @@ async function runHostedControls() {
     generatedStream = fixture.captureStream(15);
     await useCapture(generatedStream);
     log("fixture-media", {source: "generated canvas", width: 96, height: 32});
+    window.focus();  // Headless Firefox never activates its window on its own
     await delay(500);
     for (const condition of ["clean", "exposed", "interrupted"]) {
         $("scenario").value = `detector.${condition}`; specChanged();

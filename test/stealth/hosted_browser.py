@@ -350,9 +350,11 @@ def exercise(executable: Path, browser: str, server: ObserverServer) -> None:
             profile = str(staged / "profile")
             Path(profile).mkdir()
             if browser == "firefox":
-                # Headless Firefox never reports page focus without test mode
+                # Headless Firefox reports page focus only in test mode once the page raises itself
                 (Path(profile) / "user.js").write_text(
-                    'user_pref("focusmanager.testmode", true);\n', encoding="utf-8"
+                    'user_pref("focusmanager.testmode", true);\n'
+                    'user_pref("dom.disable_window_flip", false);\n',
+                    encoding="utf-8",
                 )
             flags = (
                 ["-headless", "-no-remote", "-profile", profile]
