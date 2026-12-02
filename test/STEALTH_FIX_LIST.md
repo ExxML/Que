@@ -315,9 +315,9 @@ All "FIXED" changes were committed in `0077218` as edits to `test/run_stealth.py
 - Workaround used: from the console, fixed heights for `#status` and `#instructions`, then recalibrated; the `go()` helper refuses to start unless `calibrated && captureSignature() === calibrationSignature`. Fix: give these elements fixed heights (or exclude scroll position from the signature and compare board position instead), and refuse **Start** for a capture scenario when the calibration is not current.
 - Also note for operators: at the page zoom needed to fit Que over the board, the controls are not reachable without scrolling. This session drove them from an undocked DevTools console (helpers `go`, `save`, `cal`, `chk`); a harness fix could add a compact floating control bar.
 
-### AUDIT-001 (from the handoff): `--report-only` resume drops full-run prerequisite findings (OPEN)
+### AUDIT-001 (from the handoff): `--report-only` resume drops full-run prerequisite findings (fixed)
 
-- `full()` appends prerequisite results only in memory; resume reloads `offline-results.json`. See the handoff.
+- The runner now checkpoints full-run prerequisites as they occur and restores them during resume and report-only evaluation. For earlier reports it recovers the recorded prerequisite entries from `report.json`.
 
 ## 3. Not yet tested in the guided run (Edge, this display)
 

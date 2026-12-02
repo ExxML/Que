@@ -3,7 +3,7 @@
     python test/stealth/traced.py SCRIPT [ARGS ...]
 
 Without QUE_AUDIT_COVERAGE the script just runs. With it, executed Que lines are written next to
-that file as source-execution-<pid>.json, which the compliance coverage check merges.
+that file under the fixture's name, which the compliance coverage check verifies and merges.
 """
 
 import os
@@ -25,7 +25,12 @@ def main() -> int:
     """
     script, sys.argv = sys.argv[1], sys.argv[1:]
     target = os.environ.get("QUE_AUDIT_COVERAGE")
-    coverage = SourceCoverage(REPOSITORY / "src")
+    source = (
+        Path(sys.argv[1])
+        if Path(script).name == "qt_inventory.py"
+        else REPOSITORY / "src"
+    )
+    coverage = SourceCoverage(source)
     if target:
         coverage.start()
     code = 0
@@ -36,7 +41,9 @@ def main() -> int:
     finally:
         if target:
             coverage.stop(
-                Path(target).with_name(f"source-execution-{os.getpid()}.json")
+                Path(target).with_name(
+                    f"source-execution-{Path(script).stem}-{os.getpid()}.json"
+                )
             )
     return code
 

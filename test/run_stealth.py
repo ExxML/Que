@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 import platform
 import shutil
@@ -10,28 +11,127 @@ import sys
 import tempfile
 import threading
 import time
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from stealth.analysis import randomized_schedule
+from stealth.catalog import guided_catalog, physical_catalog, publish_catalog
 from stealth.coverage import SourceCoverage, coverage_results
 from stealth.diagnostics import summarize_native
 from stealth.experiments import CONDITIONS, analyze_statistics
 from stealth.inventory import compare_inventory, compare_operations, discover_operations
 from stealth.isolation import child_environment, digest, stage, supply_gemini_credential
-from stealth.manifest import matrix, scenarios, statistical_scenarios
+from stealth.manifest import HOTKEYS, Scenario, matrix, statistical_scenarios
 from stealth.results import (
     Result,
     atomic_json,
     read_json,
     verdict,
-    write_guide,
     write_reports,
 )
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 ASSETS = Path(__file__).resolve().parent
+
+
+def hosted_offline_result(directory: Path, results: list[Result]) -> Result:
+    """Check the required offline evidence independently of outstanding desktop work."""
+    required = {
+        "inventory.hotkeys",
+        "inventory.source",
+        "inventory.operations",
+        "inventory.instantiated",
+        "inventory.coverage-map",
+        "failure.topmost-query-error",
+        "regressions.offline",
+        "coverage.execution",
+        "coverage.ratchet",
+    }
+    counts = Counter(result.check for result in results)
+    required.update(f"hook.generated.{index}" for index in range(20))
+    required.update(
+        f"hook.{case}"
+        for case in (
+            "installation.True",
+            "installation.False",
+            "ctrl-e-release-ctrl-repeat-e",
+            "visibility",
+            "overlap",
+            "modifier-repeat",
+            "extended",
+            "injected",
+            "negative",
+            "callback-exception",
+            "interrupted",
+            "shared",
+            "natural-modifiers",
+        )
+    )
+    problems = [
+        f"Missing or repeated result: {name}"
+        for name in sorted(required)
+        if counts[name] != 1
+    ]
+    traces = directory / "native" / "hook-traces.json"
+    for mask, _, name, _, _ in HOTKEYS:
+        modifiers = mask.bit_count()
+        orders = math.factorial(modifiers)
+        # Three key variants and eight state combinations in the first family.
+        # The second covers independent physical variants and all release orders.
+        for prefix, expected in (
+            (f"hook.{name}.v", 3 * orders * 8),
+            (
+                f"hook.permutations.{name}.",
+                3**modifiers * orders * math.factorial(modifiers + 1) * 2,
+            ),
+        ):
+            if sum(check.startswith(prefix) for check in counts) != expected:
+                problems.append(f"Incomplete callback case inventory for {prefix}")
+    try:
+        traced = Counter(item["check"] for item in read_json(traces))
+        recorded = Counter(
+            item.check for item in results if "native/hook-traces.json" in item.evidence
+        )
+        if (
+            not traced
+            or not any(name.startswith("hook.") for name in traced)
+            or recorded != traced
+            or any(count != 1 for count in traced.values())
+        ):
+            problems.append("Callback trial results and recorded traces do not match.")
+    except (OSError, ValueError, KeyError, TypeError):
+        problems.append("The callback trace is missing or unreadable.")
+    for result in results:
+        if (
+            result.status == "INCONCLUSIVE"
+            and result.check == "coverage.execution"
+            and "native/execution-gaps.json" in result.evidence
+        ):
+            continue
+        if result.status != "PASS":
+            problems.append(f"{result.check} {result.status}")
+    return Result(
+        "hosted.offline",
+        "FAIL" if problems else "PASS",
+        ", ".join(problems)
+        or "Required offline checks completed and the execution-gap ratchet passed.",
+    )
+
+
+def full_findings(directory: Path) -> list[Result]:
+    """Recover full-run prerequisites including findings from earlier report formats."""
+    path = directory / "full-findings.json"
+    if path.exists():
+        return [Result(**item) for item in read_json(path)]
+    report = directory / "report.json"
+    return [
+        Result(**item)
+        for item in (read_json(report)["results"] if report.exists() else [])
+        if item["check"].startswith("prerequisite.")
+        or item["check"] == "packaged.runtime-paths"
+    ]
 
 
 def offline(directory: Path, metadata: dict[str, Any]) -> list[Result]:
@@ -165,7 +265,12 @@ def browser_path(name: str) -> Path | None:
     return None
 
 
-def full(directory: Path, metadata: dict[str, Any], base: list[Result]) -> int:
+def full(
+    directory: Path,
+    metadata: dict[str, Any],
+    base: list[Result],
+    specifications: list[Scenario],
+) -> int:
     """Launch normal headed browser profiles and guide real desktop measurements."""
     import win32api  # type: ignore[import-untyped]
     from stealth.native import (
@@ -176,9 +281,6 @@ def full(directory: Path, metadata: dict[str, Any], base: list[Result]) -> int:
     )
     from stealth.server import EvidenceStore, ObserverServer
 
-    specifications = scenarios(
-        read_json(ASSETS / "stealth" / "inventory.json")
-    ) + statistical_scenarios(read_json(directory / "statistics-schedule.json"))
     trials = matrix(
         specifications,
         metadata["browsers"],
@@ -197,11 +299,23 @@ def full(directory: Path, metadata: dict[str, Any], base: list[Result]) -> int:
     recorder.start()
     children: list[subprocess.Popen[bytes]] = []
     application: subprocess.Popen[bytes] | None = None
+    findings = full_findings(directory)
+    base.extend(findings)
+
+    def record_finding(result: Result) -> None:
+        """Checkpoint a prerequisite as soon as it is observed."""
+        if result not in findings:
+            findings.append(result)
+            base.append(result)
+            atomic_json(
+                directory / "full-findings.json", [asdict(item) for item in findings]
+            )
+
     metadata["scope"] = (
         "Guided real desktop audit; no browser-security overrides or synthetic physical input."
     )
     if metadata.get("package_layout") == "onefile":
-        base.append(
+        record_finding(
             Result(
                 "packaged.runtime-paths",
                 "INCONCLUSIVE",
@@ -212,7 +326,7 @@ def full(directory: Path, metadata: dict[str, Any], base: list[Result]) -> int:
     try:
         metadata["audio_devices"] = audio_environment()
     except OSError as error:
-        base.append(
+        record_finding(
             Result(
                 "prerequisite.audio",
                 "INCONCLUSIVE",
@@ -230,7 +344,7 @@ def full(directory: Path, metadata: dict[str, Any], base: list[Result]) -> int:
     )
     store.credential_mode = "live"
     if int(sys.getwindowsversion().build) < 22000:
-        base.append(
+        record_finding(
             Result(
                 "prerequisite.windows11",
                 "INCONCLUSIVE",
@@ -243,7 +357,7 @@ def full(directory: Path, metadata: dict[str, Any], base: list[Result]) -> int:
             executable = browser_path(name)
             url = f"{server.origin}/?browser={name}#{server.token}"
             if executable is None:
-                base.append(
+                record_finding(
                     Result(
                         f"prerequisite.{name}",
                         "INCONCLUSIVE",
@@ -404,6 +518,11 @@ def main() -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--report-only", action="store_true")
     parser.add_argument(
+        "--hosted",
+        action="store_true",
+        help="Require the hosted offline checks and execution evidence.",
+    )
+    parser.add_argument(
         "--allow-incomplete",
         action="store_true",
         help="Exit 0 when an offline audit is INCOMPLETE (no FAIL); the report still says INCOMPLETE.",
@@ -419,6 +538,10 @@ def main() -> int:
         help="Source offline run directory to link to a packaged audit",
     )
     args = parser.parse_args()
+    if args.hosted and (
+        args.allow_incomplete or args.mode != "offline" or args.target != "source"
+    ):
+        parser.error("--hosted requires an offline source audit")
     if platform.system() != "Windows":
         print(
             "Windows is required; desktop and hook coverage is unsupported on this platform."
@@ -470,6 +593,8 @@ def main() -> int:
                 ASSETS / "run_stealth.py",
                 ASSETS / "web-detection-test.html",
                 ASSETS / "network-origin-test.html",
+                *sorted((ASSETS / "manual_site").glob("*")),
+                *sorted((ASSETS / "capture").glob("*.py")),
                 *sorted(ASSETS.glob("test_*.py")),
                 *sorted((ASSETS / "stealth").glob("*")),
             ]
@@ -537,24 +662,26 @@ def main() -> int:
             }
         atomic_json(directory / "offline-results.json", [asdict(item) for item in base])
         atomic_json(directory / "metadata.json", metadata)
-    write_guide(
-        directory,
-        [
-            asdict(item)
-            for item in scenarios(read_json(ASSETS / "stealth" / "inventory.json"))
-        ],
+    specifications, entries = guided_catalog()
+    specifications += statistical_scenarios(
+        read_json(directory / "statistics-schedule.json")
+    )
+    catalog = physical_catalog(specifications)
+    base.append(publish_catalog(directory, catalog, entries))
+    metadata["outstanding_physical_cases"] = len(catalog)
+    metadata["physical_cases_by_runner"] = dict(
+        Counter(item["runner"] for item in catalog)
     )
     if metadata["mode"] == "full":
+        if args.hosted:
+            parser.error("--hosted requires an offline source audit")
         if args.report_only:
             from stealth.server import EvidenceStore
 
             store = EvidenceStore(
                 directory,
                 matrix(
-                    scenarios(read_json(ASSETS / "stealth" / "inventory.json"))
-                    + statistical_scenarios(
-                        read_json(directory / "statistics-schedule.json")
-                    ),
+                    specifications,
                     metadata["browsers"],
                     metadata.get("cross_origin_isolated", False),
                 ),
@@ -563,12 +690,28 @@ def main() -> int:
                 directory,
                 metadata,
                 base
+                + full_findings(directory)
                 + store.results()
                 + analyze_statistics(directory)
                 + summarize_native(directory),
             )
-        return full(directory, metadata, base)
+        return full(directory, metadata, base, specifications)
+    if args.hosted:
+        if metadata["target"] != "source":
+            parser.error("--hosted requires an offline source audit")
+        if args.resume:
+            base = [
+                item
+                for item in base
+                if item.check not in {"coverage.execution", "coverage.ratchet"}
+            ]
+            base.extend(coverage_results(directory / "isolated", directory))
+        hosted = hosted_offline_result(directory, base)
+        metadata["hosted_verdict"] = hosted.status
+        base.append(hosted)
     code = write_reports(directory, metadata, base)
+    if args.hosted:
+        code = 0 if metadata["hosted_verdict"] == "PASS" else 1
     if args.allow_incomplete and verdict(base)[0] == "INCOMPLETE":
         code = 0
     counts = {

@@ -10,15 +10,58 @@ import secrets
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from PyQt6.QtGui import QImage
 
-from stealth.manifest import HOTKEYS
+from stealth.evidence import edit_observation, frame_comparisons, validate_reference
 from stealth.results import Result, assess_trial, atomic_json, read_json
+
+MODIFIERS = ("ctrl", "alt", "shift", "meta", "altGraph", "capsLock")
+
+
+def shortcut_modifiers(
+    attempt: dict[str, Any],
+    measured: list[dict[str, Any]],
+    session_events: list[dict[str, Any]],
+) -> tuple[list[str], list[str]]:
+    """Check browser modifier samples against a known, released starting state."""
+    baseline: dict[str, Any] = next(
+        (
+            row["data"]
+            for row in reversed(session_events)
+            if not row.get("attempt")
+            and attempt["start_ms"] - 10000 <= row["wall_ms"] <= attempt["start_ms"]
+            and row.get("data", {}).get("modifier_probe_attempt") == attempt["attempt"]
+            and row["data"].get("isTrusted") is True
+            and all(type(row["data"].get(key)) is bool for key in MODIFIERS)
+        ),
+        {},
+    )
+    gaps = []
+    if not baseline or any(baseline[key] for key in MODIFIERS):
+        gaps.append("trusted setup input with Caps Lock off and modifiers released")
+    if not any(
+        row["type"] == "pointermove"
+        and row["data"].get("isTrusted") is True
+        and all(type(row["data"].get(key)) is bool for key in MODIFIERS)
+        for row in measured
+    ):
+        gaps.append("trusted pointer modifier sample during the shortcut interval")
+    changes = sorted(
+        {
+            key
+            for row in measured
+            for key in MODIFIERS
+            if type(row.get("data", {}).get(key)) is bool
+            and row["data"][key] != baseline.get(key, False)
+        }
+    )
+    return changes, gaps
 
 
 class EvidenceStore:
@@ -178,6 +221,11 @@ class EvidenceStore:
                 if value.get("attempt")
                 else str(uuid.uuid4())
             )
+            input_baseline = value.get("input_baseline") is True
+            if input_baseline and not spec["scenario"]["id"].startswith(
+                "input.integrity."
+            ):
+                raise ValueError("This case has no ordinary-input baseline.")
             if attempt_id in self.state["attempts"]:
                 raise ValueError("Attempt identifier already exists.")
             if not isinstance(value["start_ms"], (int, float)) or not math.isfinite(
@@ -192,6 +240,7 @@ class EvidenceStore:
                 "configuration_notes": str(value.get("configuration_notes", "")),
                 "evidence": [f"browser/{session}.jsonl"],
                 "proof": {},
+                "input_baseline": input_baseline,
                 "leaks": [],
             }
             self.save()
@@ -245,8 +294,10 @@ class EvidenceStore:
             results = []
             attempt_results: dict[str, list[Result]] = {}
             attempted = set()
+            edit_baselines: dict[tuple[str, str], tuple[object, ...]] = {}
             for attempt in self.state["attempts"].values():
-                attempted.add(attempt["id"])
+                if not attempt.get("input_baseline"):
+                    attempted.add(attempt["id"])
                 path = self.directory / "browser" / f"{attempt['session']}.jsonl"
                 events = []
                 session_events = []
@@ -278,18 +329,19 @@ class EvidenceStore:
                     <= attempt.get("end_ms", float("inf"))
                 ]
                 leaks = list(attempt.get("leaks") or [])
+                gaps: list[str] = []
                 identity = attempt["scenario"]["id"]
                 direct_exposure = False
-                inactive_chord = (
-                    identity.startswith("key.")
-                    and identity.endswith(".hidden")
-                    and not next(
-                        always
-                        for _, _, callback, _, always in HOTKEYS
-                        if callback == identity.split(".")[1]
-                    )
-                )
+                action_observed = None
+                action_expected = attempt["scenario"].get("action_expected")
+                observation = None
+                baseline_key = (attempt["id"], attempt["session"])
                 forbidden_effects = {"blur", "fullscreen-exit", "pointerlock-lost"}
+                if identity in {
+                    "fullscreen.transitions.stage-4",
+                    "fullscreen.transitions.stage-6",
+                }:
+                    forbidden_effects.remove("fullscreen-exit")
                 if any(event["type"] in forbidden_effects for event in measured):
                     leaks.append(
                         "Action interval includes focus loss, fullscreen exit, or pointer-lock loss; review as an observable effect."
@@ -310,70 +362,115 @@ class EvidenceStore:
                     leaks.append(
                         "Audio worklet observed discontinuous rendering frames."
                     )
-                if any(
-                    event["type"] == "clipboard-read"
-                    and (
-                        event.get("data", {}).get("text")
-                        or event.get("data", {}).get("bytes", 0) > 0
-                    )
-                    for event in measured
-                ):
-                    leaks.append(
-                        "Granted clipboard access exposed copied content or formats: permission-boundary limitation."
-                    )
-                    direct_exposure = True
-                if any(
-                    event["type"] == "directory-read"
-                    and (
-                        event.get("data", {}).get("text")
-                        or event.get("data", {}).get("name")
-                    )
-                    for event in measured
-                ):
-                    leaks.append(
-                        "Granted directory access exposed file paths, metadata or content: permission-boundary limitation."
-                    )
-                    direct_exposure = True
-                if identity.startswith("key.") and not inactive_chord:
-                    name = identity.split(".")[1]
-                    vk = next(
-                        key for _, key, callback, _, _ in HOTKEYS if callback == name
-                    )
-                    code = {
-                        27: "Escape",
-                        32: "Space",
-                        37: "ArrowLeft",
-                        38: "ArrowUp",
-                        39: "ArrowRight",
-                        40: "ArrowDown",
-                    }.get(vk, f"{'Digit' if chr(vk).isdigit() else 'Key'}{chr(vk)}")
+                marker = f"QUE-AUDIT-{attempt['attempt']}"
+                if reference := attempt.get("proof", {}).get("media_content"):
+                    try:
+                        paths = validate_reference(
+                            reference,
+                            "media_content",
+                            attempt,
+                            session_events,
+                            self.directory,
+                        )
+                        recovered = read_json(self.directory / paths[0])[
+                            "recovered_text"
+                        ]
+                        if marker in recovered:
+                            leaks.append(
+                                f"The reviewed media sample contained the attempt marker {marker}."
+                            )
+                            direct_exposure = True
+                    except (
+                        IndexError,
+                        OSError,
+                        ValueError,
+                        KeyError,
+                        TypeError,
+                        StopIteration,
+                    ):
+                        pass  # The normal proof evaluator reports the missing or invalid media receipt.
+                for kind in ("clipboard", "directory"):
                     if any(
-                        event["type"] in ("keydown", "keyup", "keypress")
-                        and event.get("data", {}).get("code")
-                        in {
-                            code,
-                            "ControlLeft",
-                            "ControlRight",
-                            "AltLeft",
-                            "AltRight",
-                            "ShiftLeft",
-                            "ShiftRight",
-                        }
+                        event["type"] == f"{kind}-read"
+                        and event.get("data", {}).get("marker") == marker
                         for event in measured
                     ):
                         leaks.append(
-                            "Suppressed action key or chord modifier reached the browser."
+                            f"The page recovered the attempt marker {marker} through {kind} access."
                         )
                         direct_exposure = True
                 if any(
-                    event["type"] == "capture-difference"
-                    and event.get("data", {}).get("calibrated")
-                    and (
-                        event["data"].get("changed_pixels", 0) > 0
-                        or event["data"].get("changed_fraction", 0) > 0
+                    event["type"] in ("beforeinput", "input", "compositionend")
+                    and any(
+                        isinstance(value, str) and marker in value
+                        for value in (
+                            event.get("data", {}).get("text"),
+                            event.get("data", {}).get("data"),
+                        )
                     )
                     for event in measured
                 ):
+                    leaks.append(
+                        f"The page recovered the synthetic input marker {marker}."
+                    )
+                    direct_exposure = True
+                if identity.startswith("key."):
+                    changes, gaps = shortcut_modifiers(
+                        attempt, measured, session_events
+                    )
+                    if changes:
+                        leaks.append(
+                            f"Page input reported changed modifier state: {', '.join(changes)}."
+                        )
+                    input_types = {
+                        "keydown",
+                        "keyup",
+                        "keypress",
+                        "beforeinput",
+                        "input",
+                        "compositionstart",
+                        "compositionupdate",
+                        "compositionend",
+                    }
+                    observed = [
+                        event["type"]
+                        for event in measured
+                        if event["type"] in input_types
+                    ]
+                    boundaries = [
+                        event.get("data", {})
+                        for event in measured
+                        if event["type"] in ("interval-start", "interval-end")
+                    ]
+                    text_changed = len(boundaries) == 2 and boundaries[0].get(
+                        "text"
+                    ) != boundaries[1].get("text")
+                    if observed or text_changed:
+                        leaks.append(
+                            f"Page input during a shortcut-only interval: {', '.join(observed) or 'text changed'}."
+                        )
+                elif identity.startswith("input.integrity."):
+                    observation = edit_observation(identity, measured)
+                    if attempt.get("input_baseline"):
+                        if not observation or not observation[0]:
+                            gaps.append("complete trusted ordinary-input baseline")
+                    elif baseline_key not in edit_baselines:
+                        gaps.append(
+                            "completed Que-absent baseline in this browser session"
+                        )
+                    elif (
+                        observation is None
+                        or observation[1:3] != edit_baselines[baseline_key][1:3]
+                    ):
+                        gaps.append(
+                            "matching browser input and selection starting state"
+                        )
+                    elif observation[3:] != edit_baselines[baseline_key][3:]:
+                        leaks.append(
+                            "Ordinary text, selection, or trusted input event order differed from the Que-absent baseline."
+                        )
+                _, comparisons = frame_comparisons(attempt, measured)
+                if any(row["data"]["changed_pixels"] > 0 for row in comparisons):
                     leaks.append("Calibrated capture contains changed/occluded pixels.")
                 if any(
                     event["type"] in ("audio-mute", "audio-ended") for event in measured
@@ -381,20 +478,14 @@ class EvidenceStore:
                     leaks.append(
                         "Browser audio track was muted or ended during the action."
                     )
-                reviewed = {**attempt, "leaks": leaks}
+                reviewed = {**attempt, "leaks": leaks, "gaps": gaps}
                 proof = dict(attempt.get("proof") or {})
                 required = attempt["scenario"]["proof"]
                 if "frames" in required:
                     frames = [
                         event for event in measured if event["type"] == "capture-frame"
                     ]
-                    calibrated_frames = [
-                        event
-                        for event in measured
-                        if event["type"] == "capture-difference"
-                        and event.get("data", {}).get("calibrated")
-                    ]
-                    if len(frames) < 3 or not calibrated_frames:
+                    if len(frames) < 3 or not comparisons:
                         proof.pop("frames", None)
                         proof.pop("positive_control", None)
                     frame_times = [
@@ -406,7 +497,13 @@ class EvidenceStore:
                         end - start > 1000
                         for start, end in itertools.pairwise(frame_times)
                     ) or any(
-                        event["type"] in ("capture-ended", "capture-mute")
+                        event["type"]
+                        in (
+                            "capture-ended",
+                            "capture-mute",
+                            "capture-replaced",
+                            "media-stopped",
+                        )
                         for event in measured
                     ):
                         proof.pop("frames", None)
@@ -447,11 +544,58 @@ class EvidenceStore:
                     self.directory,
                     session_events,
                 )
+                if "operation_trace" in required:
+                    result.executed = not any(
+                        gap.startswith("operation_trace:") for gap in result.gaps
+                    )
+                if attempt.get("input_baseline"):
+                    if result.status == "PASS" and observation is not None:
+                        edit_baselines[baseline_key] = observation
+                    result.check += "|baseline"
+                    result.required = False
+                    result.executed = False
+                    result.kind = "browser input control"
+                    if result.status == "FAIL":
+                        result.status = "INCONCLUSIVE"
+                if isinstance(action_expected, bool) and attempt.get("end_ms"):
+                    try:
+                        paths = validate_reference(
+                            proof.get("shortcut_action", ""),
+                            "shortcut_action",
+                            attempt,
+                            session_events,
+                            self.directory,
+                        )
+                        action_observed = read_json(self.directory / paths[0])[
+                            "action_ran"
+                        ]
+                    except (
+                        IndexError,
+                        KeyError,
+                        OSError,
+                        ValueError,
+                        TypeError,
+                        StopIteration,
+                    ):
+                        pass  # The proof evaluator reports an invalid or missing receipt.
+                action_failed = (
+                    action_observed is not None and action_observed != action_expected
+                )
+                if isinstance(action_expected, bool):
+                    result.configuration["shortcut_action"] = {
+                        "expected": action_expected,
+                        "observed": action_observed,
+                    }
+                if action_failed:
+                    result.status = "FAIL"
+                    result.reason += f" Shortcut action ran={action_observed} while expected ran={action_expected}."
                 result.kind = (
                     "direct exposure"
                     if direct_exposure
                     else "observable effect"
                     if leaks
+                    else "action outcome"
+                    if action_failed
                     else "browser protection"
                 )
                 result.check += f"|attempt={attempt['attempt']}"
@@ -472,6 +616,7 @@ class EvidenceStore:
                             "Required desktop trial has not been performed.",
                             "browser",
                             trial["configuration"],
+                            executed=False,
                         )
                     )
             for error in self.state["errors"]:
@@ -479,6 +624,24 @@ class EvidenceStore:
                     Result("observer.transport", "INCONCLUSIVE", error, "browser")
                 )
             return results
+
+    def retain_media(
+        self, session: str, attempt: str | None, data: bytes, suffix: str
+    ) -> dict[str, str]:
+        """Retain a validated browser artifact and bind it to the originating session."""
+        session = str(uuid.UUID(session))
+        with self.lock:
+            trial = self.state["attempts"].get(attempt) if attempt else None
+            if attempt and (
+                not trial or trial["session"] != session or trial.get("end_ms")
+            ):
+                raise ValueError("Media is outside this session's active attempt.")
+            relative = f"browser/{session}-{uuid.uuid4()}.{suffix}"
+            (self.directory / relative).write_bytes(data)
+            if trial is not None:
+                trial["evidence"].append(relative)
+                self.save()
+        return {"path": relative, "sha256": hashlib.sha256(data).hexdigest()}
 
     def _event_hash(self, event: dict[str, Any]) -> str:
         """Hash canonical event contents to detect conflicting retries after recovery."""
@@ -509,6 +672,7 @@ class ObserverServer(ThreadingHTTPServer):
         self.assets = assets
         self.manifest = manifest
         self.isolated = isolated
+        self.fixture_action: Callable[[dict[str, Any]], str] | None = None
         self.token = secrets.token_urlsafe(32)
         super().__init__(("127.0.0.1", 0), ObserverHandler)
         self.origin = f"http://127.0.0.1:{self.server_port}"
@@ -550,6 +714,11 @@ class ObserverHandler(BaseHTTPRequestHandler):
         if path in assets:
             name, mime = assets[path]
             self._send((self.server.assets / name).read_bytes(), mime)
+        elif path == "/manual-catalog" and self.server.manifest.get("hosted_controls"):
+            self._send(
+                (self.server.assets / "manual_site/index.html").read_bytes(),
+                "text/html",
+            )
         elif path == "/api/manifest" and self._authorized():
             self._json(self.server.manifest)
         elif path == "/api/ping" and self._authorized():
@@ -559,6 +728,24 @@ class ObserverHandler(BaseHTTPRequestHandler):
                     "control": "owned reachable endpoint",
                 }
             )
+        elif (
+            path == "/api/fixture"
+            and self.server.fixture_action is not None
+            and self._authorized()
+        ):
+            identity = parse_qs(urlsplit(self.path).query).get("attempt", [""])[0]
+            store = self.server.store
+            with store.lock:
+                trial = store.state["attempts"].get(identity)
+                if not trial or trial.get("end_ms"):
+                    self.send_error(400)
+                    return
+            try:
+                reference = self.server.fixture_action(trial)
+            except (OSError, ValueError, RuntimeError) as error:
+                self.send_error(500, type(error).__name__)
+                return
+            self._json({"receipt": reference})
         else:
             self.send_error(404)
 
@@ -585,25 +772,31 @@ class ObserverHandler(BaseHTTPRequestHandler):
                 store.review(value)
                 self._json({"saved": True})
             elif path == "/api/frame":
-                session = str(uuid.UUID(value["session"]))
                 frame = base64.b64decode(value["png"], validate=True)
                 if not frame.startswith(b"\x89PNG\r\n\x1a\n"):
                     raise ValueError("Expected PNG frame.")
                 if QImage.fromData(frame, "PNG").isNull():
                     raise ValueError("Undecodable PNG frame.")
-                name = f"{session}-{uuid.uuid4()}.png"
-                (store.directory / "browser" / name).write_bytes(frame)
-                if value.get("attempt"):
-                    with store.lock:
-                        store.state["attempts"][value["attempt"]]["evidence"].append(
-                            f"browser/{name}"
-                        )
-                        store.save()
                 self._json(
-                    {
-                        "path": f"browser/{name}",
-                        "sha256": hashlib.sha256(frame).hexdigest(),
-                    }
+                    store.retain_media(
+                        value["session"], value.get("attempt"), frame, "png"
+                    )
+                )
+            elif path == "/api/audio":
+                clip = base64.b64decode(value["encoded"], validate=True)
+                mime = value["mime"].split(";", 1)[0]
+                formats = {
+                    "audio/webm": ("webm", clip.startswith(b"\x1a\x45\xdf\xa3")),
+                    "audio/ogg": ("ogg", clip.startswith(b"OggS")),
+                    "audio/mp4": ("m4a", clip[4:8] == b"ftyp"),
+                }
+                suffix, valid = formats.get(mime, ("", False))
+                if not valid or len(clip) > 8 * 1024 * 1024:
+                    raise ValueError("Expected a bounded browser audio container.")
+                self._json(
+                    store.retain_media(
+                        value["session"], value.get("attempt"), clip, suffix
+                    )
                 )
             else:
                 self.send_error(404)

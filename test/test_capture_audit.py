@@ -6,6 +6,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -23,6 +24,7 @@ from capture.automation import dedicated_profile
 from capture.contracts import APPLICATIONS, SURFACES, Capture, Config, matrix
 from capture.detector import (
     Detector,
+    Observation,
     identity,
     normalize,
     synthetic_frame,
@@ -31,6 +33,7 @@ from capture.detector import (
 from capture.diagnostics import focus_result, inventory_result
 from capture.media import executable, frames
 from capture.runner import assess, preflight, report, run_cell
+from stealth.isolation import digest
 from stealth.results import Result, atomic_json, verdict
 
 
@@ -492,6 +495,120 @@ class RunnerTests(unittest.TestCase):
 
 class MediaTests(unittest.TestCase):
     """Exercise real compressed-video decoding when the optional decoder is installed."""
+
+    def test_recording_paths_retain_calibrated_changes_and_gaps(self) -> None:
+        """Replay a partial receiver, intact local recording, and a later clean attempt."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "attempts").mkdir()
+            directory = root / "attempts" / "first"
+            directory.mkdir()
+            cell = next(
+                item
+                for item in matrix(["meet-chrome"], (0,), 1)
+                if item.source == "monitor"
+            )
+            config = Config({}, monitors=(0,))
+            for name in ("receiver.webm", "recording.mp4"):
+                (directory / name).write_bytes(b"decoder fixture")
+            response = {"ok": True, "visible": True}
+            atomic_json(
+                directory / "actions.json",
+                [{"request": {"surface": "main"}, "response": response}],
+            )
+            record: dict[str, Any] = {
+                "cell": asdict(cell),
+                "nonce": 12345,
+                "duration": 1.5,
+                "state": "complete",
+                "media": "receiver.webm",
+                "origin": "remote-participant",
+                "receiver": {
+                    "source_verified": True,
+                    "errors": ["receiver stopped"],
+                    "local_recording": "recording.mp4",
+                },
+                "operations": {"source-change": True},
+                "actions": {str(10 + SURFACES.index("main")): response},
+                "artifacts": {path.name: digest(path) for path in directory.iterdir()},
+            }
+            atomic_json(directory / "attempt.json", record)
+
+            def decoded(path: Path, _ffmpeg: str) -> Any:
+                """Emit frames, then interrupt only the receiver in the second attempt."""
+                yield np.empty((0, 0, 3), dtype=np.uint8), 30.0
+                if path.suffix == ".webm" or record["state"] == "complete":
+                    raise ValueError("decoder gap")
+
+            def detector(_nonce: int) -> MagicMock:
+                """Model one verified frame from each source after successful calibration."""
+                instance = MagicMock(spec=Detector)
+                instance.observations = {}
+                instance.examples = {}
+
+                def observe(_image: object, _timestamp: float) -> None:
+                    """Make the acquired calibrated changes visible to the real assessor."""
+                    instance.observations.update(
+                        {
+                            10 + SURFACES.index("main"): Observation(changed=1),
+                            71: Observation(changed=1),
+                        }
+                    )
+
+                instance.feed.side_effect = observe
+                instance.health.side_effect = lambda _phases, _duration, **_kwargs: []
+                instance.summary.return_value = {}
+                return instance
+
+            with (
+                patch("capture.runner.frames", side_effect=decoded),
+                patch("capture.runner.Detector", side_effect=detector),
+            ):
+                results = {
+                    row.check.rsplit(".", 1)[-1]: row
+                    for row in assess(root, directory, config)
+                }
+            for key in ("main", "source-change", "local-recording"):
+                self.assertEqual(results[key].status, "FAIL", results[key].reason)
+                self.assertTrue(
+                    any("Media decoding failed" in gap for gap in results[key].gaps)
+                )
+
+            record["artifacts"].pop("receiver.webm")
+            record.update(state="incomplete", error="Receiver could not finish.")
+            atomic_json(directory / "attempt.json", record)
+            with (
+                patch("capture.runner.frames", side_effect=decoded),
+                patch("capture.runner.Detector", side_effect=detector),
+            ):
+                interrupted = assess(root, directory, config)
+            self.assertEqual(
+                next(row.status for row in interrupted if row.check.endswith(".main")),
+                "INCONCLUSIVE",
+            )
+            local = next(
+                row for row in interrupted if row.check.endswith(".local-recording")
+            )
+            self.assertEqual(local.status, "FAIL", local.reason)
+
+            retry = root / "attempts" / "retry"
+            retry.mkdir()
+            atomic_json(retry / "attempt.json", record)
+            atomic_json(root / "metadata.json", {"configuration": config.fingerprint()})
+            atomic_json(root / "matrix.json", [asdict(cell)])
+            with patch(
+                "capture.runner.assess",
+                side_effect=lambda _r, path, _c: (
+                    interrupted
+                    if path == directory
+                    else [Result(local.check, "PASS", "clean retry")]
+                ),
+            ):
+                self.assertEqual(report(root, config), 1)
+            report_rows = json.loads((root / "report.json").read_text())["results"]
+            retained = next(row for row in report_rows if row["check"] == local.check)
+            self.assertEqual(retained["status"], "FAIL")
+            self.assertTrue(retained["gaps"])
 
     def test_encoded_frames_preserve_pts_and_identity(self) -> None:
         """Decode an actual H.264 file with every frame and its presentation timestamp."""

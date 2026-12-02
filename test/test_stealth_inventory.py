@@ -8,10 +8,12 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
+from run_stealth import full_findings, hosted_offline_result
 from stealth import approve
-from stealth.coverage import gap_key, ratchet_result
+from stealth.catalog import guided_catalog, physical_catalog, publish_catalog
+from stealth.coverage import coverage_results, gap_key, ratchet_result
 from stealth.inventory import compare_inventory
-from stealth.results import atomic_json
+from stealth.results import Result, atomic_json, physical_counts, read_json
 
 
 class ConnectionInventoryTests(unittest.TestCase):
@@ -66,12 +68,55 @@ class ConnectionInventoryTests(unittest.TestCase):
                 self.assertIn("connections", result.reason)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ExecutionGapRatchetTests(unittest.TestCase):
     """Check that the known execution gaps can only shrink."""
+
+    def test_hosted_audit_rejects_missing_results(self) -> None:
+        """Keep a passing ratchet from excusing an absent required result."""
+        with tempfile.TemporaryDirectory() as temporary:
+            result = hosted_offline_result(
+                Path(temporary), [Result("coverage.ratchet", "PASS", "fixture")]
+            )
+            self.assertEqual(result.status, "FAIL")
+            self.assertIn("regressions.offline", result.reason)
+
+    def test_full_prerequisites_survive_report_only(self) -> None:
+        """Load an older prerequisite and prefer the durable checkpoint once present."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            missing = {
+                "check": "prerequisite.audio",
+                "status": "INCONCLUSIVE",
+                "reason": "missing device",
+            }
+            atomic_json(
+                root / "report.json",
+                {"results": [missing, {**missing, "check": "coverage.execution"}]},
+            )
+            self.assertEqual(
+                [item.check for item in full_findings(root)], ["prerequisite.audio"]
+            )
+            atomic_json(root / "full-findings.json", [missing])
+            atomic_json(root / "report.json", {"results": []})
+            self.assertEqual(full_findings(root)[0].reason, "missing device")
+
+    def test_missing_subprocess_trace_fails_even_when_other_traces_cover_every_line(
+        self,
+    ) -> None:
+        """Require independent evidence from every traced runner."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            native = root / "native"
+            native.mkdir()
+            for name in (
+                "source-execution.json",
+                "hook-execution.json",
+                "source-execution-qt_inventory-1.json",
+            ):
+                atomic_json(native / name, {"hits": [["file.py", 1]]})
+            result = coverage_results(root, root)[0]
+            self.assertEqual(result.status, "FAIL")
+            self.assertIn("surface_probe", result.reason)
 
     def test_new_and_covered_gaps_fail(self) -> None:
         """Fail on new unexecuted code and on known gaps that tests now execute."""
@@ -82,6 +127,40 @@ class ExecutionGapRatchetTests(unittest.TestCase):
             ratchet_result([gap, {**gap, "trigger": "if y:"}], known).status, "FAIL"
         )
         self.assertEqual(ratchet_result([], known).status, "FAIL")
+
+
+class CoverageCatalogTests(unittest.TestCase):
+    """Resolve the checked-in inventories against the exact scenario IDs."""
+
+    def test_every_reviewed_entry_points_to_a_local_runner(self) -> None:
+        """Publish observed effects and proof, and reject dangling inventory additions."""
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            guided, entries = guided_catalog()
+            cases = physical_catalog(guided)
+            self.assertEqual(publish_catalog(directory, cases, entries).status, "PASS")
+            mapping = read_json(directory / "coverage-map.json")
+            self.assertEqual(len(mapping["surface:main overlay"]), 6)
+            self.assertEqual(len(mapping["hotkey:toggle_history"]), 4)
+            self.assertTrue(any(key.startswith("connection:") for key in mapping))
+            self.assertTrue(any(key.startswith("instantiated:") for key in mapping))
+            self.assertTrue(any(key.startswith("operation:") for key in mapping))
+            self.assertIn("kbd.caps-challenge", {item["id"] for item in cases})
+            counts = physical_counts(
+                directory,
+                [
+                    Result("kbd.caps-challenge|first", "FAIL", "marker recovered"),
+                    Result("kbd.caps-challenge|second", "PASS", "clean retry"),
+                ],
+            )
+            self.assertEqual(counts["failed"], 1)
+            self.assertEqual(counts["unmeasured"], len(cases) - 1)
+            invalid = publish_catalog(
+                directory, cases, {**entries, "addition": (), "stale": ("missing",)}
+            )
+            self.assertEqual(invalid.status, "FAIL")
+            self.assertIn("addition", invalid.reason)
+            self.assertIn("missing", invalid.reason)
 
 
 class OperationApprovalTests(unittest.TestCase):
@@ -128,3 +207,7 @@ class OperationApprovalTests(unittest.TestCase):
                     approve._approve_operations(["a.py:7:branch", "a.py:5:branch"]), 0
                 )
                 self.assertEqual(json.loads(path.read_text(encoding="utf-8")), current)
+
+
+if __name__ == "__main__":
+    unittest.main()

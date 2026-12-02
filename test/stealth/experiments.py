@@ -31,30 +31,93 @@ CONDITIONS = (
     "recording",
     "transcribing",
     "streaming",
+    "startup",
+    "shutdown",
+    "playback",
+    "device-change",
+    "recovery",
     "cpu-control",
     "network-control",
+    "gpu-control",
+    "storage-control",
+    "memory-control",
+    "audio-control",
+)
+RESOURCE_CONTROLS = {
+    "animation": "cpu-control",
+    "heartbeat": "cpu-control",
+    "worker-timing": "cpu-control",
+    "owned-endpoint": "network-control",
+    "render-workload": "gpu-control",
+    "gpu-sample": "gpu-control",
+    "gpu-timer": "gpu-control",
+    "audio-quantum": "audio-control",
+    "storage-sample": "storage-control",
+    "memory-sample": "memory-control",
+}
+IDLE_BASELINE = frozenset(
+    (
+        "screenshot",
+        "recording",
+        "transcribing",
+        "streaming",
+        "shutdown",
+        "playback",
+        "device-change",
+        "recovery",
+    )
 )
 
 
 def analyze_statistics(directory: Path) -> list[Result]:
     """Compute paired metrics from registered, reviewed intervals, never typed-in measurements."""
     schedule = read_json(directory / "statistics-schedule.json")
+    metadata = (
+        read_json(directory / "metadata.json")
+        if (directory / "metadata.json").exists()
+        else {}
+    )
     path = directory / "checkpoint.json"
     state = read_json(path) if path.exists() else {"attempts": {}}
     intervals: dict[str, dict[str, Any]] = {}
     sessions: dict[str, list[dict[str, Any]]] = {}
     for attempt in state["attempts"].values():
-        if attempt["scenario"].get("family") == "statistics":
+        if (
+            attempt["scenario"].get("family") == "statistics"
+            and attempt.get("end_ms")
+            and attempt.get("completion")
+            and attempt.get("review")
+            and not attempt.get("transport_error")
+        ):
             intervals[attempt["scenario"]["id"]] = attempt
     results = []
     comparisons = len(schedule) * len(METRICS) * 3
     summaries: dict[str, dict[str, Any]] = {}
     for experiment, orders in schedule.items():
         for event_type, metric in METRICS.items():
+            condition = experiment.split("-", 1)[1]
+            control = condition.endswith("-control")
+            if control and condition != RESOURCE_CONTROLS[event_type]:
+                continue
             for reducer in ("mean", "p95", "stdev"):
                 batches: list[list[dict[str, Any]]] = []
                 experiment_configuration: str | None = None
                 try:
+                    environment = metadata.get("environment", {})
+                    if not all(
+                        environment.get(key)
+                        for key in (
+                            "windows",
+                            "processor",
+                            "logical_processors",
+                            "monitors",
+                        )
+                    ):
+                        raise ValueError("Missing physical hardware configuration.")
+                    if event_type == "audio-quantum" and not metadata.get(
+                        "audio_devices"
+                    ):
+                        raise ValueError("Missing audio hardware configuration.")
                     for batch_index, batch in enumerate(orders):
                         pairs = []
                         for pair_index, order in enumerate(batch):
@@ -134,6 +197,13 @@ def analyze_statistics(directory: Path) -> list[Result]:
                                     for event in events
                                     if event["type"] == "interval-start"
                                 )
+                                user_agent = start.get("data", {}).get("userAgent")
+                                if not user_agent or not trial.get(
+                                    "configuration", {}
+                                ).get("browser"):
+                                    raise ValueError(
+                                        "Missing observed browser version or configuration."
+                                    )
                                 signature = json.dumps(
                                     {
                                         "configuration": trial.get("configuration", {}),
@@ -151,19 +221,47 @@ def analyze_statistics(directory: Path) -> list[Result]:
                                         "Configuration or browser version changed within the comparison."
                                     )
                                 experiment_configuration = signature
-                                if experiment.endswith(
-                                    ("cpu-control", "network-control")
+                                if not control and any(
+                                    event["type"] == "resource-control"
+                                    and event["data"].get("active")
+                                    for event in events
                                 ):
-                                    field = (
-                                        "cpu_control"
-                                        if experiment.endswith("cpu-control")
-                                        else "network_control"
+                                    raise ValueError(
+                                        "An unrelated load control ran during the comparison."
                                     )
-                                    if start.get("data", {}).get(field) is not (
-                                        phase == "action"
+                                if control:
+                                    controls = [
+                                        event
+                                        for event in events
+                                        if event["type"] == "resource-control"
+                                        and event["data"].get("active") is True
+                                    ]
+                                    observed = {
+                                        event["data"]["control"] for event in controls
+                                    }
+                                    expected = (
+                                        {condition} if phase == "action" else set()
+                                    )
+                                    times = [
+                                        trial["start_ms"],
+                                        *[event["wall_ms"] for event in controls],
+                                        trial["end_ms"],
+                                    ]
+                                    if (
+                                        observed != expected
+                                        or phase == "action"
+                                        and (
+                                            len(controls) < 3
+                                            or any(
+                                                end - start > 3500
+                                                for start, end in itertools.pairwise(
+                                                    times
+                                                )
+                                            )
+                                        )
                                     ):
                                         raise ValueError(
-                                            "The preregistered control workload was not active in the requested phase."
+                                            "The measured resource control did not match the registered phase."
                                         )
                                 if event_type == "audio-quantum":
                                     values = [
@@ -191,6 +289,14 @@ def analyze_statistics(directory: Path) -> list[Result]:
                     summary = paired_statistics(batches, comparisons)
                     summary["equivalence_bound_ms"] = 1.0
                     summary["reducer"] = reducer
+                    summary["baseline_condition"] = (
+                        "idle" if condition in IDLE_BASELINE else "absent"
+                    )
+                    summary["configuration"] = json.loads(
+                        experiment_configuration or "{}"
+                    )
+                    summary["environment"] = metadata.get("environment", {})
+                    summary["audio_devices"] = metadata.get("audio_devices", {})
                     summaries[f"statistics.{experiment}.{event_type}.{reducer}"] = (
                         summary
                     )
@@ -199,7 +305,6 @@ def analyze_statistics(directory: Path) -> list[Result]:
                     ).hexdigest()[:16]
                     name = f"statistics-{experiment}-{event_type}-{reducer}-{fingerprint}.json"
                     atomic_json(directory / name, summary)
-                    control = experiment.endswith(("cpu-control", "network-control"))
                     status: Status = (
                         "FAIL"
                         if summary["potential_inference_channel"] and not control
@@ -229,6 +334,7 @@ def analyze_statistics(directory: Path) -> list[Result]:
                             if status == "PASS"
                             else "Insufficient sensitivity to exclude the preregistered ±1 ms effect, or ineffective load control.",
                             "observable effect",
+                            configuration=summary["configuration"],
                             evidence=[name],
                         )
                     )
@@ -248,11 +354,17 @@ def analyze_statistics(directory: Path) -> list[Result]:
         experiment = result.check.split(".")[1]
         browser = experiment.split("-")[0]
         suffix = ".".join(result.check.split(".")[2:])
-        control = "network-control" if "owned-endpoint" in suffix else "cpu-control"
+        metric = suffix.split(".")[0]
+        control = RESOURCE_CONTROLS[metric]
         needed = [f"statistics.{browser}-{control}.{suffix}"]
         if not experiment.endswith("-absent"):
             needed.append(f"statistics.{browser}-absent.{suffix}")
-        if any(name not in lookup or lookup[name].status != "PASS" for name in needed):
+        if any(
+            name not in lookup
+            or lookup[name].status != "PASS"
+            or lookup[name].configuration != result.configuration
+            for name in needed
+        ):
             result.status = "INCONCLUSIVE"
             result.reason = "Negative result lacks an effective matched load control and stable absent/sham baseline."
     history_path = directory / "statistical-failures.json"

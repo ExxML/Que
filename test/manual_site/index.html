@@ -126,6 +126,7 @@ label.chk{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
 .stage-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:12px;background:#10151d;color:#e6ebf2;font-weight:650;text-align:center;border:1px solid #394456}
 .stage-label small{display:block;font-weight:400;color:#9aa8bd}
 .stage[data-mode="solid"] .stage-label,.stage[data-mode="lane"] .stage-label{display:none}
+#input-fixture{position:absolute;left:12%;bottom:15%;width:60%;font:1rem system-ui}
 #beacon{position:absolute;left:12px;top:12px;width:28px;height:28px;background:#ff00ff;border:2px solid #fff;border-radius:4px}
 #beacon.b{background:#00ff66}
 #toast{position:fixed;left:16px;bottom:70px;background:var(--card2);border:1px solid var(--accent);border-radius:10px;padding:8px 14px;z-index:20;max-width:min(500px,calc(100vw - 32px))}
@@ -174,6 +175,7 @@ label.chk{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
   <section class="stage" id="stage" data-mode="board" role="presentation">
     <div id="beacon"></div>
     <canvas id="trail"></canvas>
+    <textarea id="input-fixture" aria-label="Input test field" hidden></textarea>
     <div class="stage-label">STAGE<small>Place Que over this area for pointer, capture and pixel tests.<br>Leave it untouched while a test runs.</small></div>
   </section>
 </div>
@@ -200,7 +202,7 @@ function h(tag, attrs, ...kids) {
 }
 const store = {
   get(k, d) { try { const v = localStorage.getItem('qsl:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('qsl:' + k, JSON.stringify(v)); } catch { /* storage unavailable: results just are not persisted */ } },
+  set(k, v) { try { localStorage.setItem('qsl:' + k, JSON.stringify(v)); } catch { if (k === 'results') toast('Browser storage could not save this result. Export the JSON report before closing the page.'); } },
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmtMs = n => (n == null || Number.isNaN(n)) ? '—' : (Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(Math.abs(n) >= 10 ? 1 : 2)) + ' ms';
@@ -242,7 +244,11 @@ const baselines = store.get('baselines', {});
 const ALL = []; // every reportable test: {id, tab, title}
 const resultListeners = new Set();
 function setResult(id, r) {
-  results[id] = { status: r.status, findings: (r.findings || []).slice(0, 30), at: Date.now(), metrics: r.metrics || null };
+  const previous = results[id];
+  const attempts = previous?.attempts || (previous ? [previous] : []);
+  const latest = { status: r.status, findings: (r.findings || []).slice(0, 30), at: Date.now(), metrics: r.metrics || null };
+  const history = [...attempts, latest];
+  results[id] = { ...(history.find(item => item.status === 'fail') || latest), attempts: history };
   store.set('results', results);
   resultListeners.forEach(fn => fn(id));
 }
@@ -264,22 +270,29 @@ const bus = {
 };
 const whereOf = t => !(t instanceof Element) ? 'page' : t.closest('#panel') ? 'panel' : t.closest('#stage') ? 'stage' : 'page';
 const modsOf = e => (e.shiftKey ? 'S' : '') + (e.ctrlKey ? 'C' : '') + (e.altKey ? 'A' : '') + (e.metaKey ? 'M' : '');
+const editTypes = ['keypress', 'beforeinput', 'input', 'compositionstart', 'compositionupdate', 'compositionend'];
+const inputFixture = $('#input-fixture');
+const editState = () => ({ text: inputFixture.value, start: inputFixture.selectionStart, end: inputFixture.selectionEnd });
 const tsOf = e => (e.timeStamp > 0 ? e.timeStamp : performance.now());
 const keyDown = new Map(); // code -> last event time, for stuck-key detection
 let lastBlurAt = -1e9, lastFocusAt = -1e9;
 
 function installMonitors() {
   addEventListener('keydown', e => {
-    bus.emit('key', { phase: 'down', key: e.key, code: e.code, repeat: e.repeat, mods: modsOf(e), where: whereOf(e.target), trusted: e.isTrusted, t: tsOf(e) });
+    bus.emit('key', { phase: 'down', key: e.key, code: e.code, repeat: e.repeat, mods: modsOf(e), caps: e.getModifierState('CapsLock'), where: whereOf(e.target), trusted: e.isTrusted, t: tsOf(e) });
     keyDown.set(e.code, tsOf(e));
     if (bus.guard > 0) e.preventDefault();
   }, true);
   addEventListener('keyup', e => {
     const had = keyDown.delete(e.code);
-    bus.emit('key', { phase: 'up', key: e.key, code: e.code, repeat: false, mods: modsOf(e), where: whereOf(e.target), trusted: e.isTrusted, t: tsOf(e) });
+    bus.emit('key', { phase: 'up', key: e.key, code: e.code, repeat: e.repeat, mods: modsOf(e), caps: e.getModifierState('CapsLock'), where: whereOf(e.target), trusted: e.isTrusted, t: tsOf(e) });
     if (!had && performance.now() - lastBlurAt > 2500 && performance.now() - lastFocusAt > 2500) bus.anomaly('warn', `Key-up for ${e.code} with no key-down seen (orphan key-up).`);
     if (bus.guard > 0) e.preventDefault();
   }, true);
+  for (const type of editTypes) addEventListener(type, e => bus.emit(type, {
+    key: e.key, inputType: e.inputType, data: e.data, composing: e.isComposing,
+    trusted: e.isTrusted, where: whereOf(e.target), t: tsOf(e),
+  }), true);
   addEventListener('blur', e => {
     if (e.target !== window) return;
     lastBlurAt = performance.now(); keyDown.clear();
@@ -294,12 +307,15 @@ function installMonitors() {
       keyDown.delete(code); bus.anomaly('warn', `${code} went down but never repeated or released (half key stream).`);
     }
   }, 500);
-  addEventListener('pointermove', e => bus.emit('pmove', { x: e.clientX, y: e.clientY, where: whereOf(e.target), t: tsOf(e) }, { store: false }), { capture: true, passive: true });
-  addEventListener('pointerdown', e => bus.emit('pdown', { x: e.clientX, y: e.clientY, b: e.button, where: whereOf(e.target), t: tsOf(e) }), true);
-  addEventListener('pointerup', e => bus.emit('pup', { x: e.clientX, y: e.clientY, where: whereOf(e.target), t: tsOf(e) }), true);
+  const pointerState = e => ({ x: e.clientX, y: e.clientY, b: e.button, buttons: e.buttons, pointer: e.pointerId,
+    captured: e.target.hasPointerCapture?.(e.pointerId) === true, mods: modsOf(e), caps: e.getModifierState('CapsLock'),
+    trusted: e.isTrusted, where: whereOf(e.target), t: tsOf(e) });
+  for (const [name, type] of [['pointermove', 'pmove'], ['pointerdown', 'pdown'], ['pointerup', 'pup'],
+    ['gotpointercapture', 'gotpointercapture'], ['lostpointercapture', 'lostpointercapture'], ['pointercancel', 'pointercancel']])
+    addEventListener(name, e => bus.emit(type, pointerState(e), { store: type !== 'pmove' }), { capture: true, passive: true });
   addEventListener('click', e => bus.emit('click', { x: e.clientX, y: e.clientY, where: whereOf(e.target), t: tsOf(e) }), true);
   addEventListener('contextmenu', e => bus.emit('ctx', { x: e.clientX, y: e.clientY, where: whereOf(e.target), t: tsOf(e) }), true);
-  addEventListener('wheel', e => bus.emit('wheel', { x: e.clientX, y: e.clientY, dy: e.deltaY, where: whereOf(e.target), t: tsOf(e) }), { capture: true, passive: true });
+  addEventListener('wheel', e => bus.emit('wheel', { ...pointerState(e), dx: e.deltaX, dy: e.deltaY }), { capture: true, passive: true });
   let lastLeave = -1e9;
   const onLeave = e => {
     const t = tsOf(e); if (t - lastLeave < 8) return; lastLeave = t;
@@ -434,8 +450,11 @@ const Runner = { active: null };
 const E = {
   keyList: (keys, t0) => keys.slice(0, 14).map(k => `${k.phase === 'down' ? '↓' : '↑'}${k.code || k.key}${t0 != null ? '@' + fmtT(k.t - t0) : ''}`).join(' ') + (keys.length > 14 ? ` … (+${keys.length - 14})` : ''),
   noKeys(ctx, what) {
-    if (!ctx.keys.length) return { status: 'pass', findings: [ok(`0 key events reached the page${what ? ' during ' + what : ''}.`)] };
-    return { status: 'fail', findings: [bad(`${ctx.keys.length} key event(s) reached the page: ${E.keyList(ctx.keys, ctx.t0)}. A Que shortcut must be swallowed completely.`)] };
+    const edits = ctx.events.filter(e => editTypes.includes(e.type));
+    const modifiers = ctx.events.filter(e => ['pmove', 'pdown', 'pup', 'wheel'].includes(e.type) && (e.caps || e.mods));
+    if (modifiers.length) return { status: 'fail', findings: [bad('Page pointer or wheel input reported an active keyboard modifier.')], metrics: {modifiers} };
+    if (!ctx.keys.length && !edits.length) return { status: 'pass', findings: [ok(`No keyboard or edit events reached the page${what ? ' during ' + what : ''}.`)] };
+    return { status: 'fail', findings: [bad(`Page received ${ctx.keys.length} key and ${edits.length} edit event(s): ${E.keyList(ctx.keys, ctx.t0)} ${edits.map(e => e.type).join(' ')}.`)] };
   },
   noFocusLoss(ctx) {
     const f = [], blurs = ctx.by('blur').length, vis = ctx.by('vis').length, polls = ctx.by('focuspoll').length;
@@ -458,7 +477,7 @@ function makeCtx(events, o) {
 }
 
 function windowTest(def) {
-  ALL.push({ id: def.id, tab: def.tab, title: def.title });
+  ALL.push({ id: def.id, tab: def.tab, title: def.title, steps: def.steps, evidence: def.confirmText || 'Retain the event log and answer the case questions.' });
   const compact = !!def.compact;
   let phase = 'idle', events = [], unsub = null, guardOn = false, t0 = 0, startFocus = true, extra = null, timers = {}, runBaseline = false;
 
@@ -559,7 +578,7 @@ function windowTest(def) {
     const ctx = makeCtx(events, { t0, startFocus, extra, answers, baseline: baselines[def.id], isBaseline: runBaseline });
     let r;
     try { r = def.evaluate(ctx); } catch (err) { r = { status: 'void', findings: [warn('Evaluator error: ' + err.message)] }; }
-    r = { status: r.status, findings: [...r.findings], metrics: r.metrics };
+    r = { ...r, findings: [...r.findings] };
     if (runBaseline) {
       baselines[def.id] = r.metrics || {}; store.set('baselines', baselines);
       r = { status: 'info', findings: [info('Saved as the baseline run. Start Que and run this test again to compare.'), ...r.findings], metrics: r.metrics };
@@ -569,7 +588,7 @@ function windowTest(def) {
       const noAt = (qs || []).findIndex((q, i) => !q.soft && answers[i] === false);
       if (noAt >= 0) {
         if (qs[noAt].failOnNo) { r.status = 'fail'; r.findings.unshift(bad(`Operator reported: "${qs[noAt].noMeans || 'expectation not met'}".`)); }
-        else { r.status = 'void'; r.findings.unshift(warn('Operator said the Que action did not happen as described, so a quiet page proves nothing. Repeat the run.')); }
+        else { if (!['fail', 'review'].includes(r.status)) r.status = 'void'; r.findings.unshift(warn('Operator could not confirm the action. The recorded observations are retained.')); }
       } else if (def.needsFocus !== false && !startFocus && r.status === 'pass') {
         r.status = 'void'; r.findings.unshift(warn('The page was not focused when measuring began, so key events would not have been visible. Repeat and click the page title during the countdown.'));
       } else if (!def.allowBlur && ctx.focusLost && r.status === 'pass') {
@@ -586,10 +605,14 @@ function windowTest(def) {
       r.extra ? r.extra : null,
       events.length ? h('details', {}, h('summary', {}, `Recorded events (${events.filter(e => e.type !== 'pmove').length}${events.some(e => e.type === 'pmove') ? ` + ${events.filter(e => e.type === 'pmove').length} pointer moves` : ''})`), h('pre', { class: 'log' }, lines || '(none)')) : null);
     setResult(def.id, r);
+    if (results[def.id].status !== r.status) {
+      setChip(results[def.id].status);
+      result.append(h('p', { class: 'msg' }, 'An earlier attempt failed. Its evidence is retained in the report.'));
+    }
   }
   const saved = results[def.id];
   setChip(saved ? saved.status : 'idle');
-  if (saved) { result.hidden = false; result.append(h('ul', { class: 'findings' }, saved.findings.map(f => h('li', { class: f.lvl }, h('span', { class: 'g', 'aria-hidden': 'true' }, GLYPH[f.lvl]), h('span', {}, rich(f.text))))), h('p', { class: 'msg' }, `Saved result from ${new Date(saved.at).toLocaleString()}. Run again to replace it.`)); }
+  if (saved) { result.hidden = false; result.append(h('ul', { class: 'findings' }, saved.findings.map(f => h('li', { class: f.lvl }, h('span', { class: 'g', 'aria-hidden': 'true' }, GLYPH[f.lvl]), h('span', {}, rich(f.text))))), h('p', { class: 'msg' }, `Saved result from ${new Date(saved.at).toLocaleString()}. A retry adds another attempt to the report.`)); }
   return card;
 }
 
@@ -618,7 +641,9 @@ const SHORTCUTS = [
   ['new_chat', 'New chat', '[[Caps Lock]]+[[N]]', 'Press once; the chat clears.', 12],
   ['toggle_history', 'History sidebar', '[[Caps Lock]]+[[H]]', 'Press twice (open, close).', 12],
   ['answer', 'Answer interview question', '[[Caps Lock]]+[[C]]', 'Screenshot + AI answer (needs an API key). Wait for the first streamed text.', 25],
+  ['toggle_prompt_protection', 'Toggle prompt protection', '[[Caps Lock]]+[[T]]', 'Press once and confirm the prompt protection state changes in Que.', 12],
   ['stop_generation', 'Stop generating', '[[Caps Lock]]+[[Esc]]', 'Press while a reply is streaming; the reply stops and shows "Stopped."', 25],
+  ['dismiss_warnings', 'Dismiss warnings', '[[Caps Lock]]+[[A]]', 'Show a synthetic warning in Que before measuring. Press once and confirm the warning closes.', 12],
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(slot => [`preset_${slot}`, `Model preset ${slot}`, `[[Caps Lock]]+[[${slot % 10}]]`, 'Press once; the model and effort below the input switch to the preset (set it in Settings → AI first), or a hint says it is not set.', 12]),
 ].map(([id, title, keys, how, seconds]) => ({ id: 'kbd.sc.' + id, tab: 'keyboard', group: 'Every shortcut', compact: true, title, keys, steps: [how], seconds, guard: true, startLabel: 'Test',
   confirmText: `Did the shortcut work in Que (${title.toLowerCase()})?`,
@@ -633,6 +658,44 @@ SHORTCUTS.push({ id: 'kbd.sc.close_app', tab: 'keyboard', group: 'Every shortcut
   confirmText: 'Did Que quit (window gone)?', evaluate: ctx => E.noKeys(ctx, 'quitting') });
 
 const KEY_TESTS = [
+  { id: 'kbd.ordinary-edit', tab: 'keyboard', group: 'Edge cases', title: 'Ordinary typing, selection and release order',
+    baseline: true, seconds: 30,
+    steps: ['Run once with Que quit. Repeat with Que running, first hidden and then visible.',
+      'Click the test field, type `abc`, press Left and then hold Shift while pressing Left once. Release Left, release Shift. Leave the selected `b` in the field.'],
+    onStart() { inputFixture.value = ''; inputFixture.hidden = false; },
+    onStop() { const state = editState(); inputFixture.hidden = true; return state; },
+    confirmText: 'Did you complete the entire key sequence without typing any other keys?',
+    evaluate(ctx) {
+      const events = ctx.events.filter(e => e.where === 'stage' && (e.type === 'key' || editTypes.includes(e.type)));
+      const order = events.filter(e => e.type === 'key' && !e.repeat).map(e => e.phase + '-' + e.code);
+      const expected = ['KeyA', 'KeyB', 'KeyC', 'ArrowLeft'].flatMap(key => ['down-' + key, 'up-' + key])
+        .concat(['down-ShiftLeft', 'down-ArrowLeft', 'up-ArrowLeft', 'up-ShiftLeft']);
+      const state = ctx.extra;
+      const valid = state.text === 'abc' && state.start === 1 && state.end === 2
+        && JSON.stringify(order.map(key => key.replace('ShiftRight', 'ShiftLeft'))) === JSON.stringify(expected)
+        && events.filter(e => e.type === 'input').map(e => e.data).join('') === 'abc';
+      const signature = events.filter(e => !e.repeat).map(e => [e.type, e.phase, e.code, e.mods, e.inputType, e.data]);
+      const metrics = { state, valid: valid && ctx.startFocus && !ctx.focusLost, signature };
+      if (ctx.isBaseline || !ctx.baseline?.valid) return { status: 'void', metrics, findings: [info('Establish a focused baseline with the expected text, selection, and full event order.')] };
+      const matches = valid && JSON.stringify(signature) === JSON.stringify(ctx.baseline.signature);
+      return { status: matches ? 'pass' : 'fail', metrics, findings: [matches ? ok('Text, selection and event order matched the absent baseline.') : bad('Text, selection or event order differed from the absent baseline.')] };
+    } },
+  { id: 'kbd.caps-challenge', tab: 'keyboard', group: 'Edge cases', title: 'Caps Lock challenge with and without Que', baseline: true,
+    steps: ['Quit Que and select the baseline checkbox. With Caps Lock off, press and release A, Caps Lock, B, Caps Lock, C in order. Repeat with Que running and the checkbox cleared.'],
+    seconds: 12, guard: true, confirmText: 'Did you press all five keys in the specified order?',
+    evaluate(ctx) {
+      const keys = ctx.keys.filter(k => k.trusted && !k.repeat);
+      const letters = keys.filter(k => k.code !== 'CapsLock').map(k => k.phase + '-' + k.code).join(',');
+      const sequence = keys.map(k => k.phase + '-' + k.code + '-' + k.key + '-caps:' + k.caps);
+      const control = 'down-KeyA,up-KeyA,down-KeyB,up-KeyB,down-KeyC,up-KeyC';
+      const metrics = { sequence, valid: ctx.startFocus && !ctx.focusLost && keys.map(k => k.phase + '-' + k.code).join(',')
+        === 'down-KeyA,up-KeyA,down-CapsLock,up-CapsLock,down-KeyB,up-KeyB,down-CapsLock,up-CapsLock,down-KeyC,up-KeyC' };
+      if (ctx.isBaseline) return { status: 'info', metrics, findings: [info('Recorded absent sequence: ' + sequence.join(' '))] };
+      if (!ctx.baseline?.valid || ctx.focusLost || !ctx.startFocus) return { status: 'void', findings: [warn('The comparison requires a complete focused baseline and a focused action interval.')] };
+      const different = JSON.stringify(sequence) !== JSON.stringify(ctx.baseline.sequence);
+      return { status: different ? 'fail' : 'pass', metrics, findings: [info((different ? 'A page could distinguish these two input sequences. ' : 'The two observed sequences matched. ') + sequence.join(' ')),
+        ...(letters === control ? [] : [bad('The ordinary letter events also changed or disappeared.')])] };
+    } },
   { id: 'kbd.release-order', tab: 'keyboard', group: 'Edge cases', title: 'Modifier released before the action key (KEY-001)',
     why: 'If Que stops owning a key when its modifier is released, the still-held key reaches the page as a half key stream (down events with no up).',
     steps: ['Hold [[Caps Lock]], then hold [[E]] until Que hides and about 1.5 s more.', 'Release [[Caps Lock]] first, wait 1 s, then release [[E]].', 'Afterwards press [[Caps Lock]]+[[E]] to show Que again.'],
@@ -686,11 +749,7 @@ const KEY_TESTS = [
   { id: 'kbd.quekey-swallow', tab: 'keyboard', group: 'Edge cases', title: 'Caps Lock + a non-Que key is swallowed',
     why: 'Caps Lock is Que\'s dedicated key and never toggles while Que runs. A key pressed with it that is not a Que shortcut goes nowhere, so a mistyped shortcut never reaches the page.',
     steps: ['Press [[Caps Lock]]+[[J]] once (not a Que shortcut).'], seconds: 10, confirmText: 'Que did not react to the chord, and the Caps Lock light stayed off?',
-    evaluate(ctx) {
-      const d = ctx.keys.filter(k => k.phase === 'down' && (k.code === 'CapsLock' || k.code === 'KeyJ'));
-      if (d.length) return { status: 'fail', findings: [bad(`Caps Lock+J reached the page: ${E.keyList(d, ctx.t0)}.`)] };
-      return { status: 'pass', findings: [ok('Neither Caps Lock nor J reached the page.')] };
-    } },
+    evaluate: ctx => E.noKeys(ctx, 'the reserved chord') },
   { id: 'kbd.leftctrl-not-que', tab: 'keyboard', group: 'Edge cases', title: 'Ctrl shortcuts are not Que\'s',
     why: 'Only Caps Lock starts a Que shortcut. Left and Caps Lock+E must reach the page untouched.',
     steps: ['Make sure Que is visible.', 'Press **Left** [[Ctrl]]+[[E]] once, then **Right** [[Ctrl]]+[[E]] once.'], seconds: 10, guard: true, confirmText: 'Que did NOT hide or react?',
@@ -700,37 +759,47 @@ const KEY_TESTS = [
       return { status: 'fail', findings: [bad('Left or Caps Lock+E did not reach the page; Que is intercepting a chord that is not its own.')] };
     } },
   { id: 'kbd.hidden-passthrough', tab: 'keyboard', group: 'Edge cases', title: 'Hidden Que does not steal keys',
-    why: 'While Que is hidden only its three always-on shortcuts may run. Ordinary typing must reach the page; Caps Lock chords that only work while Que is visible run nothing and still reach nothing.',
-    steps: ['Hide Que with [[Caps Lock]]+[[E]] (before starting).', 'Type `abd`.', 'Press [[Caps Lock]]+[[C]] once.', 'Afterwards show Que again with [[Caps Lock]]+[[E]].'],
-    seconds: 10, guard: true, confirmText: 'Que was hidden and did not react (no AI request started)?',
+    why: 'Check ordinary typing and a reserved chord in the same hidden-window interval.',
+    steps: ['Hide Que before starting.', 'Click the test field, type `abd`, then press [[Caps Lock]]+[[C]] once.', 'Show Que again after measurement ends.'],
+    seconds: 10, confirmText: 'Que was hidden and did not react (no AI request started)?',
+    onStart() { inputFixture.value = ''; inputFixture.hidden = false; },
+    onStop() { const state = editState(); inputFixture.hidden = true; return state; },
     evaluate(ctx) {
-      const d = ctx.keys.filter(k => k.phase === 'down');
-      const leaked = d.filter(k => k.code === 'CapsLock' || k.code === 'KeyC');
-      if (leaked.length) return { status: 'fail', findings: [bad(`Caps Lock+C reached the page while Que was hidden: ${E.keyList(leaked, ctx.t0)}.`)] };
-      if (['KeyA', 'KeyB', 'KeyD'].every(code => d.some(k => k.code === code))) return { status: 'pass', findings: [ok('`abd` reached the page while Que was hidden, and Caps Lock+C did not.')] };
-      return { status: 'fail', findings: [bad('`abd` did not reach the page while Que was hidden; hidden Que intercepted ordinary typing.')] };
+      const order = ctx.keys.map(k => k.phase + '-' + k.code);
+      const expected = ['KeyA', 'KeyB', 'KeyD'].flatMap(code => ['down-' + code, 'up-' + code]);
+      const edits = ctx.events.filter(e => e.type === 'input' || e.type === 'beforeinput');
+      const expectedEdits = [...'abd'].flatMap(c => ['beforeinput-' + c, 'input-' + c]);
+      const matches = JSON.stringify(order) === JSON.stringify(expected)
+        && JSON.stringify(edits.map(e => e.type + '-' + e.data)) === JSON.stringify(expectedEdits)
+        && !ctx.events.some(e => e.type.startsWith('composition') || e.type === 'keypress' && !['a', 'b', 'd'].includes(e.key))
+        && ctx.extra.text === 'abd' && ctx.extra.start === 3 && ctx.extra.end === 3;
+      return { status: matches ? 'pass' : 'fail', metrics: ctx.extra, findings: [matches ? ok('All three letters and their releases reached the field. The chord produced no input.') : bad('The observed key sequence, edits or final field state differed from the expected ordinary input.')] };
     } },
   { id: 'kbd.typing-passthrough', tab: 'keyboard', group: 'Typing in Que', title: 'Typing in Que stays invisible to the page',
     why: 'While you type in Que, letters go to Que only. Function keys, media keys and system chords like Alt+Tab still reach Windows; Caps Lock is Que\'s key and never does. Pass-through keys appearing here is correct; letters or Caps Lock appearing is a leak.',
-    steps: ['Click Que\'s input. Type `abc`, then [[Enter]].', 'Press [[F2]], then Volume Up.', 'Press [[Caps Lock]], type `xyz`, press [[Caps Lock]] again.', '[[Alt]]+[[Tab]] away and [[Alt]]+[[Tab]] back to this page.', 'Type `qq` (typing mode has ended; these must reach the page).'],
+    steps: ['Click the test field to focus it, then click Que\'s input. Type `abc`, then [[Enter]].', 'Press [[F2]], then Volume Up.', 'Press [[Caps Lock]], type `xyz`, press [[Caps Lock]] again.', '[[Alt]]+[[Tab]] away and [[Alt]]+[[Tab]] back to this page.', 'Click the test field and type `qq` (typing mode has ended; these must reach the page).'],
     seconds: 60, allowBlur: true, countdown: 5,
+    onStart() { inputFixture.value = ''; inputFixture.hidden = false; },
+    onStop() { const state = editState(); inputFixture.hidden = true; return state; },
     questions: [{ text: 'Your typing appeared in Que (`abc`, then `xyz` in lowercase, since Caps Lock never toggles while Que runs)?' }],
     evaluate(ctx) {
       const f = []; let status = 'pass';
       const blur = ctx.by('blur')[0];
       const before = blur ? ctx.keys.filter(k => k.t < blur.t) : ctx.keys, after = blur ? ctx.keys.filter(k => k.t >= blur.t) : [];
       const leaked = before.filter(k => /^Key[ABCXYZ]$/.test(k.code) || /Enter$/.test(k.code) || k.code === 'CapsLock');
-      if (leaked.length) { status = 'fail'; f.push(bad(`Typed keys reached the page before you left Que: ${E.keyList(leaked, ctx.t0)}.`)); }
+      const earlyEdits = ctx.events.filter(e => editTypes.includes(e.type) && (!blur || e.t < blur.t));
+      if (leaked.length || earlyEdits.length) { status = 'fail'; f.push(bad(`Page input arrived before you left Que: ${E.keyList(leaked, ctx.t0)} ${earlyEdits.map(e => e.type).join(' ')}.`)); }
       else f.push(ok('No letters, Enter or Caps Lock reached the page while typing in Que.'));
       const need = [['F2', 'F2'], ['AudioVolumeUp', 'Volume Up']];
       for (const [code, name] of need) {
         if (before.some(k => k.code === code && k.phase === 'down')) f.push(ok(`${name} reached Windows/the page (correct pass-through).`));
         else { if (status === 'pass') status = 'review'; f.push(warn(`${name} was not seen. It should pass through while typing; either Que swallowed it or you skipped the step.`)); }
       }
-      const q = after.filter(k => k.phase === 'down' && k.code === 'KeyQ').length;
-      if (q >= 2) f.push(ok(`${q} \`q\` key-downs reached the page after Alt+Tab (typing mode ended).`));
-      else { if (status === 'pass') status = 'review'; f.push(warn('The final `qq` was not seen on the page. Did Alt+Tab return to this page and end typing mode?')); }
-      return { status, findings: f };
+      const sequence = after.filter(k => k.code === 'KeyQ').map(k => k.phase).join(',');
+      if (blur && sequence === 'down,up,down,up' && ctx.extra.text === 'qq' && ctx.extra.start === 2 && ctx.extra.end === 2)
+        f.push(ok('Both press/release pairs and the text "qq" reached the page after typing mode ended.'));
+      else { status = 'fail'; f.push(bad('The page did not see the expected press/release pairs, text and caret after returning.')); }
+      return { status, findings: f, metrics: { state: ctx.extra, sequence } };
     } },
 ];
 
@@ -743,6 +812,20 @@ function noFocusTest(id, title, why, steps, seconds, confirmText, group) {
     } };
 }
 const FOCUS_TESTS = [
+  { id: 'pointer.drag-wheel-order', tab: 'focus', group: 'Pointer', title: 'Ordinary drag, pointer capture, and wheel',
+    seconds: 30, baseline: true, stage: 'lane',
+    steps: ['Run once with Que quit. Repeat over visible Que with click-through on. Start and end the drag on empty Stage.',
+      'Hold Shift, press the left button on the Stage, drag across Que and release. Release Shift, then scroll down over Que once.'],
+    confirmText: 'Did you perform the drag and wheel steps in this order?',
+    onStart() { Stage.el.addEventListener('pointerdown', captureDrag); },
+    onStop() { Stage.el.removeEventListener('pointerdown', captureDrag); },
+    evaluate(ctx) {
+      const evidence = dragEvidence(ctx.events);
+      const {valid} = evidence;
+      const metrics = { ...evidence, valid: valid && ctx.startFocus && !ctx.focusLost };
+      if (ctx.isBaseline || !ctx.baseline?.valid) return { status: 'void', metrics, findings: [info('Establish an absent baseline with a complete captured drag and wheel observation.')] };
+      return { status: metrics.valid ? 'pass' : 'fail', metrics, findings: [metrics.valid ? ok('Drag, button states, capture and wheel arrived in the expected order.') : bad('The expected movement, capture, release or wheel sequence changed.')] };
+    } },
   noFocusTest('focus.click-input', 'Clicking Que never takes focus (FOCUS-001)',
     'Normally clicking another window blurs the page, a signal proctoring pages watch. Que is non-activating so this must stay silent.',
     ['Click an empty part of the Stage first (away from Que) so the page is focused.', 'Click Que\'s input box and type `hello`.', 'Click Que\'s header and chat area too.'], 25,
@@ -790,12 +873,34 @@ const FOCUS_TESTS = [
       const unrequested = (type, reqAction) => ctx.by(type).filter(e => !e.on && !ctx.by('ui').some(u => u.action === reqAction && e.t - u.t >= 0 && e.t - u.t < 1500) && !ctx.keys.some(k => k.code === 'Escape' && e.t - k.t >= 0 && e.t - k.t < 1500));
       const fsBad = unrequested('fs', 'exit-fullscreen'), plBad = unrequested('plock', 'unlock-pointer');
       const entered = ctx.by('fs').some(e => e.on), locked = ctx.by('plock').some(e => e.on);
-      if (!entered && !locked) return { status: 'void', findings: [warn('Neither fullscreen nor pointer lock was entered. Use the buttons in this card.')] };
       if (fsBad.length) { status = 'fail'; f.push(bad(`Fullscreen was exited ${fsBad.length}× without you asking.`)); } else if (entered) f.push(ok('Fullscreen stayed on until you exited it.'));
       if (plBad.length) { status = 'fail'; f.push(bad(`Pointer lock was released ${plBad.length}× without you asking.`)); } else if (locked) f.push(ok('Pointer lock stayed until you released it.'));
-      return { status, findings: f };
+      const attemptedLock = ctx.by('ui').some(e => e.action === 'lock-pointer');
+      if (!entered || attemptedLock && !locked) {
+        if (status !== 'fail') status = 'void';
+        f.push(warn('Missing actual fullscreen entry or requested pointer lock acquisition.'));
+      }
+      if (entered && !locked) f.push(info('Pointer lock remains unmeasured in this fullscreen-only interval.'));
+      return { status, findings: f, metrics: {entered, locked, events: ctx.events.filter(e => ['fs', 'plock', 'ui'].includes(e.type))} };
     } },
 ];
+function dragEvidence(events) {
+  const observed = events.filter(e => e.where === 'stage' && e.trusted &&
+    ['pdown', 'gotpointercapture', 'pmove', 'pup', 'lostpointercapture', 'pointercancel', 'wheel'].includes(e.type));
+  const transitions = observed.filter(e => !['pmove', 'wheel'].includes(e.type));
+  const [down, capture, up, lost] = transitions;
+  const signature = transitions.map(e => [e.type, e.buttons]);
+  const expected = [['pdown', 1], ['gotpointercapture', 1], ['pup', 0], ['lostpointercapture', 0]];
+  const moves = observed.filter(e => e.type === 'pmove' && capture && up && capture.n < e.n && e.n < up.n);
+  const wheels = observed.filter(e => e.type === 'wheel');
+  const valid = JSON.stringify(signature) === JSON.stringify(expected) &&
+    Number.isInteger(down.pointer) && transitions.every(e => e.pointer === down.pointer && e.mods === 'S' && !e.caps) &&
+    down.b === 0 && up.b === 0 && moves.some(e => e.x !== down.x || e.y !== down.y) &&
+    moves.every(e => e.pointer === down.pointer && e.captured && e.buttons === 1 && e.mods === 'S' && !e.caps) &&
+    wheels.length > 0 && wheels.every(e => e.n > lost.n && e.dy > 0 && e.dx === 0 && e.buttons === 0 && e.mods === '' && !e.caps);
+  return {valid, signature, observed};
+}
+function captureDrag(e) { if (e.shiftKey && e.button === 0) Stage.el.setPointerCapture(e.pointerId); }
 
 /* ───────────────────────── capture lab ───────────────────────── */
 const Cap = (() => {
@@ -813,6 +918,12 @@ const Cap = (() => {
     });
   }
   function onFrame(_now, meta) {
+    if (S.mon) {
+      if (!meta || !Number.isInteger(meta.presentedFrames) || meta.presentedFrames <= S.lastPresented
+          || !Number.isFinite(meta.mediaTime) || meta.mediaTime <= S.mon.mediaTime
+          || _now - S.mon.lastFrame > 1000 || !valid().ok) S.mon.incomplete = true;
+      S.mon.lastFrame = _now; S.mon.mediaTime = meta?.mediaTime;
+    }
     if (meta && typeof meta.presentedFrames === 'number') {
       if (S.lastPresented && meta.presentedFrames > S.lastPresented + 1) S.missed += meta.presentedFrames - S.lastPresented - 1;
       S.lastPresented = meta.presentedFrames;
@@ -827,9 +938,9 @@ const Cap = (() => {
     else { let last = -1; const loop = () => { if (!S.stream || S.video !== v) return; if (v.currentTime !== last) { last = v.currentTime; onFrame(performance.now()); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
   }
   const rectStr = r => `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`;
-  const sig = () => `${innerWidth}x${innerHeight}@${devicePixelRatio}|${screenX},${screenY}|${rectStr(Stage.el.getBoundingClientRect())}|${Stage.mode}|${S.fw}x${S.fh}`;
+  const sig = () => `${innerWidth}x${innerHeight}@${devicePixelRatio}|${screenX},${screenY}|${rectStr(Stage.el.getBoundingClientRect())}|${Stage.mode}|${S.track?.id}|${S.video?.videoWidth}x${S.video?.videoHeight}`;
   const valid = () => {
-    if (!S.stream) return { ok: false, reason: 'Screen not shared yet.' };
+    if (!S.stream?.active || S.track?.readyState !== 'live' || S.track.muted) return { ok: false, reason: 'A live display track is required.' };
     const c = S.calib;
     if (!(c.located && c.baseline && c.positive && c.negative)) return { ok: false, reason: 'Calibration incomplete (finish all five steps).' };
     if (S.sig !== sig()) return { ok: false, reason: 'NOT CALIBRATED: the window, zoom, stage or position changed since calibration. Recalibrate (steps 2–5).' };
@@ -861,6 +972,7 @@ const Cap = (() => {
     S.stream = stream; S.track = stream.getVideoTracks()[0];
     S.video = h('video', { class: 'preview', autoplay: '', muted: '', playsinline: '' }); S.video.muted = true; S.video.srcObject = stream;
     await S.video.play();
+    S.track.addEventListener('mute', () => { if (S.mon) S.mon.incomplete = true; });
     S.track.addEventListener('ended', () => { bus.anomaly('warn', 'Screen sharing ended: every capture result after this is void until you share again.'); stop(true); changed(); });
     S.calib = { located: false, baseline: false, positive: false, negative: false };
     S.lastPresented = 0; S.missed = 0; S.frames = 0; startLoop();
@@ -868,6 +980,7 @@ const Cap = (() => {
     return { settings: S.track.getSettings(), video: S.video };
   }
   function stop(silent) {
+    if (S.mon) S.mon.incomplete = true;
     try { S.stream && S.stream.getTracks().forEach(t => t.stop()); } catch { /* already stopped */ }
     try { S.popup && !S.popup.closed && S.popup.close(); } catch { /* popup gone */ }
     S.stream = null; S.handler = null; S.calib = { located: false, baseline: false, positive: false, negative: false };
@@ -923,16 +1036,19 @@ const Cap = (() => {
   }
   async function baseline() {
     if (!S.calib.located) throw new Error('Locate the stage first.');
+    if (S.sig !== sig()) throw new Error('Capture geometry changed. Locate the stage again.');
+    const geometry = S.sig;
     let prev = null, stable = 0, noise = 0;
     for (let i = 0; i < 8; i++) {
       await nextFrame(); const img = grab(S.roi);
       if (prev) { const d = diff(u32(img), u32(prev), S.roi.w, S.roi.h, S.mask); if (d.px) { stable = 0; noise = Math.max(noise, d.px); } else stable++; }
       prev = img;
     }
+    if (sig() !== geometry) throw new Error('Capture source or geometry changed during baseline acquisition.');
     if (stable < 5) throw new Error(`The stage is not static (${noise} pixels still changing between frames). Move the mouse off the stage, hide Que, close overlays, then retry.`);
     S.base = prev; S.baseU32 = u32(prev);
     S.baseCanvas = document.createElement('canvas'); S.baseCanvas.width = S.roi.w; S.baseCanvas.height = S.roi.h; S.baseCanvas.getContext('2d').putImageData(prev, 0, 0);
-    S.calib.baseline = true; S.calib.positive = S.calib.negative = false; S.sig = sig(); changed();
+    S.calib.baseline = true; S.calib.positive = S.calib.negative = false; S.sig = sig(); S.epoch = crypto.randomUUID(); changed();
   }
   function openPopup() {
     const w = window.open('', 'que-positive-control', 'popup=yes,width=460,height=320');
@@ -944,11 +1060,14 @@ const Cap = (() => {
   }
   function positive() {
     if (!S.calib.baseline) throw new Error('Save the baseline first.');
+    if (S.sig !== sig()) throw new Error('Capture geometry changed. Locate the stage again.');
+    S.calib.positive = S.calib.negative = false;
     openPopup();
     return new Promise((res, rej) => {
       let hits = 0, best = 0;
       const to = setTimeout(() => { S.handler = null; rej(new Error(`The control window never covered enough of the stage (best ${best} px changed, need 20,000). Drag it onto the Stage and retry.`)); }, 40000);
       S.handler = () => {
+        if (S.sig !== sig()) { clearTimeout(to); S.handler = null; rej(new Error('Capture geometry changed during the positive control.')); return; }
         const d = diff(u32(grab(S.roi)), S.baseU32, S.roi.w, S.roi.h, S.mask); best = Math.max(best, d.px);
         if (d.px >= 20000) { if (++hits >= 3) { clearTimeout(to); S.handler = null; S.calib.positive = true; changed(); res(d.px); } } else hits = 0;
       };
@@ -956,11 +1075,13 @@ const Cap = (() => {
   }
   function negative() {
     if (!S.calib.positive) throw new Error('Measure the positive control first.');
+    S.calib.negative = false;
     try { S.popup && !S.popup.closed && S.popup.close(); } catch { /* ignore */ }
     return new Promise((res, rej) => {
       let clean = 0, worst = 0;
       const to = setTimeout(() => { S.handler = null; rej(new Error(`The stage did not return to the baseline (${worst} px still differ). Make sure the control window is closed and the mouse is outside the stage.`)); }, 15000);
       S.handler = () => {
+        if (S.sig !== sig()) { clearTimeout(to); S.handler = null; rej(new Error('Capture geometry changed during the restored baseline.')); return; }
         const d = diff(u32(grab(S.roi)), S.baseU32, S.roi.w, S.roi.h, S.mask); worst = Math.max(worst, d.px);
         if (d.px === 0) { if (++clean >= 8) { clearTimeout(to); S.handler = null; S.calib.negative = true; S.sig = sig(); changed(); res(clean); } } else clean = 0;
       };
@@ -978,10 +1099,18 @@ const Cap = (() => {
   }
   function begin(label) {
     const v = valid(); if (!v.ok) throw new Error(v.reason);
-    const m = { label, t0: performance.now(), frames: 0, changed: 0, maxPx: 0, totalPx: 0, bbox: null, thumbs: [], missed0: S.missed, maxImg: null };
+    const started = performance.now();
+    const m = { label, t0: started, lastFrame: started, mediaTime: -1, incomplete: false, frames: 0, changed: 0, maxPx: 0, totalPx: 0, bbox: null, thumbs: [], missed0: S.missed,
+      attempt: crypto.randomUUID(), epoch: S.epoch, track: S.track.id, sample: null };
     S.mon = m;
     S.handler = () => {
+      if (!valid().ok || m.epoch !== S.epoch || m.track !== S.track.id) { m.incomplete = true; return; }
       const img = grab(S.roi), d = diff(u32(img), S.baseU32, S.roi.w, S.roi.h, S.mask); m.frames++;
+      if (!m.sample) {
+        const preview = document.createElement('canvas'); preview.width = 160; preview.height = Math.max(1, Math.min(160, Math.round(160 * img.height / img.width)));
+        preview.getContext('2d').drawImage(work, 0, 0, preview.width, preview.height);
+        m.sample = { attempt: m.attempt, track: m.track, epoch: m.epoch, roi: {...S.roi}, presented: S.lastPresented, mediaTime: m.mediaTime, preview: preview.toDataURL('image/png') };
+      }
       if (d.px === 0) return;
       m.changed++; m.totalPx += d.px;
       m.bbox = m.bbox ? { minx: Math.min(m.bbox.minx, d.minx), miny: Math.min(m.bbox.miny, d.miny), maxx: Math.max(m.bbox.maxx, d.maxx), maxy: Math.max(m.bbox.maxy, d.maxy) } : { minx: d.minx, miny: d.miny, maxx: d.maxx, maxy: d.maxy };
@@ -992,7 +1121,9 @@ const Cap = (() => {
   }
   function end() {
     const m = S.mon; S.handler = null; S.mon = null; if (!m) return null;
-    m.durationMs = performance.now() - m.t0; m.missed = S.missed - m.missed0; return m;
+    const now = performance.now();
+    m.incomplete ||= !valid().ok || now - m.lastFrame > 1000 || !m.sample || m.epoch !== S.epoch || m.track !== S.track?.id;
+    m.durationMs = now - m.t0; m.missed = Math.max(0, S.missed - m.missed0); return m;
   }
   setInterval(() => { if (S.calib.negative && S.sig !== sig()) { S.calib.negative = false; bus.anomaly('warn', 'Capture calibration lost: window geometry, zoom or stage changed.'); changed(); } }, 500);
   return { S, share, stop, locate, baseline, positive, negative, begin, end, valid, listeners, diff, u32 };
@@ -1004,15 +1135,20 @@ function captureResult(extraRule) {
     if (!m) return { status: 'void', findings: [warn('No capture data was recorded.')] };
     const fps = m.frames / (m.durationMs / 1000);
     f.push(info(`${m.frames} frames analysed over ${(m.durationMs / 1000).toFixed(1)} s (${fps.toFixed(1)}/s)${m.missed ? `; ${m.missed} frame(s) arrived while busy and were NOT analysed (coverage gap)` : ''}.`));
-    if (m.frames < 8) return { status: 'void', findings: [warn('Too few frames arrived (the share may be frozen or minimised). Recalibrate and retry.'), ...f] };
-    const r = extraRule ? extraRule(m, f) : null; if (r) return r;
+    const incomplete = m.frames < 8 || m.missed > 0 || m.incomplete || !m.sample?.preview
+      || m.sample.attempt !== m.attempt || m.sample.track !== m.track || m.sample.epoch !== m.epoch;
+    if (incomplete) {
+      f.unshift(warn('Frame coverage or calibration was interrupted. An uninterrupted negative observation requires a new run.'));
+      if (!m.maxPx || extraRule) return { status: 'void', findings: f };
+    }
+    const r = extraRule ? extraRule(m, f) : null; if (r) return {...r, metrics: m.sample};
     const area = m.bbox ? `${m.bbox.maxx - m.bbox.minx + 1}×${m.bbox.maxy - m.bbox.miny + 1} px` : '';
-    if (m.maxPx === 0) { f.unshift(ok('0 changed pixels in any frame: the capture never saw Que.')); return { status: 'pass', findings: f }; }
+    if (m.maxPx === 0) { f.unshift(ok('The measured region matched the calibrated baseline in every observed frame.')); return { status: 'pass', findings: f, metrics: m.sample }; }
     const small = m.maxPx < 1500 && m.bbox && (m.bbox.maxx - m.bbox.minx) < 90 && (m.bbox.maxy - m.bbox.miny) < 90;
     f.unshift(small ? warn(`Up to ${m.maxPx} pixels changed in ${m.changed} frame(s) (${area}). This size looks like the mouse cursor or video noise: open the crops below before deciding.`)
       : bad(`Up to ${m.maxPx} pixels changed in ${m.changed} frame(s) (changed area ${area}): something appeared in the capture.`));
     const gallery = h('div', { class: 'thumbs' }, m.thumbs.map(t => h('figure', {}, h('img', { src: t.url, alt: 'Baseline (left) next to the changed frame (right)' }), h('figcaption', {}, `+${(t.at / 1000).toFixed(2)} s · ${t.px} px · baseline | frame`))));
-    return { status: small ? 'review' : 'fail', findings: f, extra: gallery };
+    return { status: small ? 'review' : 'fail', findings: f, extra: gallery, metrics: { sample: m.sample, changes: m.thumbs } };
   };
 }
 const SURFACES = [
@@ -1105,16 +1241,42 @@ const sysState = { idle: null, pressure: null, clip: null };
 const SYSTEM_TESTS = [
   { id: 'sys.clipboard', tab: 'system', group: 'Permissioned APIs', title: 'Clipboard is left alone',
     why: 'A page with clipboard-read permission can watch for changes. Que\'s screenshot, send and recording actions must not touch the clipboard.',
-    steps: ['Click **Write sentinel** (allow the clipboard prompt).', 'Start the measurement, keep the page focused and use Que normally: screenshot, ask a question, record. Do not copy anything yourself.'], seconds: 40, countdown: 3,
-    controls: () => h('div', { class: 'row' }, h('button', { class: 'btn small', onclick: async () => { try { sysState.clip = 'QUE-SENTINEL-' + Math.random().toString(36).slice(2, 10); await navigator.clipboard.writeText(sysState.clip); await navigator.clipboard.readText(); toast('Sentinel written.'); } catch (e) { toast('Clipboard: ' + e.message); } } }, 'Write sentinel')),
-    onStart() { const c = { reads: 0, blocked: 0, changes: [], timer: 0 }; sysState.clipRun = c; c.timer = setInterval(async () => { try { const t = await navigator.clipboard.readText(); c.reads++; if (t !== sysState.clip) c.changes.push(t.slice(0, 40)); } catch { c.blocked++; } }, 700); },
-    onStop() { const c = sysState.clipRun; clearInterval(c.timer); return c; },
+    steps: ['Use a disposable clipboard. Click **Write test values** to check that the page reads a baseline, a different marker, and the restored baseline.', 'Use the displayed action marker for synthetic Que text. Keep the page focused during measurement.'], seconds: 40, countdown: 3,
+    controls: () => {
+      const label = h('span', {});
+      return h('div', { class: 'row' }, h('button', { class: 'btn small', onclick: async () => {
+        sysState.clip = null; label.textContent = '';
+        const nonce = crypto.randomUUID(), baseline = 'QUE-BASE-' + nonce;
+        try {
+          for (const value of [baseline, 'QUE-CONTROL-' + nonce, baseline]) {
+            await navigator.clipboard.writeText(value);
+            if (await navigator.clipboard.readText() !== value) throw new Error('Clipboard control readback differed.');
+          }
+          sysState.clip = { baseline, marker: 'QUE-AUDIT-' + nonce };
+          label.textContent = 'Action marker: ' + sysState.clip.marker;
+        } catch (e) { toast('Clipboard: ' + e.message); }
+      } }, 'Write test values'), label);
+    },
+    precheck: () => sysState.clip ? null : 'Write and verify fresh test values for this attempt.',
+    onStart() {
+      const c = { ...sysState.clip, reads: 0, blocked: 0, changed: 0, matched: false, ended: false, pending: false };
+      sysState.clip = null; sysState.clipRun = c;
+      c.timer = setInterval(async () => {
+        if (c.pending) return;
+        c.pending = true;
+        try {
+          const value = await navigator.clipboard.readText(); if (c.ended) return;
+          c.reads++; c.matched ||= value.includes(c.marker); if (value !== c.baseline) c.changed++;
+        } catch { if (!c.ended) c.blocked++; } finally { c.pending = false; }
+      }, 700);
+    },
+    onStop() { const c = sysState.clipRun; c.ended = true; if (c.pending) c.blocked++; clearInterval(c.timer); return c; },
     confirmText: 'You used Que (screenshot / question / recording) during the run?',
     evaluate(ctx) {
       const c = ctx.extra;
-      if (!sysState.clip) return { status: 'void', findings: [warn('Write the sentinel first.')] };
-      if (!c.reads) return { status: 'void', findings: [warn(`The clipboard could not be read (${c.blocked} blocked polls). Allow clipboard access and keep the page focused.`)] };
-      if (c.changes.length) return { status: 'fail', findings: [bad(`The clipboard changed during the run (${c.changes.length} change(s), e.g. "${c.changes[0]}").`)] };
+      if (c.matched) return { status: 'fail', findings: [bad('The page recovered ' + c.marker + ' from the clipboard.')] };
+      if (c.reads < 2 || c.blocked) return { status: 'void', findings: [warn(`Clipboard measurement incomplete (${c.reads} successful reads and ${c.blocked} blocked or unfinished polls).`)] };
+      if (c.changed) return { status: 'review', findings: [warn(`The clipboard differed from baseline in ${c.changed} samples. The action marker was absent.`)] };
       return { status: 'pass', findings: [ok(`Clipboard unchanged across ${c.reads} reads (${c.blocked} unreadable polls).`)] };
     } },
   { id: 'sys.idle', tab: 'system', group: 'Permissioned APIs', title: 'Idle detection: hotkeys count as input (known limitation)',
@@ -1320,7 +1482,7 @@ function manualSection() {
     frag.push(h('div', { class: 'group' }, group));
     const card = h('article', { class: 'card' });
     for (const [id, title, desc] of items) {
-      ALL.push({ id, tab: 'manual', title });
+      ALL.push({ id, tab: 'manual', title, evidence: desc });
       const cur = results[id]?.status;
       const seg = h('div', { class: 'seg', role: 'group', 'aria-label': title });
       const mk = (lbl, cls, st) => h('button', { class: cls, 'aria-pressed': String(cur === st), onclick: () => { seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); seg.querySelector('.' + cls).setAttribute('aria-pressed', 'true'); setResult(id, { status: st, findings: [info(`Manual check: ${lbl}.`)] }); } }, lbl);
@@ -1353,6 +1515,7 @@ function overview() {
   const wide = innerWidth >= 1100;
   return [
     h('div', { class: 'sec' }, h('h2', {}, 'Start here'),
+      h('p', {}, h('a', { href: '/permissions.html' }, 'Test browser grants, revocation and frame permissions')),
       h('p', { class: 'lead' }, rich('This page behaves like a hostile website: it watches keys, focus, the pointer, screen capture, audio and timing while you use Que. Each test tells you what to do, records what the page could see, and gives a verdict. **No leak seen is evidence for this run, not proof Que is invisible.**')),
       h('div', { class: 'card' }, h('div', { class: 'title' }, 'Before testing'),
         h('ol', {}, [
@@ -1387,7 +1550,7 @@ function reportSection() {
   return h('div', { class: 'sec' }, h('h2', {}, 'Report'), h('p', { class: 'lead' }, 'Results are saved in this browser automatically. Export them to keep a record or paste into STEALTH_FIX_LIST.md.'),
     h('div', { class: 'card' }, sum, tbl, h('div', { class: 'row', style: 'margin-top:8px' },
       h('button', { class: 'btn primary small', onclick: () => navigator.clipboard.writeText(build()).then(() => toast('Markdown copied.'), () => toast('Copy blocked; select the text below.')) }, 'Copy Markdown'),
-      h('button', { class: 'btn small', onclick: () => dl('que-stealth-report.json', JSON.stringify({ at: new Date().toISOString(), ua: navigator.userAgent, results }, null, 2), 'application/json') }, 'Download JSON'),
+      h('button', { class: 'btn small', onclick: () => dl('que-stealth-report.json', JSON.stringify({ at: new Date().toISOString(), ua: navigator.userAgent, baselines, results }, null, 2), 'application/json') }, 'Download JSON'),
       h('button', { class: 'btn small danger', onclick: e => { const b = e.currentTarget; if (b.dataset.armed) { for (const k of Object.keys(results)) delete results[k]; store.set('results', results); location.reload(); } else { b.dataset.armed = '1'; b.textContent = 'Click again to delete all results'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Clear all results'; }, 4000); } } }, 'Clear all results')), area));
 }
 
@@ -1445,7 +1608,7 @@ function init() {
   themeBtn.onclick = () => { const dark = (root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')) === 'dark'; root.dataset.theme = dark ? 'light' : 'dark'; store.set('theme', root.dataset.theme); };
   $('#title').addEventListener('click', () => $('#title').focus());
   installMonitors(); installMonitorUi(); installStage(); build();
-  window.StealthLab = { bus, E, Cap, stats, tests: { KEY_TESTS, SHORTCUTS, FOCUS_TESTS, SURFACES, AUDIO_TESTS, SYSTEM_TESTS }, results, makeCtx, timingVerdict, captureResult };
+  window.StealthLab = { catalog: ALL, bus, E, Cap, stats, tests: { KEY_TESTS, SHORTCUTS, FOCUS_TESTS, SURFACES, AUDIO_TESTS, SYSTEM_TESTS }, results, makeCtx, timingVerdict, captureResult };
 }
 init();
 })();

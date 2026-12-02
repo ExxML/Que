@@ -15,11 +15,11 @@ from typing import Any
 from stealth.isolation import digest
 from stealth.results import Result, Status, atomic_json, write_reports
 
-from capture.adapters import create_adapter
+from capture.adapters import MeetingAdapter, create_adapter
 from capture.audio import audio_result
 from capture.automation import native_steps
 from capture.backdrop import Backdrop
-from capture.contracts import APPLICATIONS, DIAGNOSTICS, SURFACES, Cell, Config
+from capture.contracts import APPLICATIONS, SURFACES, Cell, Config, diagnostic_cases
 from capture.detector import Detector
 from capture.diagnostics import focus_result, inventory_result
 from capture.media import frames, media_metadata, save_frame
@@ -197,9 +197,9 @@ def run_cell(
             backdrop.phase(index)
             backdrop.wait_presented(cell.source)
             response = fixture.command("surface", surface=surface, monitor=cell.monitor)
+            record["actions"][str(index)] = response
             adapter.pump(config.duration + 0.5)
             observations.extend([response, fixture.command("state")])
-            record["actions"][str(index)] = response
             fixture.command("hide")
             adapter.pump(0.5)
             if cell.source == "monitor" and surface != "shutdown":
@@ -214,6 +214,7 @@ def run_cell(
             fixture.command("hide")
             adapter.pump(0.5)
         operations: dict[str, bool] = {}
+        record["operations"] = operations
         fixture.command("surface", surface="main", monitor=cell.monitor)
         for phase, name in ((70, "share-restart"), (71, "source-change")):
             backdrop.phase(phase)
@@ -234,7 +235,6 @@ def run_cell(
             adapter.pump(config.duration + 0.5)
             audio_states.append(fixture.command("state"))
         backdrop.phase(7)
-        record["operations"] = operations
         record["audio_states"] = audio_states
         shutdown_phase = 10 + SURFACES.index("shutdown")
         backdrop.phase(shutdown_phase)
@@ -247,6 +247,11 @@ def run_cell(
         adapter.pump(config.duration + 0.5)
         backdrop.phase(7)
         capture = adapter.finish()
+        if capture.path.resolve().parent != directory.resolve():
+            raise ValueError("Adapter returned media outside its evidence directory.")
+        record.update(
+            media=capture.path.name, origin=capture.origin, receiver=capture.metadata
+        )
         capture.diagnostics.append(focus_result(focus_baseline, observations))
         # Shell/picker acquisition is outside the pixel interval because opening the
         # chooser itself changes the shared desktop. Every surface is compared.
@@ -285,13 +290,8 @@ def run_cell(
             capture.diagnostics = [
                 item for item in capture.diagnostics if item.check != name
             ] + [worst]
-        if capture.path.resolve().parent != directory.resolve():
-            raise ValueError("Adapter returned media outside its evidence directory.")
         record.update(
             state="complete",
-            media=capture.path.name,
-            origin=capture.origin,
-            receiver=capture.metadata,
             streams=media_metadata(capture.path, config.ffprobe),
             diagnostics=[asdict(item) for item in capture.diagnostics],
         )
@@ -307,6 +307,11 @@ def run_cell(
             error=f"{type(error).__name__} during acquisition; see the private local error log.",
         )
     finally:
+        if isinstance(adapter, MeetingAdapter):
+            try:
+                adapter.finish_local()
+            except Exception as error:  # noqa: BLE001  # Report the local recorder gap and continue cleaning up.
+                cleanup_errors.append(f"Local recorder: {type(error).__name__}")
         for resource in (adapter, fixture, inspection_fixture, stage, backdrop):
             if resource is not None:
                 try:
@@ -315,6 +320,18 @@ def run_cell(
                     cleanup_errors.append(
                         f"{type(resource).__name__}: {type(error).__name__}"
                     )
+        if isinstance(adapter, MeetingAdapter):
+            receiver = record.setdefault("receiver", {})
+            if (
+                "media" not in record
+                and (partial := directory / "receiver.webm").is_file()
+                and partial.stat().st_size
+            ):
+                record.update(media=partial.name, origin="remote-participant")
+                receiver.update(adapter.receiver_metadata)
+                receiver.setdefault("source_verified", False)
+            if adapter.local_capture is not None:
+                receiver["local_recording"] = adapter.local_capture.path.name
         if fixture is not None:
             atomic_json(directory / "actions.json", fixture.log)
             record["fixture_pid"] = fixture.process.pid
@@ -330,12 +347,26 @@ def run_cell(
     return directory
 
 
+def decode_recording(
+    path: Path, config: Config, nonce: int
+) -> tuple[Detector, list[str]]:
+    """Keep decoded evidence even when later frames cannot be read."""
+    detector = Detector(nonce)
+    try:
+        for frame, timestamp in frames(path, config.ffmpeg):
+            detector.feed(frame, timestamp)
+    except Exception as error:  # noqa: BLE001  # Keep partial frames from any failed decoder.
+        return detector, [f"Media decoding failed ({type(error).__name__})."]
+    return detector, []
+
+
 def assess(root: Path, directory: Path, config: Config) -> list[Result]:
     """Recompute capture verdicts from complete hash-bound media and fixture actions."""
     record = json.loads((directory / "attempt.json").read_text(encoding="utf-8"))
     cell = Cell(**record["cell"])
     relative = directory.relative_to(root).as_posix()
     reasons = []
+    verified = set()
     for name, expected in record.get("artifacts", {}).items():
         path = directory / name
         if (
@@ -343,30 +374,39 @@ def assess(root: Path, directory: Path, config: Config) -> list[Result]:
             or not path.is_file()
             or digest(path) != expected
         ):
-            reasons.append("Missing, altered, or invalid evidence artifact.")
-    required = {record.get("media", ""), "actions.json"}
-    if not required.issubset(record.get("artifacts", {})):
-        reasons.append("Missing media or action evidence hash.")
+            reasons.append(f"Missing, altered, or invalid evidence artifact: {name}.")
+        else:
+            verified.add(name)
+    media = record.get("media", "")
+    if media not in verified or "actions.json" not in verified:
+        reasons.append("Missing verified primary media or action evidence.")
     if record.get("state") != "complete":
         reasons.append(record.get("error", "Acquisition was interrupted."))
     if record.get("cleanup_errors"):
         reasons.append("Cleanup did not complete.")
-    detector = Detector(int(record["nonce"]))
+    nonce, duration = int(record["nonce"]), float(record["duration"])
+    phases = range(10, 10 + len(SURFACES))
+    detector = Detector(nonce)
     raw_actions = []
-    if "actions.json" in record.get("artifacts", {}) and not reasons:
-        raw_actions = json.loads(
-            (directory / "actions.json").read_text(encoding="utf-8")
-        )
-    if not reasons:
+    if "actions.json" in verified:
         try:
-            for frame, timestamp in frames(directory / record["media"], config.ffmpeg):
-                detector.feed(frame, timestamp)
-        except Exception as error:  # noqa: BLE001  # Corrupt or unsupported media must leave a reportable coverage gap.
-            reasons.append(f"Media decoding failed ({type(error).__name__}).")
-        reasons.extend(
-            detector.health(range(10, 10 + len(SURFACES)), float(record["duration"]))
-        )
+            raw_actions = json.loads(
+                (directory / "actions.json").read_text(encoding="utf-8")
+            )
+        except (OSError, ValueError):
+            reasons.append("Unreadable fixture action trace.")
+    if media in verified:
+        detector, decode_gaps = decode_recording(directory / media, config, nonce)
+        reasons.extend(decode_gaps)
     receiver = record.get("receiver", {})
+    calibrated_source = media in verified and not detector.health(
+        (), duration, calibration_only=True
+    )
+    observer = (
+        "receiver recording"
+        if record.get("origin") == "remote-participant"
+        else "local recording"
+    )
     if receiver.get("source_verified") is False:
         reasons.append(
             "The browser did not confirm the requested display-surface type."
@@ -387,15 +427,19 @@ def assess(root: Path, directory: Path, config: Config) -> list[Result]:
             "Canvas receiver sampling cannot verify every delivered video frame."
         )
     results = []
-    for phase, surface in enumerate(SURFACES, 10):
-        gaps = list(reasons)
+    matched_phases = set()
+    for phase, surface in zip(phases, SURFACES, strict=True):
+        gaps = [*reasons, *detector.health([phase], duration)]
         action = record.get("actions", {}).get(str(phase), {})
-        if not any(
+        matched = any(
             item.get("request", {}).get("surface") == surface
             and item.get("response") == action
             for item in raw_actions
-        ):
+        )
+        if not matched:
             gaps.append("Action receipt does not match the original fixture trace.")
+        else:
+            matched_phases.add(phase)
         if not action.get("ok") or (
             surface != "shutdown" and not action.get("visible")
         ):
@@ -413,19 +457,21 @@ def assess(root: Path, directory: Path, config: Config) -> list[Result]:
                     "The same surface was not detected with capture protection disabled."
                 )
         observed = detector.observations.get(phase)
-        # A positive difference is a finding only after the capture path was calibrated.
-        status: Status = (
-            "INCONCLUSIVE"
-            if gaps
-            else "FAIL"
-            if observed and observed.changed
-            else "PASS"
+        # A later gap does not erase a changed frame decoded from a verified source.
+        exposed = (
+            calibrated_source
+            and receiver.get("source_verified") is not False
+            and matched
+            and observed is not None
+            and bool(observed.changed)
         )
+        status: Status = "FAIL" if exposed else "INCONCLUSIVE" if gaps else "PASS"
         reason = (
-            " ".join(dict.fromkeys(gaps))
+            "Changed or obscured pixels appeared while Que was protected. "
+            + " ".join(dict.fromkeys(gaps))
+            if exposed
+            else " ".join(dict.fromkeys(gaps))
             if gaps
-            else "Changed or obscured pixels appeared while Que was protected."
-            if status == "FAIL"
             else "No exposure detected in calibrated received frames for this configuration."
         )
         evidence = [f"{relative}/attempt.json"]
@@ -438,117 +484,96 @@ def assess(root: Path, directory: Path, config: Config) -> list[Result]:
                 f"{cell.id}.{surface}",
                 status,
                 reason,
-                kind="capture",
+                kind=observer,
                 configuration=asdict(cell),
                 evidence=evidence,
+                gaps=list(dict.fromkeys(gaps)),
             )
         )
     atomic_json(directory / "analysis.json", detector.summary())
     by_name = {item["check"]: item for item in record.get("diagnostics", [])}
-    if not reasons:
-        by_name["audio"] = asdict(
-            audio_result(
+    if media in verified:
+        try:
+            audio = audio_result(
                 directory / record["media"],
                 detector,
                 record.get("audio_states", []),
                 config.ffmpeg,
             )
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            audio = Result(
+                "audio",
+                "INCONCLUSIVE",
+                f"Audio decoding failed ({type(error).__name__}).",
+            )
+        audio.kind = observer
+        if reasons:
+            audio.gaps.extend(reasons)
+            if audio.status == "PASS":
+                audio.status = "INCONCLUSIVE"
+        by_name["audio"] = asdict(audio)
+    for phase, name in (
+        (70, "share-restart"),
+        (71, "source-change"),
+        (72, "monitor-transition"),
+    ):
+        if record.get("operations", {}).get(name):
+            gaps = [*reasons, *detector.health([phase], duration)]
+            observation = detector.observations.get(phase)
+            changed = (
+                calibrated_source
+                and receiver.get("source_verified") is not False
+                and observation is not None
+                and observation.changed > 0
+            )
+            by_name[name] = asdict(
+                recording_result(
+                    name,
+                    observer,
+                    changed,
+                    gaps,
+                    ["attempt.json", "analysis.json"],
+                )
+            )
+    local = receiver.get("local_recording")
+    if local and local in verified:
+        local_detector, gaps = decode_recording(directory / local, config, nonce)
+        gaps.extend(local_detector.health(phases, duration))
+        if matched_phases != set(phases):
+            gaps.append("Incomplete fixture action trace.")
+        calibrated = not local_detector.health((), duration, calibration_only=True)
+        changed = calibrated and any(
+            phase in local_detector.observations
+            and local_detector.observations[phase].changed
+            for phase in matched_phases
         )
-        for phase, name in (
-            (70, "share-restart"),
-            (71, "source-change"),
-            (72, "monitor-transition"),
-        ):
-            if record.get("operations", {}).get(name):
-                gaps = detector.health([phase], float(record["duration"]))
-                observation = detector.observations.get(phase)
-                transition_status: Status = (
-                    "INCONCLUSIVE"
-                    if gaps
-                    else "FAIL"
-                    if observation and observation.changed
-                    else "PASS"
-                )
-                by_name[name] = asdict(
-                    Result(
-                        name,
-                        transition_status,
-                        " ".join(gaps)
-                        if gaps
-                        else "Calibrated output observed through the configured transition recipe.",
-                        kind="capture",
-                    )
-                )
-        local = receiver.get("local_recording")
-        if local and local in record.get("artifacts", {}):
-            local_detector = Detector(int(record["nonce"]))
-            try:
-                for frame, timestamp in frames(directory / local, config.ffmpeg):
-                    local_detector.feed(frame, timestamp)
-                gaps = local_detector.health(
-                    range(10, 10 + len(SURFACES)), float(record["duration"])
-                )
-                changed = any(
-                    local_detector.observations.get(phase)
-                    and local_detector.observations[phase].changed
-                    for phase in range(10, 10 + len(SURFACES))
-                )
-                local_status: Status = (
-                    "INCONCLUSIVE" if gaps else "FAIL" if changed else "PASS"
-                )
-                by_name["local-recording"] = asdict(
-                    Result(
-                        "local-recording",
-                        local_status,
-                        " ".join(gaps)
-                        if gaps
-                        else "Native recording analyzed independently of receiver footage.",
-                        kind="capture",
-                        evidence=[local],
-                    )
-                )
-            except (ValueError, OSError, subprocess.SubprocessError):
-                by_name["local-recording"] = asdict(
-                    Result(
-                        "local-recording",
-                        "INCONCLUSIVE",
-                        "Native recording could not be completely decoded.",
-                        kind="capture",
-                    )
-                )
-    for name in DIAGNOSTICS:
-        if name == "local-recording" and cell.app not in (
-            "zoom-desktop",
-            "webex-desktop",
-            "obs",
-            "snipping-tool",
-            "game-bar",
-        ):
-            continue
-        if name == "monitor-transition" and len(config.monitors) == 1:
-            continue
-        if APPLICATIONS[cell.app][0] == "local" and name in (
-            "picker",
-            "share-restart",
-            "source-change",
-        ):
-            continue  # Command-line source selection has no picker or meeting share controls.
-        if APPLICATIONS[cell.app][0] == "local" and (
-            name == "audio" and cell.source != "tab"
-        ):
-            continue  # Auto-selected screen and window shares carry no audio track.
-        if name == "local-recording" and cell.app in (
-            "obs",
-            "snipping-tool",
-            "game-bar",
-        ):
-            continue  # The recorded media is the primary evidence for these adapters.
+        atomic_json(directory / "local-analysis.json", local_detector.summary())
+        by_name["local-recording"] = asdict(
+            recording_result(
+                "local-recording",
+                "native recording",
+                changed,
+                gaps,
+                [local, "local-analysis.json"],
+            )
+        )
+    diagnostics = diagnostic_cases(cell, len(config.monitors) > 1)
+    if local and "local-recording" not in diagnostics:
+        diagnostics = (*diagnostics, "local-recording")
+    for name in diagnostics:
         if name in by_name:
             item = by_name[name]
             item["evidence"] = [
                 f"{relative}/{value}" for value in item.get("evidence", [])
             ]
             item["check"] = f"{cell.id}.{name}"
+            if name in {"picker", "shell", "focus"}:
+                item["kind"] = (
+                    "browser UI diagnostic"
+                    if name == "picker" and APPLICATIONS[cell.app][0] == "browser"
+                    else "native diagnostic"
+                )
+            item.setdefault("configuration", asdict(cell))
             results.append(Result(**item))
         else:
             results.append(
@@ -561,6 +586,22 @@ def assess(root: Path, directory: Path, config: Config) -> list[Result]:
                 )
             )
     return results
+
+
+def recording_result(
+    name: str, observer: str, changed: bool, gaps: list[str], evidence: list[str]
+) -> Result:
+    """Keep calibrated changes and coverage gaps in the same recording result."""
+    status: Status = "FAIL" if changed else "INCONCLUSIVE" if gaps else "PASS"
+    gaps = list(dict.fromkeys(gaps))
+    summary = (
+        "Calibrated recording contains changed or obscured pixels." if changed else ""
+    )
+    reason = (
+        " ".join(filter(None, (summary, *gaps)))
+        or "Calibrated recording contained no observed exposure."
+    )
+    return Result(name, status, reason, kind=observer, evidence=evidence, gaps=gaps)
 
 
 def report(root: Path, config: Config) -> int:
@@ -607,11 +648,16 @@ def report(root: Path, config: Config) -> int:
                 cell.id,
                 [
                     Result(
-                        cell.id,
+                        f"{cell.id}.{name}",
                         "INCONCLUSIVE",
                         "This required capture configuration has not run.",
                         kind="capture",
                         configuration=asdict(cell),
+                        executed=False,
+                    )
+                    for name in (
+                        *SURFACES,
+                        *diagnostic_cases(cell, len(config.monitors) > 1),
                     )
                 ],
             )

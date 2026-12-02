@@ -97,14 +97,16 @@ ruff format --check src test native
 mypy --strict src test native
 Get-ChildItem test/stealth/*.js | ForEach-Object { node --check $_.FullName }
 node test/stealth/detector_test.js
-foreach ($browser in "chrome", "edge") {
-    python test/stealth/browser_smoke.py --browser $browser --output .stealth-runs/$browser-smoke
-    python test/stealth/browser_smoke.py --browser $browser --cross-origin-isolated --output .stealth-runs/$browser-isolated-smoke
-    python test/stealth/resource_smoke.py --browser $browser --output .stealth-runs/$browser-resource-smoke
-}
+python test/run_ci.py chrome
+python test/run_ci.py edge
+python test/run_ci.py firefox
 ```
 
-Headless smoke checks verify observer startup/HTTP delivery only. They never count as physical keyboard, capture, audio or topmost validation. `.github/workflows/stealth-audit.yml` runs every automated check above plus the offline compliance run on every push, and publishes deterministic compliance failures without `continue-on-error` and leaves the existing static-analysis workflow intact. Interactive validation belongs on an unlocked workstation, not headless CI.
+The three Windows browser jobs run independently. Each uses a disposable profile and runs both isolation modes. A staged offscreen Que sends a synthetic request through the real sender, receiver and chat UI with an offline Gemini transport. The recorder retains the widget state, executed application lines and hash-bound completion receipts. The browser measures canvas-generated video and simulated page input through the same observer and evaluator used for local trials. In `trials.json`, the clean interval should pass, the deliberate input marker and pixel change should fail, and the interrupted interval should be inconclusive. A missing browser, receipt, trace or control fails the hosted job.
+
+Each browser artifact contains the timeline, receipts, JSON, HTML and JUnit results, and a guide to outstanding local cases. The coverage map resolves reviewed hotkeys, source and instantiated controls, signal connections, surfaces and background or failure operations to exact case IDs and required evidence. Report counts use distinct case identities across retries. An executed case can still have inconclusive evidence. The separate offline job uses `--hosted` to check required results, callback traces and the execution-gap ratchet. A measured gap already on the accepted list can leave overall coverage incomplete while the hosted check passes. A missing or empty trace fails the check.
+
+Clipboard and directory cases display two fresh markers after action selection. Read the baseline, deliberately expose the control marker, restore and read the baseline again, then use the action marker during measurement. The timeline retains content hashes and the recovered synthetic marker. A changed baseline without the marker leaves attribution unresolved. For a camera or microphone boundary case, include a `media_content` receipt with three distinct artifacts of kinds `camera-baseline`, `camera-control`, `camera-sample` (or their `microphone-` equivalents). Supply the observed control and action content using `--control-text` and `--recovered-text`. For camera evidence, use the three camera frame buttons in order on one live track. Keep the observer's marker instructions outside the camera's field of view. Display the control and action text in the physical scene only during their respective stages. For microphone evidence, retain all three browser recordings. Inspect the raw media when reviewing the receipt.
 
 
 ## Evidence receipts
@@ -116,6 +118,14 @@ python test/stealth/receipt.py .stealth-runs/RUN ATTEMPT-UUID --role completion 
 ```
 
 Paste the returned `receipt:relative/path.json#sha256` into the relevant fields. `checkpoint.json` contains attempt IDs and exact wall-clock intervals. Receipts bind the action ID, attempt, configuration, observation time, reviewer, before/after states, and raw artifact hashes. Do not cite a receipt for another action or infer success from a recording indicator. Transcript roles require an actual `transcript` artifact. Physical-visibility roles require `physical-video` or `physical-photo`; an excluded screenshot or affinity flag cannot substitute.
+
+For shortcut cases, add `--role shortcut_action --shortcut-action ran` or `--shortcut-action inactive` to a receipt backed by a physical video or operation trace. Start with Caps Lock off, release the modifiers and move the pointer over the page during setup. Move it again after the chord while the interval is still running. The page compares the modifier samples as well as keyboard and editing events.
+
+For display cases, select the case first and complete a fresh baseline, positive control and restored negative control on the same shared track before every attempt. Each video callback needs a comparison with its event sequence, frame counter, media time, track, dimensions, footprint, attempt and calibration epoch. The saved action PNG also identifies the compared frame. Older timelines lacking those bindings cannot establish a complete negative. Reports keep calibrated changes and any later delivery or artifact gaps together.
+
+For mapped operations, retain an `operation-trace` JSON artifact and reference it with `--role operation_trace`. The selected scenario's `operation` field in `manifest.json` gives the exact identity and expected event fields. Use schema 1 with `attempt`, `trial`, `scope` (`isolated-fixture` or `unchanged-desktop`), and measured `records`. Each record carries the attempt, identity and wall-clock milliseconds in `wall_ms`. A source operation needs a `line` event with the exact source and line. A connection needs `signal-emitted` and `handler-entered` events with a shared invocation ID and the declared owner, signal and handler. A control needs its signature or instantiated descriptor, instance ID and actual activation or disabled observation. The hosted reply fixture emits a source-line trace directly. Local mappings without a matching raw trace remain unmeasured. `coverage-map.json` lists declarations and `report.json` lists their recorded attempts.
+
+For `input.integrity.stage-1` through `stage-7`, record and review the Que-absent baseline in the same observer session before running the active case. Keep the layout, IME and starting editor state the same. The evaluator compares trusted key, selection and edit events as well as final text. Timing claims additionally require the recorded Windows, CPU, display and browser configuration and a passing control for the same resource and browser configuration.
 
 For `physical_configuration`, include both a physical image/video and a `native-display-snapshot` from the runner's `snapshot` command. Its display timestamp must be within 60 seconds of the observed configuration, and its actual monitor count, DPI and left-secondary placement must match the selected cell. The reviewer must also establish placement, browser mode, input layout, devices and selected settings from the raw evidence. The tool validates references and consistency; human review remains necessary to interpret physical recordings. A receipt is not an automatic visual oracle.
 
@@ -147,3 +157,5 @@ python test/stealth/browser_smoke.py --browser edge --cross-origin-isolated --ou
 Core observer readiness no longer waits for service-worker registration. Network/provider scenarios separately require actual service-worker, resource-timing and reachable-endpoint observations; an unavailable or stalled worker cannot silently satisfy those roles.
 
 The page keeps only a bounded recent event window in memory so long sessions do not grow the observer heap indefinitely. Downloads explicitly report evicted in-memory events; the acknowledged append-only browser JSONL remains the complete timeline. Non-text clipboard data and granted directory metadata are boundary exposures even without a plaintext payload. Pixel comparison includes alpha where present.
+
+Offline and report-only guides load the reviewed manual cases from `test/manual_site/catalog.json`. Each hosted browser compares that inventory with the cases rendered by the manual site. After changing a case, review its row in the browser timeline’s `manual-catalog` event and update the corresponding inventory entry.

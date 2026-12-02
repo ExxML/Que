@@ -44,6 +44,8 @@ class MeetingAdapter:
         self.restores: list[dict[str, Any]] = []
         self.recording = False
         self.local: WindowsRecorderAdapter | None = None
+        self.local_capture: Capture | None = None
+        self.receiver_metadata: dict[str, Any] = {}
         self.version = ""
         self.source = ""
 
@@ -159,9 +161,8 @@ class MeetingAdapter:
     def finish(self) -> Capture:
         """Flush all media chunks before returning evidence and receiver health."""
         metadata = dict(self.receiver.evaluate("() => window.captureAuditStop()"))
+        self.receiver_metadata = metadata
         self.recording = False
-        if self.local is not None:
-            metadata["local_recording"] = self.local.finish().path.name
         metadata["browser"] = (
             str(self.receiver.context.browser.version)
             if self.receiver.context.browser
@@ -202,6 +203,11 @@ class MeetingAdapter:
             )
         )
         return Capture(self.output, "remote-participant", metadata, diagnostics)
+
+    def finish_local(self) -> None:
+        """Retain the native recorder output independently of browser receiver health."""
+        if self.local is not None and self.local.started:
+            self.local_capture = self.local.finish()
 
     def operate(self, name: str) -> bool:
         """Drive a configured call transition through its actual user interface."""

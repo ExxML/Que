@@ -30,9 +30,10 @@ class SiteHandler(BaseHTTPRequestHandler):
         path, _, query = self.path.partition("?")
         if not self._host_allowed():
             self.send_error(403)
-        elif path in ("/", "/index.html"):
+        elif path in ("/", "/index.html", "/permissions.html"):
             self._send_bytes(
-                (SITE_DIR / "index.html").read_bytes(), "text/html; charset=utf-8"
+                (SITE_DIR / (path.lstrip("/") or "index.html")).read_bytes(),
+                "text/html; charset=utf-8",
             )
         elif path == "/ping":
             self._send_bytes(
@@ -66,6 +67,30 @@ class SiteHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if self.path.partition("?")[0] == "/permissions.html":
+            address = self.server.server_address
+            assert isinstance(address, tuple)
+            port = int(address[1])
+            origins = f'self "http://localhost:{port}" "http://127.0.0.1:{port}"'
+            self.send_header(
+                "Permissions-Policy",
+                ", ".join(
+                    f"{name}=({origins})"
+                    for name in (
+                        "camera",
+                        "microphone",
+                        "clipboard-read",
+                        "display-capture",
+                        "cross-origin-isolated",
+                    )
+                ),
+            )
+        if self.path.partition("?")[0] == "/permissions.html" and parse_qs(
+            self.path.partition("?")[2]
+        ).get("isolated") == ["1"]:
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+            self.send_header("Cross-Origin-Resource-Policy", "cross-origin")
         self.end_headers()
         self.wfile.write(body)
 

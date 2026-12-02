@@ -2,6 +2,7 @@
 
 import ctypes
 import json
+import os
 import platform
 import subprocess
 import threading
@@ -42,6 +43,8 @@ def environment() -> dict[str, Any]:
     return {
         "windows": platform.platform(),
         "version": platform.version(),
+        "processor": platform.processor(),
+        "logical_processors": os.cpu_count(),
         "monitors": displays,
         "keyboard_layout": win32api.GetKeyboardLayout(),
         "dpi_awareness_result": awareness_result,

@@ -32,6 +32,7 @@ REQUIREMENTS = {
     "static": ["requirements.txt", "test/requirements-ci.txt"],
     "regression": ["requirements.txt", "test/requirements-capture.txt"],
     "compliance": ["requirements.txt"],
+    **{browser: ["requirements.txt"] for browser in ("chrome", "edge", "firefox")},
 }
 
 JOBS: dict[str, list[tuple[str, list[str]]]] = {
@@ -74,47 +75,48 @@ JOBS: dict[str, list[tuple[str, list[str]]]] = {
             for path in sorted((REPOSITORY / "test" / "stealth").glob("*.js"))
         ],
         ("Detector test", ["node", "test/stealth/detector_test.js"]),
-        *[
-            step
-            for browser in ("chrome", "edge")
-            for step in (
-                (
-                    f"{browser} smoke",
-                    [
-                        PYTHON,
-                        "test/stealth/browser_smoke.py",
-                        "--browser",
-                        browser,
-                        "--output",
-                        f".stealth-runs/{browser}-smoke",
-                    ],
-                ),
-                (
-                    f"{browser} cross-origin-isolated smoke",
-                    [
-                        PYTHON,
-                        "test/stealth/browser_smoke.py",
-                        "--browser",
-                        browser,
-                        "--cross-origin-isolated",
-                        "--output",
-                        f".stealth-runs/{browser}-isolated-smoke",
-                    ],
-                ),
-                (
-                    f"{browser} resource smoke",
-                    [
-                        PYTHON,
-                        "test/stealth/resource_smoke.py",
-                        "--browser",
-                        browser,
-                        "--output",
-                        f".stealth-runs/{browser}-resource-smoke",
-                    ],
-                ),
-            )
-        ],
     ],
+    **{
+        browser: [
+            *[
+                (
+                    f"{browser} detector controls ({condition})",
+                    [
+                        PYTHON,
+                        "test/stealth/hosted_browser.py",
+                        "--browser",
+                        browser,
+                        "--output",
+                        f".stealth-runs/{browser}-{condition}",
+                        *(
+                            ["--cross-origin-isolated"]
+                            if condition == "isolated"
+                            else []
+                        ),
+                    ],
+                )
+                for condition in ("ordinary", "isolated")
+            ],
+            *(
+                [
+                    (
+                        f"{browser} resource smoke",
+                        [
+                            PYTHON,
+                            "test/stealth/resource_smoke.py",
+                            "--browser",
+                            browser,
+                            "--output",
+                            f".stealth-runs/{browser}-resource-smoke",
+                        ],
+                    )
+                ]
+                if browser in ("chrome", "edge")
+                else []
+            ),
+        ]
+        for browser in ("chrome", "edge", "firefox")
+    },
     "compliance": [
         (
             "Offline compliance audit",
@@ -123,7 +125,7 @@ JOBS: dict[str, list[tuple[str, list[str]]]] = {
                 "test/run_stealth.py",
                 "--mode",
                 "offline",
-                "--allow-incomplete",
+                "--hosted",
                 "--output",
                 ".stealth-runs/ci",
             ],

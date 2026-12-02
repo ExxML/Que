@@ -144,6 +144,8 @@ class Detector:
         self.frozen = False
         self.observations: dict[int, Observation] = {}
         self.errors: list[str] = []
+        self.calibration_errors: list[str] = []
+        self.calibration_finished = False
         self.bad_frames = 0
         self.setup_frames = 0
         self.started = False
@@ -155,7 +157,7 @@ class Detector:
     def feed(self, frame: Frame, timestamp: float) -> None:
         """Inspect one decoded frame, retaining evidence gaps instead of skipping them."""
         if not np.isfinite(timestamp) or timestamp <= self.last_time:
-            self.errors.append("Nonmonotonic or invalid media timestamps.")
+            self._error("Nonmonotonic or invalid media timestamps.")
             return
         self.last_time = timestamp
         try:
@@ -168,19 +170,20 @@ class Detector:
                 self.setup_frames += 1
                 return
             self.bad_frames += 1
-            if str(error) not in self.errors:
-                self.errors.append(str(error))
+            self._error(str(error))
             return
         if not self.started:
             if phase != 0:
                 self.setup_frames += 1
                 return
             self.started = True
+        if phase > 6:
+            self.calibration_finished = True
         if tick != self.last_tick:
             self.last_tick = tick
             self.tick_changed_at = timestamp
         elif timestamp - self.tick_changed_at > 1.0:
-            self.errors.append("Frozen source counter.")
+            self._error("Frozen source counter.")
         observation = self.observations.setdefault(phase, Observation())
         observation.frames += 1
         observation.ticks.add(tick)
@@ -194,13 +197,13 @@ class Detector:
         observation.last = timestamp
         if phase == 0:
             if self.frozen:
-                self.errors.append("Baseline changed after calibration was frozen.")
+                self._error("Baseline changed after calibration was frozen.")
             elif self.trained < 240:
                 self.train(normalized)
             return
         if not self.frozen:
             if self.trained < 10:
-                self.errors.append("Insufficient training baseline.")
+                self._error("Insufficient training baseline.")
                 return
             self.frozen = True
         assert self.lower is not None and self.upper is not None
@@ -235,13 +238,15 @@ class Detector:
                     np.maximum(self.upper, value, out=self.upper)
         self.trained += 1
 
-    def health(self, phases: Iterable[int], duration: float) -> list[str]:
+    def health(
+        self, phases: Iterable[int], duration: float, *, calibration_only: bool = False
+    ) -> list[str]:
         """Require complete calibration and live observations for every requested phase."""
         if not self.started:
             return [
                 "The capture never showed the calibrated fixture: blank or black output, the wrong source, or a capture method this GPU setup does not support."
             ]
-        errors = list(dict.fromkeys(self.errors))
+        errors = list(self.calibration_errors if calibration_only else self.errors)
         for phase in (0, 1, *CONTROL_PHASES, 6, *phases):
             observed = self.observations.get(phase)
             if observed is None or observed.first is None or observed.last is None:
@@ -287,6 +292,13 @@ class Detector:
                 for phase, item in self.observations.items()
             },
         }
+
+    def _error(self, message: str) -> None:
+        """Retain calibration faults separately from later delivery gaps."""
+        if message not in self.errors:
+            self.errors.append(message)
+        if not self.calibration_finished and message not in self.calibration_errors:
+            self.calibration_errors.append(message)
 
 
 def synthetic_frame(nonce: int, phase: int, tick: int) -> Frame:

@@ -3,6 +3,7 @@
 import ast
 import sys
 import threading
+import time
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
@@ -19,13 +20,15 @@ KNOWN_GAPS = Path(__file__).with_name(
 class SourceCoverage:
     """Collect source line hits without modifying the application or its release build."""
 
-    def __init__(self, source: Path) -> None:
+    def __init__(self, source: Path, target: tuple[str, int] | None = None) -> None:
         self.source = source.resolve()
         self.paths = {
             str(path.resolve()).lower(): path.relative_to(self.source).as_posix()
             for path in self.source.rglob("*.py")
         }
         self.hits: set[tuple[str, int]] = set()
+        self.target = target
+        self.target_wall_ms: int | None = None
 
     def start(self) -> None:
         """Observe this thread and future test worker threads."""
@@ -52,29 +55,51 @@ class SourceCoverage:
         if relative is None:
             return None
         if event == "line":
-            self.hits.add((relative, frame.f_lineno))
+            hit = (relative, frame.f_lineno)
+            self.hits.add(hit)
+            if hit == self.target and self.target_wall_ms is None:
+                self.target_wall_ms = time.time_ns() // 1_000_000
         return self._trace
 
 
 def coverage_results(source: Path, directory: Path) -> list[Result]:
     """Report every unexercised routine, failure body, and conditional arm as incomplete."""
-    path = directory / "native" / "source-execution.json"
-    if not path.exists():
-        return [
-            Result(
-                "coverage.execution",
-                "INCONCLUSIVE",
-                "Source execution evidence is missing.",
-            )
-        ]
-    hits = {tuple(item) for item in read_json(path)["hits"]}
-    # Hook callbacks and subprocess fixtures run through test/stealth/traced.py record their own hits.
-    for extra in [
-        directory / "native" / "hook-execution.json",
-        *(directory / "native").glob("source-execution-*.json"),
-    ]:
-        if extra.exists():
-            hits.update(tuple(item) for item in read_json(extra)["hits"])
+    native = directory / "native"
+    hits: set[tuple[str, int]] = set()
+    evidence = []
+    for pattern in (
+        "source-execution.json",
+        "hook-execution.json",
+        "source-execution-qt_inventory-*.json",
+        "source-execution-surface_probe-*.json",
+    ):
+        paths = sorted(native.glob(pattern))
+        try:
+            if not paths:
+                raise ValueError(f"Missing {pattern}")
+            for path in paths:
+                rows = read_json(path)["hits"]
+                if (
+                    not isinstance(rows, list)
+                    or not rows
+                    or not all(
+                        isinstance(row, list)
+                        and len(row) == 2
+                        and isinstance(row[0], str)
+                        and type(row[1]) is int
+                        and row[1] > 0
+                        for row in rows
+                    )
+                ):
+                    raise ValueError(f"Empty or invalid line hits in {path.name}")
+                hits.update((name, line) for name, line in rows)
+                evidence.append(path.relative_to(directory).as_posix())
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            return [
+                Result(
+                    "coverage.execution", "FAIL", f"Invalid execution trace: {error}"
+                )
+            ]
     gaps = []
     for file in source.rglob("*.py"):
         relative = file.relative_to(source).as_posix()
@@ -117,7 +142,7 @@ def coverage_results(source: Path, directory: Path) -> list[Result]:
             "coverage.execution",
             "INCONCLUSIVE" if gaps else "PASS",
             f"{len(gaps)} source entry/branch/failure bodies lack offline execution evidence. Line hits establish execution only, not browser protection or complete condition coverage.",
-            evidence=["native/source-execution.json", "native/execution-gaps.json"],
+            evidence=[*evidence, "native/execution-gaps.json"],
         ),
         ratchet_result(gaps, read_json(KNOWN_GAPS) if KNOWN_GAPS.exists() else []),
     ]

@@ -31,6 +31,30 @@ jobs:
       - name: Run regression checks (same steps as python test/run_ci.py regression)
         run: python test/run_ci.py regression
 
+  browser:
+    name: ${{ matrix.browser }} detector controls
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, edge, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: python test/run_ci.py ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.browser }}-detector-controls
+          if-no-files-found: error
+          include-hidden-files: true
+          path: |
+            .stealth-runs/${{ matrix.browser }}-ordinary/
+            .stealth-runs/${{ matrix.browser }}-isolated/
+
   compliance:
     name: Deterministic compliance (known failures remain failures)
     runs-on: windows-latest
@@ -47,6 +71,7 @@ jobs:
         with:
           name: offline-observability-audit
           if-no-files-found: error
+          include-hidden-files: true
           path: |
             .stealth-runs/ci/report.json
             .stealth-runs/ci/report.html
@@ -54,3 +79,6 @@ jobs:
             .stealth-runs/ci/native/
             .stealth-runs/ci/metadata.json
             .stealth-runs/ci/offline-results.json
+            .stealth-runs/ci/guide.html
+            .stealth-runs/ci/manifest.json
+            .stealth-runs/ci/coverage-map.json

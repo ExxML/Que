@@ -9,13 +9,13 @@ from stealth.manifest import Scenario
 
 WORKFLOWS = {
     "input.integrity": (
-        "type the fixed paragraph",
-        "navigate with arrows/Home/End",
-        "select with keyboard and pointer",
-        "copy and paste the fixture",
-        "exercise browser shortcuts",
-        "type with AltGr",
-        "compose with each installed IME",
+        'type "audit text" without a trailing newline',
+        "press Home, Right, Right, and End",
+        "select the first word with Shift+Right from Home, then select the last word with the mouse",
+        "select all, copy, and paste once at the end",
+        "use the same browser editing shortcut, such as Ctrl+A, in both intervals",
+        "type the same character with AltGr using the installed keyboard layout",
+        "compose and commit the same text with the selected installed IME",
     ),
     "input.send-button": (
         "click Send with a typed draft",
@@ -155,6 +155,8 @@ def expand_cases(items: list[Scenario]) -> list[Scenario]:
         }
         if item.id in boundary_roles:
             item = replace(item, proof=(*item.proof, boundary_roles[item.id]))
+        if item.id in {"boundary.camera", "boundary.microphone"}:
+            item = replace(item, proof=(*item.proof, "media_content"))
         if item.family == "network":
             item = replace(
                 item,
@@ -369,6 +371,12 @@ def expand_cases(items: list[Scenario]) -> list[Scenario]:
                 "Browser events, error surfaces, capture, media and timing throughout entry, completion and cleanup",
                 "Failure and background paths receive the same observation requirements.",
                 proof=("physical_action", "state_transition", "operation_trace"),
+                operation={
+                    "kind": "source-line",
+                    "identity": identity,
+                    "source": operation["source"],
+                    "line": operation["line"],
+                },
             )
         )
     ordered = []

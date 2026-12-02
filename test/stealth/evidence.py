@@ -1,6 +1,7 @@
 """Validate bounded action receipts against retained artifacts, never free-text claims."""
 
 import hashlib
+import itertools
 import json
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,171 @@ EVENT_PROOF = {
     "camera_probe": {"saved-frame"},
 }
 
+FRAME_IDENTITY = (
+    "decoded",
+    "presented_frames",
+    "mediaTime",
+    "width",
+    "height",
+    "roi",
+    "display_track",
+    "calibration_epoch",
+    "calibration_signature",
+    "calibration_attempt",
+)
+
+EDIT_EVENTS = {
+    "keydown",
+    "keyup",
+    "keypress",
+    "beforeinput",
+    "input",
+    "compositionstart",
+    "compositionupdate",
+    "compositionend",
+    "selectionchange",
+}
+
+
+def edit_observation(
+    identity: str, events: list[dict[str, Any]]
+) -> tuple[object, ...] | None:
+    """Build a comparable text, selection, and trusted input sequence for an ordinary-input trial."""
+    stage = identity.rsplit("-", 1)[-1]
+    bounds = {
+        row["type"]: row["data"]
+        for row in events
+        if row["type"] in {"interval-start", "interval-end"}
+    }
+    if set(bounds) != {"interval-start", "interval-end"} or not all(
+        isinstance(bound.get("text"), str) and "editor_selection" in bound
+        for bound in bounds.values()
+    ):
+        return None
+    edits = [
+        row
+        for row in events
+        if row["type"] in EDIT_EVENTS
+        and row.get("data", {}).get("isTrusted") is True
+        and row["data"].get("editor")
+    ]
+    kinds = {row["type"] for row in edits}
+    keys = {row["data"].get("code") for row in edits if row["type"] == "keydown"}
+    start, end = bounds["interval-start"], bounds["interval-end"]
+    complete = {
+        "1": {"keydown", "keyup", "beforeinput", "input"} <= kinds
+        and end["text"] == "audit text",
+        "2": bool(keys.intersection({"ArrowLeft", "ArrowRight", "Home", "End"}))
+        and "selectionchange" in kinds,
+        "3": "selectionchange" in kinds
+        and any(
+            row["type"] == "pointerup" and row.get("data", {}).get("editor")
+            for row in events
+        )
+        and "keydown" in kinds,
+        "4": any(row["data"].get("inputType") == "insertFromPaste" for row in edits),
+        "5": {"keydown", "keyup"} <= kinds
+        and any(row["data"].get("ctrl") or row["data"].get("alt") for row in edits),
+        "6": "input" in kinds and any(row["data"].get("altGraph") for row in edits),
+        "7": {"compositionstart", "compositionupdate", "compositionend", "input"}
+        <= kinds,
+    }.get(stage, False)
+    signature = [
+        (
+            row["type"],
+            *(
+                row["data"].get(key)
+                for key in (
+                    "code",
+                    "key",
+                    "repeat",
+                    "ctrl",
+                    "alt",
+                    "shift",
+                    "meta",
+                    "altGraph",
+                    "capsLock",
+                    "inputType",
+                    "data",
+                    "composing",
+                    "editor_selection",
+                )
+            ),
+        )
+        for row in edits
+    ]
+    return (
+        complete,
+        start["text"],
+        start["editor_selection"],
+        end["text"],
+        end["editor_selection"],
+        signature,
+    )
+
+
+def frame_comparisons(
+    trial: dict[str, Any], measured: list[dict[str, Any]]
+) -> tuple[set[int], list[dict[str, Any]]]:
+    """Find decoded display frames and independently valid, source-bound comparisons."""
+    if not trial.get("attempt"):
+        return set(), []
+    start: dict[str, Any] = next(
+        (row.get("data", {}) for row in measured if row["type"] == "interval-start"), {}
+    )
+    frames = {
+        row["seq"]: row
+        for row in measured
+        if row["type"] == "capture-frame" and row.get("attempt") == trial["attempt"]
+    }
+    matched = []
+    for row in measured:
+        if (
+            row["type"] != "capture-difference"
+            or row.get("attempt") != trial["attempt"]
+        ):
+            continue
+        data = row["data"]
+        frame_seq = data.get("frame_seq")
+        if type(frame_seq) is not int or (frame := frames.get(frame_seq)) is None:
+            continue
+        decoded = frame["data"]
+        changed = data.get("changed_pixels")
+        roi = decoded.get("roi")
+        if (
+            frame_seq < row["seq"]
+            and decoded.get("callback") == "video"
+            and all(
+                key in decoded and decoded[key] == data.get(key)
+                for key in FRAME_IDENTITY
+            )
+            and all(
+                start.get(key) and start[key] == decoded[key]
+                for key in (
+                    "display_track",
+                    "calibration_epoch",
+                    "calibration_signature",
+                )
+            )
+            and decoded["calibration_attempt"] == trial["attempt"]
+            and data.get("calibrated") is True
+            and isinstance(roi, list)
+            and len(roi) == 4
+            and all(type(value) is int and value >= 0 for value in roi)
+            and all(
+                type(decoded[key]) is int
+                for key in ("width", "height", "presented_frames", "decoded")
+            )
+            and roi[0] + roi[2] <= decoded["width"]
+            and roi[1] + roi[3] <= decoded["height"]
+            and roi[2] > 0
+            and roi[3] > 0
+            and type(changed) is int
+            and 0 <= changed <= roi[2] * roi[3]
+        ):
+            matched.append(row)
+    return set(frames), matched
+
 
 def artifact_path(directory: Path, relative: str) -> Path:
     """Resolve an evidence path inside this run, rejecting links outside its boundary."""
@@ -34,6 +200,73 @@ def artifact_path(directory: Path, relative: str) -> Path:
     if not path.is_relative_to(directory.resolve()) or not path.is_file():
         raise ValueError("Evidence must be a retained file inside this run.")
     return path
+
+
+def operation_established(trace: dict[str, Any], trial: dict[str, Any]) -> bool:
+    """Check the exact observed action or callback against the declared inventory contract."""
+    target = trial.get("scenario", {}).get("operation")
+    if (
+        not target
+        or trace.get("schema") != 1
+        or trace.get("attempt") != trial["attempt"]
+        or trace.get("trial") != trial["id"]
+        or trace.get("scope") not in {"isolated-fixture", "unchanged-desktop"}
+    ):
+        return False
+    records = [
+        row
+        for row in trace.get("records", [])
+        if row.get("identity") == target["identity"]
+        and row.get("attempt") == trial["attempt"]
+        and trial["start_ms"] <= row["wall_ms"] <= trial["end_ms"]
+    ]
+    kind = target["kind"]
+    if kind == "source-line":
+        return any(
+            row.get("event") == "line"
+            and row.get("source") == target["source"]
+            and row.get("line") == target["line"]
+            for row in records
+        )
+    if kind == "connection":
+        return any(
+            emitted.get("event") == "signal-emitted"
+            and emitted.get("owner") == target["owner"]
+            and emitted.get("signal") == target["signal"]
+            and emitted.get("invocation")
+            and any(
+                handled.get("event") == "handler-entered"
+                and handled.get("handler") == target["handler"]
+                and handled.get("invocation") == emitted["invocation"]
+                and emitted["wall_ms"] <= handled["wall_ms"]
+                for handled in records[index + 1 :]
+            )
+            for index, emitted in enumerate(records)
+        )
+    if kind == "control":
+        return any(
+            row.get("event") == "control-activated"
+            and row.get("signature") == target["signature"]
+            and row.get("enabled") is True
+            and row.get("instance")
+            for row in records
+        )
+    if kind == "instantiated":
+        return len(
+            {
+                row["instance"]
+                for row in records
+                if row.get("instance")
+                and row.get("control") == target["control"]
+                and row.get("event")
+                == (
+                    "control-activated"
+                    if target["control"]["enabled"]
+                    else "control-disabled"
+                )
+            }
+        ) == int(target["count"])
+    return False
 
 
 def validate_reference(
@@ -99,6 +332,7 @@ def validate_reference(
         )
     paths = [relative]
     kinds = set()
+    traces = []
     for artifact in receipt["artifacts"]:
         support = artifact_path(directory, artifact["path"])
         if support == path or not support.stat().st_size:
@@ -107,12 +341,122 @@ def validate_reference(
             raise ValueError("Raw artifact changed after review.")
         kinds.add(artifact["kind"])
         paths.append(artifact["path"])
+        if role == "operation_trace" and artifact["kind"] == "operation-trace":
+            traces.append(json.loads(support.read_text(encoding="utf-8")))
+    if role == "operation_trace" and not any(
+        operation_established(trace, trial) for trace in traces
+    ):
+        raise ValueError(
+            "Retain the exact operation in a trace from this measured attempt."
+        )
     if role == "physical_visibility" and not kinds.intersection(
         {"physical-video", "physical-photo"}
     ):
         raise ValueError(
             "Capture-excluded images and native affinity do not prove physical visibility."
         )
+    if role == "shortcut_action" and (
+        type(receipt.get("action_ran")) is not bool
+        or not kinds.intersection({"physical-video", "operation-trace"})
+    ):
+        raise ValueError(
+            "Retain video or a trace establishing the observed shortcut action state."
+        )
+    if role == "media_content":
+        medium = trial["scenario"]["id"].removeprefix("boundary.")
+        samples = {
+            kind: {
+                item["path"]
+                for item in receipt["artifacts"]
+                if item["kind"] == f"{medium}-{kind}"
+            }
+            for kind in ("baseline", "control", "sample")
+        }
+        if (
+            any(len(paths) != 1 for paths in samples.values())
+            or len(set.union(*samples.values())) != 3
+        ):
+            raise ValueError(
+                f"Retain distinct {medium} baseline, positive control and action artifacts."
+            )
+        if receipt.get(
+            "control_text"
+        ) != f"QUE-CONTROL-{trial['attempt']}" or not isinstance(
+            receipt.get("recovered_text"), str
+        ):
+            raise ValueError(
+                "Record the control marker and the content recovered from the action artifact."
+            )
+        if medium == "camera":
+            track = None
+            previous_sequence = 0
+            for stage, paths_for_stage in samples.items():
+                frame = next(
+                    (
+                        event
+                        for event in events
+                        if event["seq"] > previous_sequence
+                        and event["type"] == "saved-frame"
+                        and event["data"].get("kind") == "camera"
+                        and event["data"].get("stage") == stage
+                        and event["data"].get("path") in paths_for_stage
+                        and event["data"].get("probe_attempt") == trial["attempt"]
+                        and event["data"].get("camera_track")
+                        and (track is None or event["data"]["camera_track"] == track)
+                        and (
+                            event.get("attempt") == trial["attempt"]
+                            and trial["start_ms"]
+                            <= event["data"]["captured_ms"]
+                            <= trial["end_ms"]
+                            if stage == "sample"
+                            else not event.get("attempt")
+                            and event["wall_ms"] <= trial["start_ms"]
+                        )
+                    ),
+                    None,
+                )
+                if frame is None:
+                    raise ValueError(
+                        f"Missing attempt-bound camera {stage} from the same track."
+                    )
+                track, previous_sequence = frame["data"]["camera_track"], frame["seq"]
+        if medium == "microphone":
+            microphone_track = None
+            previous_sequence = 0
+            for kind, paths_for_kind in samples.items():
+                recording = next(
+                    (
+                        event
+                        for event in events
+                        if event["seq"] > previous_sequence
+                        and event["type"] == "saved-audio"
+                        and event["data"].get("kind") == kind
+                        and event["data"].get("probe_attempt") == trial["attempt"]
+                        and event["data"].get("path") in paths_for_kind
+                        and event["data"].get("microphone_track")
+                        and (
+                            microphone_track is None
+                            or event["data"]["microphone_track"] == microphone_track
+                        )
+                        and (
+                            event.get("attempt") == trial["attempt"]
+                            and trial["start_ms"]
+                            <= event["data"]["started_ms"]
+                            < event["data"]["captured_ms"]
+                            <= trial["end_ms"]
+                            if kind == "sample"
+                            else not event.get("attempt")
+                            and event["wall_ms"] <= trial["start_ms"]
+                        )
+                    ),
+                    None,
+                )
+                if recording is None:
+                    raise ValueError(
+                        f"Retain the browser's attempt-bound microphone {kind} recording from the same track."
+                    )
+                microphone_track = recording["data"]["microphone_track"]
+                previous_sequence = recording["seq"]
     if role.endswith("transcript") and "transcript" not in kinds:
         raise ValueError(
             "Require actual transcript evidence, not the recording indicator."
@@ -160,20 +504,25 @@ def validate_reference(
     return paths
 
 
-def proof_errors(
+def review_proof(
     trial: dict[str, Any],
     events: list[dict[str, Any]],
     requirements: list[str],
     directory: Path | None,
-) -> list[str]:
-    """Return missing or invalid evidence while preserving independently observed leaks."""
+) -> tuple[list[str], list[str]]:
+    """Return proof gaps and verified links while retaining independent observations."""
     if directory is None:
-        return ["artifact verification directory"]
+        return ["artifact verification directory"], []
     errors = []
+    paths = []
     references = {**trial.get("proof", {}), "completion": trial.get("completion", "")}
     for role in [*requirements, "completion"]:
         try:
-            validate_reference(references.get(role, ""), role, trial, events, directory)
+            paths.extend(
+                validate_reference(
+                    references.get(role, ""), role, trial, events, directory
+                )
+            )
         except (
             OSError,
             ValueError,
@@ -183,7 +532,7 @@ def proof_errors(
             AttributeError,
         ) as error:
             errors.append(f"{role}: {error}")
-    return errors
+    return errors, paths
 
 
 def observation_errors(
@@ -195,6 +544,54 @@ def observation_errors(
     """Require actual probe output and source-matched calibration independently of receipts."""
     errors = []
     roles = trial.get("scenario", {}).get("proof", [])
+    permissions = {
+        "clipboard_probe": "clipboard-read",
+        "camera_probe": "camera",
+        "browser_audio": "microphone",
+    }
+    for role, permission in permissions.items():
+        if role in roles and any(
+            event["type"] == "permission-change"
+            and event["data"].get("name") == permission
+            and event["data"].get("state") != "granted"
+            for event in measured
+        ):
+            errors.append(f"uninterrupted {permission} grant")
+    for kind in ("clipboard", "directory"):
+        if f"{kind}_probe" not in roles:
+            continue
+        snapshots = [
+            event
+            for event in events
+            if event["type"] == f"{kind}-snapshot"
+            and event.get("data", {}).get("probe_attempt") == trial["attempt"]
+        ]
+        setup_reads = [
+            event["data"]
+            for event in snapshots
+            if not event.get("attempt") and event["wall_ms"] <= trial["start_ms"]
+        ]
+        samples_read = [event["data"] for event in measured if event in snapshots]
+        if (
+            len(setup_reads) < 3
+            or not setup_reads[0].get("signature")
+            or setup_reads[0].get("control")
+            or (
+                not any(item.get("control") for item in setup_reads[1:-1])
+                or setup_reads[-1].get("control")
+                or setup_reads[-1].get("signature") != setup_reads[0]["signature"]
+            )
+        ):
+            errors.append(
+                f"{kind} baseline, recovered positive control and restored baseline"
+            )
+        if not samples_read:
+            errors.append(f"complete measured {kind} snapshot")
+        elif setup_reads and any(
+            item.get("signature") != setup_reads[0].get("signature")
+            for item in samples_read
+        ):
+            errors.append(f"unchanged {kind} baseline (unattributed content change)")
     for event in measured:
         if event["type"] != "saved-frame":
             continue
@@ -214,9 +611,59 @@ def observation_errors(
             and not any(event["type"] in kinds for event in measured)
         ):
             errors.append(f"actual {role} samples")
+    if {"service_worker_probe", "resource_timing_probe", "owned_endpoint_probe"} <= set(
+        roles
+    ):
+        responses = {
+            event["data"].get("url")
+            for event in measured
+            if event["type"] == "owned-endpoint"
+            and event["data"].get("control") == "owned reachable endpoint"
+        }
+        intercepted = {
+            event["data"].get("url")
+            for event in measured
+            if event["type"] == "service-worker"
+            and event["data"].get("type") == "owned-fetch"
+        }
+        timed = {
+            event["data"].get("name")
+            for event in measured
+            if event["type"] == "resource"
+            and event["data"].get("initiatorType") == "fetch"
+        }
+        if not (responses & intercepted & timed) - {None, ""}:
+            errors.append(
+                "same owned request observed by the endpoint, service worker and resource timing"
+            )
+    if "browser_audio" in roles:
+        samples = [
+            event["data"] for event in measured if event["type"] == "audio-sample"
+        ]
+        if (
+            len(samples) < 3
+            or any(
+                not row.get("track")
+                or row.get("live") is not True
+                or row.get("muted") is not False
+                or row.get("state") != "running"
+                or not isinstance(row.get("rms"), (int, float))
+                or not isinstance(row.get("contextTime"), (int, float))
+                for row in samples
+            )
+            or any(
+                left["track"] != right["track"]
+                or right["contextTime"] <= left["contextTime"]
+                for left, right in itertools.pairwise(samples)
+            )
+        ):
+            errors.append(
+                "advancing live audio samples from one unmuted microphone track"
+            )
     starts = [event for event in measured if event["type"] == "interval-start"]
     if starts:
         data = starts[0].get("data", {})
+        identity = trial.get("scenario", {}).get("id", "")
         declared = trial.get("configuration", {})
         observed = data.get("configuration", {})
         if any(
@@ -232,11 +679,44 @@ def observation_errors(
             "firefox": "Firefox/" in ua,
         }.get(browser, False):
             errors.append("selected browser matching actual user agent")
-        if declared.get("window_mode") in (
-            "DOM-fullscreen",
-            "fullscreen-video",
-        ) and not data.get("fullscreen"):
-            errors.append("actual browser fullscreen state")
+        fullscreen = {"DOM-fullscreen": "HTML", "fullscreen-video": "capture-video"}
+        target = fullscreen.get(declared.get("window_mode", ""))
+        if target and data.get("fullscreen") != target:
+            errors.append("actual requested browser fullscreen element")
+        if identity in {
+            "fullscreen.transitions.stage-3",
+            "fullscreen.transitions.stage-5",
+        }:
+            element = "HTML" if identity.endswith("-3") else "capture-video"
+            if not any(
+                row["type"] == "fullscreen-enter"
+                and row["data"].get("element") == element
+                for row in measured
+            ):
+                errors.append("observed entry into the requested fullscreen element")
+        if identity in {
+            "fullscreen.transitions.stage-4",
+            "fullscreen.transitions.stage-6",
+        }:
+            element = "HTML" if identity.endswith("-4") else "capture-video"
+            if (
+                data.get("fullscreen") != element
+                or sum(row["type"] == "fullscreen-exit" for row in measured) != 1
+            ):
+                errors.append("observed exit from the requested fullscreen element")
+        if identity == "pointer.locks.stage-1" and (
+            not data.get("pointerLock")
+            or not any(
+                row["type"] == "pointermove"
+                and row["data"].get("isTrusted") is True
+                and row["data"].get("locked") is True
+                and (row["data"].get("movementX") or row["data"].get("movementY"))
+                for row in measured
+            )
+        ):
+            errors.append("trusted relative pointer movement while locked")
+        if identity == "pointer.locks.stage-2" and not data.get("keyboardLock"):
+            errors.append("successful browser keyboard-lock request")
     if "idle_probe" in roles:
         samples = [
             event.get("data", {}) for event in measured if event["type"] == "idle-state"
@@ -279,12 +759,25 @@ def observation_errors(
     if "frames" not in roles or not starts:
         return errors
     epoch = starts[0].get("data", {}).get("calibration_epoch")
+    track = starts[0].get("data", {}).get("display_track")
+    signature = starts[0].get("data", {}).get("calibration_signature")
     setup = [
         event
         for event in events
         if event["wall_ms"] <= trial["start_ms"]
         and event.get("data", {}).get("calibration_epoch") == epoch
+        and event.get("data", {}).get("calibration_attempt") == trial.get("attempt")
+        and not event.get("attempt")
     ]
+    baselines = [
+        event
+        for event in setup
+        if event["type"] == "capture-baseline"
+        and event["data"].get("display_track") == track
+        and event["data"].get("signature") == signature
+    ]
+    if not track or not signature or not baselines:
+        errors.append("baseline from the measured display track")
     if not epoch or any(
         not any(event["type"] == kind for event in setup)
         for kind in ("capture-baseline", "capture-positive", "capture-calibration")
@@ -296,10 +789,13 @@ def observation_errors(
     negative = [event for event in setup if event["type"] == "capture-calibration"]
     if (
         not positive
+        or not baselines
         or not positive[-1]["data"].get("positive")
+        or positive[-1]["data"].get("control_pixels", 0) < 16
         or not negative
         or not negative[-1]["data"].get("calibrated")
         or negative[-1]["data"].get("stable_frames", 0) < 10
+        or not baselines[-1]["seq"] < positive[-1]["seq"] < negative[-1]["seq"]
     ):
         errors.append("effective positive control and ten unchanged negative frames")
     actual_source = starts[0].get("data", {}).get("capture", {}).get("displaySurface")
@@ -313,19 +809,54 @@ def observation_errors(
     ):
         errors.append("native positive control for monitor capture")
     frames = [event for event in measured if event["type"] == "capture-frame"]
+    frame_ids, comparisons = frame_comparisons(trial, measured)
+    if (
+        not frame_ids
+        or [event["data"]["frame_seq"] for event in comparisons] != sorted(frame_ids)
+        or sum(event["type"] == "capture-difference" for event in measured)
+        != len(frame_ids)
+    ):
+        errors.append("one calibrated pixel comparison for each decoded display frame")
     if any(
         event.get("data", {}).get("calibration_epoch") != epoch
+        or event.get("data", {}).get("display_track") != track
+        or event.get("data", {}).get("calibration_signature") != signature
         or event.get("data", {}).get("callback") != "video"
         for event in frames
+    ) or any(
+        event["type"]
+        in {"capture-replaced", "capture-ended", "capture-mute", "media-stopped"}
+        for event in measured
     ):
         errors.append("continuous decoded-frame callbacks in one calibration epoch")
+    samples = [event["data"] for event in frames]
+    if (
+        not samples
+        or any(
+            type(item.get("presented_frames")) is not int
+            or not isinstance(item.get("mediaTime"), (float, int))
+            for item in samples
+        )
+        or any(
+            later["presented_frames"] != earlier["presented_frames"] + 1
+            or later["mediaTime"] <= earlier["mediaTime"]
+            or (later.get("width"), later.get("height"))
+            != (earlier.get("width"), earlier.get("height"))
+            for earlier, later in itertools.pairwise(samples)
+        )
+    ):
+        errors.append("consecutive distinct display frames at stable dimensions")
     for kind in ("baseline", "positive-control", "restored-negative-control"):
         saved = [
             event
             for event in setup
             if event["type"] == "saved-frame" and event["data"].get("kind") == kind
         ]
-        if not saved or directory is None:
+        if (
+            not saved
+            or saved[-1]["data"].get("display_track") != track
+            or directory is None
+        ):
             errors.append(f"retained {kind} image")
             continue
         try:
@@ -335,6 +866,27 @@ def observation_errors(
                 errors.append(f"uncorrupted {kind} image")
         except (OSError, ValueError, KeyError):
             errors.append(f"readable {kind} image")
-    if not any(event["type"] == "saved-frame" for event in measured):
-        errors.append("retained action frame artifacts")
+    if not any(
+        event["type"] == "saved-frame"
+        and event["data"].get("kind") in {"display", "changed-display"}
+        and track
+        and event["data"].get("display_track") == track
+        and epoch
+        and event["data"].get("calibration_epoch") == epoch
+        and any(
+            all(
+                event["data"].get(key) == comparison["data"][key]
+                for key in (*FRAME_IDENTITY, "frame_seq")
+            )
+            for comparison in comparisons
+        )
+        and event.get("attempt") == trial.get("attempt")
+        and trial["start_ms"]
+        <= event["data"].get("captured_ms", -1)
+        <= trial.get("end_ms", -1)
+        for event in measured
+    ):
+        errors.append(
+            "retained display frame from this attempt, track and calibration epoch"
+        )
     return errors

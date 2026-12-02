@@ -1,6 +1,6 @@
 # Manual stealth testing: walkthrough
 
-This is the hands-on guide for checking, with a real keyboard, mouse, screen and browser, that a web page cannot tell Que is running. It complements the other stealth documents:
+This walkthrough uses a real keyboard, mouse, screen and browser to measure what a page can observe when Que runs.
 
 | Document | Use it for |
 |---|---|
@@ -17,6 +17,22 @@ Tools used here, all in the repository:
 Manual results are evidence for finding and fixing real issues, not certification. The page offers fixed display presets (for example `single-100`); when your setup differs, pick the closest and describe the real setup in the configuration notes. Official verdicts then stay INCONCLUSIVE, which is expected.
 
 ## Quick manual site (no runner)
+
+Use **Test browser grants, revocation and frame permissions** on the overview page to open the permission probes. Exercise the top-level page, same-origin frame and delegated cross-origin frame in both isolation modes. Export the actual permission and API results. Each display request requires a fresh click and source selection. [W3C Screen Capture](https://www.w3.org/TR/screen-capture/)
+
+In **Keyboard**, run the Caps Lock challenge once with Que closed and once with Que running. The ordinary A, B and C events establish that the page received input during both runs. A difference shows that the page could distinguish those attempts. In **Capture**, a missed frame, source change or stale calibration requires another run before interpreting a quiet interval. The report keeps earlier failures across retries.
+
+Run **Ordinary typing, selection and release order** with Que absent, hidden and visible. In **Focus & pointer**, run **Ordinary drag, pointer capture, and wheel** with Que absent and again with click-through enabled. The browser checks the text, selection, button states and event order. Use **Typing in Que stays invisible to the page** to check that routing returns to the browser after leaving Que's input.
+
+### Physical cases to measure on the workstation
+
+| Runner | Case IDs and configurations |
+| --- | --- |
+| `test/manual_site/serve.py` | `kbd.caps-challenge`, `kbd.ordinary-edit`, `kbd.typing-passthrough`, `pointer.drag-wheel-order`, `fs.fullscreen`, and `permission.{ordinary,isolated}.{top,same-origin,delegated-cross-origin}.*` in Chrome, Edge and Firefox. Export both the manual report and the permission report. |
+| `test/run_stealth.py --mode full` | `key.*`, `input.integrity.stage-1` through `stage-7`, `pointer.locks.*`, `fullscreen.transitions.*`, `boundary.{clipboard,directory,camera,microphone}`, `research.public-origin-network`, and the `stat.*` pairs. Use physical input, each installed keyboard layout and IME, actual camera and audio devices, and the single 100% and dual 100%/150% monitor configurations. The generated guide lists the per-control and per-provider cases. |
+| `test/run_capture_audit.py` | `recording.*` monitor, window and tab cases, receiver and local recording, source transitions, audio, and browser picker/native diagnostics. Configure the designated applications and hardware in the capture runner. |
+
+For `permission.*.owned-network`, start `test/stealth/network_origin.py` with `--loopback-origin`, the exact **frame** origin in `--origin`, and a fixed `--port` distinct from the manual site port. Reuse its printed control URL for the reachable and stopped-endpoint trials. Each case retains HTTP and WebSocket outcomes, origin and permission state. For `permission.*.display-audio` and `permission.*.microphone`, use the synthetic quiet and two-tone sequence on the selected audio path. The report records the measured track samples and flags absent or unverified controls.
 
 For a self-judging, click-through version of most of these tests, run `python test/manual_site/serve.py` and open <http://localhost:8765/> in the browser under test. It covers keyboard, focus, pointer, screen capture (calibrated per-pixel diff), audio, timing, clipboard, EyeDropper and manual visual checks, with per-test verdicts and a Markdown/JSON report. It is standalone: no evidence recorder, hash-bound receipts or official verdicts, so record results in STEALTH_FIX_LIST.md as usual.
 

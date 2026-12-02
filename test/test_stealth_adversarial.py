@@ -1,16 +1,20 @@
 """Reproduce false-pass paths against the actual evidence evaluator and JavaScript."""
 
+import hashlib
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import test_stealth
 from stealth.analysis import frame_difference
-from stealth.evidence import observation_errors, validate_reference
+from stealth.catalog import guided_catalog
+from stealth.evidence import edit_observation, observation_errors, validate_reference
 from stealth.inventory import compare_operations, discover_operations
-from stealth.results import Result, assess_trial, atomic_json
+from stealth.results import Result, assess_trial, atomic_json, read_json
+from stealth.server import EvidenceStore
 from test_stealth import action_receipt, interval_events
 
 
@@ -37,24 +41,264 @@ class AdversarialObserverTests(unittest.TestCase):
             "FAIL",
         )
 
-    def test_one_pixel_leak(self) -> None:
-        """Fail one changed pixel in a large calibrated capture region."""
+    def test_pointer_only_modifier_leak(self) -> None:
+        """Fail a Caps Lock transition exposed without a keyboard event."""
         self.assertEqual(
-            self.submit(
-                {
-                    "type": "capture-difference",
-                    "data": {
-                        "calibrated": True,
-                        "changed_pixels": 1,
-                        "changed_fraction": 0.000001,
-                    },
-                }
-            ).status,
+            self.submit({"type": "pointermove", "data": {"capsLock": True}}).status,
             "FAIL",
         )
 
-    def test_nontext_clipboard_exposure(self) -> None:
-        """Keep a copied image exposure visible even when no plaintext was returned."""
+    def test_missing_modifier_sample(self) -> None:
+        """Keep a shortcut measurement incomplete when the modifier probe is silent."""
+        self.assertEqual(
+            self.fixture.submit(omit_modifier_sample=True).status, "INCONCLUSIVE"
+        )
+
+    def test_each_display_callback_needs_its_own_comparison(self) -> None:
+        """Reject a missing middle comparison and a duplicate masking that loss."""
+        for fault, status in (
+            ("clean", "PASS"),
+            ("missing", "INCONCLUSIVE"),
+            ("duplicate", "INCONCLUSIVE"),
+            ("interrupted", "FAIL"),
+        ):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temporary:
+                path = Path(temporary)
+                (path / "browser").mkdir()
+                spec = {
+                    "id": "display.fixture",
+                    "configuration": {},
+                    "scenario": {
+                        "id": "display.fixture",
+                        "proof": ["frames", "baseline", "positive_control"],
+                    },
+                }
+                store = EvidenceStore(path, [spec])
+                attempt = store.begin(
+                    {
+                        "id": spec["id"],
+                        "session": self.session,
+                        "configuration_confirmed": True,
+                        "start_ms": 1000,
+                    }
+                )
+                trial = store.state["attempts"][attempt]
+                identity = {
+                    "display_track": "share",
+                    "calibration_epoch": "test",
+                    "calibration_signature": "geometry",
+                    "calibration_attempt": attempt,
+                }
+                image = path / "retained.png"
+                image.write_bytes(b"retained fixture image")
+                artifact = {
+                    "path": image.name,
+                    "sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
+                }
+                events: list[dict[str, Any]] = []
+
+                def add(
+                    event_type: str,
+                    wall_ms: int,
+                    data: dict[str, object],
+                    owner: str | None = None,
+                    *,
+                    timeline: list[dict[str, Any]] = events,
+                ) -> int:
+                    """Append a durable event and return its exact sequence number."""
+                    sequence = len(timeline) + 1
+                    timeline.append(
+                        {
+                            "type": event_type,
+                            "wall_ms": wall_ms,
+                            "data": data,
+                            "attempt": owner,
+                            "seq": sequence,
+                        }
+                    )
+                    return sequence
+
+                baseline = add(
+                    "capture-baseline", 900, {**identity, "signature": "geometry"}
+                )
+                add("saved-frame", 910, {**identity, **artifact, "kind": "baseline"})
+                positive = add(
+                    "capture-positive",
+                    920,
+                    {
+                        **identity,
+                        "positive": True,
+                        "control_pixels": 16,
+                        "control": "DOM",
+                    },
+                )
+                add(
+                    "saved-frame",
+                    930,
+                    {**identity, **artifact, "kind": "positive-control"},
+                )
+                add(
+                    "capture-calibration",
+                    940,
+                    {**identity, "calibrated": True, "stable_frames": 10},
+                )
+                add(
+                    "saved-frame",
+                    950,
+                    {**identity, **artifact, "kind": "restored-negative-control"},
+                )
+                add(
+                    "interval-start",
+                    1000,
+                    {**identity, "hasFocus": True, "visibility": "visible"},
+                    attempt,
+                )
+                add("heartbeat", 1000, {"hasFocus": True}, attempt)
+                first_comparison: dict[str, object] = {}
+                for index, timestamp in enumerate((1300, 2000, 2700, 3300)):
+                    data = {
+                        **identity,
+                        "decoded": index + 1,
+                        "presented_frames": index + 1,
+                        "mediaTime": index / 15,
+                        "width": 10,
+                        "height": 10,
+                        "roi": [0, 0, 10, 10],
+                    }
+                    frame = add(
+                        "capture-frame",
+                        timestamp,
+                        {**data, "callback": "video", "beacon_age_ms": 40},
+                        attempt,
+                    )
+                    comparison = {
+                        **data,
+                        "frame_seq": frame,
+                        "calibrated": True,
+                        "changed_pixels": int(fault == "interrupted" and index == 0),
+                    }
+                    if index == 0:
+                        first_comparison = comparison
+                        add(
+                            "saved-frame",
+                            timestamp,
+                            {
+                                **comparison,
+                                **artifact,
+                                "kind": "display",
+                                "captured_ms": timestamp,
+                            },
+                            attempt,
+                        )
+                    if index != 1 or fault not in {"missing", "duplicate"}:
+                        add("capture-difference", timestamp, comparison, attempt)
+                    elif fault == "duplicate":
+                        add("capture-difference", timestamp, first_comparison, attempt)
+                    if fault == "interrupted":
+                        add("capture-ended", timestamp + 1, {}, attempt)
+                        break
+                if fault != "interrupted":
+                    add("interval-end", 4000, {}, attempt)
+                store.events(self.session, events)
+                if fault != "interrupted":
+                    store.finish(
+                        {"attempt": attempt, "end_ms": 4000, "final_seq": len(events)}
+                    )
+                    receipt = action_receipt(path, trial, [])
+                    store.review(
+                        {
+                            "attempt": attempt,
+                            "completion": receipt,
+                            "review": "fixture",
+                            "proof": {
+                                "frames": f"event:{frame}",
+                                "baseline": f"event:{baseline}",
+                                "positive_control": f"event:{positive}",
+                            },
+                        }
+                    )
+                result = store.results()[0]
+                self.assertEqual(result.status, status, result.reason)
+                if fault in {"missing", "duplicate"}:
+                    self.assertIn("one calibrated pixel comparison", result.reason)
+                if fault == "interrupted":
+                    self.assertIn("changed/occluded pixels", result.reason)
+                    self.assertIn("complete measurement interval", result.gaps)
+
+    def test_trace_must_establish_the_named_handler_in_this_attempt(self) -> None:
+        """Validate a real mapping and reject generic, foreign and stale attachments."""
+        spec = next(
+            item for item in guided_catalog()[0] if item.id.startswith("connection.")
+        )
+        target = spec.operation
+        assert target is not None
+        trial = {
+            **self.store.state["attempts"][self.attempt],
+            "end_ms": 4000,
+            "scenario": {"id": spec.id, "operation": target},
+        }
+        reference = action_receipt(self.fixture.path, trial, ["operation_trace"])
+        with self.assertRaisesRegex(ValueError, "exact operation"):
+            validate_reference(
+                reference, "operation_trace", trial, [], self.fixture.path
+            )
+        receipt_path = (
+            self.fixture.path / reference.removeprefix("receipt:").split("#")[0]
+        )
+        receipt = read_json(receipt_path)
+        artifact = receipt["artifacts"][0]
+        raw = self.fixture.path / artifact["path"]
+        shared = {
+            "attempt": self.attempt,
+            "identity": target["identity"],
+            "wall_ms": 1500,
+            "invocation": "signal-1",
+        }
+        emitted = {
+            **shared,
+            "event": "signal-emitted",
+            "owner": target["owner"],
+            "signal": target["signal"],
+        }
+        handled = {**shared, "event": "handler-entered", "handler": target["handler"]}
+        for fault in ("valid", "wrong-handler", "previous-attempt"):
+            with self.subTest(fault=fault):
+                trace = {
+                    "schema": 1,
+                    "trial": trial["id"],
+                    "attempt": self.attempt,
+                    "scope": "isolated-fixture",
+                    "records": [emitted, handled],
+                }
+                if fault == "wrong-handler":
+                    trace["records"] = [
+                        emitted,
+                        {**handled, "handler": "other_handler"},
+                    ]
+                if fault == "previous-attempt":
+                    trace["attempt"] = "previous"
+                atomic_json(raw, trace)
+                artifact.update(
+                    kind="operation-trace",
+                    sha256=hashlib.sha256(raw.read_bytes()).hexdigest(),
+                )
+                atomic_json(receipt_path, receipt)
+                reference = f"receipt:{receipt_path.name}#{hashlib.sha256(receipt_path.read_bytes()).hexdigest()}"
+                if fault == "valid":
+                    self.assertIn(
+                        raw.name,
+                        validate_reference(
+                            reference, "operation_trace", trial, [], self.fixture.path
+                        ),
+                    )
+                else:
+                    with self.assertRaisesRegex(ValueError, "exact operation"):
+                        validate_reference(
+                            reference, "operation_trace", trial, [], self.fixture.path
+                        )
+
+    def test_unrelated_clipboard_image(self) -> None:
+        """Avoid attributing an unrelated clipboard image to a measured action."""
         self.assertEqual(
             self.submit(
                 {
@@ -62,11 +306,11 @@ class AdversarialObserverTests(unittest.TestCase):
                     "data": {"format": "image/png", "bytes": 400, "sha256": "fixture"},
                 }
             ).status,
-            "FAIL",
+            "PASS",
         )
 
-    def test_directory_metadata_exposure(self) -> None:
-        """Detect granted file-name and modification metadata without a text payload."""
+    def test_unrelated_directory_metadata(self) -> None:
+        """Keep pre-existing file metadata distinct from an observed marker."""
         self.assertEqual(
             self.submit(
                 {
@@ -78,7 +322,7 @@ class AdversarialObserverTests(unittest.TestCase):
                     },
                 }
             ).status,
-            "FAIL",
+            "PASS",
         )
 
     def test_effects_have_no_blanket_exemptions(self) -> None:
@@ -139,6 +383,85 @@ class AdversarialObserverTests(unittest.TestCase):
 
 class EvidenceContractTests(unittest.TestCase):
     """Require artifact-backed completion and actual observations for negative results."""
+
+    def test_clipboard_control_and_revocation(self) -> None:
+        """Require a restored baseline and invalidate a measurement after revocation."""
+        trial = {
+            "attempt": "sample",
+            "start_ms": 10,
+            "scenario": {"proof": ["clipboard_probe"]},
+        }
+        setup = [
+            {
+                "type": "clipboard-snapshot",
+                "wall_ms": i,
+                "data": {
+                    "probe_attempt": "sample",
+                    "signature": signature,
+                    "control": i == 1,
+                },
+            }
+            for i, signature in enumerate(("baseline", "control", "baseline"))
+        ]
+        measured = [
+            {"type": "clipboard-read", "attempt": "sample", "wall_ms": 11},
+            {**setup[-1], "attempt": "sample", "wall_ms": 12},
+        ]
+        self.assertFalse(observation_errors(trial, measured, setup + measured, None))
+        self.assertTrue(observation_errors(trial, measured, setup[:1] + measured, None))
+        measured.append(
+            {
+                "type": "permission-change",
+                "data": {"name": "clipboard-read", "state": "prompt"},
+            }
+        )
+        self.assertIn(
+            "uninterrupted clipboard-read grant",
+            observation_errors(trial, measured, setup + measured, None),
+        )
+
+    def test_display_evidence_requires_track_epoch_and_capture_time(self) -> None:
+        """Reject a camera frame and stale or foreign display frames in the measured interval."""
+        trial = {
+            "attempt": "action",
+            "start_ms": 10,
+            "end_ms": 20,
+            "scenario": {"proof": ["frames"]},
+        }
+        start = {
+            "type": "interval-start",
+            "wall_ms": 10,
+            "data": {"calibration_epoch": "epoch", "display_track": "share"},
+        }
+        frame = {
+            "kind": "display",
+            "display_track": "share",
+            "calibration_epoch": "epoch",
+            "captured_ms": 15,
+        }
+        message = (
+            "retained display frame from this attempt, track and calibration epoch"
+        )
+        for invalid in (
+            {},
+            {"kind": "camera"},
+            {"display_track": "second"},
+            {"calibration_epoch": "old"},
+            {"captured_ms": 9},
+        ):
+            events = [
+                start,
+                {
+                    "type": "saved-frame",
+                    "attempt": "action",
+                    "wall_ms": 16,
+                    "data": {**frame, **invalid},
+                },
+            ]
+            self.assertEqual(
+                message in observation_errors(trial, events, events, None),
+                True,
+            )
 
     def test_receipt_is_bound_to_raw_artifacts_action_and_configuration(self) -> None:
         """Reject stale, changed, outside-run and cross-action artifacts."""
@@ -204,6 +527,71 @@ class EvidenceContractTests(unittest.TestCase):
         self.assertIn("selected browser matching actual user agent", errors)
         self.assertIn("actual pressure_probe samples", errors)
 
+    def test_camera_controls_belong_to_the_sample_track_and_attempt(self) -> None:
+        """Reject earlier controls from another camera or measurement."""
+        trial = {
+            "id": "camera",
+            "scenario": {"id": "boundary.camera"},
+            "attempt": "sample",
+            "start_ms": 1000,
+            "end_ms": 3000,
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            action_receipt(root, trial, ["media_content"])
+            path = root / "sample-receipt.json"
+            receipt = read_json(path)
+            receipt.update(
+                control_text="QUE-CONTROL-sample", recovered_text="", artifacts=[]
+            )
+            events: list[dict[str, Any]] = []
+            for seq, (stage, timestamp) in enumerate(
+                (("baseline", 100), ("control", 200), ("sample", 1500)), 1
+            ):
+                artifact = root / stage
+                artifact.write_bytes(stage.encode())
+                receipt["artifacts"].append(
+                    {
+                        "kind": f"camera-{stage}",
+                        "path": stage,
+                        "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
+                    }
+                )
+                events.append(
+                    {
+                        "type": "saved-frame",
+                        "seq": seq,
+                        "attempt": "sample" if stage == "sample" else None,
+                        "wall_ms": timestamp,
+                        "data": {
+                            "kind": "camera",
+                            "path": stage,
+                            "stage": stage,
+                            "camera_track": "first",
+                            "probe_attempt": "sample",
+                            "captured_ms": timestamp,
+                        },
+                    }
+                )
+            atomic_json(path, receipt)
+            reference = (
+                f"receipt:{path.name}#{hashlib.sha256(path.read_bytes()).hexdigest()}"
+            )
+            self.assertIn(
+                "control",
+                validate_reference(reference, "media_content", trial, events, root),
+            )
+            for change in ({"camera_track": "second"}, {"probe_attempt": "old"}):
+                control = {**events[1], "data": {**events[1]["data"], **change}}
+                with self.assertRaises(ValueError):
+                    validate_reference(
+                        reference,
+                        "media_content",
+                        trial,
+                        [events[0], control, events[2]],
+                        root,
+                    )
+
     def test_camera_cannot_be_substituted_by_display_capture(self) -> None:
         """Reject display PNGs used as evidence for an unmeasured camera boundary."""
         trial = {"scenario": {"proof": ["camera_probe"]}}
@@ -266,6 +654,61 @@ class EvidenceContractTests(unittest.TestCase):
             timeout=120,  # Busy CI runners have stalled this CPU-bound check past 15 seconds
         )
         self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+
+    def test_composition_requires_a_complete_ordered_edit_sequence(self) -> None:
+        """Keep stale or missing composition events distinguishable from a baseline."""
+        identity = "input.integrity.stage-7"
+        start = {
+            "type": "interval-start",
+            "data": {"text": "", "editor_selection": [0, 0, ""]},
+        }
+        end = {
+            "type": "interval-end",
+            "data": {"text": "é", "editor_selection": [1, 1, ""]},
+        }
+        edits = [
+            {"type": kind, "data": {"editor": True, "isTrusted": True, "data": "é"}}
+            for kind in (
+                "compositionstart",
+                "compositionupdate",
+                "compositionend",
+                "beforeinput",
+                "input",
+            )
+        ]
+        baseline = edit_observation(identity, [start, *edits, end])
+        assert baseline is not None
+        self.assertTrue(baseline[0])
+        self.assertNotEqual(
+            baseline, edit_observation(identity, [start, *edits[1:], end])
+        )
+        self.assertNotEqual(
+            baseline, edit_observation(identity, [start, *reversed(edits), end])
+        )
+
+    def test_owned_requests_need_matching_worker_delivery_and_timing(self) -> None:
+        """Reject unrelated resource or worker events in a live network measurement."""
+        trial = {
+            "scenario": {
+                "proof": [
+                    "service_worker_probe",
+                    "resource_timing_probe",
+                    "owned_endpoint_probe",
+                ]
+            }
+        }
+        url = "http://127.0.0.1:8765/api/ping?observation=sample"
+        measured: list[dict[str, Any]] = [
+            {
+                "type": "owned-endpoint",
+                "data": {"url": url, "control": "owned reachable endpoint"},
+            },
+            {"type": "resource", "data": {"name": url, "initiatorType": "fetch"}},
+            {"type": "service-worker", "data": {"url": url, "type": "owned-fetch"}},
+        ]
+        self.assertFalse(observation_errors(trial, measured, measured, None))
+        measured[2]["data"]["url"] = url + "-other"
+        self.assertTrue(observation_errors(trial, measured, measured, None))
 
 
 if __name__ == "__main__":

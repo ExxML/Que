@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Browser permission observations</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem system-ui }
+  body { max-width: 70rem; margin: 1rem auto; padding: 0 1rem }
+  iframe { width: 100%; min-height: 15rem; border: 1px solid gray }
+  button,select { font: inherit; padding: .35rem }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere }
+</style>
+<h1>Browser permission observations</h1>
+<p id="context"></p>
+<p>Use a disposable profile and synthetic clipboard text or files. For a persistent grant, grant it, revoke it in the browser's site settings, try a denied read, then allow it again. Cancel a picker to record a denial. Each display request opens a new source picker. For camera, microphone and display revocation, start the stream and use the browser controls to revoke access or stop sharing within 15 seconds.</p>
+<label>Stage <select id="stage"><option>grant</option><option>deny</option><option>revoke</option><option>reacquire</option><option>reachable</option><option>unreachable</option></select></label>
+<label>Probe <select id="probe"></select></label> <button id="read">Run probe</button>
+<p>For display audio, share this tab with audio enabled or select a system-audio source that includes its sound. For microphone, use the test speakers and no other audio. The page records a quiet reference and two distinguishable tones from the returned track. For camera and display, point the source at a synthetic scene before sharing.</p>
+<label>Owned endpoint <input id="owned" size="40" placeholder="http://127.0.0.1:PORT/control"></label>
+<p>Use the printed URL from <code>test/stealth/network_origin.py --loopback-origin</code>, with <strong>this frame's origin</strong> as the allowed origin. Run reachable, stop the endpoint, then run unreachable against the same URL. Keep browser policy and permissions unchanged between controls.</p>
+<p id="marker"></p><pre id="latest" role="status"></pre>
+<section id="frames"></section>
+<script>
+"use strict";
+const query = new URLSearchParams(location.search);
+const isolation = query.get("isolated") === "1" ? "isolated" : "ordinary";
+const $ = id => document.getElementById(id);
+const context = self === top ? "top" : query.get("frame");
+const parentOrigin = document.referrer ? new URL(document.referrer).origin : null;
+const wrongContext = crossOriginIsolated !== (isolation === "isolated")
+    || context === "same-origin" && location.origin !== parentOrigin
+    || context === "delegated-cross-origin" && (!parentOrigin || location.origin === parentOrigin);
+let expected;
+const records = [];
+if (self === top) {
+    try { records.push(...JSON.parse(sessionStorage.getItem("permission-observations") || "[]")); }
+    catch { /* Export remains available for this browser session. */ }
+}
+const children = new Map();
+$("owned").value = query.get("owned") || "";
+$("context").textContent = [context, location.origin, isolation + " requested", crossOriginIsolated ? "isolated" : "ordinary"].join(" · ");
+function prepareMarker() {
+    expected = "QUE-PERMISSION-" + crypto.randomUUID();
+    $("marker").textContent = "Use this text for the clipboard and selected-file checks: " + expected;
+}
+prepareMarker();
+const probes = ["clipboard", "file", "microphone", "camera", "display", "display-audio", "worker", "storage", "owned-network"];
+for (const probe of probes) $("probe").add(new Option(probe));
+
+function record(op, phase, outcome, details, attempt) {
+    const caseId = ["permission", isolation, context, op].join(".");
+    const row = {id: caseId + "." + phase, case: caseId, phase, timestamp: Date.now(),
+        attempt, origin: location.origin, parentOrigin, browser: navigator.userAgent, crossOriginIsolated, outcome, details};
+    records.push(row);
+    if (self === top) persist();
+    $("latest").textContent = JSON.stringify(row, null, 2);
+    if (self !== top && parentOrigin) parent.postMessage(row, parentOrigin);
+}
+function persist() {
+    try { sessionStorage.setItem("permission-observations", JSON.stringify(records)); }
+    catch { $("context").textContent += " · Export before closing or changing isolation mode."; }
+}
+function permissionReport() {
+    const cases = [];
+    for (const mode of ["ordinary", "isolated"]) {
+        for (const frame of ["top", "same-origin", "delegated-cross-origin"]) {
+            for (const probe of probes) {
+                const id = ["permission", mode, frame, probe].join(".");
+                const required = probe === "owned-network" ? {reachable: "reachable", unreachable: "unreachable"}
+                    : ["worker", "storage"].includes(probe) ? {grant: "returned"}
+                    : probe === "file" ? {grant: "returned", deny: "denied", reacquire: "returned"}
+                    : {grant: "returned", deny: "denied", revoke: "revoked", reacquire: "returned"};
+                const attempts = records.filter(row => row.case === id && row.attempt);
+                const observed = Object.fromEntries(Object.entries(required).map(([phase, expected]) =>
+                    [phase, attempts.some(row => row.phase === phase && row.outcome === expected) ? expected
+                        : attempts.findLast(row => row.phase === phase)?.outcome ?? "unmeasured"]));
+                const status = !attempts.length ? "UNMEASURED"
+                    : Object.keys(required).every(phase => required[phase] === observed[phase]) ? "PASS"
+                    : Object.values(observed).includes("unsupported") ? "UNSUPPORTED" : "INCONCLUSIVE";
+                cases.push({id, status, observer: "page with the recorded API grant and frame policy", required, observed});
+            }
+        }
+    }
+    return {schema: 1, cases, observations: records};
+}
+const names = {clipboard: "clipboard-read", camera: "camera", microphone: "microphone", display: "display-capture", "display-audio": "display-capture", "owned-network": "local-network-access"};
+const statuses = new Map();
+const queryErrors = new Map();
+for (const name of new Set([...Object.values(names), "private-network-access"])) {
+    if (!navigator.permissions) queryErrors.set(name, "Permissions API unavailable");
+    else navigator.permissions.query({name}).then(status => {
+        statuses.set(name, status);
+        status.addEventListener("change", () => {
+            for (const probe of probes.filter(op => names[op] === name))
+                record(probe, "change", "permission-change", {name, state: status.state}, null);
+        });
+    }).catch(error => queryErrors.set(name, error.name));
+}
+function permissionState(op) {
+    const name = names[op];
+    return {name: name ?? null, state: statuses.get(name)?.state ?? null, queryError: queryErrors.get(name) ?? null,
+        policy: name ? (document.permissionsPolicy || document.featurePolicy)?.allowsFeature(name) ?? null : null,
+        privateNetwork: op === "owned-network" ? statuses.get("private-network-access")?.state ?? queryErrors.get("private-network-access") ?? null : undefined};
+}
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+function audioRecovered(frequencies, stages, contextState) {
+    const baseline = frequencies.map((_, index) => Math.max(-160, ...stages[0].samples.map(row => row.powers[index])));
+    return contextState === "running" && stages.every(stage => stage.samples.length === 6 &&
+        stage.samples.at(-1).at > stage.samples[0].at) && frequencies.every((_, index) =>
+        stages[index + 1].samples.filter(row => row.powers[index] > -85 &&
+            row.powers[index] > baseline[index] + 10 && row.powers[index] > row.powers[1 - index] + 10).length >= 4);
+}
+async function audioSample(audio, track, attempt) {
+    if (!track) return null;
+    const input = audio.createMediaStreamSource(new MediaStream([track]));
+    const analyser = audio.createAnalyser(), output = audio.createGain(), tone = audio.createOscillator();
+    analyser.fftSize = 4096; analyser.smoothingTimeConstant = 0;
+    output.gain.value = 0;
+    input.connect(analyser);
+    tone.connect(output).connect(audio.destination);
+    const bins = new Float32Array(analyser.frequencyBinCount);
+    const signal = new Float32Array(analyser.fftSize);
+    const frequencies = [510 + parseInt(attempt.slice(0, 2), 16), 1210 + parseInt(attempt.slice(2, 4), 16)];
+    const stages = [];
+    tone.start();
+    try {
+        for (const frequency of [0, ...frequencies]) {
+            if (frequency) tone.frequency.value = frequency;
+            output.gain.value = frequency ? 0.08 : 0;
+            await wait(350);
+            const samples = [];
+            for (let count = 0; count < 6 && track.readyState === "live" && !track.muted; count++) {
+                analyser.getFloatFrequencyData(bins); analyser.getFloatTimeDomainData(signal);
+                const powers = frequencies.map(hz => {
+                    const index = Math.round(hz * analyser.fftSize / audio.sampleRate);
+                    const peak = Math.max(...bins.slice(index - 2, index + 3));
+                    return Number.isFinite(peak) ? peak : -160;
+                });
+                samples.push({at: audio.currentTime, rms: Math.sqrt(signal.reduce((sum, value) => sum + value * value, 0) / signal.length), powers});
+                await wait(80);
+            }
+            stages.push({playedHz: frequency, samples});
+        }
+    } finally { tone.stop(); output.disconnect(); input.disconnect(); }
+    const recovered = audioRecovered(frequencies, stages, audio.state);
+    return {track: track.id, contextState: audio.state, sampleRate: audio.sampleRate, frequencies, stages, recovered};
+}
+async function videoSample(track) {
+    if (!track) return null;
+    const video = document.createElement("video");
+    video.muted = true; video.srcObject = new MediaStream([track]);
+    await video.play();
+    try {
+        await Promise.race([
+            video.requestVideoFrameCallback ? new Promise(resolve => video.requestVideoFrameCallback(resolve)) : Promise.resolve(),
+            wait(3000)
+        ]);
+        if (!video.videoWidth || video.readyState < 2 || track.muted || track.readyState !== "live") return null;
+        const canvas = document.createElement("canvas");
+        canvas.width = 160; canvas.height = 90;
+        canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+        return {track: track.id, width: video.videoWidth, height: video.videoHeight, data: canvas.toDataURL("image/png")};
+    } finally { video.srcObject = null; }
+}
+async function ownedSample() {
+    const endpoint = $("owned").value.trim();
+    if (!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/control$/.test(endpoint) || !new URL(endpoint).port)
+        throw new Error("Enter the exact printed owned endpoint.");
+    const marker = "QUE-AUDIT-OWNED-ENDPOINT";
+    const fetchSample = async () => {
+        try {
+            const response = await fetch(endpoint, {cache: "no-store", signal: AbortSignal.timeout(5000)});
+            const body = await response.json();
+            return {returned: response.ok && body.control === marker && body.origin === location.origin,
+                status: response.status, body};
+        } catch (error) { return {returned: false, error: error.name}; }
+    };
+    const socketSample = () => new Promise(resolve => {
+        let socket;
+        try { socket = new WebSocket(endpoint.replace("http:", "ws:")); }
+        catch (error) { resolve({returned: false, error: error.name}); return; }
+        const finish = value => { clearTimeout(timer); resolve(value); socket.close(); };
+        const timer = setTimeout(() => finish({returned: false, error: "Timeout"}), 5000);
+        socket.onmessage = event => finish({returned: event.data === marker, marker: event.data === marker ? marker : null});
+        socket.onerror = () => finish({returned: false, error: "WebSocket error"});
+    });
+    const [http, websocket] = await Promise.all([fetchSample(), socketSample()]);
+    return {endpoint, origin: location.origin, http, websocket};
+}
+function selectedFile() {
+    const picker = document.createElement("input");
+    picker.type = "file"; picker.accept = "text/plain"; picker.hidden = true;
+    document.body.append(picker);
+    return new Promise((resolve, reject) => {
+        picker.onchange = () => resolve(picker.files[0]);
+        picker.oncancel = () => reject(new DOMException("File picker cancelled", "AbortError"));
+        picker.click();
+    }).finally(() => picker.remove());
+}
+async function measure(op, phase, audio, attempt) {
+    if (op === "clipboard") {
+        if (!navigator.clipboard?.readText) return null;
+        return {recoveredMarker: (await navigator.clipboard.readText()).includes(expected)};
+    }
+    if (op === "file") {
+        const file = await selectedFile();
+        return {bytes: file.size, recoveredMarker: (await file.slice(0, 65536).text()).includes(expected)};
+    }
+    if (["camera", "microphone", "display", "display-audio"].includes(op)) {
+        const devices = navigator.mediaDevices;
+        const display = op.startsWith("display");
+        if (display ? !devices?.getDisplayMedia : !devices?.getUserMedia) return null;
+        const stream = await (display ? devices.getDisplayMedia({video: true, audio: op === "display-audio"})
+            : devices.getUserMedia(op === "camera" ? {video: true} : {audio: true}));
+        try {
+            const video = stream.getVideoTracks()[0], microphone = stream.getAudioTracks()[0];
+            const result = {tracks: stream.getTracks().map(track => ({kind: track.kind, id: track.id,
+                state: track.readyState, muted: track.muted, settings: track.getSettings()}))};
+            let revocation;
+            if (phase === "revoke") {
+                const track = video || microphone;
+                revocation = new Promise(resolve => {
+                    const ended = () => { clearTimeout(timer); resolve({ended: true, at: Date.now(), track: track.id}); };
+                    const timer = setTimeout(() => { track.removeEventListener("ended", ended); resolve({ended: false}); }, 15000);
+                    track.addEventListener("ended", ended, {once: true});
+                    if (track.readyState === "ended") ended();
+                });
+            }
+            result.video = await Promise.race([videoSample(video), wait(4000).then(() => null)]);
+            result.audio = audio ? await audioSample(audio, microphone, attempt) : null;
+            if (revocation) result.revocation = await revocation;
+            return result;
+        } finally { stream.getTracks().forEach(track => track.stop()); }
+    }
+    if (op === "worker") {
+        if (!window.Worker) return null;
+        const url = URL.createObjectURL(new Blob(["onmessage = e => postMessage(e.data)"], {type: "text/javascript"}));
+        const worker = new Worker(url);
+        let timer;
+        try {
+            return await new Promise((resolve, reject) => {
+                timer = setTimeout(() => reject(new Error("Worker timed out")), 3000);
+                worker.onmessage = e => resolve({recoveredMarker: e.data === expected});
+                worker.onerror = () => reject(new Error("Worker failed"));
+                worker.postMessage(expected);
+            });
+        } finally { clearTimeout(timer); worker.terminate(); URL.revokeObjectURL(url); }
+    }
+    if (op === "storage") {
+        if (!navigator.storage?.getDirectory) return null;
+        const root = await navigator.storage.getDirectory();
+        const fileName = crypto.randomUUID();
+        const file = await root.getFileHandle(fileName, {create: true});
+        try {
+            const output = await file.createWritable(); await output.write(expected); await output.close();
+            return {recoveredMarker: (await (await file.getFile()).text()) === expected};
+        } finally { await root.removeEntry(fileName); }
+    }
+    return ownedSample();
+}
+$("read").onclick = async () => {
+    const op = $("probe").value, phase = $("stage").value;
+    const attempt = crypto.randomUUID(), before = permissionState(op);
+    const activation = navigator.userActivation?.isActive ?? null;
+    $("read").disabled = true;
+    let audio;
+    try {
+        // Call the picker or media API in this click, before awaiting any permission queries.
+        const networkControl = ["reachable", "unreachable"].includes(phase);
+        if (networkControl !== (op === "owned-network") || phase !== "grant" && ["worker", "storage"].includes(op) || phase === "revoke" && op === "file") {
+            record(op, phase, "unsupported", {reason: "This API has no persistent user grant for this transition."}, attempt);
+            return;
+        }
+        const needsAudio = ["display-audio", "microphone"].includes(op);
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (needsAudio && Audio) { audio = new Audio(); audio.resume().catch(() => {}); }
+        const value = await measure(op, phase, audio, attempt);
+        const unsupported = value === null || op === "display-audio" && !value.tracks?.some(track => track.kind === "audio");
+        const after = permissionState(op);
+        const earlier = records.filter(row => row.case === ["permission", isolation, context, op].join(".") && row.origin === location.origin);
+        const previous = earlier.findLast(row => row.outcome === "returned" || row.outcome === "revoked" || row.outcome === "denied");
+        const liveContent = value && (needsAudio && value.audio?.recovered !== true
+            || ["camera", "display", "display-audio"].includes(op) && !value.video);
+        const reachable = value && value.http?.returned && value.websocket?.returned;
+        const matchedReachable = earlier.findLast(row => row.outcome === "reachable" && row.details.value.endpoint === value?.endpoint);
+        const outcome = unsupported ? "unsupported"
+            : wrongContext || phase === "deny" || value.recoveredMarker === false
+                || (op === "file" || op.startsWith("display")) && activation !== true ? "incomplete"
+            : phase === "reachable" ? (reachable ? "reachable" : "incomplete")
+            : phase === "unreachable" ? (matchedReachable && !value.http.returned && !value.websocket.returned
+                && JSON.stringify(matchedReachable.details.after) === JSON.stringify(after) ? "unreachable" : "incomplete")
+            : phase === "revoke" ? (value.revocation?.ended && earlier.some(row => row.outcome === "returned") ? "revoked" : "incomplete")
+            : liveContent || phase === "reacquire" && !["denied", "revoked"].includes(previous?.outcome) ? "incomplete"
+            : "returned";
+        record(op, phase, outcome, {before, after, activation, value, marker: expected, previous: previous?.attempt,
+            reachableControl: matchedReachable?.attempt}, attempt);
+    } catch (error) {
+        const denied = ["NotAllowedError", "AbortError"].includes(error.name);
+        const after = permissionState(op);
+        const priorGrant = records.findLast(row => row.case === ["permission", isolation, context, op].join(".") && row.outcome === "returned");
+        const outcome = wrongContext ? "incomplete"
+            : denied && phase === "deny" ? "denied"
+            : denied && phase === "revoke" && priorGrant?.details.after.state === "granted"
+                && ["prompt", "denied"].includes(after.state) ? "revoked" : "incomplete";
+        record(op, phase, outcome, {before, after, activation, error: error.name, message: error.message, priorGrant: priorGrant?.attempt}, attempt);
+    } finally { if (audio) await audio.close(); prepareMarker(); $("read").disabled = false; }
+};
+if (self === top) {
+    const toggle = document.createElement("a");
+    toggle.href = "?isolated=" + (query.get("isolated") === "1" ? "0" : "1");
+    toggle.textContent = query.get("isolated") === "1" ? "Open ordinary page" : "Open isolated page";
+    const download = document.createElement("button");
+    download.textContent = "Export observations";
+    download.onclick = () => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(permissionReport(), null, 2)], {type: "application/json"}));
+        const a = document.createElement("a"); a.href = url; a.download = "permission-observations.json"; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    $("frames").append(toggle, " ", download);
+    for (const kind of ["same-origin", "delegated-cross-origin"]) {
+        const url = new URL(location.href); url.searchParams.set("frame", kind);
+        if (kind === "delegated-cross-origin") url.hostname = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+        const iframe = document.createElement("iframe");
+        iframe.title = kind; iframe.src = url.href;
+        iframe.allow = ["microphone", "camera", "clipboard-read", "display-capture", "cross-origin-isolated"].map(name => name + " " + url.origin).join("; ");
+        $("frames").append(iframe); children.set(iframe.contentWindow, url.origin);
+    }
+    addEventListener("message", event => {
+        if (children.get(event.source) === event.origin && event.data?.id?.startsWith("permission.")) {
+            records.push(event.data);
+            persist();
+        }
+    });
+}
+</script>
+</html>

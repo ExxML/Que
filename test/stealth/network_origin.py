@@ -14,20 +14,30 @@ from urllib.parse import urlsplit
 class OwnedServer(ThreadingHTTPServer):
     """Expose only a known control marker, never application or native evidence."""
 
-    def __init__(self, origin: str, output: Path) -> None:
+    def __init__(
+        self, origin: str, output: Path, *, loopback: bool = False, port: int = 0
+    ) -> None:
         parsed = urlsplit(origin)
+        local = (
+            loopback
+            and parsed.scheme == "http"
+            and parsed.hostname in ("localhost", "127.0.0.1")
+            and parsed.port is not None
+        )
         if (
-            parsed.scheme != "https"
+            (parsed.scheme != "https" and not local)
             or not parsed.netloc
             or parsed.path not in ("", "/")
             or parsed.query
             or parsed.fragment
             or parsed.username
         ):
-            raise ValueError("Supply the exact permissioned HTTPS origin.")
-        self.allowed_origin = f"https://{parsed.netloc}"
+            raise ValueError(
+                "Supply the exact permissioned HTTPS or explicitly enabled loopback origin."
+            )
+        self.allowed_origin = f"{parsed.scheme}://{parsed.netloc}"
         self.output = output
-        super().__init__(("127.0.0.1", 0), OwnedHandler)
+        super().__init__(("127.0.0.1", port), OwnedHandler)
 
 
 class OwnedHandler(BaseHTTPRequestHandler):
@@ -94,8 +104,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origin", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--loopback-origin", action="store_true")
+    parser.add_argument("--port", type=int, default=0)
     args = parser.parse_args()
-    with OwnedServer(args.origin, args.output) as server:
+    with OwnedServer(
+        args.origin, args.output, loopback=args.loopback_origin, port=args.port
+    ) as server:
         print(
             f"Owned target: http://127.0.0.1:{server.server_port}/control", flush=True
         )

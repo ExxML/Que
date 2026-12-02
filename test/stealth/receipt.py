@@ -28,6 +28,15 @@ def main() -> None:
     parser.add_argument("--after", required=True)
     parser.add_argument("--observed-ms", required=True, type=int)
     parser.add_argument("--reviewer", required=True)
+    parser.add_argument("--shortcut-action", choices=("ran", "inactive"))
+    parser.add_argument(
+        "--control-text",
+        help="Marker actually recovered from the recorded media positive control.",
+    )
+    parser.add_argument(
+        "--recovered-text",
+        help="Content read or heard in the measured media sample (empty string for none).",
+    )
     args = parser.parse_args()
     trial = json.loads((args.run / "checkpoint.json").read_text(encoding="utf-8"))[
         "attempts"
@@ -56,6 +65,12 @@ def main() -> None:
         "after": args.after,
         "artifacts": artifacts,
     }
+    if "media_content" in args.role:
+        receipt.update(
+            control_text=args.control_text, recovered_text=args.recovered_text
+        )
+    if args.shortcut_action:
+        receipt["action_ran"] = args.shortcut_action == "ran"
     (args.run / "receipts").mkdir(exist_ok=True)
     encoded = json.dumps(receipt, sort_keys=True).encode()
     relative = (
@@ -64,8 +79,15 @@ def main() -> None:
     path = args.run / relative
     atomic_json(path, receipt)
     reference = f"receipt:{relative}#{hashlib.sha256(path.read_bytes()).hexdigest()}"
+    events = []
+    if "media_content" in args.role:
+        timeline = args.run / "browser" / f"{trial['session']}.jsonl"
+        events = [
+            json.loads(line)
+            for line in timeline.read_text(encoding="utf-8").splitlines()
+        ]
     for role in args.role:
-        validate_reference(reference, role, trial, [], args.run)
+        validate_reference(reference, role, trial, events, args.run)
     print(reference)
 
 

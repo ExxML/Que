@@ -17,7 +17,7 @@ from stealth.inventory import compare_inventory, discover
 from stealth.isolation import child_environment, stage
 from stealth.manifest import HOTKEYS, Scenario, matrix, scenarios
 from stealth.results import Result, assess_trial, atomic_json, verdict, write_reports
-from stealth.server import EvidenceStore, ObserverHandler
+from stealth.server import MODIFIERS, EvidenceStore, ObserverHandler
 
 
 def action_receipt(directory: Path, trial: dict[str, Any], roles: list[str]) -> str:
@@ -194,10 +194,34 @@ class ObserverTests(unittest.TestCase):
             }
         )
 
-    def submit(self, fault: dict[str, object] | None = None) -> Result:
+    def submit(
+        self,
+        fault: dict[str, object] | None = None,
+        *,
+        omit_modifier_sample: bool = False,
+    ) -> Result:
         """Complete the fixture interval with an optional deliberately observable fault."""
         trial = self.store.state["attempts"][self.attempt]
         events = interval_events({**trial, "end_ms": 4000})
+        state = {**dict.fromkeys(MODIFIERS, False), "isTrusted": True}
+        events.insert(
+            0,
+            {
+                "type": "pointermove",
+                "wall_ms": 999,
+                "data": {**state, "modifier_probe_attempt": self.attempt},
+            },
+        )
+        if not omit_modifier_sample:
+            events.insert(
+                -1,
+                {
+                    "type": "pointermove",
+                    "wall_ms": 3400,
+                    "attempt": self.attempt,
+                    "data": state,
+                },
+            )
         if fault:
             events.insert(-1, {"wall_ms": 3500, "attempt": self.attempt, **fault})
         for sequence, event in enumerate(events, 1):
@@ -240,17 +264,18 @@ class ObserverTests(unittest.TestCase):
             self.submit({"type": "keydown", "data": {"code": "KeyE"}}).status, "FAIL"
         )
 
-    def test_inactive_hidden_shortcut_can_pass_through(self) -> None:
-        """Allow an ordinary browser action when its Que binding is visibility-dependent."""
+    def test_hidden_reserved_chord_is_still_observable(self) -> None:
+        """Record page input even when the hidden action has no expected effect."""
         self.store.state["attempts"][self.attempt]["scenario"]["id"] = (
             "key.toggle_history.hidden"
         )
         self.assertEqual(
-            self.submit({"type": "keydown", "data": {"code": "KeyH"}}).status, "PASS"
+            self.submit({"type": "keydown", "data": {"code": "KeyH"}}).status, "FAIL"
         )
 
-    def test_visible_window(self) -> None:
-        """Detect a positive-control calibrated visible native surface."""
+    def test_unbound_comparison_is_not_a_verified_frame(self) -> None:
+        """Require a decoded frame before attributing changed pixels to capture."""
+        self.store.state["attempts"][self.attempt]["scenario"]["proof"].append("frames")
         self.assertEqual(
             self.submit(
                 {
@@ -258,17 +283,16 @@ class ObserverTests(unittest.TestCase):
                     "data": {"calibrated": True, "changed_fraction": 0.1},
                 }
             ).status,
-            "FAIL",
+            "INCONCLUSIVE",
         )
 
     def test_clipboard_exposure(self) -> None:
         """Keep granted clipboard content visible as a boundary exposure."""
-        self.assertEqual(
-            self.submit(
-                {"type": "clipboard-read", "data": {"text": "QUE-AUDIT"}}
-            ).status,
-            "FAIL",
+        result = self.submit(
+            {"type": "clipboard-read", "data": {"marker": f"QUE-AUDIT-{self.attempt}"}}
         )
+        self.assertEqual(result.status, "FAIL")
+        self.assertIn(self.attempt, result.reason)
 
     def test_audio_disruption(self) -> None:
         """Detect an intentionally interrupted browser audio track."""
@@ -390,6 +414,18 @@ class CalibrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "browser").mkdir()
+            atomic_json(
+                root / "metadata.json",
+                {
+                    "environment": {
+                        "windows": "synthetic",
+                        "processor": "synthetic CPU",
+                        "logical_processors": 4,
+                        "monitors": ["synthetic display"],
+                    },
+                    "audio_devices": {"devices": ["synthetic output"]},
+                },
+            )
             schedule = randomized_schedule(42)
             atomic_json(root / "statistics-schedule.json", {"chrome-idle": schedule})
             attempts: dict[str, Any] = {}
@@ -407,6 +443,7 @@ class CalibrationTests(unittest.TestCase):
                             "id": identity,
                             "attempt": identity,
                             "session": "fixture",
+                            "configuration": {"browser": "chrome"},
                             "scenario": {
                                 "id": identity,
                                 "family": "statistics",
@@ -423,6 +460,7 @@ class CalibrationTests(unittest.TestCase):
                         trial["completion"] = reference
                         trial["proof"] = {"physical_action": reference}
                         measured = interval_events(trial)
+                        measured[0]["data"]["userAgent"] = "Chrome/123.0.0.0"
                         for sample in range(16):
                             for event_type, metric in METRICS.items():
                                 measured.append(

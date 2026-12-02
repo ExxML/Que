@@ -10,13 +10,34 @@ function installResearchProbes(log, onButton, state) {
         performanceTypes: PerformanceObserver.supportedEntryTypes
     };
     log("research-capabilities", features);
-    let idle, pressure, details, audioNode, gl, gpuTimer;
+    let idle, pressure, details, audioNode, gl, gpuTimer, gpuLoad = false, audioLoad = false;
     const resourceWorker = new Worker("/storage-worker.js");
-    resourceWorker.onmessage = event => { const {type, ...data} = event.data; log(type, data); };
+    resourceWorker.onmessage = event => {
+        const {type, control, ...data} = event.data;
+        if (control) log("resource-control", {control, active: true});
+        log(type, data);
+    };
     resourceWorker.onerror = event => log("probe-error", {probe: "storage-memory", message: event.message});
     onButton("storage-probe", () => resourceWorker.postMessage({command: "start", mib: Number(document.getElementById("storage-mib").value)}));
     onButton("storage-stop", () => resourceWorker.postMessage({command: "stop"}));
     onButton("memory-probe", () => resourceWorker.postMessage({command: "memory"}));
+    onButton("storage-load", () => resourceWorker.postMessage({command: "storage-control"}));
+    onButton("memory-load", () => resourceWorker.postMessage({command: "memory-control"}));
+    onButton("gpu-load", () => { gpuLoad = !gpuLoad; log("gpu-control", {active: gpuLoad}); });
+    onButton("audio-load", () => { audioLoad = !audioLoad; log("audio-control", {active: audioLoad}); });
+    let suspending = false;
+    setInterval(async () => {
+        const {audioContext} = state();
+        if (!audioLoad || !audioNode || audioContext?.state !== "running" || suspending) return;
+        suspending = true;
+        try {
+            await audioContext.suspend();
+            await new Promise(resolve => setTimeout(resolve, 120));
+            await audioContext.resume();
+            log("resource-control", {control: "audio-control", active: true, suspended_ms: 120});
+        } catch (error) { log("probe-error", {probe: "audio-control", message: error.message}); }
+        finally { suspending = false; }
+    }, 2000);
     function unavailable(probe) { log("unsupported", {probe}); throw new Error(`${probe} is unavailable in this configuration`); }
     onButton("idle-probe", async () => {
         if (!features.idle) return unavailable("idle");
@@ -73,20 +94,12 @@ function installResearchProbes(log, onButton, state) {
             }
             const start = performance.now();
             if (extension) { query = gl.createQuery(); gl.beginQuery(extension.TIME_ELAPSED_EXT, query); }
-            for (let i = 0; i < 200; i++) { gl.clearColor(i % 2, 0, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+            for (let i = 0; i < (gpuLoad ? 2000 : 200); i++) { gl.clearColor(i % 2, 0, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
             if (extension) gl.endQuery(extension.TIME_ELAPSED_EXT);
             gl.finish(); log("gpu-sample", {duration: performance.now() - start, clock: "page wall time including GPU synchronization", timerExtension: !!extension});
+            if (gpuLoad) log("resource-control", {control: "gpu-control", active: true, clears: 2000});
         }, 1000);
         log("gpu-start", {timerExtension: !!extension});
-    });
-    onButton("clipboard-formats", async () => {
-        for (const item of await navigator.clipboard.read()) {
-            for (const type of item.types) {
-                const blob = await item.getType(type), bytes = await blob.arrayBuffer();
-                const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(x => x.toString(16).padStart(2, "0")).join("");
-                log("clipboard-read", {format: type, bytes: blob.size, sha256: hash, text: type.startsWith("text/") ? await blob.text() : null});
-            }
-        }
     });
     for (const type of ["event", "long-animation-frame", "layout-shift", "first-input"]) {
         if (PerformanceObserver.supportedEntryTypes.includes(type)) {

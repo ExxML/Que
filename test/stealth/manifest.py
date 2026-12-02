@@ -4,6 +4,8 @@ import itertools
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from stealth.experiments import IDLE_BASELINE
+
 HOTKEYS = [
     (8, 69, "toggle_window_visibility", False, True),
     (10, 82, "toggle_recording", False, True),
@@ -77,6 +79,8 @@ class Scenario:
     proof: tuple[str, ...] = ("physical_action",)
     cleanup: str = "Restore the baseline, close transient UI, stop media, and create a fresh synthetic conversation."
     family: str = "interaction"
+    action_expected: bool | None = None
+    operation: dict[str, Any] | None = None
 
 
 def scenarios(inventory: dict[str, Any]) -> list[Scenario]:
@@ -89,16 +93,19 @@ def scenarios(inventory: dict[str, Any]) -> list[Scenario]:
             setup = "Before measuring, open the overlay with multiple warning rows, including an ongoing warning, then set the visibility for this variant. "
             effect = "When visible, all rows close and the badge can reopen the ongoing warnings. When hidden, show Que after measuring and confirm the warnings are still open. "
         for variant in ("normal", "release-modifier-first", "hidden", "stress"):
+            expected = variant != "hidden" or always
             items.append(
                 Scenario(
                     f"key.{name}.{variant}",
                     f"{setup}Physically press modifiers mask {mask} (Caps Lock=8 Alt=2 Shift=4) + VK {vk}; {variant}. "
-                    "During measurement use only this chord, hold for repeats, then release. Test ordinary text after the interval in input.integrity. Stress: stream, record and capture simultaneously.",
-                    f"{effect}Record observed {name} completion; repeat callbacks={repeat}; always active={always}. "
+                    "Start with Caps Lock off and all modifiers released. Move the pointer over the page during countdown and again after releasing the chord during measurement. Use only this chord and hold for repeats. Test ordinary text after the interval in input.integrity. Stress: stream, record and capture simultaneously.",
+                    f"{effect}Retain independent physical action evidence and a shortcut_action receipt confirming that {name} {'ran' if expected else 'stayed inactive'}; repeat callbacks={repeat}. "
                     "Caps Lock chords are consumed even when a hidden conditional shortcut does not run. Quit requires relaunch.",
                     "keydown/up/keypress, beforeinput/input, text, composition, modifier/repeat state, focus, capture",
                     "No matched chord reaches the page; ordinary input remains intact.",
+                    proof=("physical_action", "shortcut_action"),
                     family="keyboard",
+                    action_expected=expected,
                 )
             )
     for identity, signature in inventory["controls"].items():
@@ -109,7 +116,12 @@ def scenarios(inventory: dict[str, Any]) -> list[Scenario]:
                 "Record the visible state transition and accessible control identity. Use only a dummy credential for reveal controls.",
                 "focus, selection, pointer boundaries/capture, wheel, geometry, fullscreen and capture frames",
                 "No content exposure; record action-caused focus/pointer/fullscreen effects.",
-                proof=("physical_action", "state_transition"),
+                proof=("physical_action", "state_transition", "operation_trace"),
+                operation={
+                    "kind": "control",
+                    "identity": identity,
+                    "signature": signature,
+                },
             )
         )
     for surface in SURFACES:
@@ -312,7 +324,7 @@ def matrix(
                 CAPTURE_SOURCES
                 if item.family == "capture"
                 else ["monitor"]
-                if "frames" in item.proof
+                if "frames" in item.proof and item.family != "hosted"
                 else ["none"]
             )
             for source, exclusion, repeat in itertools.product(
@@ -357,6 +369,15 @@ def matrix(
 def statistical_scenarios(schedule: dict[str, list[list[str]]]) -> list[Scenario]:
     """Expose every preregistered paired interval in its randomized order."""
     items = []
+    transitions = {
+        "startup": "Launch the staged Que during measurement from an absent initial state.",
+        "shutdown": "Quit the staged Que during measurement and verify its exit.",
+        "device-change": "Change the active audio device during recording and verify the new device or error.",
+        "recovery": "Restore the failed device or provider during measurement, retry, and confirm recovery.",
+        "playback": "Speak a synthetic reply during measurement and confirm the selected output device played it.",
+        "screenshot": "Take synthetic screenshots during measurement and confirm the new attachments.",
+        "streaming": "Start and complete a synthetic streaming reply during measurement.",
+    }
     for experiment, batches in schedule.items():
         for batch_index, orders in enumerate(batches, 1):
             for pair_index, order in enumerate(orders, 1):
@@ -367,7 +388,15 @@ def statistical_scenarios(schedule: dict[str, list[list[str]]]) -> list[Scenario
                         Scenario(
                             f"stat.{experiment}.{batch_index}.{pair_index}.{phase}",
                             f"Batch {batch_index}, pair {pair_index}, order {order}: measure {phase} for {experiment}. "
-                            "Baseline is Que absent. Action is the named state (absent is a sham control); arrange the state during setup, then keep it stable for at least 15 seconds. Use the CPU/network buttons only for the unrelated controls.",
+                            + (
+                                f"Keep Que {'idle' if experiment.split('-', 1)[1] in IDLE_BASELINE else 'absent'} and all load controls off for this baseline interval."
+                                if phase == "baseline"
+                                else transitions.get(
+                                    experiment.split("-", 1)[1],
+                                    "Establish the named state (absent is a sham). For an unrelated load control leave Que absent and run only the named load.",
+                                )
+                            )
+                            + " Measure for at least 15 seconds.",
                             "Record the actual application state and completed operation, plus any concurrent load and media configuration.",
                             "animation cadence, event-loop and worker delays, owned-endpoint latency, rendering and media continuity",
                             "Estimate reproducible statistical effects and sensitivity; never infer identification from timing alone.",
