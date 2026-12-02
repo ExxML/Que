@@ -58,7 +58,7 @@ jobs:
             .stealth-runs/${{ matrix.browser }}-resource-smoke/browser/
 
   compliance:
-    name: Deterministic compliance (known failures remain failures)
+    name: Deterministic compliance audit
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
