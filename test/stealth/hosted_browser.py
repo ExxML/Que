@@ -418,6 +418,11 @@ def exercise(executable: Path, browser: str, server: ObserverServer) -> None:
                             ):
                                 break
                         time.sleep(0.25)
+                    if process.poll() is not None:
+                        raise RuntimeError(
+                            f"{browser} exited on its own with code {process.returncode} "
+                            f"{150 - (deadline - time.monotonic()):.1f}s after launch"
+                        )
                 finally:
                     if process.poll() is None:
                         process.terminate()

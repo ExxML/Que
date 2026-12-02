@@ -268,7 +268,15 @@ class SpeechFollowTests(unittest.TestCase):
         self.assertFalse(bubble.message_label.tint_ranges)
         self.window.show()
         wait(80)
-        self.assertTrue(bubble.message_label.tint_ranges)
+        label = bubble.message_label
+        self.assertTrue(
+            label.tint_ranges,
+            f"visible={chat.isVisible()} reading={chat.reading_bubble is bubble} "
+            f"position={chat.reading_position} pending={chat.reading_refresh_pending} "
+            f"highlight={chat.speech_highlight} message={len(bubble.message)} "
+            f"sources={None if label.source_positions is None else len(label.source_positions)} "
+            f"checked={label.source_checked} width={label.width()}",
+        )
         self.assertGreater(chat.scrollbar.value(), 0)
 
         previous_map = bubble.message_label.source_positions
