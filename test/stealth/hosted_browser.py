@@ -349,6 +349,11 @@ def exercise(executable: Path, browser: str, server: ObserverServer) -> None:
             stage(REPOSITORY, staged, "source")
             profile = str(staged / "profile")
             Path(profile).mkdir()
+            if browser == "firefox":
+                # Headless Firefox never reports page focus without test mode
+                (Path(profile) / "user.js").write_text(
+                    'user_pref("focusmanager.testmode", true);\n', encoding="utf-8"
+                )
             flags = (
                 ["-headless", "-no-remote", "-profile", profile]
                 if browser == "firefox"

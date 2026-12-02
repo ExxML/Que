@@ -54,7 +54,7 @@ class SourceCoverage:
         relative = self.paths.get(frame.f_code.co_filename.lower())
         if relative is None:
             return None
-        if event == "line":
+        if event == "line" and frame.f_lineno > 0:  # Empty modules report line 0
             hit = (relative, frame.f_lineno)
             self.hits.add(hit)
             if hit == self.target and self.target_wall_ms is None:

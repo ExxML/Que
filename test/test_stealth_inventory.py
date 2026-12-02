@@ -2,6 +2,8 @@
 
 import io
 import json
+import runpy
+import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -11,7 +13,12 @@ from unittest.mock import patch
 from run_stealth import full_findings, hosted_offline_result
 from stealth import approve
 from stealth.catalog import guided_catalog, physical_catalog, publish_catalog
-from stealth.coverage import coverage_results, gap_key, ratchet_result
+from stealth.coverage import (
+    SourceCoverage,
+    coverage_results,
+    gap_key,
+    ratchet_result,
+)
 from stealth.inventory import compare_inventory
 from stealth.results import Result, atomic_json, physical_counts, read_json
 
@@ -117,6 +124,30 @@ class ExecutionGapRatchetTests(unittest.TestCase):
             result = coverage_results(root, root)[0]
             self.assertEqual(result.status, "FAIL")
             self.assertIn("surface_probe", result.reason)
+
+    def test_traced_empty_module_passes_validation(self) -> None:
+        """Record no line 0 for an empty module, so its trace stays valid evidence."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            native = root / "native"
+            native.mkdir()
+            (root / "__init__.py").write_text("", encoding="utf-8")
+            (root / "module.py").write_text("value = 1\n", encoding="utf-8")
+            coverage = SourceCoverage(root)
+            coverage.start()
+            try:
+                runpy.run_path(str(root / "__init__.py"))
+                runpy.run_path(str(root / "module.py"))
+            finally:
+                coverage.stop(native / "source-execution.json")
+            for name in (
+                "hook-execution.json",
+                "source-execution-qt_inventory-1.json",
+                "source-execution-surface_probe-1.json",
+            ):
+                shutil.copy(native / "source-execution.json", native / name)
+            self.assertEqual(coverage.hits, {("module.py", 1)})
+            self.assertEqual(coverage_results(root, root)[0].status, "PASS")
 
     def test_new_and_covered_gaps_fail(self) -> None:
         """Fail on new unexecuted code and on known gaps that tests now execute."""
