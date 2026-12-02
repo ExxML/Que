@@ -128,7 +128,7 @@ class ExecutionGapRatchetTests(unittest.TestCase):
     def test_traced_empty_module_passes_validation(self) -> None:
         """Record no line 0 for an empty module, so its trace stays valid evidence."""
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()  # Match SourceCoverage's long-name paths
             native = root / "native"
             native.mkdir()
             (root / "__init__.py").write_text("", encoding="utf-8")

@@ -263,10 +263,11 @@ class SpeechFollowTests(unittest.TestCase):
         self.assertFalse(bubble.message_label.tint_ranges)
         self.window.hide()
         chat.append_to_stream(text)
-        self.app.processEvents()
+        # One processEvents call does not reliably run a just-queued singleShot(0) on Windows
+        wait(80)
         self.assertFalse(bubble.message_label.tint_ranges)
         self.window.show()
-        self.app.processEvents()
+        wait(80)
         self.assertTrue(bubble.message_label.tint_ranges)
         self.assertGreater(chat.scrollbar.value(), 0)
 
