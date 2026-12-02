@@ -3,8 +3,12 @@
 import hashlib
 import itertools
 import json
+import re
 from pathlib import Path
 from typing import Any
+
+DISPLAY_AUDIO_CONTROL = "the violet penguin reads four letters"
+DISPLAY_AUDIO_MARKER = "the orange robot counts nine moons"
 
 EVENT_PROOF = {
     "browser_audio": {"audio-sample"},
@@ -77,7 +81,10 @@ def edit_observation(
         and row["data"].get("editor")
     ]
     kinds = {row["type"] for row in edits}
-    keys = {row["data"].get("code") for row in edits if row["type"] == "keydown"}
+    keydowns = [row["data"] for row in edits if row["type"] == "keydown"]
+    key_order = [row.get("code") for row in keydowns]
+    keys = set(key_order)
+    lock_states = [row.get("capsLock") for row in keydowns if row.get("code") == "KeyA"]
     start, end = bounds["interval-start"], bounds["interval-end"]
     complete = {
         "1": {"keydown", "keyup", "beforeinput", "input"} <= kinds
@@ -96,6 +103,12 @@ def edit_observation(
         "6": "input" in kinds and any(row["data"].get("altGraph") for row in edits),
         "7": {"compositionstart", "compositionupdate", "compositionend", "input"}
         <= kinds,
+        "8": end["text"] == "aAa"
+        and lock_states == [False, True, False]
+        and key_order == ["KeyA", "CapsLock", "KeyA", "CapsLock", "KeyA"],
+        "9": end["text"] == "AA"
+        and lock_states == [True, True]
+        and key_order == ["KeyA", "KeyA"],
     }.get(stage, False)
     signature = [
         (
@@ -269,6 +282,77 @@ def operation_established(trace: dict[str, Any], trial: dict[str, Any]) -> bool:
     return False
 
 
+def spoken_text(value: str) -> str:
+    """Normalize the case and punctuation of a reviewed audio transcription."""
+    return " ".join(re.findall(r"[a-z0-9]+", value.casefold()))
+
+
+def pointer_drag(events: list[dict[str, Any]]) -> tuple[bool, bool]:
+    """Check for a complete trusted primary drag and premature capture loss."""
+    pointer_events = [
+        (event["type"], event["data"])
+        for event in events
+        if event["type"]
+        in {
+            "pointerdown",
+            "gotpointercapture",
+            "pointermove",
+            "pointerup",
+            "lostpointercapture",
+            "pointercancel",
+        }
+        and event["data"].get("isTrusted") is True
+    ]
+    start = next(
+        (
+            index
+            for index, (kind, data) in enumerate(pointer_events)
+            if kind == "pointerdown"
+            and data.get("editor")
+            and data.get("button") == 0
+            and data.get("shift") is True
+            and data.get("buttons") == 1
+            and type(data.get("pointer")) is int
+            and all(type(data.get(axis)) in (int, float) for axis in ("x", "y"))
+        ),
+        None,
+    )
+    if start is None:
+        return False, False
+    origin = pointer_events[start][1]
+    sequence: list[str] = []
+    moved = False
+    for kind, data in pointer_events[start:]:
+        if data.get("pointer") != origin["pointer"]:
+            continue
+        if kind == "pointermove":
+            moved |= (
+                sequence == ["pointerdown", "gotpointercapture"]
+                and data.get("editor") is True
+                and data.get("captured") is True
+                and data.get("buttons") == 1
+                and all(type(data.get(axis)) in (int, float) for axis in ("x", "y"))
+                and (data.get("x"), data.get("y")) != (origin.get("x"), origin.get("y"))
+            )
+            continue
+        if sequence == ["pointerdown", "gotpointercapture"] and kind in {
+            "lostpointercapture",
+            "pointercancel",
+        }:
+            return False, True
+        if kind == "pointerup" and (
+            data.get("button") != 0 or data.get("buttons") != 0
+        ):
+            return False, False
+        sequence.append(kind)
+    return moved and sequence == [
+        "pointerdown",
+        "gotpointercapture",
+        "pointerup",
+        "lostpointercapture",
+    ], False
+
+
 def validate_reference(
     reference: str,
     role: str,
@@ -363,7 +447,9 @@ def validate_reference(
             "Retain video or a trace establishing the observed shortcut action state."
         )
     if role == "media_content":
-        medium = trial["scenario"]["id"].removeprefix("boundary.")
+        medium = trial["scenario"]["id"].removeprefix("boundary.").split(".")[0]
+        if medium not in {"camera", "microphone", "display-audio"}:
+            raise ValueError("Unknown browser media source.")
         samples = {
             kind: {
                 item["path"]
@@ -379,9 +465,12 @@ def validate_reference(
             raise ValueError(
                 f"Retain distinct {medium} baseline, positive control and action artifacts."
             )
-        if receipt.get(
-            "control_text"
-        ) != f"QUE-CONTROL-{trial['attempt']}" or not isinstance(
+        control = receipt.get("control_text")
+        expected_control = f"QUE-CONTROL-{trial['attempt']}"
+        if medium == "display-audio" and isinstance(control, str):
+            control = spoken_text(control)
+            expected_control = DISPLAY_AUDIO_CONTROL
+        if control != expected_control or not isinstance(
             receipt.get("recovered_text"), str
         ):
             raise ValueError(
@@ -420,8 +509,25 @@ def validate_reference(
                         f"Missing attempt-bound camera {stage} from the same track."
                     )
                 track, previous_sequence = frame["data"]["camera_track"], frame["seq"]
-        if medium == "microphone":
-            microphone_track = None
+        if medium in {"microphone", "display-audio"}:
+            track_key = f"{medium.replace('-', '_')}_track"
+            track = None
+            display = None
+            if medium == "display-audio":
+                start: dict[str, Any] = next(
+                    (
+                        event["data"]
+                        for event in events
+                        if event["type"] == "interval-start"
+                        and event.get("attempt") == trial["attempt"]
+                    ),
+                    {},
+                )
+                track, display = start.get(track_key), start.get("display_track")
+                if not track or not display or track == display:
+                    raise ValueError(
+                        "The interval needs an audio track paired with the shared display."
+                    )
             previous_sequence = 0
             for kind, paths_for_kind in samples.items():
                 recording = next(
@@ -433,10 +539,11 @@ def validate_reference(
                         and event["data"].get("kind") == kind
                         and event["data"].get("probe_attempt") == trial["attempt"]
                         and event["data"].get("path") in paths_for_kind
-                        and event["data"].get("microphone_track")
+                        and event["data"].get(track_key)
+                        and (track is None or event["data"][track_key] == track)
                         and (
-                            microphone_track is None
-                            or event["data"]["microphone_track"] == microphone_track
+                            display is None
+                            or event["data"].get("display_track") == display
                         )
                         and (
                             event.get("attempt") == trial["attempt"]
@@ -453,9 +560,41 @@ def validate_reference(
                 )
                 if recording is None:
                     raise ValueError(
-                        f"Retain the browser's attempt-bound microphone {kind} recording from the same track."
+                        f"Retain the browser's attempt-bound {medium} {kind} recording from the same track."
                     )
-                microphone_track = recording["data"]["microphone_track"]
+                if display:
+                    data = recording["data"]
+                    if kind == "baseline":
+                        streams = [
+                            {
+                                event["data"]["stream"]
+                                for event in events
+                                if event["type"] == "capture-track"
+                                and event["data"].get("stream")
+                                and event["data"].get("kind") == track_kind
+                                and event["data"].get("id") == track_id
+                                and event["wall_ms"] <= data["started_ms"]
+                            }
+                            for track_kind, track_id in (
+                                ("audio", track),
+                                ("video", display),
+                            )
+                        ]
+                        if not streams[0] & streams[1]:
+                            raise ValueError(
+                                "The audio and video tracks must come from the same display stream."
+                            )
+                    if not data["started_ms"] < data["captured_ms"] <= recording[
+                        "wall_ms"
+                    ] or not any(
+                        item["path"] == data["path"]
+                        and item["sha256"] == data.get("sha256")
+                        for item in receipt["artifacts"]
+                    ):
+                        raise ValueError(
+                            f"Retain the original {kind} recording from the registered display stream."
+                        )
+                track = recording["data"][track_key]
                 previous_sequence = recording["seq"]
     if role.endswith("transcript") and "transcript" not in kinds:
         raise ValueError(

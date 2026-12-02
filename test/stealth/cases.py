@@ -16,6 +16,8 @@ WORKFLOWS = {
         "use the same browser editing shortcut, such as Ctrl+A, in both intervals",
         "type the same character with AltGr using the installed keyboard layout",
         "compose and commit the same text with the selected installed IME",
+        "start with Caps Lock off, then press A, Caps Lock, A, Caps Lock, A without Shift. Keep Que absent in the baseline and running in the action interval. The baseline must produce aAa",
+        "start with Que absent and Caps Lock on. Press A without Shift, then trigger launch without switching foreground in the action interval only, wait for hook startup, and press A again. The Que-absent baseline must produce AA",
     ),
     "input.send-button": (
         "click Send with a typed draft",
@@ -40,6 +42,8 @@ WORKFLOWS = {
         "quit while streaming",
         "quit while recording",
         "repeat launch and shutdown ten times",
+        "launch with Allow shortcuts in admin apps enabled and accept the UAC prompt. Keep real browser capture running before launch and retain evidence of the prompt and elevated helper",
+        "launch with Allow shortcuts in admin apps enabled and decline the UAC prompt. Keep real browser capture running before launch and retain evidence of the prompt and unelevated fallback",
     ),
     "config.transfer": (
         "export a settings backup, including browsing and confirming the file location",
@@ -91,6 +95,12 @@ WORKFLOWS = {
         "record while streaming",
         "record while screen sharing",
     ),
+    "boundary.display-audio": (
+        "read a reply while visible with Que Speech output and the calibration sound routed to the shared endpoint",
+        "read a reply while hidden with Que Speech output and the calibration sound routed to the shared endpoint",
+        "read a reply at 0% Que voice volume with Que Speech output and the calibration sound routed to the shared endpoint",
+        "read a reply on a separate output endpoint while keeping the calibration sound on the shared endpoint",
+    ),
     "transcription.models": (
         "download an uncached model",
         "load and transcribe with the cold model",
@@ -115,8 +125,8 @@ WORKFLOWS = {
     "pointer.locks": (
         "retain pointer lock while showing Que",
         "retain keyboard lock while operating Que",
-        "drag with browser pointer capture across Que",
-        "toggle click-through during a drag",
+        "hold Shift and start a left-button drag in the page's input area, cross Que, then release while the captured pointer is still over it",
+        "hold Shift and start a left-button drag in the page's input area, toggle Que click-through using its shortcut while dragging, then release",
         "scroll through Que",
         "open and dismiss a Que context menu",
     ),

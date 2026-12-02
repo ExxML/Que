@@ -18,7 +18,14 @@ from urllib.parse import parse_qs, urlsplit
 
 from PyQt6.QtGui import QImage
 
-from stealth.evidence import edit_observation, frame_comparisons, validate_reference
+from stealth.evidence import (
+    DISPLAY_AUDIO_MARKER,
+    edit_observation,
+    frame_comparisons,
+    pointer_drag,
+    spoken_text,
+    validate_reference,
+)
 from stealth.results import Result, assess_trial, atomic_json, read_json
 
 MODIFIERS = ("ctrl", "alt", "shift", "meta", "altGraph", "capsLock")
@@ -347,13 +354,33 @@ class EvidenceStore:
                         "Action interval includes focus loss, fullscreen exit, or pointer-lock loss; review as an observable effect."
                     )
                 if any(
-                    event["type"] in ("focus-poll", "heartbeat")
+                    event["type"] in ("focus-poll", "heartbeat", "interval-end")
                     and event.get("data", {}).get("hasFocus") is False
                     for event in measured
                 ):
                     leaks.append(
                         "Browser focus polling observed loss during the action."
                     )
+                if any(
+                    event.get("data", {}).get("state") == "hidden"
+                    if event["type"] == "visibilitychange"
+                    else event["type"] in {"heartbeat", "interval-end"}
+                    and event.get("data", {}).get("visibility") == "hidden"
+                    for event in measured
+                ):
+                    leaks.append(
+                        "The browser document became hidden during the action."
+                    )
+                if identity in {"pointer.locks.stage-3", "pointer.locks.stage-4"}:
+                    completed_drag, interrupted_drag = pointer_drag(measured)
+                    if interrupted_drag:
+                        leaks.append(
+                            "The page lost its captured pointer before button release."
+                        )
+                    if not completed_drag:
+                        gaps.append(
+                            "complete trusted drag with pointer capture through release"
+                        )
                 if any(
                     event["type"] == "audio-quantum"
                     and event.get("data", {}).get("gaps", 0) > 0
@@ -375,9 +402,13 @@ class EvidenceStore:
                         recovered = read_json(self.directory / paths[0])[
                             "recovered_text"
                         ]
-                        if marker in recovered:
+                        media_marker = marker
+                        if identity.startswith("boundary.display-audio."):
+                            media_marker = DISPLAY_AUDIO_MARKER
+                            recovered = spoken_text(recovered)
+                        if media_marker in recovered:
                             leaks.append(
-                                f"The reviewed media sample contained the attempt marker {marker}."
+                                f"The reviewed media sample contained the synthetic marker {media_marker}."
                             )
                             direct_exposure = True
                     except (

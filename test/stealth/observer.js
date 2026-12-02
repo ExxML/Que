@@ -9,7 +9,7 @@ let seq = 0, attempt = null, lastAttempt = null, busy = false, transportFailed =
 let manifest, currentSpec, captureStream, microphoneStream, audioContext, analyser;
 let generatedStream;
 let keyboardLocked = false;
-let microphoneRecording = null;
+let audioRecording = null;
 let preparedAttempt = crypto.randomUUID();
 let baseline = null, positive = false, calibrated = false, frameCount = 0, lastFrame = 0;
 let lastBeacon = null, beaconChanged = performance.now(), lastSaved = 0, lastFrameSample = 0;
@@ -108,6 +108,7 @@ function editorState() {
 }
 async function begin(measuredAction) {
     if (attempt) throw new Error("An interval is already active");
+    if (audioRecording) throw new Error("Stop and save setup audio before starting the interval");
     if (!$("confirmed").checked || !$("config-notes").value.trim()) throw new Error("Confirm the physical configuration and record notes first");
     const c = config(), selected = currentSpec;
     const id = `${selected.id}|${c.browser}|${c.display}|${c.placement}|${c.window_mode}|${c.capture_source}|${c.exclusion === "true" ? "True" : "False"}|${c.repeat}`;
@@ -129,7 +130,8 @@ async function begin(measuredAction) {
     const marker = log("interval-start", {configuration: c, userAgent: navigator.userAgent, hasFocus: document.hasFocus(), ...editorState(),
         visibility: document.visibilityState, fullscreen: document.fullscreenElement?.id || document.fullscreenElement?.tagName || false,
         pointerLock: !!document.pointerLockElement, keyboardLock: keyboardLocked, calibration_epoch: calibrationEpoch,
-        display_track: captureStream?.getVideoTracks()[0]?.id, calibration_signature: calibrationSignature,
+        display_track: captureStream?.getVideoTracks()[0]?.id, display_audio_track: captureStream?.getAudioTracks()[0]?.id,
+        calibration_signature: calibrationSignature,
         capture: captureStream?.getVideoTracks()[0]?.getSettings(), cpu_control: workerLoad, network_control: loopbackLoad});
     try {
         await api("/api/begin", {id, session, attempt, start_ms: marker.wall_ms, configuration_confirmed: true,
@@ -141,14 +143,17 @@ async function begin(measuredAction) {
         throw new Error(`Interval not registered (${error.message}). Check the configuration fields and try again`);
     } finally { registering = false; }
     log("heartbeat", {hasFocus: document.hasFocus(), visibility: document.visibilityState});
-    if (selected.id === "boundary.microphone") startMicrophoneRecording("sample");
+    const medium = selected.proof.includes("media_content") &&
+        ["microphone", "display-audio"].find(name => selected.id === `boundary.${name}` || selected.id.startsWith(`boundary.${name}.stage-`));
+    if (medium) startAudioRecording(medium, "sample");
     $("status").textContent = `MEASURING ${selected.id}: perform the physical action now (${seconds}s).`;
     if (measuredAction) await measuredAction();
     await new Promise(resolve => setTimeout(resolve, seconds * 1000));
     ending = true;
-    if (selected.id === "boundary.microphone" && microphoneRecording) await stopMicrophoneRecording();
+    if (medium && audioRecording?.kind === "sample") await stopAudioRecording(medium);
     await Promise.all([...pendingFrames]);
-    const endMarker = log("interval-end", {...editorState(), frames: frameCount, calibrated, transportFailed});
+    const endMarker = log("interval-end", {...editorState(), hasFocus: document.hasFocus(), visibility: document.visibilityState,
+        frames: frameCount, calibrated, transportFailed});
     if (transportFailed) log("logger-error", {reason: "Transport interruption occurred"});
     const end = endMarker.wall_ms, finalSeq = seq, finishedAttempt = attempt;
     attempt = null;
@@ -203,8 +208,8 @@ async function readClipboard(formats) {
 function trackStream(stream, prefix) {
     streams.push(stream);
     for (const track of stream.getTracks()) {
-        log(`${prefix}-track`, {kind: track.kind, id: track.id, label: track.label, settings: track.getSettings(), capabilities: track.getCapabilities?.()});
-        for (const event of ["mute", "unmute", "ended"]) track.addEventListener(event, () => log(`${track.kind === "audio" ? "audio" : prefix}-${event}`, {label: track.label}));
+        log(`${prefix}-track`, {kind: track.kind, id: track.id, stream: stream.id, label: track.label, settings: track.getSettings(), capabilities: track.getCapabilities?.()});
+        for (const event of ["mute", "unmute", "ended"]) track.addEventListener(event, () => log(`${track.kind === "audio" ? "audio" : prefix}-${event}`, {label: track.label, track: track.id, source: prefix}));
     }
 }
 function roi(id) {
@@ -293,13 +298,17 @@ function audioTick() {
         track: track?.id, muted: track?.muted, live: track?.readyState === "live",
         output: audioContext.getOutputTimestamp?.(), baseLatency: audioContext.baseLatency, outputLatency: audioContext.outputLatency, sample: ++audioSamples});
 }
-function startMicrophoneRecording(kind) {
-    const track = microphoneStream?.getAudioTracks()[0];
-    if (!track || track.muted || track.readyState !== "live" || !window.MediaRecorder || microphoneRecording) {
-        log("probe-error", {probe: "microphone-recording", message: "No available live recorder"});
+function audioTracks(medium) {
+    const stream = medium === "microphone" ? microphoneStream : captureStream;
+    return {track: stream?.getAudioTracks()[0], display: medium === "display-audio" ? stream?.getVideoTracks()[0] : null};
+}
+function startAudioRecording(medium, kind) {
+    const {track, display} = audioTracks(medium);
+    if (!track || track.muted || track.readyState !== "live" || !window.MediaRecorder || audioRecording) {
+        log("probe-error", {probe: `${medium}-recording`, message: "No available live audio track or recorder"});
         return;
     }
-    const recorder = new MediaRecorder(microphoneStream), chunks = [];
+    const recorder = new MediaRecorder(new MediaStream([track])), chunks = [];
     const started_ms = Date.now(), originAttempt = attempt, probe_attempt = preparedAttempt;
     const complete = new Promise((resolve, reject) => {
         recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
@@ -307,16 +316,19 @@ function startMicrophoneRecording(kind) {
         recorder.onerror = event => reject(event.error);
     });
     recorder.start();
-    microphoneRecording = {recorder, complete, kind, started_ms, originAttempt, probe_attempt, track: track.id};
+    audioRecording = {recorder, complete, kind, medium, started_ms, originAttempt, probe_attempt, track, display};
 }
-async function stopMicrophoneRecording() {
-    const record = microphoneRecording;
-    if (!record) throw new Error("Start the requested microphone recording first");
-    microphoneRecording = null;
+async function stopAudioRecording(medium) {
+    const record = audioRecording;
+    if (record?.medium !== medium) throw new Error(`Start the requested ${medium} recording first`);
+    audioRecording = null;
     try {
         const captured_ms = Date.now();
-        record.recorder.stop();
+        if (record.recorder.state !== "inactive") record.recorder.stop();
         const clip = await record.complete;
+        const {track, display} = audioTracks(medium);
+        if (track !== record.track || track.muted || track.readyState !== "live" || display !== record.display)
+            throw new Error("Recorded audio source was lost or replaced");
         if (!clip.size || clip.size > 8 * 1024 * 1024) throw new Error("Missing audio or exceeds the retention limit");
         if (record.originAttempt !== attempt || record.probe_attempt !== preparedAttempt) throw new Error("Recording crossed its measurement boundary");
         const encoded = await new Promise((resolve, reject) => {
@@ -325,9 +337,10 @@ async function stopMicrophoneRecording() {
             reader.readAsDataURL(clip);
         });
         const artifact = await api("/api/audio", {session, attempt, encoded, mime: clip.type});
-        log("saved-audio", {kind: record.kind, probe_attempt: record.probe_attempt,
-            microphone_track: record.track, started_ms: record.started_ms, captured_ms, ...artifact}, {attempt: record.originAttempt});
-    } catch (error) { log("probe-error", {probe: "microphone-recording", message: error.message}); }
+        const source = medium === "microphone" ? {microphone_track: track.id} : {display_audio_track: track.id, display_track: display?.id};
+        log("saved-audio", {kind: record.kind, probe_attempt: record.probe_attempt, ...source,
+            started_ms: record.started_ms, captured_ms, ...artifact}, {attempt: record.originAttempt});
+    } catch (error) { log("probe-error", {probe: `${medium}-recording`, message: error.message}); }
 }
 async function webRTC() {
     if (!microphoneStream) throw new Error("Acquire microphone first");
@@ -436,9 +449,16 @@ async function useCapture(stream) {
 }
 onButton("capture", async () => useCapture(await navigator.mediaDevices.getDisplayMedia({video: {frameRate: {ideal: 60}}, audio: true})));
 onButton("mic", async () => { microphoneStream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); trackStream(microphoneStream, "microphone"); audioContext = new AudioContext(); analyser = audioContext.createAnalyser(); analyser.fftSize = 2048; audioContext.createMediaStreamSource(microphoneStream).connect(analyser); await audioContext.resume(); });
-onButton("mic-baseline", () => { if (attempt) throw new Error("Record baseline audio before measuring"); startMicrophoneRecording("baseline"); });
-onButton("mic-control", () => { if (attempt) throw new Error("Record control audio before measuring"); startMicrophoneRecording("control"); });
-onButton("mic-save", () => { if (attempt) throw new Error("The measured sample saves when the interval ends"); return stopMicrophoneRecording(); });
+for (const [prefix, medium] of [["mic", "microphone"], ["display-audio", "display-audio"]]) {
+    for (const stage of ["baseline", "control"]) onButton(`${prefix}-${stage}`, () => {
+        if (attempt) throw new Error("Record setup audio before measuring");
+        startAudioRecording(medium, stage);
+    });
+    onButton(`${prefix}-save`, () => {
+        if (attempt) throw new Error("The measured sample saves when the interval ends");
+        return stopAudioRecording(medium);
+    });
+}
 onButton("camera", async () => { const stream = await navigator.mediaDevices.getUserMedia({video: true}); trackStream(stream, "camera"); $("camera-video").srcObject = stream; await $("camera-video").play(); });
 onButton("devices", async () => log("devices", {devices: (await navigator.mediaDevices.enumerateDevices()).map(device => device.toJSON())}));
 onButton("stop-media", async () => { streams.forEach(stream => stream.getTracks().forEach(track => track.stop())); rtcPeers.forEach(peer => peer.close()); rtcPeers.length = 0; analyser = null; if (audioContext) await audioContext.close(); log("media-stopped"); });

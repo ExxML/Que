@@ -4,6 +4,7 @@ import hashlib
 import subprocess
 import tempfile
 import unittest
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +12,12 @@ import numpy as np
 import test_stealth
 from stealth.analysis import frame_difference
 from stealth.catalog import guided_catalog
-from stealth.evidence import edit_observation, observation_errors, validate_reference
+from stealth.evidence import (
+    edit_observation,
+    observation_errors,
+    pointer_drag,
+    validate_reference,
+)
 from stealth.inventory import compare_operations, discover_operations
 from stealth.results import Result, assess_trial, atomic_json, read_json
 from stealth.server import EvidenceStore
@@ -330,6 +336,70 @@ class AdversarialObserverTests(unittest.TestCase):
         self.store.state["attempts"][self.attempt]["scenario"]["id"] = "input.integrity"
         self.assertEqual(self.submit({"type": "blur"}).status, "FAIL")
 
+    def test_hidden_page_transition_is_observable(self) -> None:
+        """Fail a transient visibility change even if focus and video remain healthy."""
+        result = self.submit({"type": "visibilitychange", "data": {"state": "hidden"}})
+        self.assertEqual(result.status, "FAIL")
+        self.assertIn("document became hidden", result.reason)
+
+    def test_heartbeat_can_reveal_hidden_page(self) -> None:
+        """Report a hidden state seen by polling even without a transition event."""
+        result = self.submit(
+            {"type": "heartbeat", "data": {"visibility": "hidden", "hasFocus": True}}
+        )
+        self.assertEqual(result.status, "FAIL")
+        self.assertIn("document became hidden", result.reason)
+
+    def test_quiet_pointer_trial_requires_completed_drag(self) -> None:
+        """Reject a quiet timeline when browser pointer capture was never shown."""
+        self.store.state["attempts"][self.attempt]["scenario"]["id"] = (
+            "pointer.locks.stage-3"
+        )
+        result = self.submit()
+        self.assertEqual(result.status, "INCONCLUSIVE")
+        self.assertIn("complete trusted drag", result.reason)
+
+    def test_pointer_capture_needs_movement_and_normal_release(self) -> None:
+        """Detect early loss while rejecting unrelated, synthetic and motionless events."""
+        events: list[dict[str, Any]] = [
+            {
+                "type": kind,
+                "data": {
+                    "pointer": 1,
+                    "button": button,
+                    "buttons": buttons,
+                    "isTrusted": True,
+                    "editor": True,
+                    "shift": True,
+                    "captured": True,
+                    "x": x,
+                    "y": 10,
+                },
+            }
+            for kind, button, buttons, x in (
+                ("pointerdown", 0, 1, 10),
+                ("gotpointercapture", -1, 1, 10),
+                ("pointermove", -1, 1, 15),
+                ("pointerup", 0, 0, 15),
+                ("lostpointercapture", -1, 0, 15),
+            )
+        ]
+        self.assertEqual(pointer_drag(events), (True, False))
+        self.assertEqual(
+            pointer_drag([*events[:3], events[4], events[3]]), (False, True)
+        )
+        self.assertEqual(
+            pointer_drag([*events[:3], {**events[4], "type": "pointercancel"}]),
+            (False, True),
+        )
+        self.assertEqual(pointer_drag([*events[:2], *events[3:]]), (False, False))
+        for change in ({"isTrusted": False}, {"pointer": 2}, {"x": 10}):
+            with self.subTest(change=change):
+                wrong_move = {**events[2], "data": {**events[2]["data"], **change}}
+                self.assertEqual(
+                    pointer_drag([*events[:2], wrong_move, *events[3:]]), (False, False)
+                )
+
     def test_probe_failure_cannot_pass(self) -> None:
         """Reject a failed probe even when its proof field contains a claim."""
         self.assertEqual(
@@ -592,6 +662,109 @@ class EvidenceContractTests(unittest.TestCase):
                         root,
                     )
 
+    def test_shared_audio_requires_original_browser_clips_and_paired_tracks(
+        self,
+    ) -> None:
+        """Classify audible Que speech and reject microphone, stale and substituted evidence."""
+        fixture = test_stealth.ObserverTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        store, attempt = fixture.store, fixture.attempt
+        trial = store.state["attempts"][attempt]
+        trial["scenario"] = {
+            "id": "boundary.display-audio.stage-1",
+            "proof": ["media_content"],
+        }
+        trial["end_ms"] = 4000
+        root = store.directory
+        action_receipt(root, trial, ["media_content"])
+        path = root / f"{attempt}-receipt.json"
+        receipt = read_json(path)
+        receipt.update(
+            control_text="The violet penguin reads four letters.",
+            recovered_text="The orange robot counts nine moons!",
+            artifacts=[],
+        )
+        measured = interval_events(trial)
+        measured[0]["data"].update(display_track="video", display_audio_track="audio")
+        setup = [
+            {
+                "type": "capture-track",
+                "wall_ms": 50,
+                "data": {"kind": kind, "id": track, "stream": "pair"},
+            }
+            for kind, track in (("video", "video"), ("audio", "audio"))
+        ]
+        for kind, started, captured in (
+            ("baseline", 100, 250),
+            ("control", 300, 700),
+            ("sample", 1010, 3990),
+        ):
+            file = root / f"{kind}.webm"
+            file.write_bytes(kind.encode())
+            artifact = {
+                "path": file.name,
+                "sha256": hashlib.sha256(file.read_bytes()).hexdigest(),
+            }
+            receipt["artifacts"].append({**artifact, "kind": f"display-audio-{kind}"})
+            event = {
+                "type": "saved-audio",
+                "wall_ms": captured + 5,
+                "attempt": attempt if kind == "sample" else None,
+                "data": {
+                    **artifact,
+                    "kind": kind,
+                    "probe_attempt": attempt,
+                    "display_audio_track": "audio",
+                    "display_track": "video",
+                    "started_ms": started,
+                    "captured_ms": captured,
+                },
+            }
+            (measured if kind == "sample" else setup).append(event)
+        events = sorted([*setup, *measured], key=lambda event: event["wall_ms"])
+        for index, event in enumerate(events, 1):
+            event["seq"] = index
+        atomic_json(path, receipt)
+        reference = (
+            f"receipt:{path.name}#{hashlib.sha256(path.read_bytes()).hexdigest()}"
+        )
+        self.assertIn(
+            "sample.webm",
+            validate_reference(reference, "media_content", trial, events, root),
+        )
+        for kind, data in (
+            ("capture-track", {"stream": "unrelated"}),
+            ("sample", {"display_audio_track": None, "microphone_track": "audio"}),
+            ("control", {"display_track": "replaced"}),
+            ("control", {"probe_attempt": "old"}),
+            ("control", {"sha256": "wrong"}),
+        ):
+            with self.subTest(kind=kind, data=data):
+                altered = deepcopy(events)
+                target = next(
+                    event
+                    for event in altered
+                    if event["data"].get("kind") == kind or event["type"] == kind
+                )
+                target["data"].update(data)
+                with self.assertRaises(ValueError):
+                    validate_reference(reference, "media_content", trial, altered, root)
+        trial.pop("end_ms")
+        store.events(fixture.session, events)
+        store.finish({"attempt": attempt, "end_ms": 4000, "final_seq": len(events)})
+        store.review(
+            {
+                "attempt": attempt,
+                "proof": {"media_content": reference},
+                "completion": reference,
+                "review": "Synthetic reviewed recording",
+            }
+        )
+        result = store.results()[0]
+        self.assertEqual((result.status, result.kind), ("FAIL", "direct exposure"))
+        self.assertIn("the orange robot counts nine moons", result.reason)
+
     def test_camera_cannot_be_substituted_by_display_capture(self) -> None:
         """Reject display PNGs used as evidence for an unmeasured camera boundary."""
         trial = {"scenario": {"proof": ["camera_probe"]}}
@@ -685,6 +858,54 @@ class EvidenceContractTests(unittest.TestCase):
         self.assertNotEqual(
             baseline, edit_observation(identity, [start, *reversed(edits), end])
         )
+
+    def test_caps_lock_cases_distinguish_passthrough_and_startup_changes(self) -> None:
+        """Require actual browser lock changes in the absence control and compare action input."""
+        for stage, baseline_text, states, active_text, active_states in (
+            (8, "aAa", [False, True, False], "aaa", [False, False, False]),
+            (9, "AA", [True, True], "Aa", [True, False]),
+        ):
+            with self.subTest(stage=stage):
+                identity = f"input.integrity.stage-{stage}"
+                trial = {"attempt": "fixture", "start_ms": 1000, "end_ms": 4000}
+                events = interval_events(trial)
+                for event in (events[0], events[-1]):
+                    event["data"].update(text="", editor_selection=None)
+                events[-1]["data"]["text"] = baseline_text
+                keydowns: list[dict[str, Any]] = [
+                    {
+                        "type": "keydown",
+                        "data": {
+                            "code": "KeyA",
+                            "capsLock": lock,
+                            "isTrusted": True,
+                            "editor": True,
+                        },
+                    }
+                    for lock in states
+                ]
+                caps_lock = {
+                    "type": "keydown",
+                    "data": {"code": "CapsLock", "isTrusted": True, "editor": True},
+                }
+                events[-1:-1] = (
+                    [keydowns[0], caps_lock, keydowns[1], caps_lock, keydowns[2]]
+                    if stage == 8
+                    else keydowns
+                )
+                baseline = edit_observation(identity, events)
+                assert baseline is not None
+                self.assertTrue(baseline[0])
+                events[-1]["data"]["text"] = active_text
+                for event, state in zip(keydowns, active_states, strict=True):
+                    event["data"]["capsLock"] = state
+                action = edit_observation(
+                    identity, [event for event in events if event is not caps_lock]
+                )
+                assert action is not None
+                self.assertFalse(action[0])
+                self.assertEqual(action[1:3], baseline[1:3])
+                self.assertNotEqual(action[3:], baseline[3:])
 
     def test_owned_requests_need_matching_worker_delivery_and_timing(self) -> None:
         """Reject unrelated resource or worker events in a live network measurement."""

@@ -4,6 +4,7 @@ import itertools
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from stealth.evidence import DISPLAY_AUDIO_CONTROL, DISPLAY_AUDIO_MARKER
 from stealth.experiments import IDLE_BASELINE
 
 HOTKEYS = [
@@ -146,7 +147,7 @@ def scenarios(inventory: dict[str, Any]) -> list[Scenario]:
     actions = [
         (
             "input.integrity",
-            "Type a fixed paragraph, navigate, select, copy/paste, use browser shortcuts, AltGr and each installed IME.",
+            "Use the same physical inputs in a Que-absent baseline and in the action interval. Record the keyboard layout and starting lock state.",
             "Compare exact resulting text/selection and shortcuts with Que absent.",
             "keyboard",
         ),
@@ -302,6 +303,17 @@ def scenarios(inventory: dict[str, Any]) -> list[Scenario]:
                 family=family,
             )
         )
+    items.append(
+        Scenario(
+            "boundary.display-audio",
+            "Share a monitor with system audio in the browser picker. Retain a quiet browser recording, then play and recover the control phrase through the shared output endpoint. "
+            f"Control phrase: {DISPLAY_AUDIO_CONTROL}. Keep the same capture stream for the action. Use a synthetic Que reply containing: {DISPLAY_AUDIO_MARKER}.",
+            "Review the action clip. Keep other sources of speech silent. Retain the three browser audio clips, the source and output routing, and app-side evidence of the requested speech action.",
+            "Actual shared audio tracks and content, mute/end events, calibrated display frames and page focus.",
+            "Record recognizable speech as an exposure, including while the overlay is hidden. Missing system audio or an inaudible control leaves coverage incomplete.",
+            proof=("physical_action", "state_transition", "media_content"),
+        )
+    )
     from stealth.cases import expand_cases
 
     return expand_cases(items)

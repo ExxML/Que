@@ -54,6 +54,8 @@ jobs:
           path: |
             .stealth-runs/${{ matrix.browser }}-ordinary/
             .stealth-runs/${{ matrix.browser }}-isolated/
+            .stealth-runs/${{ matrix.browser }}-resource-smoke/result.log
+            .stealth-runs/${{ matrix.browser }}-resource-smoke/browser/
 
   compliance:
     name: Deterministic compliance (known failures remain failures)

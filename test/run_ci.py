@@ -100,7 +100,7 @@ JOBS: dict[str, list[tuple[str, list[str]]]] = {
             *(
                 [
                     (
-                        f"{browser} resource smoke",
+                        f"{browser} resource and generated audio controls",
                         [
                             PYTHON,
                             "test/stealth/resource_smoke.py",

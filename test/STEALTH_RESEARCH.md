@@ -34,6 +34,15 @@ Clipboard text/HTML/image format and hash observations, capture cursor settings,
 
 The manifest's pairwise state combinations and selected high-risk triples are a practical starting set, not all possible concurrency schedules. Races discovered during execution must receive their own retained reproducer. Unsupported hardware APIs, browser UI restrictions, source-selection choices and unperformed matrix cells must remain visible in the report.
 
+### Follow-up coverage boundaries
+
+| Observation | Coverage and remaining evidence |
+| --- | --- |
+| Trusted input and foreground state | The guided run now compares bare Caps Lock and startup with Caps Lock already on. It evaluates hidden-document events and checks the captured drag through release. The UAC accept and decline cases require an unlocked desktop and a real prompt. App-caused input and foreground differences are observable in the tested setup. Unrelated focus changes require attribution from the retained timeline. |
+| Shared display audio | An ordinary microphone trial and a shared-system-audio trial observe different tracks. The new cases use audio returned by the same `getDisplayMedia()` call as the video. The flow needs real playback and a calibrated output route. Source availability and user selection are browser-dependent. [Screen Capture specification](https://www.w3.org/TR/screen-capture/) |
+| Combined permission grants | Each measured negative applies to the grants, active streams, tabs and frames used in that attempt. `manual_site/permissions.html` exercises grant transitions in top-level, same-origin and delegated frames. Untested combinations of grants, physical actions and browser policies remain open. |
+| Shared content and privileged observers | A granted directory can expose files in its scope. Clipboard data, camera views and shared audio can reveal content directly. Request recipients see the requests sent to them. Browser extensions with native messaging, browser-debugger access and software running as a separate Windows process have additional capabilities outside the webpage test scope. |
+
 ## Follow-up: framework-created transient windows
 
 The unattended handoff investigation found a separate visible window with affinity 0 during three openings of the production settings combo on Qt 6.9.0, despite successful exclusion of the final popup. The sampled spans were 148.91–152.03 ms. A separately labeled animation-disabled control removed the transient. This is native evidence requiring actual browser capture confirmation, not a completed website exposure test.
