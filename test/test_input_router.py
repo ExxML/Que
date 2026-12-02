@@ -462,6 +462,36 @@ class PointerTests(RouterTestCase):
         )
         speak_from.assert_called_once()
 
+    def test_press_inside_a_selection_selects_again_without_a_drag(self) -> None:
+        """Start a new selection from inside the old one instead of a drag that froze Que.
+
+        Windows' drag loop waits for a button release the hooks swallow, so a started drag
+        never ends.
+        """
+        self.assertGreater(QApplication.startDragDistance(), 100_000)
+        reply = ChatBubble("", is_user=False)
+        reply.set_bot_message("Some reply text to select. " * 20)
+        self.main_window.layout().addWidget(reply)  # type: ignore[union-attr]
+        self.app.processEvents()
+        label = reply.message_label
+        ratio = self.main_window.devicePixelRatioF()
+
+        def select(start: int, end: int) -> None:
+            """Drag across the label's first line between two x positions."""
+            for message, x in (
+                (WM_LBUTTONDOWN, start),
+                (WM_MOUSEMOVE, end),
+                (WM_LBUTTONUP, end),
+            ):
+                self.press(message, label.mapTo(self.main_window, QPoint(x, 8)) * ratio)
+
+        select(10, 200)
+        first = label.selectedText()
+        self.assertTrue(first)
+        select(60, 300)
+        self.assertTrue(label.selectedText())
+        self.assertNotEqual(label.selectedText(), first)
+
     def test_caps_click_elsewhere_is_an_ordinary_click(self) -> None:
         """Deliver Caps Lock+click to anything that is not a reply as a normal click."""
         self.shortcuts.hook_client.held_modifiers = (QUE_KEY,)

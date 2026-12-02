@@ -60,6 +60,11 @@ native.SendMessageW.argtypes = [
     wintypes.LPARAM,
 ]
 native.SendMessageW.restype = wintypes.LPARAM
+native.GetSystemMetrics.argtypes = [ctypes.c_int]
+native.GetSystemMetrics.restype = ctypes.c_int
+
+SM_CXDRAG = 68
+NO_DRAG_DISTANCE = 1 << 20  # Farther than any pointer can move
 
 KEYS = {
     0x08: Qt.Key.Key_Backspace,
@@ -107,6 +112,9 @@ class InputRouter(QObject):
         self.drag_position: QPoint | None = None  # Latest move not yet applied
         self.frame_action: tuple[QWidget, int] | None = None
         self.translator = KeyTranslator()
+        # A Qt drag runs Windows' modal drag loop, which waits for a button release the hooks
+        # swallow, so Que froze; it would also show the drag to other apps. Never start one.
+        QApplication.setStartDragDistance(NO_DRAG_DISTANCE)
         self.closed = False
         self.refresh_pending = False
         self.timer = QTimer(self)
@@ -445,7 +453,7 @@ class InputRouter(QObject):
                     last_button == button_value
                     and (now - last_time) * 1000 <= QApplication.doubleClickInterval()
                     and (global_position - last_pos).manhattanLength()
-                    <= QApplication.startDragDistance()
+                    <= native.GetSystemMetrics(SM_CXDRAG)
                 )
                 self.last_click = (
                     0.0 if double else now,

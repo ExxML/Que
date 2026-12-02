@@ -8,6 +8,7 @@ from PyQt6.QtGui import (
     QAbstractTextDocumentLayout,
     QEnterEvent,
     QFont,
+    QMouseEvent,
     QPainter,
     QPainterPath,
     QPaintEvent,
@@ -603,6 +604,23 @@ class _MessageLabel(QLabel):
                 return QFrame.event(self, event)
             self.wrap_pending = True
         return super().event(event)
+
+    def mousePressEvent(self, event: QMouseEvent | None) -> None:
+        """Start a new selection from a press inside the current one.
+
+        Qt would wait to drag the selected text instead, and Que never starts drags, so the
+        press would select nothing.
+
+        Args:
+            event (QMouseEvent): The mouse press.
+        """
+        if (
+            event is not None
+            and event.button() == Qt.MouseButton.LeftButton
+            and not event.modifiers() & Qt.KeyboardModifier.ShiftModifier
+        ):
+            self.setSelection(0, 0)
+        super().mousePressEvent(event)
 
     def paintEvent(self, event: QPaintEvent | None) -> None:
         """Draw the text with long words broken, even if it changed since it was last measured.

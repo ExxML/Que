@@ -8567,668 +8567,682 @@
     "expression": "QTimer.singleShot(0, self._update_fade_visibility)",
     "sha256": "1d1744aa14d298bace064c1e41d5c4762198f6d5695276414c9109d33b0c330c"
   },
-  "ui/chat/chat_bubble.py:801:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 801,
-    "expression": "@lru_cache(maxsize=16)",
-    "sha256": "c61270f0e8bc3f82bacad46d93d36a9a810037b307f351a70b574839d87773bd"
-  },
-  "ui/chat/chat_bubble.py:809:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 809,
-    "expression": "def _reply_fragment(blocks: str, status: str='') -> QTextDocumentFragment:",
-    "sha256": "1c55e1411f8fedd33fb3e710f4a6c60d24413fcf13a5342d9b16cecfc3bc56b7"
-  },
   "ui/chat/chat_bubble.py:819:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
     "line": 819,
-    "expression": "def _utf16_length(text: str) -> int:",
-    "sha256": "65cb8d4c3db49b5ef016bd0d72ebf81245d3aeb4e8f6be03b499fff3d4b53a8d"
-  },
-  "ui/chat/chat_bubble.py:55:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 55,
-    "expression": "def __init__(self, message: str, is_user: bool=False, transcript: str='', screenshots: tuple[str, ...]=()) -> None:",
-    "sha256": "53db1f1d0f8f3f7ffe208a40d78a55b922a7ab0ca19e7b7f52e7460aa3387ce4"
-  },
-  "ui/chat/chat_bubble.py:74:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 74,
-    "expression": "@property",
-    "sha256": "20766af135e0def5ace88323d457af62f5b979bf08c7ff5bf66d41188f721106"
-  },
-  "ui/chat/chat_bubble.py:82:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 82,
-    "expression": "def set_bot_message(self, message: str) -> None:",
-    "sha256": "05bafd72d1c6fbfa64eb7f367a3a2149b3913b26062b51f7e942e2ca4abc6e8d"
-  },
-  "ui/chat/chat_bubble.py:91:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 91,
-    "expression": "def set_stream_message(self, message: str) -> None:",
-    "sha256": "bdadc2d4d18e659f4e6080dba8dd35f35b945e00723743f8d3a91500a84365a1"
-  },
-  "ui/chat/chat_bubble.py:98:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 98,
-    "expression": "def mark_stopped(self) -> None:",
-    "sha256": "bb3c511584e6f652dbf261056ccfc6b05193bfed026abb4669679276a6e1966e"
-  },
-  "ui/chat/chat_bubble.py:105:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 105,
-    "expression": "def line_at(self, global_position: QPoint) -> tuple[str, int] | None:",
-    "sha256": "1a60293e4600936d507aa17ef76082baaeb26397ca9199f125f6ffb7036f71c7"
-  },
-  "ui/chat/chat_bubble.py:137:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 137,
-    "expression": "def speech_line(self, source: SourceSpan | None, *, tint: bool=True) -> QRectF | None:",
-    "sha256": "8b7580ced9eeb8cb7677471e4f014e6dc5062518ac916e4a53cb13cddf74f5b6"
-  },
-  "ui/chat/chat_bubble.py:156:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 156,
-    "expression": "def start_loading_animation(self) -> None:",
-    "sha256": "7b6486e99134e9edd6a09369502009e8ebdb03f2228f79dedd2822319cbd0d92"
-  },
-  "ui/chat/chat_bubble.py:164:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 164,
-    "expression": "def stop_loading_animation(self) -> None:",
-    "sha256": "a35693f90fe4959c62c68084abe0ece3e704702942da23b70aa54123848cfcb8"
-  },
-  "ui/chat/chat_bubble.py:171:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 171,
-    "expression": "def resizeEvent(self, event: QResizeEvent | None) -> None:",
-    "sha256": "0729380545ccbc166a184a99babd856e256610c6345c57ff1c0bd42225cd58c3"
-  },
-  "ui/chat/chat_bubble.py:181:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 181,
-    "expression": "def _init_UI(self) -> None:",
-    "sha256": "a32bc979766ae4fbb6046572cfa8094b0b18384ad6f32292be2238a430831e4d"
-  },
-  "ui/chat/chat_bubble.py:248:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 248,
-    "expression": "def _fit_user_message(self, max_width: int) -> None:",
-    "sha256": "aec0a02ced202caef5e7439e18b4aa70005c190a4b33d3ace62f176ff77300f5"
-  },
-  "ui/chat/chat_bubble.py:260:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 260,
-    "expression": "def _attachment_column(self, max_width: int) -> QVBoxLayout:",
-    "sha256": "d84b99e9767693f4931ffc08299ba568f5c525edbef8cf386b55ab4ed56ec4e9"
-  },
-  "ui/chat/chat_bubble.py:280:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 280,
-    "expression": "def _screenshot_row(self, max_width: int) -> QHBoxLayout:",
-    "sha256": "63d75aadcb2409cdd67a42b3b0cd536f6ecb73701fcc8d0471945f5365ac7805"
-  },
-  "ui/chat/chat_bubble.py:313:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 313,
-    "expression": "def _add_transcript(self, column: QVBoxLayout, max_width: int) -> None:",
-    "sha256": "3a5d7e9e06ba3b7d0c36b27c97e59fb63d6d46a8d5d31c4b88d429fba0f25e32"
-  },
-  "ui/chat/chat_bubble.py:352:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 352,
-    "expression": "def _tick_loading(self) -> None:",
-    "sha256": "3a73320bd430aad91edfb078ac66c4686e8d0dc6f1c7c5332095db7602ac0fc4"
-  },
-  "ui/chat/chat_bubble.py:381:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 381,
-    "expression": "def _status_html(self) -> str:",
-    "sha256": "3979fb9ef638ee533bfde5f9b74a36f16c731a54f4eb56bba31e51fa57537ebb"
-  },
-  "ui/chat/chat_bubble.py:403:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 403,
-    "expression": "def __init__(self, text: str, *, is_reply: bool) -> None:",
-    "sha256": "e8c078b2bd0e72b8ecbd07a5df29ef2800802e15134c2e49a14356738ea5aa20"
-  },
-  "ui/chat/chat_bubble.py:419:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 419,
-    "expression": "def setText(self, text: str | None) -> None:",
-    "sha256": "b22436ff07415b67991a0ffbc73170b8c167febf21118ec4853ef9c28bea06a6"
-  },
-  "ui/chat/chat_bubble.py:456:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 456,
-    "expression": "def text(self) -> str:",
-    "sha256": "a6810e33747080c95d64597130cdf6f2fcc86b65caf8380396617dac2a9d51e3"
-  },
-  "ui/chat/chat_bubble.py:460:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 460,
-    "expression": "def set_stream_blocks(self, blocks: list[str], status: str) -> None:",
-    "sha256": "45f0e79146bef588e3bdb5c3e8f0cb5b109bd492070e25385c47131cf7b26c49"
-  },
-  "ui/chat/chat_bubble.py:507:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 507,
-    "expression": "def setWordWrap(self, on: bool) -> None:",
-    "sha256": "4311401e8497e7d1fca816a96d89bfc19c01cffe2b3c5e93b58346852e88196d"
-  },
-  "ui/chat/chat_bubble.py:517:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 517,
-    "expression": "def heightForWidth(self, width: int) -> int:",
-    "sha256": "f31bc6fe78503e535384a56d7c33b00acbfaa9c86e87fe187cbdb2d15861978c"
-  },
-  "ui/chat/chat_bubble.py:544:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 544,
-    "expression": "def sizeHint(self) -> QSize:",
-    "sha256": "240bbde905a5f1982fa5d28488ac5813249707903a02c0650cfa9787a4380a85"
-  },
-  "ui/chat/chat_bubble.py:550:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 550,
-    "expression": "def minimumSizeHint(self) -> QSize:",
-    "sha256": "e4bcc9323391ab7dc151f27da02e4d5911ab2beb3a2a28f9c513b9da7b2ceb1e"
-  },
-  "ui/chat/chat_bubble.py:556:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 556,
-    "expression": "def speech_line(self, markdown: str, source: SourceSpan | None, tint: bool) -> QRectF | None:",
-    "sha256": "0a3f219384bd02e1cf0d32e8a94fa909a47375f6c6ccda13d742433300df201e"
-  },
-  "ui/chat/chat_bubble.py:581:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 581,
-    "expression": "def changeEvent(self, event: QEvent | None) -> None:",
-    "sha256": "3a3c69b0f5039578e5eb82e006c277cf0a3a2484d447acadfa7a265f6aeb0af4"
-  },
-  "ui/chat/chat_bubble.py:596:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 596,
-    "expression": "def event(self, event: QEvent | None) -> bool:",
-    "sha256": "03af3fdd499289eb372854dfed4406fbec25136ac597408e99bfacb0c6fcd456"
-  },
-  "ui/chat/chat_bubble.py:607:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 607,
-    "expression": "def paintEvent(self, event: QPaintEvent | None) -> None:",
-    "sha256": "8946ee51da383eaedfd9332a6285c42e1654c9d92e16d609f20c5a097fa7bbc7"
-  },
-  "ui/chat/chat_bubble.py:642:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 642,
-    "expression": "def _map_source_positions(self, markdown: str, document: QTextDocument) -> list[tuple[SourceSpan, int, int]]:",
-    "sha256": "396e2e05da18f92dd51075332048e7c34b43f8d91d3633bcb42a658d83e7ec4e"
-  },
-  "ui/chat/chat_bubble.py:671:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 671,
-    "expression": "def _replace_stream_tail(self, document: QTextDocument, prefix: str, tail: str, status: str) -> None:",
-    "sha256": "84d34b3cfc57cfa274537ef4ebcfa65dfbb193d4327ae6148ecc46abcccc2d36"
-  },
-  "ui/chat/chat_bubble.py:700:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 700,
-    "expression": "def _speech_sources(self, markdown: str, document: QTextDocument, end: int) -> list[tuple[SourceSpan, int, int]]:",
-    "sha256": "0522b0c91b3b4e90c4b885d24c27906a7fb122a895125064a8f29fc749ba13dd"
-  },
-  "ui/chat/chat_bubble.py:716:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 716,
-    "expression": "def _document_ranges(self, source: SourceSpan, positions: list[tuple[SourceSpan, int, int]]) -> list[tuple[int, int]]:",
-    "sha256": "8d66e5172e5646590cab906af1b08734d51d7fb722bc0cb6849a2cc202f4c7b0"
-  },
-  "ui/chat/chat_bubble.py:737:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 737,
-    "expression": "def _set_tint(self, document: QTextDocument, ranges: list[tuple[int, int]]) -> None:",
-    "sha256": "0574aabe424e01b9db5bf18a0245646d7c95896f0262ba4da4ae0761489af6c6"
-  },
-  "ui/chat/chat_bubble.py:772:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 772,
-    "expression": "def _break_long_words(self, width: int) -> None:",
-    "sha256": "e292131baff84615950bad399e6c46b4a0c259f5b400c876327332844e593979"
-  },
-  "ui/chat/chat_bubble.py:788:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 788,
-    "expression": "def _measurement_width(self, width: int) -> int:",
-    "sha256": "e57384d12ff01827a65fe9fc6366553c9c0aa49c2ddc1cc052ebc0b5fc4c0873"
-  },
-  "ui/chat/chat_bubble.py:795:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 795,
-    "expression": "def _automatic_indent(self) -> int:",
-    "sha256": "36915d9ca9132b2106d8b84cd196b800d975c42f45f01e3c55a7efcd6088f2a2"
+    "expression": "@lru_cache(maxsize=16)",
+    "sha256": "c61270f0e8bc3f82bacad46d93d36a9a810037b307f351a70b574839d87773bd"
   },
   "ui/chat/chat_bubble.py:827:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
     "line": 827,
+    "expression": "def _reply_fragment(blocks: str, status: str='') -> QTextDocumentFragment:",
+    "sha256": "1c55e1411f8fedd33fb3e710f4a6c60d24413fcf13a5342d9b16cecfc3bc56b7"
+  },
+  "ui/chat/chat_bubble.py:837:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 837,
+    "expression": "def _utf16_length(text: str) -> int:",
+    "sha256": "65cb8d4c3db49b5ef016bd0d72ebf81245d3aeb4e8f6be03b499fff3d4b53a8d"
+  },
+  "ui/chat/chat_bubble.py:56:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 56,
+    "expression": "def __init__(self, message: str, is_user: bool=False, transcript: str='', screenshots: tuple[str, ...]=()) -> None:",
+    "sha256": "53db1f1d0f8f3f7ffe208a40d78a55b922a7ab0ca19e7b7f52e7460aa3387ce4"
+  },
+  "ui/chat/chat_bubble.py:75:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 75,
+    "expression": "@property",
+    "sha256": "20766af135e0def5ace88323d457af62f5b979bf08c7ff5bf66d41188f721106"
+  },
+  "ui/chat/chat_bubble.py:83:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 83,
+    "expression": "def set_bot_message(self, message: str) -> None:",
+    "sha256": "05bafd72d1c6fbfa64eb7f367a3a2149b3913b26062b51f7e942e2ca4abc6e8d"
+  },
+  "ui/chat/chat_bubble.py:92:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 92,
+    "expression": "def set_stream_message(self, message: str) -> None:",
+    "sha256": "bdadc2d4d18e659f4e6080dba8dd35f35b945e00723743f8d3a91500a84365a1"
+  },
+  "ui/chat/chat_bubble.py:99:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 99,
+    "expression": "def mark_stopped(self) -> None:",
+    "sha256": "bb3c511584e6f652dbf261056ccfc6b05193bfed026abb4669679276a6e1966e"
+  },
+  "ui/chat/chat_bubble.py:106:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 106,
+    "expression": "def line_at(self, global_position: QPoint) -> tuple[str, int] | None:",
+    "sha256": "1a60293e4600936d507aa17ef76082baaeb26397ca9199f125f6ffb7036f71c7"
+  },
+  "ui/chat/chat_bubble.py:138:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 138,
+    "expression": "def speech_line(self, source: SourceSpan | None, *, tint: bool=True) -> QRectF | None:",
+    "sha256": "8b7580ced9eeb8cb7677471e4f014e6dc5062518ac916e4a53cb13cddf74f5b6"
+  },
+  "ui/chat/chat_bubble.py:157:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 157,
+    "expression": "def start_loading_animation(self) -> None:",
+    "sha256": "7b6486e99134e9edd6a09369502009e8ebdb03f2228f79dedd2822319cbd0d92"
+  },
+  "ui/chat/chat_bubble.py:165:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 165,
+    "expression": "def stop_loading_animation(self) -> None:",
+    "sha256": "a35693f90fe4959c62c68084abe0ece3e704702942da23b70aa54123848cfcb8"
+  },
+  "ui/chat/chat_bubble.py:172:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 172,
+    "expression": "def resizeEvent(self, event: QResizeEvent | None) -> None:",
+    "sha256": "0729380545ccbc166a184a99babd856e256610c6345c57ff1c0bd42225cd58c3"
+  },
+  "ui/chat/chat_bubble.py:182:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 182,
+    "expression": "def _init_UI(self) -> None:",
+    "sha256": "a32bc979766ae4fbb6046572cfa8094b0b18384ad6f32292be2238a430831e4d"
+  },
+  "ui/chat/chat_bubble.py:249:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 249,
+    "expression": "def _fit_user_message(self, max_width: int) -> None:",
+    "sha256": "aec0a02ced202caef5e7439e18b4aa70005c190a4b33d3ace62f176ff77300f5"
+  },
+  "ui/chat/chat_bubble.py:261:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 261,
+    "expression": "def _attachment_column(self, max_width: int) -> QVBoxLayout:",
+    "sha256": "d84b99e9767693f4931ffc08299ba568f5c525edbef8cf386b55ab4ed56ec4e9"
+  },
+  "ui/chat/chat_bubble.py:281:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 281,
+    "expression": "def _screenshot_row(self, max_width: int) -> QHBoxLayout:",
+    "sha256": "63d75aadcb2409cdd67a42b3b0cd536f6ecb73701fcc8d0471945f5365ac7805"
+  },
+  "ui/chat/chat_bubble.py:314:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 314,
+    "expression": "def _add_transcript(self, column: QVBoxLayout, max_width: int) -> None:",
+    "sha256": "3a5d7e9e06ba3b7d0c36b27c97e59fb63d6d46a8d5d31c4b88d429fba0f25e32"
+  },
+  "ui/chat/chat_bubble.py:353:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 353,
+    "expression": "def _tick_loading(self) -> None:",
+    "sha256": "3a73320bd430aad91edfb078ac66c4686e8d0dc6f1c7c5332095db7602ac0fc4"
+  },
+  "ui/chat/chat_bubble.py:382:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 382,
+    "expression": "def _status_html(self) -> str:",
+    "sha256": "3979fb9ef638ee533bfde5f9b74a36f16c731a54f4eb56bba31e51fa57537ebb"
+  },
+  "ui/chat/chat_bubble.py:404:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 404,
+    "expression": "def __init__(self, text: str, *, is_reply: bool) -> None:",
+    "sha256": "e8c078b2bd0e72b8ecbd07a5df29ef2800802e15134c2e49a14356738ea5aa20"
+  },
+  "ui/chat/chat_bubble.py:420:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 420,
+    "expression": "def setText(self, text: str | None) -> None:",
+    "sha256": "b22436ff07415b67991a0ffbc73170b8c167febf21118ec4853ef9c28bea06a6"
+  },
+  "ui/chat/chat_bubble.py:457:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 457,
+    "expression": "def text(self) -> str:",
+    "sha256": "a6810e33747080c95d64597130cdf6f2fcc86b65caf8380396617dac2a9d51e3"
+  },
+  "ui/chat/chat_bubble.py:461:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 461,
+    "expression": "def set_stream_blocks(self, blocks: list[str], status: str) -> None:",
+    "sha256": "45f0e79146bef588e3bdb5c3e8f0cb5b109bd492070e25385c47131cf7b26c49"
+  },
+  "ui/chat/chat_bubble.py:508:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 508,
+    "expression": "def setWordWrap(self, on: bool) -> None:",
+    "sha256": "4311401e8497e7d1fca816a96d89bfc19c01cffe2b3c5e93b58346852e88196d"
+  },
+  "ui/chat/chat_bubble.py:518:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 518,
+    "expression": "def heightForWidth(self, width: int) -> int:",
+    "sha256": "f31bc6fe78503e535384a56d7c33b00acbfaa9c86e87fe187cbdb2d15861978c"
+  },
+  "ui/chat/chat_bubble.py:545:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 545,
+    "expression": "def sizeHint(self) -> QSize:",
+    "sha256": "240bbde905a5f1982fa5d28488ac5813249707903a02c0650cfa9787a4380a85"
+  },
+  "ui/chat/chat_bubble.py:551:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 551,
+    "expression": "def minimumSizeHint(self) -> QSize:",
+    "sha256": "e4bcc9323391ab7dc151f27da02e4d5911ab2beb3a2a28f9c513b9da7b2ceb1e"
+  },
+  "ui/chat/chat_bubble.py:557:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 557,
+    "expression": "def speech_line(self, markdown: str, source: SourceSpan | None, tint: bool) -> QRectF | None:",
+    "sha256": "0a3f219384bd02e1cf0d32e8a94fa909a47375f6c6ccda13d742433300df201e"
+  },
+  "ui/chat/chat_bubble.py:582:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 582,
+    "expression": "def changeEvent(self, event: QEvent | None) -> None:",
+    "sha256": "3a3c69b0f5039578e5eb82e006c277cf0a3a2484d447acadfa7a265f6aeb0af4"
+  },
+  "ui/chat/chat_bubble.py:597:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 597,
+    "expression": "def event(self, event: QEvent | None) -> bool:",
+    "sha256": "03af3fdd499289eb372854dfed4406fbec25136ac597408e99bfacb0c6fcd456"
+  },
+  "ui/chat/chat_bubble.py:608:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 608,
+    "expression": "def mousePressEvent(self, event: QMouseEvent | None) -> None:",
+    "sha256": "caefe8be425aeba8da65488a835b586f15921e4c98c464f8400d91096739682b"
+  },
+  "ui/chat/chat_bubble.py:625:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 625,
+    "expression": "def paintEvent(self, event: QPaintEvent | None) -> None:",
+    "sha256": "8946ee51da383eaedfd9332a6285c42e1654c9d92e16d609f20c5a097fa7bbc7"
+  },
+  "ui/chat/chat_bubble.py:660:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 660,
+    "expression": "def _map_source_positions(self, markdown: str, document: QTextDocument) -> list[tuple[SourceSpan, int, int]]:",
+    "sha256": "396e2e05da18f92dd51075332048e7c34b43f8d91d3633bcb42a658d83e7ec4e"
+  },
+  "ui/chat/chat_bubble.py:689:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 689,
+    "expression": "def _replace_stream_tail(self, document: QTextDocument, prefix: str, tail: str, status: str) -> None:",
+    "sha256": "84d34b3cfc57cfa274537ef4ebcfa65dfbb193d4327ae6148ecc46abcccc2d36"
+  },
+  "ui/chat/chat_bubble.py:718:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 718,
+    "expression": "def _speech_sources(self, markdown: str, document: QTextDocument, end: int) -> list[tuple[SourceSpan, int, int]]:",
+    "sha256": "0522b0c91b3b4e90c4b885d24c27906a7fb122a895125064a8f29fc749ba13dd"
+  },
+  "ui/chat/chat_bubble.py:734:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 734,
+    "expression": "def _document_ranges(self, source: SourceSpan, positions: list[tuple[SourceSpan, int, int]]) -> list[tuple[int, int]]:",
+    "sha256": "8d66e5172e5646590cab906af1b08734d51d7fb722bc0cb6849a2cc202f4c7b0"
+  },
+  "ui/chat/chat_bubble.py:755:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 755,
+    "expression": "def _set_tint(self, document: QTextDocument, ranges: list[tuple[int, int]]) -> None:",
+    "sha256": "0574aabe424e01b9db5bf18a0245646d7c95896f0262ba4da4ae0761489af6c6"
+  },
+  "ui/chat/chat_bubble.py:790:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 790,
+    "expression": "def _break_long_words(self, width: int) -> None:",
+    "sha256": "e292131baff84615950bad399e6c46b4a0c259f5b400c876327332844e593979"
+  },
+  "ui/chat/chat_bubble.py:806:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 806,
+    "expression": "def _measurement_width(self, width: int) -> int:",
+    "sha256": "e57384d12ff01827a65fe9fc6366553c9c0aa49c2ddc1cc052ebc0b5fc4c0873"
+  },
+  "ui/chat/chat_bubble.py:813:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 813,
+    "expression": "def _automatic_indent(self) -> int:",
+    "sha256": "36915d9ca9132b2106d8b84cd196b800d975c42f45f01e3c55a7efcd6088f2a2"
+  },
+  "ui/chat/chat_bubble.py:845:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 845,
     "expression": "def __init__(self, path: str, hidden: int, chat_bubble: QWidget) -> None:",
     "sha256": "8fe1c8e0e3f700343fdf8d4d8607be8c526a8232184a8556326252a500d878bf"
   },
-  "ui/chat/chat_bubble.py:842:routine": {
+  "ui/chat/chat_bubble.py:860:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 842,
+    "line": 860,
     "expression": "def enterEvent(self, event: QEnterEvent | None) -> None:",
     "sha256": "7d283bb59a6a23c6ce92b8f14c58147525cf2c18fa5e9346fb3970acb124c6a8"
   },
-  "ui/chat/chat_bubble.py:852:routine": {
+  "ui/chat/chat_bubble.py:870:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 852,
+    "line": 870,
     "expression": "def leaveEvent(self, event: QEvent | None) -> None:",
     "sha256": "fe4d08af88018adbff70f0ffedd85d81a623e1b9ce633bf5196506f69917b824"
   },
-  "ui/chat/chat_bubble.py:862:routine": {
+  "ui/chat/chat_bubble.py:880:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 862,
+    "line": 880,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "3f00ac474232b05bb84eac607cf490aa6871de1e395dcf42c8273fe73bf1c693"
   },
-  "ui/chat/chat_bubble.py:117:branch": {
+  "ui/chat/chat_bubble.py:118:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 117,
+    "line": 118,
     "expression": "if not documents:",
     "sha256": "c74e2d9c8fe727c6c8800e3a919cd7e0ab05d7f27c614bf024436652f0997d58"
   },
-  "ui/chat/chat_bubble.py:151:branch": {
+  "ui/chat/chat_bubble.py:152:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 151,
+    "line": 152,
     "expression": "if line is None:",
     "sha256": "7050d9ba2bded561b68a1e23524f37af88f6b6c2174566cff989472dfd4de8aa"
   },
-  "ui/chat/chat_bubble.py:166:branch": {
+  "ui/chat/chat_bubble.py:167:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 166,
+    "line": 167,
     "expression": "if hasattr(self, '_loading_timer') and self._loading_timer is not None:",
     "sha256": "6eb12172ad8743b1266f83e04a47a1365ca872a06ffcbc83e8a57e2f46f9ddb4"
   },
-  "ui/chat/chat_bubble.py:178:branch": {
+  "ui/chat/chat_bubble.py:179:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 178,
+    "line": 179,
     "expression": "if self.is_user:",
     "sha256": "e375c0c281a1fbef3c349a49ad9f56962bed81fd3faa260615fc86b4bcdb52de"
   },
-  "ui/chat/chat_bubble.py:204:branch": {
+  "ui/chat/chat_bubble.py:205:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 204,
+    "line": 205,
     "expression": "if self.is_user:",
     "sha256": "15e6f9bdefa1f71d58de28810832e140dd7cbbdd123283e991f9ea724e01095a"
   },
-  "ui/chat/chat_bubble.py:257:branch": {
+  "ui/chat/chat_bubble.py:258:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 257,
+    "line": 258,
     "expression": "if self.transcript_label is not None:",
     "sha256": "3afbaacaab6da23ce49066d8572765cf5dfb826930dd13f4da9794e10feb654e"
   },
-  "ui/chat/chat_bubble.py:271:branch": {
+  "ui/chat/chat_bubble.py:272:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 271,
+    "line": 272,
     "expression": "if self.screenshots:",
     "sha256": "eb61c4a336967e9351f95cb645a7bac8b1cfe13fc4942cb40943f4c384c492fd"
   },
-  "ui/chat/chat_bubble.py:276:branch": {
+  "ui/chat/chat_bubble.py:277:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 276,
+    "line": 277,
     "expression": "if self.transcript:",
     "sha256": "72acb4a19c42d18136f09bafa45017b74eaa8e0723f1bd8803a35bdb9e7bd5f7"
   },
-  "ui/chat/chat_bubble.py:341:routine": {
+  "ui/chat/chat_bubble.py:342:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 341,
+    "line": 342,
     "expression": "def on_toggle() -> None:",
     "sha256": "5836c92a567fd00573f5f45146aa7ba31c9d8cbb98718be5fd5881657a073365"
   },
-  "ui/chat/chat_bubble.py:356:routine": {
+  "ui/chat/chat_bubble.py:357:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 356,
+    "line": 357,
     "expression": "def dot_opacity(phase_offset: float) -> int:",
     "sha256": "53a1fd346bdd44fc8eff098d2e6557b7d66cec0e26c065472ed96c1cc28e5d39"
   },
-  "ui/chat/chat_bubble.py:387:branch": {
+  "ui/chat/chat_bubble.py:388:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 387,
+    "line": 388,
     "expression": "if not self.status:",
     "sha256": "ff221e7493123850022b4229849902dd2402c2e3a7c5f3d8e560e42412dc6613"
   },
-  "ui/chat/chat_bubble.py:434:branch": {
+  "ui/chat/chat_bubble.py:435:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 434,
+    "line": 435,
     "expression": "if was_streaming and text == super().text():",
     "sha256": "c8ee28f2415d0c7075071951215f67a98f20a961afaa2c6dbceb75d2ed328c85"
   },
-  "ui/chat/chat_bubble.py:440:branch": {
+  "ui/chat/chat_bubble.py:441:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 440,
+    "line": 441,
     "expression": "if was_streaming:",
     "sha256": "3516a87dc09a43273551198a5ea100e4fc9b27df28e2b543402df8286be21c6b"
   },
-  "ui/chat/chat_bubble.py:442:branch": {
+  "ui/chat/chat_bubble.py:443:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 442,
+    "line": 443,
     "expression": "if selection:",
     "sha256": "cdc46f1fcbe5171d7f3c74918c16f817d261360eeec5b2de565652fe73bfa5b9"
   },
-  "ui/chat/chat_bubble.py:469:branch": {
+  "ui/chat/chat_bubble.py:470:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 469,
+    "line": 470,
     "expression": "if markup == self.text():",
     "sha256": "c2fc06dce734cce724ee622296d544a9519c357769df9716eee7fd5d66731351"
   },
-  "ui/chat/chat_bubble.py:472:branch": {
+  "ui/chat/chat_bubble.py:473:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 472,
+    "line": 473,
     "expression": "if starting:",
     "sha256": "43bb33d43b34ce78bec3a17b5a8cbdd271e67176fea0dfe0066263bbee2cf77f"
   },
-  "ui/chat/chat_bubble.py:479:branch": {
+  "ui/chat/chat_bubble.py:480:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 479,
+    "line": 480,
     "expression": "if not starting and rebuild:",
     "sha256": "ebf66e7c55a8054feb494a3147f6a6ec655d1884d48ce40f16e5650811f9ff77"
   },
-  "ui/chat/chat_bubble.py:490:branch": {
+  "ui/chat/chat_bubble.py:491:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 490,
+    "line": 491,
     "expression": "if starting or rebuild:",
     "sha256": "cda233de6ec997bc5c7795f24a1e62dfb6f140e6ac6f4f25f050a2e8db404457"
   },
-  "ui/chat/chat_bubble.py:494:branch": {
+  "ui/chat/chat_bubble.py:495:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 494,
+    "line": 495,
     "expression": "if prefix:",
     "sha256": "37e38ff00b6e5b8a99d1ded6a29cd3e31abba6bb16c6028d9ec6e607aa185524"
   },
-  "ui/chat/chat_bubble.py:497:branch": {
+  "ui/chat/chat_bubble.py:498:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 497,
+    "line": 498,
     "expression": "if not accessible_text:",
     "sha256": "8574ab912a75c5794affe485973b75e54682cfbc25fe1c5384212a1ea3e8bcf9"
   },
-  "ui/chat/chat_bubble.py:526:branch": {
+  "ui/chat/chat_bubble.py:527:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 526,
+    "line": 527,
     "expression": "if width not in self.heights:",
     "sha256": "3ce27b43de7cb4ab388e9eba115db4e9aac7d7b6973c5bb9d223749c36ff188f"
   },
-  "ui/chat/chat_bubble.py:546:branch": {
+  "ui/chat/chat_bubble.py:547:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 546,
+    "line": 547,
     "expression": "if self.stream_html is not None:",
     "sha256": "4f5e9e1e935d4d96bbe451273aab1886edc4bf7bc2359de323ea167a58ea26ef"
   },
-  "ui/chat/chat_bubble.py:552:branch": {
+  "ui/chat/chat_bubble.py:553:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 552,
+    "line": 553,
     "expression": "if self.stream_html is not None:",
     "sha256": "e693ceae14ede0a593f7f06b48b29824374ffa136ef379be2fd88373c4a6e9e6"
-  },
-  "ui/chat/chat_bubble.py:562:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 562,
-    "expression": "if document is None or source is None:",
-    "sha256": "9ba9074edf6bd14774a6775993efe0c1278c68bc98565dfddabe937c5ee79cca"
-  },
-  "ui/chat/chat_bubble.py:569:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 569,
-    "expression": "if not ranges:",
-    "sha256": "bb7129fd3199404f99eb1d5d409186ad42c17b51a2a2251e954244f534bd2dad"
-  },
-  "ui/chat/chat_bubble.py:587:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 587,
-    "expression": "if event is not None and event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange, QEvent.Type.ContentsRectChange):",
-    "sha256": "4545e8892efea06b02069a78c0c053712291316e379f09d12700165e1ffdd1d4"
-  },
-  "ui/chat/chat_bubble.py:598:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 598,
-    "expression": "if isinstance(event, QResizeEvent):",
-    "sha256": "cd3eda49dbba019ae1dc5da95d4ee9ac36233ed5a84b88d4e08eeeeff3399ab6"
-  },
-  "ui/chat/chat_bubble.py:614:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 614,
-    "expression": "if self.stream_html is not None and event is not None and (not self.hasSelectedText()):",
-    "sha256": "7629b7cecb9bc2393f21ee804340a478e894aeda25486e53382a4b597933978b"
-  },
-  "ui/chat/chat_bubble.py:651:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 651,
-    "expression": "if not document.toRawText().startswith(self.source_display):",
-    "sha256": "f1c23c8cdca21fcd541530a30689a5b291cb3cdc191690bde93d7983a311c9eb"
-  },
-  "ui/chat/chat_bubble.py:680:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 680,
-    "expression": "if end >= boundary:",
-    "sha256": "cac5d3a1bc26cbe2f74ad3b6fae10ba56c91132f1f40120f5fc15de87b1b3fd6"
-  },
-  "ui/chat/chat_bubble.py:690:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 690,
-    "expression": "if extension:",
-    "sha256": "b7fd4c227e7e9774ae695f8b007997ed0d084f28506701b7e51ab20a7910852d"
-  },
-  "ui/chat/chat_bubble.py:697:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 697,
-    "expression": "if end == boundary:",
-    "sha256": "4b5b42f68d228b8439064fa225575b0af3f44a0d2d7aa2c59d5912cb00172fe4"
-  },
-  "ui/chat/chat_bubble.py:704:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 704,
-    "expression": "if not self.source_checked:",
-    "sha256": "6c0bd5592777eecd749db22e5bca354dec8e2d8ab25ff29fb6a5443c8d3cbcc3"
-  },
-  "ui/chat/chat_bubble.py:712:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 712,
-    "expression": "if self.source_positions is None or end > len(self.source_markdown):",
-    "sha256": "6bb5c52384b5cfe7fd1734961aff35c2ab2fea32dc32461f38ef8f10e80c9985"
-  },
-  "ui/chat/chat_bubble.py:739:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 739,
-    "expression": "if ranges == self.tint_ranges:",
-    "sha256": "70b2b22d4fb7b9dbf5c22754a4710662e87c9fb4ae5b3c92ea515ef4aac2f5cd"
-  },
-  "ui/chat/chat_bubble.py:778:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 778,
-    "expression": "if not self.wrap_pending or not self.wordWrap():",
-    "sha256": "ea5da3b7faecfc49761f7b9eaf55a2c3c9ca9ca58fad97da557f519a7b7133cc"
-  },
-  "ui/chat/chat_bubble.py:834:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 834,
-    "expression": "if not self.pixmap.isNull():",
-    "sha256": "43ecf76635e7476f59607469619431aa2a2e7fa4d49009694e72d86db43d2654"
-  },
-  "ui/chat/chat_bubble.py:870:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 870,
-    "expression": "if self.pixmap.isNull():",
-    "sha256": "2d896dd45902f94030f91836a9f490d8f04701df972d250a816724b1f30dc9e0"
-  },
-  "ui/chat/chat_bubble.py:880:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 880,
-    "expression": "if self.hidden:",
-    "sha256": "0d8b9e7b6f4f7ef5ae34cfc2a6b354a43089f47b6987afecf0ac856629b66f39"
-  },
-  "ui/chat/chat_bubble.py:159:background": {
-    "category": "background",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 159,
-    "expression": "QTimer(self)",
-    "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
-  },
-  "ui/chat/chat_bubble.py:222:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 222,
-    "expression": "if self.transcript or self.screenshots:",
-    "sha256": "1aabfb05eb5cb4df062bddd315b1ceabb6c95fc55a986b79a0632074410b847a"
-  },
-  "ui/chat/chat_bubble.py:449:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 449,
-    "expression": "if end < document.characterCount():",
-    "sha256": "8c04d8b9c071258610e6fe3effaa2a2996577f274205ce6a5a0cf623171b85c9"
-  },
-  "ui/chat/chat_bubble.py:528:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 528,
-    "expression": "if self.is_reply and width == self.width():",
-    "sha256": "e7a023635343d3971f52d39660cebea3b3992712f4fb5b676f2552537b5dcf8d"
   },
   "ui/chat/chat_bubble.py:563:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
     "line": 563,
-    "expression": "if document is not None:",
-    "sha256": "1b6e7f78abf5b68df306030fd6e2bfc69bc25ac397485569c9d438d5502cad09"
+    "expression": "if document is None or source is None:",
+    "sha256": "9ba9074edf6bd14774a6775993efe0c1278c68bc98565dfddabe937c5ee79cca"
+  },
+  "ui/chat/chat_bubble.py:570:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 570,
+    "expression": "if not ranges:",
+    "sha256": "bb7129fd3199404f99eb1d5d409186ad42c17b51a2a2251e954244f534bd2dad"
+  },
+  "ui/chat/chat_bubble.py:588:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 588,
+    "expression": "if event is not None and event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange, QEvent.Type.ContentsRectChange):",
+    "sha256": "4545e8892efea06b02069a78c0c053712291316e379f09d12700165e1ffdd1d4"
   },
   "ui/chat/chat_bubble.py:599:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
     "line": 599,
+    "expression": "if isinstance(event, QResizeEvent):",
+    "sha256": "cd3eda49dbba019ae1dc5da95d4ee9ac36233ed5a84b88d4e08eeeeff3399ab6"
+  },
+  "ui/chat/chat_bubble.py:617:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 617,
+    "expression": "if event is not None and event.button() == Qt.MouseButton.LeftButton and (not event.modifiers() & Qt.KeyboardModifier.ShiftModifier):",
+    "sha256": "57dbbdafa8e5b8ae207e2aa1a70ce4eb2aef35ad298b2b9deb58559044e3f7f4"
+  },
+  "ui/chat/chat_bubble.py:632:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 632,
+    "expression": "if self.stream_html is not None and event is not None and (not self.hasSelectedText()):",
+    "sha256": "7629b7cecb9bc2393f21ee804340a478e894aeda25486e53382a4b597933978b"
+  },
+  "ui/chat/chat_bubble.py:669:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 669,
+    "expression": "if not document.toRawText().startswith(self.source_display):",
+    "sha256": "f1c23c8cdca21fcd541530a30689a5b291cb3cdc191690bde93d7983a311c9eb"
+  },
+  "ui/chat/chat_bubble.py:698:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 698,
+    "expression": "if end >= boundary:",
+    "sha256": "cac5d3a1bc26cbe2f74ad3b6fae10ba56c91132f1f40120f5fc15de87b1b3fd6"
+  },
+  "ui/chat/chat_bubble.py:708:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 708,
+    "expression": "if extension:",
+    "sha256": "b7fd4c227e7e9774ae695f8b007997ed0d084f28506701b7e51ab20a7910852d"
+  },
+  "ui/chat/chat_bubble.py:715:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 715,
+    "expression": "if end == boundary:",
+    "sha256": "4b5b42f68d228b8439064fa225575b0af3f44a0d2d7aa2c59d5912cb00172fe4"
+  },
+  "ui/chat/chat_bubble.py:722:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 722,
+    "expression": "if not self.source_checked:",
+    "sha256": "6c0bd5592777eecd749db22e5bca354dec8e2d8ab25ff29fb6a5443c8d3cbcc3"
+  },
+  "ui/chat/chat_bubble.py:730:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 730,
+    "expression": "if self.source_positions is None or end > len(self.source_markdown):",
+    "sha256": "6bb5c52384b5cfe7fd1734961aff35c2ab2fea32dc32461f38ef8f10e80c9985"
+  },
+  "ui/chat/chat_bubble.py:757:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 757,
+    "expression": "if ranges == self.tint_ranges:",
+    "sha256": "70b2b22d4fb7b9dbf5c22754a4710662e87c9fb4ae5b3c92ea515ef4aac2f5cd"
+  },
+  "ui/chat/chat_bubble.py:796:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 796,
+    "expression": "if not self.wrap_pending or not self.wordWrap():",
+    "sha256": "ea5da3b7faecfc49761f7b9eaf55a2c3c9ca9ca58fad97da557f519a7b7133cc"
+  },
+  "ui/chat/chat_bubble.py:852:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 852,
+    "expression": "if not self.pixmap.isNull():",
+    "sha256": "43ecf76635e7476f59607469619431aa2a2e7fa4d49009694e72d86db43d2654"
+  },
+  "ui/chat/chat_bubble.py:888:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 888,
+    "expression": "if self.pixmap.isNull():",
+    "sha256": "2d896dd45902f94030f91836a9f490d8f04701df972d250a816724b1f30dc9e0"
+  },
+  "ui/chat/chat_bubble.py:898:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 898,
+    "expression": "if self.hidden:",
+    "sha256": "0d8b9e7b6f4f7ef5ae34cfc2a6b354a43089f47b6987afecf0ac856629b66f39"
+  },
+  "ui/chat/chat_bubble.py:160:background": {
+    "category": "background",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 160,
+    "expression": "QTimer(self)",
+    "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
+  },
+  "ui/chat/chat_bubble.py:223:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 223,
+    "expression": "if self.transcript or self.screenshots:",
+    "sha256": "1aabfb05eb5cb4df062bddd315b1ceabb6c95fc55a986b79a0632074410b847a"
+  },
+  "ui/chat/chat_bubble.py:450:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 450,
+    "expression": "if end < document.characterCount():",
+    "sha256": "8c04d8b9c071258610e6fe3effaa2a2996577f274205ce6a5a0cf623171b85c9"
+  },
+  "ui/chat/chat_bubble.py:529:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 529,
+    "expression": "if self.is_reply and width == self.width():",
+    "sha256": "e7a023635343d3971f52d39660cebea3b3992712f4fb5b676f2552537b5dcf8d"
+  },
+  "ui/chat/chat_bubble.py:564:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 564,
+    "expression": "if document is not None:",
+    "sha256": "1b6e7f78abf5b68df306030fd6e2bfc69bc25ac397485569c9d438d5502cad09"
+  },
+  "ui/chat/chat_bubble.py:600:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 600,
     "expression": "if self.stream_html is not None and event.size().width() == event.oldSize().width():",
     "sha256": "4c0bdc4a7c45e7197547d4d13ed0bf465da9b079cd33bd3dc4e9b4073973d210"
   },
-  "ui/chat/chat_bubble.py:706:branch": {
+  "ui/chat/chat_bubble.py:724:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 706,
+    "line": 724,
     "expression": "if not (self.source_positions and markdown.startswith(self.source_markdown) and document.toRawText().startswith(self.source_display)):",
     "sha256": "60be949567cafbff3ea65856a0efbe9e1fe25f37b5673699bc5300334ce35f81"
   },
-  "ui/chat/chat_bubble.py:725:branch": {
+  "ui/chat/chat_bubble.py:743:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 725,
+    "line": 743,
     "expression": "if origin[0] >= end:",
     "sha256": "087dc905e6ffcf2af1317959d87064d129f85a74df95060d73ebbc41c3530c04"
   },
-  "ui/chat/chat_bubble.py:731:branch": {
+  "ui/chat/chat_bubble.py:749:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 731,
+    "line": 749,
     "expression": "if ranges and ranges[-1][1] == left:",
     "sha256": "44ba8ab4b7004f4dbf9a3120dc4715bea3234072b297ed6efe69f582170de339"
   },
-  "ui/chat/chat_bubble.py:453:branch": {
+  "ui/chat/chat_bubble.py:454:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 453,
+    "line": 454,
     "expression": "if cursor.selectedText() == selection:",
     "sha256": "4b5007be9fe46db3b2479ff77fe4a435f539e421ef4749bb0dc8160a3af9a813"
   },
-  "ui/chat/chat_bubble.py:758:branch": {
+  "ui/chat/chat_bubble.py:776:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 758,
+    "line": 776,
     "expression": "if left < right:",
     "sha256": "82d3ce05cd4be36ccaef984a67ed2c668f1b866531a0126c857783817956fa24"
   },
-  "ui/chat/chat_bubble.py:664:branch": {
+  "ui/chat/chat_bubble.py:682:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 664,
+    "line": 682,
     "expression": "if origin is not None:",
     "sha256": "8287ce12e89780acb53f294dbcf987c9719c0c3ef9f8d28e35814fb011f54407"
   },
@@ -11087,878 +11101,878 @@
     "expression": "if delta != 0:",
     "sha256": "0aef25e161fe91f0036a112dd8480550ae09efea4fab546151499fc3bc1381e2"
   },
-  "ui/input/input_router.py:87:routine": {
+  "ui/input/input_router.py:92:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 87,
+    "line": 92,
     "expression": "def __init__(self, application: QApplication, shortcut_manager: ShortcutManager) -> None:",
-    "sha256": "e9c61e5710f954c19e3750b7af18f34c12622853cf2e840fddf3c954b3613bd8"
+    "sha256": "29f3a6e7d678ddc84db222fac60c0f9e0623841f87e09cdfa0bd82df5f645e7f"
   },
-  "ui/input/input_router.py:134:routine": {
+  "ui/input/input_router.py:142:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 134,
+    "line": 142,
     "expression": "def close(self) -> None:",
     "sha256": "e92ac29608fc96021ec22e2b4f4279765ea3b04b8eadf3a8c78e92c4f2c3dd0b"
   },
-  "ui/input/input_router.py:147:routine": {
+  "ui/input/input_router.py:155:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 147,
+    "line": 155,
     "expression": "def set_enabled(self, enabled: bool) -> None:",
     "sha256": "b1c2ab1cfa3ff60047a10e1b1e774565bb6a886f6faf05b8ade29e775d623861"
   },
-  "ui/input/input_router.py:158:routine": {
+  "ui/input/input_router.py:166:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 158,
+    "line": 166,
     "expression": "def disarm(self, clear_returns: bool=True) -> None:",
     "sha256": "396ba41c8ce7353b619b375dd0f1817c103c9d2ef044b125109ea336e701b21f"
   },
-  "ui/input/input_router.py:173:routine": {
+  "ui/input/input_router.py:181:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 173,
+    "line": 181,
     "expression": "def toggle_input_focus(self) -> None:",
     "sha256": "cd2d80ddf13e183dde2ccbd54a1a8cc4924734fd5c1e111cc46dbd0d37599738"
   },
-  "ui/input/input_router.py:192:routine": {
+  "ui/input/input_router.py:200:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 192,
+    "line": 200,
     "expression": "def refresh_regions(self) -> None:",
     "sha256": "eb4adbd22e5cf987dcc75e92e7c67be7d24adc90300a1ace4a4f9410d5d46651"
   },
-  "ui/input/input_router.py:247:routine": {
+  "ui/input/input_router.py:255:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 247,
+    "line": 255,
     "expression": "def eventFilter(self, watched: QObject | None, event: QEvent | None) -> bool:",
     "sha256": "d79f1527c5f1708d2e152d373bb3a3f78bc3aa665a75754db086512dfbc96881"
   },
-  "ui/input/input_router.py:270:routine": {
+  "ui/input/input_router.py:278:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 270,
+    "line": 278,
     "expression": "def on_key(self, vk: int, scan: int, flags: int, down: bool, repeated: bool, held: tuple[int, ...]) -> None:",
     "sha256": "625215fdd37b529658b48042c36233864aa97ef96bd383979fc4cde60cf5914a"
   },
-  "ui/input/input_router.py:330:routine": {
+  "ui/input/input_router.py:338:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 330,
+    "line": 338,
     "expression": "def on_armed_changed(self, armed: bool) -> None:",
     "sha256": "1606f1121f415ca681b7844e8605f52369dab657dbd0f450faa3f8389e22bdbb"
   },
-  "ui/input/input_router.py:339:routine": {
+  "ui/input/input_router.py:347:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 339,
+    "line": 347,
     "expression": "def on_pointer(self, message: int, x: int, y: int, data: int, hwnd: int) -> None:",
-    "sha256": "f2d33c107967d0a54ff220322b3d6bc70fc352f3f617522dd8be7660cae033f9"
+    "sha256": "74a68e6e5964befdb3c4b8df4d4ba7c8572823c6bdcc2b41299fb94d5cf8963a"
   },
-  "ui/input/input_router.py:514:routine": {
+  "ui/input/input_router.py:522:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 514,
+    "line": 522,
     "expression": "def _speak_from(self, widget: QWidget, global_position: QPoint) -> bool:",
     "sha256": "89fe356a472ce60c3909333fb85be54f82711bc86460f0447cbceefc393f8f23"
   },
-  "ui/input/input_router.py:538:routine": {
+  "ui/input/input_router.py:546:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 538,
+    "line": 546,
     "expression": "def _alive(self, widget: QWidget | None) -> TypeGuard[QWidget]:",
     "sha256": "fdd8f74b47c7ae43d92085e22fb6a01427e7955c7a40347ef6aa7c8f58172dc3"
   },
-  "ui/input/input_router.py:549:routine": {
+  "ui/input/input_router.py:557:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 549,
+    "line": 557,
     "expression": "def _focus(self, widget: QWidget | None) -> None:",
     "sha256": "5ad03f8cf4af716d64ab97a6e4e2a3d6099889ea9b0087c375ec0cb62947f5aa"
   },
-  "ui/input/input_router.py:572:routine": {
+  "ui/input/input_router.py:580:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 572,
+    "line": 580,
     "expression": "def _focus_target(self, widget: QWidget) -> QWidget | None:",
     "sha256": "be9b71f239d6a2ef6cf788766543cbba377891ed98920ee4afb27073eacb1ed5"
   },
-  "ui/input/input_router.py:588:routine": {
+  "ui/input/input_router.py:596:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 588,
+    "line": 596,
     "expression": "def _top_popup(self) -> QWidget | None:",
     "sha256": "fc4739f3d30388df5eb7bd2bd143b5be4ba6b947330234120e81ed0140f902be"
   },
-  "ui/input/input_router.py:604:routine": {
+  "ui/input/input_router.py:612:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 604,
+    "line": 612,
     "expression": "def _close_popups(self, except_window: QWidget | None=None) -> None:",
     "sha256": "ab61af81be7115301e5424144bf4c3a62e35eecb1b73351eedba557eb07fd63f"
-  },
-  "ui/input/input_router.py:630:routine": {
-    "category": "routine",
-    "source": "ui/input/input_router.py",
-    "line": 630,
-    "expression": "def _modifiers(self) -> Qt.KeyboardModifier:",
-    "sha256": "0712ee242acbe5c02375903846c29ec162a09bc4368e0892758d587ba8cf8c9e"
   },
   "ui/input/input_router.py:638:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
     "line": 638,
+    "expression": "def _modifiers(self) -> Qt.KeyboardModifier:",
+    "sha256": "0712ee242acbe5c02375903846c29ec162a09bc4368e0892758d587ba8cf8c9e"
+  },
+  "ui/input/input_router.py:646:routine": {
+    "category": "routine",
+    "source": "ui/input/input_router.py",
+    "line": 646,
     "expression": "def _mouse_event(self, widget: QWidget, kind: QEvent.Type, position: QPoint, button: Qt.MouseButton) -> None:",
     "sha256": "0418f3f2be8cbf754ad8f0e4c4a95cc56435a3e3f7806d5262483f842e14a3b1"
   },
-  "ui/input/input_router.py:663:routine": {
+  "ui/input/input_router.py:671:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 663,
+    "line": 671,
     "expression": "def _wheel(self, widget: QWidget, position: QPoint, message: int, data: int) -> None:",
     "sha256": "bf569ed0785c7b335376b3c42ac88031df42228e9946e06283991e620c1f1613"
   },
-  "ui/input/input_router.py:699:routine": {
+  "ui/input/input_router.py:707:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 699,
+    "line": 707,
     "expression": "def _hover(self, widget: QWidget | None, position: QPoint) -> None:",
     "sha256": "555ac0146dd24c4162993ee7c00b68f119b8ca91a9838a82df566d9ead3cdc1e"
   },
-  "ui/input/input_router.py:725:routine": {
+  "ui/input/input_router.py:733:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 725,
+    "line": 733,
     "expression": "def _show_tooltip(self) -> None:",
     "sha256": "5c5aa008b34d6c1172194dc4096fa6e96e15519010648622058a3255d525aca2"
   },
-  "ui/input/input_router.py:734:routine": {
+  "ui/input/input_router.py:742:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 734,
+    "line": 742,
     "expression": "def _start_drag(self, widget: QWidget, position: QPoint) -> bool:",
     "sha256": "c74b7f2ea8a8e8806defb55948f5a729d13f4c8c94e2b0fb03ffb12e2ce7f9f1"
   },
-  "ui/input/input_router.py:756:routine": {
+  "ui/input/input_router.py:764:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 756,
+    "line": 764,
     "expression": "def _apply_drag(self) -> None:",
     "sha256": "556c861b8e3e590f5ddb87abdc2728941d0f63194e25e78f00e6e886db711ddb"
   },
-  "ui/input/input_router.py:762:routine": {
+  "ui/input/input_router.py:770:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 762,
+    "line": 770,
     "expression": "def _drag_to(self, position: QPoint) -> None:",
     "sha256": "66b3875e654a34e74ed7c4229be121c5288ea3c5023156f83c7a1f9643afe516"
   },
-  "ui/input/input_router.py:811:routine": {
+  "ui/input/input_router.py:819:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 811,
+    "line": 819,
     "expression": "def __init__(self) -> None:",
     "sha256": "a65ecccad2f6ccbfe56f084a044a79326cfbe14081bb18578f9a105653c8f3cb"
   },
-  "ui/input/input_router.py:816:routine": {
+  "ui/input/input_router.py:824:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 816,
+    "line": 824,
     "expression": "@staticmethod",
     "sha256": "47797c96dc9c6702930fe4245f413287bcc37bd5942a49941a4fc5112f6249db"
   },
-  "ui/input/input_router.py:838:routine": {
+  "ui/input/input_router.py:846:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 838,
+    "line": 846,
     "expression": "def reset(self) -> None:",
     "sha256": "670a4f11fc31185a0e71301b2eb554cd7b72b17cbb6aaceefd1a3182d7f27c18"
   },
-  "ui/input/input_router.py:853:routine": {
+  "ui/input/input_router.py:861:routine": {
     "category": "routine",
     "source": "ui/input/input_router.py",
-    "line": 853,
+    "line": 861,
     "expression": "def translate(self, vk: int, scan: int, flags: int, down: bool, repeated: bool, held: tuple[int, ...]) -> QKeyEvent | None:",
     "sha256": "6fb6f878d71816f262939e57c5b5ebfbd4dbea86afd0974738ea199adfd58c25"
   },
-  "ui/input/input_router.py:155:branch": {
+  "ui/input/input_router.py:163:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 155,
+    "line": 163,
     "expression": "if not enabled:",
     "sha256": "daab32f2ad7507a8dee43920ddf67e9521d2bf31af12f652ab8a9d21162df227"
   },
-  "ui/input/input_router.py:165:branch": {
+  "ui/input/input_router.py:173:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 165,
+    "line": 173,
     "expression": "if self._alive(self.target):",
     "sha256": "130359870eaad828351d28b06827d22edcdc41d62f2ac4abb3986ae5b703457f"
   },
-  "ui/input/input_router.py:169:branch": {
+  "ui/input/input_router.py:177:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 169,
+    "line": 177,
     "expression": "if clear_returns:",
     "sha256": "ad847fdeec3e7fb594247a8d806b4e0cc093f0438a01e9ddb1cfa261b6397da4"
   },
-  "ui/input/input_router.py:181:branch": {
+  "ui/input/input_router.py:189:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 181,
+    "line": 189,
     "expression": "if self.target is field and field.isVisible():",
     "sha256": "e49a7c0d5f6d4d6b0bca8e370ee56a99e9e705a2bbcadbf9dfbbe4ecba260de8"
   },
-  "ui/input/input_router.py:184:branch": {
+  "ui/input/input_router.py:192:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 184,
+    "line": 192,
     "expression": "if not main_window.isVisible():",
     "sha256": "1420399c70d787ea0798faca30ee51c7b4ec880027eab6f718758ce20864753f"
   },
-  "ui/input/input_router.py:186:branch": {
+  "ui/input/input_router.py:194:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 186,
+    "line": 194,
     "expression": "if QApplication.activeModalWidget() is not None:",
     "sha256": "2e19fe335640c50b654d393d163680defa21f779dfd81e55cf0779931c3faeea"
   },
-  "ui/input/input_router.py:195:branch": {
+  "ui/input/input_router.py:203:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 195,
+    "line": 203,
     "expression": "if self.closed:",
     "sha256": "890c2eca0660e4ce702dd760d686fb483b437836a310f38aba587d25a1584f68"
-  },
-  "ui/input/input_router.py:218:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 218,
-    "expression": "if self.target is not None and (not self._alive(self.target) or not self.target.isVisible()):",
-    "sha256": "50675ea1f0832f679b494ede7a92d35f68cb7502fc5d9f2252b0f849f007bcb8"
   },
   "ui/input/input_router.py:226:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
     "line": 226,
-    "expression": "if self.target is None and popup is not None and (int(popup.winId()) not in previous_windows) and self.enabled:",
-    "sha256": "519ca460cfe4f43e3ab100b8164ee0a99915508be63ef4f121792a487b16d956"
+    "expression": "if self.target is not None and (not self._alive(self.target) or not self.target.isVisible()):",
+    "sha256": "50675ea1f0832f679b494ede7a92d35f68cb7502fc5d9f2252b0f849f007bcb8"
   },
   "ui/input/input_router.py:234:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
     "line": 234,
+    "expression": "if self.target is None and popup is not None and (int(popup.winId()) not in previous_windows) and self.enabled:",
+    "sha256": "519ca460cfe4f43e3ab100b8164ee0a99915508be63ef4f121792a487b16d956"
+  },
+  "ui/input/input_router.py:242:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 242,
     "expression": "if modal is not None and modal is not self.last_modal and self.enabled and (not self._alive(self.target) or (self.target.window() is not modal and (not modal.isAncestorOf(self.target)))):",
     "sha256": "0f026b88997e50f3f091f6dfa72b76c12c3253198b550199d99cd65f66ae975c"
   },
-  "ui/input/input_router.py:249:branch": {
+  "ui/input/input_router.py:257:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 249,
+    "line": 257,
     "expression": "if event is not None and isinstance(watched, QWidget):",
     "sha256": "9acee8bdf6e90d72659f6ee3a41d84ffb78e18becc6d5fccb7afb8afae45ac4a"
   },
-  "ui/input/input_router.py:290:branch": {
+  "ui/input/input_router.py:298:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 290,
+    "line": 298,
     "expression": "if not self._alive(target) or not target.isVisible():",
     "sha256": "7564776fcc1c32dce4f5a1716b6a0cd2bee5e83093244fa8eae59af88470575a"
   },
-  "ui/input/input_router.py:292:branch": {
+  "ui/input/input_router.py:300:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 292,
+    "line": 300,
     "expression": "if isinstance(target, QWidget) and target.property('quePopup'):",
     "sha256": "b7bce21979512f7a24656a1558310d790705ed88a2f7d53d9cb1e7365a783672"
   },
-  "ui/input/input_router.py:295:branch": {
+  "ui/input/input_router.py:303:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 295,
+    "line": 303,
     "expression": "if event is None:",
     "sha256": "6e0635e1f832534424b9656e9e25888b1c010a2d0ab856a88f90273d0a3e25f9"
-  },
-  "ui/input/input_router.py:297:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 297,
-    "expression": "if down and vk == 27:",
-    "sha256": "07f102c3e65e7bca134c9a26d203913d64e105e4a044273826526817fa1a9449"
   },
   "ui/input/input_router.py:305:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
     "line": 305,
+    "expression": "if down and vk == 27:",
+    "sha256": "07f102c3e65e7bca134c9a26d203913d64e105e4a044273826526817fa1a9449"
+  },
+  "ui/input/input_router.py:313:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 313,
     "expression": "if down and vk == 9 and (not isinstance(target, (QTextEdit, QPlainTextEdit))):",
     "sha256": "d0759e69216859a2b1740e2f992f381d402cdb2a65f2a563adad3955602954a4"
   },
-  "ui/input/input_router.py:336:branch": {
+  "ui/input/input_router.py:344:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 336,
+    "line": 344,
     "expression": "if not armed:",
     "sha256": "591c2773c638528762bc567d37251070366ea019380974188ca42dd8e6eb23da"
-  },
-  "ui/input/input_router.py:351:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 351,
-    "expression": "if modal is not None and self._alive(window) and (window is not modal) and (not modal.isAncestorOf(window)):",
-    "sha256": "21a13c761e4196761ffec660345a7b226f61dbc18012d56c81f938adaa849367"
   },
   "ui/input/input_router.py:359:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
     "line": 359,
+    "expression": "if modal is not None and self._alive(window) and (window is not modal) and (not modal.isAncestorOf(window)):",
+    "sha256": "21a13c761e4196761ffec660345a7b226f61dbc18012d56c81f938adaa849367"
+  },
+  "ui/input/input_router.py:367:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 367,
     "expression": "if button_value == 8:",
     "sha256": "26b313726f99afbfa2b1cc69291bb8c4f19e273ed25ac546395ccbb8c5a6355b"
   },
-  "ui/input/input_router.py:363:branch": {
+  "ui/input/input_router.py:371:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 363,
+    "line": 371,
     "expression": "if self._alive(window):",
     "sha256": "de277516d301039c711b32a83485ff63e4b267d84f5e64fc4910f5ddced435c0"
-  },
-  "ui/input/input_router.py:373:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 373,
-    "expression": "if message == 512:",
-    "sha256": "45628a09a6837a7b820c1fee1097e5f2a862157f985166d56171e19cb6f77278"
-  },
-  "ui/input/input_router.py:394:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 394,
-    "expression": "if button_value:",
-    "sha256": "99d3a8fb0724e35f45348f5e05d9fa0646ad205b3080e96b1d1f70edbeead684"
-  },
-  "ui/input/input_router.py:532:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 532,
-    "expression": "if candidate is None:",
-    "sha256": "6cd91d5a8b73a86693bf919497e1ae070e7483635ed5f9f2497f987d8a12dd26"
-  },
-  "ui/input/input_router.py:555:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 555,
-    "expression": "if widget is not self.target:",
-    "sha256": "8174f36592afe40d57e16cea07bc15b51820ed136111107f4e0104c34d32dce4"
-  },
-  "ui/input/input_router.py:706:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 706,
-    "expression": "if widget is self.hovered:",
-    "sha256": "bba0b509226b42f403022c9fd605c84b1e0edb4ec70b19d4edf451c3fa28b75b"
-  },
-  "ui/input/input_router.py:708:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 708,
-    "expression": "if self._alive(self.hovered):",
-    "sha256": "364f80dab199fb700b134dcc4c55b249aaac45bc59d7ccab213b33e0951e66cd"
-  },
-  "ui/input/input_router.py:717:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 717,
-    "expression": "if self._alive(widget):",
-    "sha256": "abf6c753bb9a2fa1b636e61a38ae86dfaad750caf4a59f4ee8102df80910fe1c"
-  },
-  "ui/input/input_router.py:745:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 745,
-    "expression": "if window is not self.shortcut_manager.main_window:",
-    "sha256": "a19847bc080b76a1d639bdbdc2dca10875c2d54db25f1f17d56c0f605b7a93ed"
-  },
-  "ui/input/input_router.py:751:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 751,
-    "expression": "if edge or (widget is window and local.y() < 32):",
-    "sha256": "594c26bd662e54459d6db2a6875cc53b49e17699a6fd879d170bc7e19a8c56de"
-  },
-  "ui/input/input_router.py:759:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 759,
-    "expression": "if position is not None:",
-    "sha256": "b3a6c4f84de530982c504e6188d3ad7f0775a07e1c0d6ce22e4b248355d74bb7"
-  },
-  "ui/input/input_router.py:768:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 768,
-    "expression": "if self.drag is None:",
-    "sha256": "bfaeb0910707a5e8f98bdd5e7aae47a12becbb67d4bf008e48d61cb6785c07d4"
-  },
-  "ui/input/input_router.py:773:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 773,
-    "expression": "if not edge:",
-    "sha256": "d1ddfcfde9e20d123da684737debbdcb35e0dc115b017b246a8a0e7e2d1b5172"
-  },
-  "ui/input/input_router.py:840:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 840,
-    "expression": "if self.layout:",
-    "sha256": "51f464b92aeaf27db9ed33ef6fbc9f32ff95a00036a6eb957d4854c5ccfcf6eb"
-  },
-  "ui/input/input_router.py:877:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 877,
-    "expression": "if layout != self.layout:",
-    "sha256": "e881c774af4357ecf929b62330a52b647841481a61121e21648781189c4f80f1"
-  },
-  "ui/input/input_router.py:880:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 880,
-    "expression": "if vk == 8 and down and self.dead_pending:",
-    "sha256": "72052f48aa1ee5e37178e7699aa919f739c498acad1286138f0e8f945acfc2d1"
-  },
-  "ui/input/input_router.py:889:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 889,
-    "expression": "if 165 in held:",
-    "sha256": "b795e6b4a429f85627fb8275da7f82fce42a4555eaa3fbea478b23bbfb9f8779"
-  },
-  "ui/input/input_router.py:896:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 896,
-    "expression": "if down and (vk not in KEYS or vk == 32) and (not 112 <= vk <= 135):",
-    "sha256": "d5777a5ff61ffe9449f52209269917c352ff3974244ac67c8edaa32689e02b0f"
-  },
-  "ui/input/input_router.py:917:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 917,
-    "expression": "if 48 <= vk <= 90:",
-    "sha256": "cdb60998668e038a1f8f1656a4dd2271173b11b2e8158b2261d1de99fb4b0d6a"
-  },
-  "ui/input/input_router.py:924:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 924,
-    "expression": "if vk == 32 and (not down):",
-    "sha256": "8a2d53c6bc47fa400aeabbebda31a86e2d3b12212394a631ef797719c4f5e457"
-  },
-  "ui/input/input_router.py:926:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 926,
-    "expression": "if 96 <= vk <= 111 or (vk == 13 and flags & 1):",
-    "sha256": "d71f0fc13630186f67a01fe59309187a07ca888cc3c67cf31188a157e98770f0"
-  },
-  "ui/input/input_router.py:112:background": {
-    "category": "background",
-    "source": "ui/input/input_router.py",
-    "line": 112,
-    "expression": "QTimer(self)",
-    "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
-  },
-  "ui/input/input_router.py:116:background": {
-    "category": "background",
-    "source": "ui/input/input_router.py",
-    "line": 116,
-    "expression": "QTimer(self)",
-    "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
-  },
-  "ui/input/input_router.py:201:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 201,
-    "expression": "if not window.isVisible() or window.windowType() == Qt.WindowType.ToolTip:",
-    "sha256": "ea3aee35283cb8847d24c9c2e01fc223f87f9f5031b9f848638aa8a33de6db0a"
-  },
-  "ui/input/input_router.py:205:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 205,
-    "expression": "if native.GetWindowRect(hwnd, ctypes.byref(rect)):",
-    "sha256": "8d7b60c724a920e8255ca2cc39cfd82e0616652d9cf8f794cea5bcf524ff40db"
-  },
-  "ui/input/input_router.py:213:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 213,
-    "expression": "if hwnd in regions:",
-    "sha256": "b9523a8da4d550a3578e0a9039a239c90530117cc8a8c7e348c85238d71d56d5"
-  },
-  "ui/input/input_router.py:223:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 223,
-    "expression": "if self._alive(previous) and previous.isVisible() and self.enabled:",
-    "sha256": "1bcec6ed4e08e4994ce32ae3daffc0e2c91a74ed63717c2bea0bcc05d11e3bb6"
-  },
-  "ui/input/input_router.py:250:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 250,
-    "expression": "if event.type() in (QEvent.Type.Show, QEvent.Type.Hide, QEvent.Type.Move, QEvent.Type.Resize) and (not self.refresh_pending):",
-    "sha256": "033e68b1397c7325d888796745cdc20f30b1fc974563151cdc97a14e7c066fcd"
-  },
-  "ui/input/input_router.py:262:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 262,
-    "expression": "if event.type() == QEvent.Type.Hide and watched is self.shortcut_manager.main_window:",
-    "sha256": "41e3ede88ced27801e2a73d478514ccab93058ac4e30b4f59670805e6cdfd217"
-  },
-  "ui/input/input_router.py:299:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 299,
-    "expression": "if popup is not None:",
-    "sha256": "41a96affaa04510c8f31d8d859e8a48b5a708bb1b52354efa31b881d0278a984"
-  },
-  "ui/input/input_router.py:365:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 365,
-    "expression": "if native.ScreenToClient(hwnd, ctypes.byref(point)):",
-    "sha256": "cb3a7b4c4d813584b98c19adfb0d83b6266aa48f9fe9566ed1d20daca2eebec2"
-  },
-  "ui/input/input_router.py:374:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 374,
-    "expression": "if self.drag is not None:",
-    "sha256": "d195eab25128b4354e383962de62b8a651ef74e14444bc601509dc481e4355aa"
   },
   "ui/input/input_router.py:381:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
     "line": 381,
-    "expression": "if self._alive(captured):",
-    "sha256": "811b4725248ab22ead918726645f226765ae146ce50b4c0ed5a67dd326f92b90"
-  },
-  "ui/input/input_router.py:384:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 384,
-    "expression": "if self._alive(target):",
-    "sha256": "e345af51e5a5107f9e42660412054514659008ef850cf3ebcf96a36f86b68ec6"
-  },
-  "ui/input/input_router.py:396:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 396,
-    "expression": "if down:",
-    "sha256": "e9edbfd073efc4afc6b98aca967e53cff1f542744a9c1fcff91bcbb0d0c0162b"
-  },
-  "ui/input/input_router.py:510:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 510,
-    "expression": "if self._alive(target) and message in (522, 526):",
-    "sha256": "6269dbbdfaf0d4564c01e7dbe7a28af2293aa75534cc64ddd055ec26360b0949"
-  },
-  "ui/input/input_router.py:557:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 557,
-    "expression": "if window is not None and (window.property('quePopup') or isinstance(window, QDialog)) and self._alive(self.target) and (self.target.window() is not window):",
-    "sha256": "40ffc2a80c24ad5441642cf84ccd27a7c7ea543a254eb53daf0b558f6b4eee84"
-  },
-  "ui/input/input_router.py:567:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 567,
-    "expression": "if widget is not None:",
-    "sha256": "2aebeb90c9ab94c6596d94318a02ebb74f240b8eeaaf3ab8cc4397907610ebc9"
-  },
-  "ui/input/input_router.py:583:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 583,
-    "expression": "if candidate.focusPolicy() != Qt.FocusPolicy.NoFocus:",
-    "sha256": "afb41d869bb5e3e379a4092882e0ebfb9ebb07928bf94ab4f5fcd9b6d38d254e"
-  },
-  "ui/input/input_router.py:596:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 596,
-    "expression": "if self._alive(window) and window.isVisible() and window.property('quePopup'):",
-    "sha256": "672c8aee7c11f3d41cd7925ee4a81e9915396a9fb2c38ebfcc6f46c8424d442b"
-  },
-  "ui/input/input_router.py:617:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 617,
-    "expression": "if widget is not except_window and widget.property('quePopup') and widget.isVisible():",
-    "sha256": "c166cbf9bb2f8910e76195e45847fbc81cace31974681cc739337cc645b3f210"
-  },
-  "ui/input/input_router.py:695:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 695,
-    "expression": "if event.isAccepted() or receiver.isWindow():",
-    "sha256": "1c053658cbf5ec822e52f3ce01c05f85373b40bd2e57ce2a140a64aff4e6fc78"
-  },
-  "ui/input/input_router.py:729:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 729,
-    "expression": "if widget.toolTip():",
-    "sha256": "0d445337e706dcf02f833054dcbeac40848dd2525b2ba815145e874b783dc640"
-  },
-  "ui/input/input_router.py:776:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 776,
-    "expression": "if 'l' in edge:",
-    "sha256": "05de11fb3ffcf58fc996167b368aea3bd5cac2c19d44b345393fa4a459672efc"
-  },
-  "ui/input/input_router.py:783:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 783,
-    "expression": "if 'r' in edge:",
-    "sha256": "765d980cfeeade594b41c438365dff943020800c1341abbcd7bba29981239e91"
-  },
-  "ui/input/input_router.py:790:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 790,
-    "expression": "if 't' in edge:",
-    "sha256": "4ff3830e5166ccfd25ff697c3bc07d690110969df1dce4ce5fbf3a8974d77928"
-  },
-  "ui/input/input_router.py:797:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 797,
-    "expression": "if 'b' in edge:",
-    "sha256": "fb5b86333a0db88974478847b0f60f2f33b7f8b6bf3f96fb85068d1505631c1d"
-  },
-  "ui/input/input_router.py:834:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 834,
-    "expression": "if mask & bit:",
-    "sha256": "a2148240f94619f1b22be1e34ac749cc910cb8fe5b7b9ab99c6bd1259d5497b5"
-  },
-  "ui/input/input_router.py:887:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 887,
-    "expression": "if generic is not None:",
-    "sha256": "c01bb9134cb01c7e50a581690eb9bb4a3f2901fcf219f3576c4e2c992a572c9d"
-  },
-  "ui/input/input_router.py:901:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 901,
-    "expression": "if count < 0:",
-    "sha256": "fa5678b57993cd4fae220b4af77ca5e7cad89cca3a27bbb1fcf9aae0ae76ac9e"
-  },
-  "ui/input/input_router.py:904:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 904,
-    "expression": "if count:",
-    "sha256": "8bca21ef3ac8fe1dcb62f7217504b33618a1b13386b143a8929a2790823f5f92"
-  },
-  "ui/input/input_router.py:919:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 919,
-    "expression": "if 112 <= vk <= 135:",
-    "sha256": "19be6ea1fbdc65501a8072a4c4ad4026da50c12487cd0bd14dd0c6eb0c6d589d"
-  },
-  "ui/input/input_router.py:312:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 312,
-    "expression": "if candidate is None:",
-    "sha256": "af171b6a8f575079aee9bfdb120b8be3346aa1bd33417cdfceaba0a038206622"
-  },
-  "ui/input/input_router.py:314:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 314,
-    "expression": "if candidate.isVisible() and candidate.isEnabled() and candidate.focusPolicy() & Qt.FocusPolicy.TabFocus:",
-    "sha256": "6eaf82f36dd34c0d875e3bf4a01fc3f4948961cc22440d9746bba53d08a48b49"
-  },
-  "ui/input/input_router.py:326:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 326,
-    "expression": "if candidate is target:",
-    "sha256": "91bb27616ad34c80fd55dfdae96dedc6752f328734c24a79b194c0140b3426b2"
-  },
-  "ui/input/input_router.py:376:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 376,
-    "expression": "if self.drag_position is None:",
-    "sha256": "e7b463ba19fd98a82e6cf2c3f3b8a02da25b772538c9079d11494c1ed9ffadfe"
-  },
-  "ui/input/input_router.py:398:branch": {
-    "category": "branch",
-    "source": "ui/input/input_router.py",
-    "line": 398,
-    "expression": "if not self._alive(target) or not target.isEnabled():",
-    "sha256": "50bd89490824239a9b256d3678a65f02300cc9fd80b9e9eddbed455e219bb216"
+    "expression": "if message == 512:",
+    "sha256": "45628a09a6837a7b820c1fee1097e5f2a862157f985166d56171e19cb6f77278"
   },
   "ui/input/input_router.py:402:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
     "line": 402,
-    "expression": "if button == Qt.MouseButton.RightButton and self._speak_from(target, global_position):",
-    "sha256": "0ca2bfde611d435fa4257d69650fc67e0f85b022a8aaaea05921d98783ca9e60"
+    "expression": "if button_value:",
+    "sha256": "b8b0a8c7c571bdbe410950049f6adf51bc8fac15285c2a55f56067da12d32fd6"
   },
-  "ui/input/input_router.py:410:branch": {
+  "ui/input/input_router.py:540:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 410,
-    "expression": "if button == Qt.MouseButton.LeftButton and self._alive(window) and (not window.rect().contains(window.mapFromGlobal(global_position))):",
-    "sha256": "078b321af29a8eb12d608f171bcf76f89c745bad6bbc96809a205c8783d136b9"
+    "line": 540,
+    "expression": "if candidate is None:",
+    "sha256": "6cd91d5a8b73a86693bf919497e1ae070e7483635ed5f9f2497f987d8a12dd26"
   },
-  "ui/input/input_router.py:438:branch": {
+  "ui/input/input_router.py:563:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 438,
-    "expression": "if button == Qt.MouseButton.LeftButton and self._start_drag(target, global_position):",
-    "sha256": "b7e8b6670fbd19db69f2e74f5905da5e99f825c6def763788e547bb4075caa96"
+    "line": 563,
+    "expression": "if widget is not self.target:",
+    "sha256": "8174f36592afe40d57e16cea07bc15b51820ed136111107f4e0104c34d32dce4"
   },
-  "ui/input/input_router.py:466:branch": {
+  "ui/input/input_router.py:714:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 466,
-    "expression": "if self.frame_action is not None:",
-    "sha256": "6adb0014959d8f531868999128311545605bc5e2969e02dedde776883034caed"
+    "line": 714,
+    "expression": "if widget is self.hovered:",
+    "sha256": "bba0b509226b42f403022c9fd605c84b1e0edb4ec70b19d4edf451c3fa28b75b"
   },
-  "ui/input/input_router.py:490:branch": {
+  "ui/input/input_router.py:716:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 490,
+    "line": 716,
+    "expression": "if self._alive(self.hovered):",
+    "sha256": "364f80dab199fb700b134dcc4c55b249aaac45bc59d7ccab213b33e0951e66cd"
+  },
+  "ui/input/input_router.py:725:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 725,
+    "expression": "if self._alive(widget):",
+    "sha256": "abf6c753bb9a2fa1b636e61a38ae86dfaad750caf4a59f4ee8102df80910fe1c"
+  },
+  "ui/input/input_router.py:753:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 753,
+    "expression": "if window is not self.shortcut_manager.main_window:",
+    "sha256": "a19847bc080b76a1d639bdbdc2dca10875c2d54db25f1f17d56c0f605b7a93ed"
+  },
+  "ui/input/input_router.py:759:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 759,
+    "expression": "if edge or (widget is window and local.y() < 32):",
+    "sha256": "594c26bd662e54459d6db2a6875cc53b49e17699a6fd879d170bc7e19a8c56de"
+  },
+  "ui/input/input_router.py:767:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 767,
+    "expression": "if position is not None:",
+    "sha256": "b3a6c4f84de530982c504e6188d3ad7f0775a07e1c0d6ce22e4b248355d74bb7"
+  },
+  "ui/input/input_router.py:776:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 776,
+    "expression": "if self.drag is None:",
+    "sha256": "bfaeb0910707a5e8f98bdd5e7aae47a12becbb67d4bf008e48d61cb6785c07d4"
+  },
+  "ui/input/input_router.py:781:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 781,
+    "expression": "if not edge:",
+    "sha256": "d1ddfcfde9e20d123da684737debbdcb35e0dc115b017b246a8a0e7e2d1b5172"
+  },
+  "ui/input/input_router.py:848:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 848,
+    "expression": "if self.layout:",
+    "sha256": "51f464b92aeaf27db9ed33ef6fbc9f32ff95a00036a6eb957d4854c5ccfcf6eb"
+  },
+  "ui/input/input_router.py:885:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 885,
+    "expression": "if layout != self.layout:",
+    "sha256": "e881c774af4357ecf929b62330a52b647841481a61121e21648781189c4f80f1"
+  },
+  "ui/input/input_router.py:888:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 888,
+    "expression": "if vk == 8 and down and self.dead_pending:",
+    "sha256": "72052f48aa1ee5e37178e7699aa919f739c498acad1286138f0e8f945acfc2d1"
+  },
+  "ui/input/input_router.py:897:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 897,
+    "expression": "if 165 in held:",
+    "sha256": "b795e6b4a429f85627fb8275da7f82fce42a4555eaa3fbea478b23bbfb9f8779"
+  },
+  "ui/input/input_router.py:904:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 904,
+    "expression": "if down and (vk not in KEYS or vk == 32) and (not 112 <= vk <= 135):",
+    "sha256": "d5777a5ff61ffe9449f52209269917c352ff3974244ac67c8edaa32689e02b0f"
+  },
+  "ui/input/input_router.py:925:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 925,
+    "expression": "if 48 <= vk <= 90:",
+    "sha256": "cdb60998668e038a1f8f1656a4dd2271173b11b2e8158b2261d1de99fb4b0d6a"
+  },
+  "ui/input/input_router.py:932:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 932,
+    "expression": "if vk == 32 and (not down):",
+    "sha256": "8a2d53c6bc47fa400aeabbebda31a86e2d3b12212394a631ef797719c4f5e457"
+  },
+  "ui/input/input_router.py:934:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 934,
+    "expression": "if 96 <= vk <= 111 or (vk == 13 and flags & 1):",
+    "sha256": "d71f0fc13630186f67a01fe59309187a07ca888cc3c67cf31188a157e98770f0"
+  },
+  "ui/input/input_router.py:120:background": {
+    "category": "background",
+    "source": "ui/input/input_router.py",
+    "line": 120,
+    "expression": "QTimer(self)",
+    "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
+  },
+  "ui/input/input_router.py:124:background": {
+    "category": "background",
+    "source": "ui/input/input_router.py",
+    "line": 124,
+    "expression": "QTimer(self)",
+    "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
+  },
+  "ui/input/input_router.py:209:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 209,
+    "expression": "if not window.isVisible() or window.windowType() == Qt.WindowType.ToolTip:",
+    "sha256": "ea3aee35283cb8847d24c9c2e01fc223f87f9f5031b9f848638aa8a33de6db0a"
+  },
+  "ui/input/input_router.py:213:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 213,
+    "expression": "if native.GetWindowRect(hwnd, ctypes.byref(rect)):",
+    "sha256": "8d7b60c724a920e8255ca2cc39cfd82e0616652d9cf8f794cea5bcf524ff40db"
+  },
+  "ui/input/input_router.py:221:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 221,
+    "expression": "if hwnd in regions:",
+    "sha256": "b9523a8da4d550a3578e0a9039a239c90530117cc8a8c7e348c85238d71d56d5"
+  },
+  "ui/input/input_router.py:231:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 231,
+    "expression": "if self._alive(previous) and previous.isVisible() and self.enabled:",
+    "sha256": "1bcec6ed4e08e4994ce32ae3daffc0e2c91a74ed63717c2bea0bcc05d11e3bb6"
+  },
+  "ui/input/input_router.py:258:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 258,
+    "expression": "if event.type() in (QEvent.Type.Show, QEvent.Type.Hide, QEvent.Type.Move, QEvent.Type.Resize) and (not self.refresh_pending):",
+    "sha256": "033e68b1397c7325d888796745cdc20f30b1fc974563151cdc97a14e7c066fcd"
+  },
+  "ui/input/input_router.py:270:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 270,
+    "expression": "if event.type() == QEvent.Type.Hide and watched is self.shortcut_manager.main_window:",
+    "sha256": "41e3ede88ced27801e2a73d478514ccab93058ac4e30b4f59670805e6cdfd217"
+  },
+  "ui/input/input_router.py:307:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 307,
+    "expression": "if popup is not None:",
+    "sha256": "41a96affaa04510c8f31d8d859e8a48b5a708bb1b52354efa31b881d0278a984"
+  },
+  "ui/input/input_router.py:373:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 373,
+    "expression": "if native.ScreenToClient(hwnd, ctypes.byref(point)):",
+    "sha256": "cb3a7b4c4d813584b98c19adfb0d83b6266aa48f9fe9566ed1d20daca2eebec2"
+  },
+  "ui/input/input_router.py:382:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 382,
     "expression": "if self.drag is not None:",
-    "sha256": "e47de93a3bc0013b26413814ca7bd96c15101d0b7a7d41599efa2855c2791099"
+    "sha256": "d195eab25128b4354e383962de62b8a651ef74e14444bc601509dc481e4355aa"
   },
-  "ui/input/input_router.py:494:branch": {
+  "ui/input/input_router.py:389:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 494,
+    "line": 389,
     "expression": "if self._alive(captured):",
-    "sha256": "3e810887f90f6fce81d29f09e5c350530b3c1354fef21eb54b8e13cfd2ee5042"
+    "sha256": "811b4725248ab22ead918726645f226765ae146ce50b4c0ed5a67dd326f92b90"
   },
-  "ui/input/input_router.py:622:branch": {
+  "ui/input/input_router.py:392:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 622,
-    "expression": "if any((widget is owner for owner in owners)):",
-    "sha256": "89a15e0c3b8a5e33bd29539ba017d0ca99529a619c7e117e728e92a1d6f77a9d"
+    "line": 392,
+    "expression": "if self._alive(target):",
+    "sha256": "e345af51e5a5107f9e42660412054514659008ef850cf3ebcf96a36f86b68ec6"
+  },
+  "ui/input/input_router.py:404:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 404,
+    "expression": "if down:",
+    "sha256": "9f65b0c4e8c0809e8b30b1b97b16d9858cc0fd091e3ddee6e274e793b4bc250a"
+  },
+  "ui/input/input_router.py:518:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 518,
+    "expression": "if self._alive(target) and message in (522, 526):",
+    "sha256": "6269dbbdfaf0d4564c01e7dbe7a28af2293aa75534cc64ddd055ec26360b0949"
+  },
+  "ui/input/input_router.py:565:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 565,
+    "expression": "if window is not None and (window.property('quePopup') or isinstance(window, QDialog)) and self._alive(self.target) and (self.target.window() is not window):",
+    "sha256": "40ffc2a80c24ad5441642cf84ccd27a7c7ea543a254eb53daf0b558f6b4eee84"
+  },
+  "ui/input/input_router.py:575:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 575,
+    "expression": "if widget is not None:",
+    "sha256": "2aebeb90c9ab94c6596d94318a02ebb74f240b8eeaaf3ab8cc4397907610ebc9"
+  },
+  "ui/input/input_router.py:591:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 591,
+    "expression": "if candidate.focusPolicy() != Qt.FocusPolicy.NoFocus:",
+    "sha256": "afb41d869bb5e3e379a4092882e0ebfb9ebb07928bf94ab4f5fcd9b6d38d254e"
+  },
+  "ui/input/input_router.py:604:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 604,
+    "expression": "if self._alive(window) and window.isVisible() and window.property('quePopup'):",
+    "sha256": "672c8aee7c11f3d41cd7925ee4a81e9915396a9fb2c38ebfcc6f46c8424d442b"
   },
   "ui/input/input_router.py:625:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
     "line": 625,
-    "expression": "if isinstance(parent, QComboBox):",
-    "sha256": "f37cdaefb19c281e8ac73b8255329faaffa93fc4d1452ed455072eaa7fe2ee1b"
+    "expression": "if widget is not except_window and widget.property('quePopup') and widget.isVisible():",
+    "sha256": "c166cbf9bb2f8910e76195e45847fbc81cace31974681cc739337cc645b3f210"
   },
-  "ui/input/input_router.py:844:branch": {
+  "ui/input/input_router.py:703:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 844,
-    "expression": "if native.ToUnicodeEx(32, 57, state, output, len(output), 0, self.layout) >= 0:",
-    "sha256": "137c1f750d55f22301f7a30f1e7ed184fa313a853da314e8e67b0a74513cec34"
+    "line": 703,
+    "expression": "if event.isAccepted() or receiver.isWindow():",
+    "sha256": "1c053658cbf5ec822e52f3ce01c05f85373b40bd2e57ce2a140a64aff4e6fc78"
+  },
+  "ui/input/input_router.py:737:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 737,
+    "expression": "if widget.toolTip():",
+    "sha256": "0d445337e706dcf02f833054dcbeac40848dd2525b2ba815145e874b783dc640"
+  },
+  "ui/input/input_router.py:784:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 784,
+    "expression": "if 'l' in edge:",
+    "sha256": "05de11fb3ffcf58fc996167b368aea3bd5cac2c19d44b345393fa4a459672efc"
+  },
+  "ui/input/input_router.py:791:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 791,
+    "expression": "if 'r' in edge:",
+    "sha256": "765d980cfeeade594b41c438365dff943020800c1341abbcd7bba29981239e91"
+  },
+  "ui/input/input_router.py:798:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 798,
+    "expression": "if 't' in edge:",
+    "sha256": "4ff3830e5166ccfd25ff697c3bc07d690110969df1dce4ce5fbf3a8974d77928"
+  },
+  "ui/input/input_router.py:805:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 805,
+    "expression": "if 'b' in edge:",
+    "sha256": "fb5b86333a0db88974478847b0f60f2f33b7f8b6bf3f96fb85068d1505631c1d"
+  },
+  "ui/input/input_router.py:842:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 842,
+    "expression": "if mask & bit:",
+    "sha256": "a2148240f94619f1b22be1e34ac749cc910cb8fe5b7b9ab99c6bd1259d5497b5"
+  },
+  "ui/input/input_router.py:895:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 895,
+    "expression": "if generic is not None:",
+    "sha256": "c01bb9134cb01c7e50a581690eb9bb4a3f2901fcf219f3576c4e2c992a572c9d"
   },
   "ui/input/input_router.py:909:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
     "line": 909,
+    "expression": "if count < 0:",
+    "sha256": "fa5678b57993cd4fae220b4af77ca5e7cad89cca3a27bbb1fcf9aae0ae76ac9e"
+  },
+  "ui/input/input_router.py:912:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 912,
+    "expression": "if count:",
+    "sha256": "8bca21ef3ac8fe1dcb62f7217504b33618a1b13386b143a8929a2790823f5f92"
+  },
+  "ui/input/input_router.py:927:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 927,
+    "expression": "if 112 <= vk <= 135:",
+    "sha256": "19be6ea1fbdc65501a8072a4c4ad4026da50c12487cd0bd14dd0c6eb0c6d589d"
+  },
+  "ui/input/input_router.py:320:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 320,
+    "expression": "if candidate is None:",
+    "sha256": "af171b6a8f575079aee9bfdb120b8be3346aa1bd33417cdfceaba0a038206622"
+  },
+  "ui/input/input_router.py:322:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 322,
+    "expression": "if candidate.isVisible() and candidate.isEnabled() and candidate.focusPolicy() & Qt.FocusPolicy.TabFocus:",
+    "sha256": "6eaf82f36dd34c0d875e3bf4a01fc3f4948961cc22440d9746bba53d08a48b49"
+  },
+  "ui/input/input_router.py:334:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 334,
+    "expression": "if candidate is target:",
+    "sha256": "91bb27616ad34c80fd55dfdae96dedc6752f328734c24a79b194c0140b3426b2"
+  },
+  "ui/input/input_router.py:384:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 384,
+    "expression": "if self.drag_position is None:",
+    "sha256": "e7b463ba19fd98a82e6cf2c3f3b8a02da25b772538c9079d11494c1ed9ffadfe"
+  },
+  "ui/input/input_router.py:406:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 406,
+    "expression": "if not self._alive(target) or not target.isEnabled():",
+    "sha256": "50bd89490824239a9b256d3678a65f02300cc9fd80b9e9eddbed455e219bb216"
+  },
+  "ui/input/input_router.py:410:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 410,
+    "expression": "if button == Qt.MouseButton.RightButton and self._speak_from(target, global_position):",
+    "sha256": "0ca2bfde611d435fa4257d69650fc67e0f85b022a8aaaea05921d98783ca9e60"
+  },
+  "ui/input/input_router.py:418:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 418,
+    "expression": "if button == Qt.MouseButton.LeftButton and self._alive(window) and (not window.rect().contains(window.mapFromGlobal(global_position))):",
+    "sha256": "078b321af29a8eb12d608f171bcf76f89c745bad6bbc96809a205c8783d136b9"
+  },
+  "ui/input/input_router.py:446:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 446,
+    "expression": "if button == Qt.MouseButton.LeftButton and self._start_drag(target, global_position):",
+    "sha256": "b7e8b6670fbd19db69f2e74f5905da5e99f825c6def763788e547bb4075caa96"
+  },
+  "ui/input/input_router.py:474:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 474,
+    "expression": "if self.frame_action is not None:",
+    "sha256": "6adb0014959d8f531868999128311545605bc5e2969e02dedde776883034caed"
+  },
+  "ui/input/input_router.py:498:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 498,
+    "expression": "if self.drag is not None:",
+    "sha256": "e47de93a3bc0013b26413814ca7bd96c15101d0b7a7d41599efa2855c2791099"
+  },
+  "ui/input/input_router.py:502:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 502,
+    "expression": "if self._alive(captured):",
+    "sha256": "3e810887f90f6fce81d29f09e5c350530b3c1354fef21eb54b8e13cfd2ee5042"
+  },
+  "ui/input/input_router.py:630:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 630,
+    "expression": "if any((widget is owner for owner in owners)):",
+    "sha256": "89a15e0c3b8a5e33bd29539ba017d0ca99529a619c7e117e728e92a1d6f77a9d"
+  },
+  "ui/input/input_router.py:633:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 633,
+    "expression": "if isinstance(parent, QComboBox):",
+    "sha256": "f37cdaefb19c281e8ac73b8255329faaffa93fc4d1452ed455072eaa7fe2ee1b"
+  },
+  "ui/input/input_router.py:852:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 852,
+    "expression": "if native.ToUnicodeEx(32, 57, state, output, len(output), 0, self.layout) >= 0:",
+    "sha256": "137c1f750d55f22301f7a30f1e7ed184fa313a853da314e8e67b0a74513cec34"
+  },
+  "ui/input/input_router.py:917:branch": {
+    "category": "branch",
+    "source": "ui/input/input_router.py",
+    "line": 917,
     "expression": "if 165 in held:",
     "sha256": "c3759c96b61ce4745f4e0614d17241b469252d5779152425999929dd9bf9b1b4"
   },
-  "ui/input/input_router.py:921:branch": {
+  "ui/input/input_router.py:929:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 921,
+    "line": 929,
     "expression": "if text:",
     "sha256": "1a2908272a59cd6ac05051397d74fde5183e2ee7e16a6404f91d83e2197d2061"
   },
-  "ui/input/input_router.py:261:background": {
+  "ui/input/input_router.py:269:background": {
     "category": "background",
     "source": "ui/input/input_router.py",
-    "line": 261,
+    "line": 269,
     "expression": "QTimer.singleShot(0, self.refresh_regions)",
     "sha256": "05aae6b833c7850b0f105aa68de08d1ea4e025f2049013c58b146aebe05db8fb"
   },
-  "ui/input/input_router.py:422:branch": {
+  "ui/input/input_router.py:430:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 422,
+    "line": 430,
     "expression": "if hit in (8, 9, 20):",
     "sha256": "0d9d72324874c2e3afcacf617f8ee97b8700b5f7f494761373170cece613b2fc"
   },
-  "ui/input/input_router.py:435:branch": {
+  "ui/input/input_router.py:443:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 435,
+    "line": 443,
     "expression": "if hit == 2 or edge:",
     "sha256": "d4b65498b5654d698e1846f3a4a4c8c58bc22a99b88356518ee3e534f371d49a"
   },
-  "ui/input/input_router.py:469:branch": {
+  "ui/input/input_router.py:477:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 469,
+    "line": 477,
     "expression": "if self._alive(frame) and int(native.SendMessageW(int(frame.winId()), 132, 0, x & 65535 | (y & 65535) << 16)) == hit:",
     "sha256": "341729636bc4f671b0655f50f5a58b41d82c85eb2a108ee1be00d83be2247f84"
   },
-  "ui/input/input_router.py:501:branch": {
+  "ui/input/input_router.py:509:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 501,
+    "line": 509,
     "expression": "if button == Qt.MouseButton.RightButton:",
     "sha256": "b05f1a659ac9b1e82767690391a19bc88a4f3a2c9467f0a9cbb7b9687e264e23"
   },
-  "ui/input/input_router.py:914:branch": {
+  "ui/input/input_router.py:922:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 914,
+    "line": 922,
     "expression": "if modifiers & Qt.KeyboardModifier.ControlModifier:",
     "sha256": "ffd5954f9249d4816939ab01cfd8f5de06bee0dd45d6f3c71e0d2a39f04838ca"
   },
-  "ui/input/input_router.py:377:background": {
+  "ui/input/input_router.py:385:background": {
     "category": "background",
     "source": "ui/input/input_router.py",
-    "line": 377,
+    "line": 385,
     "expression": "QTimer.singleShot(0, self._apply_drag)",
     "sha256": "d39dd1fa1f8000828b967f52f46662c2475dfb710ba2f912b8167f07953fceda"
   },
-  "ui/input/input_router.py:481:branch": {
+  "ui/input/input_router.py:489:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 481,
+    "line": 489,
     "expression": "if hit == 20:",
     "sha256": "cdf7110545abf9cb3b3b111cde5f10642ddf15fba60841a15a722adb65969493"
   },
-  "ui/input/input_router.py:483:branch": {
+  "ui/input/input_router.py:491:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 483,
+    "line": 491,
     "expression": "if hit == 8:",
     "sha256": "f404d4b13c6df58572090fa46f5191b1219bcc107190ef284c39a877dcbbcd8b"
   },
-  "ui/input/input_router.py:485:branch": {
+  "ui/input/input_router.py:493:branch": {
     "category": "branch",
     "source": "ui/input/input_router.py",
-    "line": 485,
+    "line": 493,
     "expression": "if frame.isMaximized():",
     "sha256": "e83bb2ac55d5817d068c97990d4da1bbc08b7bf2f9c6b1df2f71b286182f5891"
   },
