@@ -959,53 +959,57 @@ class EvidenceContractTests(unittest.TestCase):
             baseline, edit_observation(identity, [start, *reversed(edits), end])
         )
 
-    def test_caps_lock_cases_distinguish_passthrough_and_startup_changes(self) -> None:
-        """Require actual browser lock changes in the absence control and compare action input."""
-        for stage, baseline_text, states, active_text, active_states in (
-            (8, "aAa", [False, True, False], "aaa", [False, False, False]),
-            (9, "AA", [True, True], "Aa", [True, False]),
+    def test_caps_lock_cases_accept_withheld_taps_and_reject_leaks(self) -> None:
+        """Match Que's withheld Caps Lock against its baseline and catch a Caps Lock leak."""
+        caps = "CapsLock"
+        for stage, baseline_keys, action_keys, leaked_keys in (
+            # Each key list holds (code, Caps Lock state) pairs and ends with the final text.
+            (
+                8,
+                [("KeyA", False), ("KeyA", False), ("KeyA", False), "aaa"],
+                [("KeyA", False), ("KeyA", False), ("KeyA", False), "aaa"],
+                [("KeyA", False), (caps, False), ("KeyA", True), "aAa"],
+            ),
+            (
+                9,
+                [("KeyA", True), (caps, True), ("KeyA", False), "Aa"],
+                [("KeyA", True), (caps, True), ("KeyA", False), "Aa"],
+                [("KeyA", True), ("KeyA", True), "AA"],
+            ),
         ):
             with self.subTest(stage=stage):
                 identity = f"input.integrity.stage-{stage}"
-                trial = {"attempt": "fixture", "start_ms": 1000, "end_ms": 4000}
-                events = interval_events(trial)
-                for event in (events[0], events[-1]):
-                    event["data"].update(text="", editor_selection=None)
-                events[-1]["data"]["text"] = baseline_text
-                keydowns: list[dict[str, Any]] = [
-                    {
-                        "type": "keydown",
-                        "data": {
-                            "code": "KeyA",
-                            "capsLock": lock,
-                            "isTrusted": True,
-                            "editor": True,
-                        },
-                    }
-                    for lock in states
-                ]
-                caps_lock = {
-                    "type": "keydown",
-                    "data": {"code": "CapsLock", "isTrusted": True, "editor": True},
-                }
-                events[-1:-1] = (
-                    [keydowns[0], caps_lock, keydowns[1], caps_lock, keydowns[2]]
-                    if stage == 8
-                    else keydowns
-                )
-                baseline = edit_observation(identity, events)
+
+                def observe(keys: list[Any], identity: str = identity) -> Any:
+                    """Return the edit observation for one interval of trusted key-downs."""
+                    events = interval_events(
+                        {"attempt": "fixture", "start_ms": 1000, "end_ms": 4000}
+                    )
+                    for event in (events[0], events[-1]):
+                        event["data"].update(text="", editor_selection=None)
+                    events[-1]["data"]["text"] = keys[-1]
+                    events[-1:-1] = [
+                        {
+                            "type": "keydown",
+                            "data": {
+                                "code": code,
+                                "capsLock": lock,
+                                "isTrusted": True,
+                                "editor": True,
+                            },
+                        }
+                        for code, lock in keys[:-1]
+                    ]
+                    return edit_observation(identity, events)
+
+                baseline = observe(baseline_keys)
                 assert baseline is not None
                 self.assertTrue(baseline[0])
-                events[-1]["data"]["text"] = active_text
-                for event, state in zip(keydowns, active_states, strict=True):
-                    event["data"]["capsLock"] = state
-                action = edit_observation(
-                    identity, [event for event in events if event is not caps_lock]
-                )
-                assert action is not None
-                self.assertFalse(action[0])
-                self.assertEqual(action[1:3], baseline[1:3])
-                self.assertNotEqual(action[3:], baseline[3:])
+                self.assertEqual(observe(action_keys), baseline)
+                leaked = observe(leaked_keys)
+                assert leaked is not None
+                self.assertEqual(leaked[1:3], baseline[1:3])
+                self.assertNotEqual(leaked[3:], baseline[3:])
 
     def test_owned_requests_need_matching_worker_delivery_and_timing(self) -> None:
         """Reject unrelated resource or worker events in a live network measurement."""

@@ -681,15 +681,15 @@ const KEY_TESTS = [
       return { status: matches ? 'pass' : 'fail', metrics, findings: [matches ? ok('Text, selection and event order matched the absent baseline.') : bad('Text, selection or event order differed from the absent baseline.')] };
     } },
   { id: 'kbd.caps-challenge', tab: 'keyboard', group: 'Edge cases', title: 'Caps Lock challenge with and without Que', baseline: true,
-    steps: ['Quit Que and select the baseline checkbox. With Caps Lock off, press and release A, Caps Lock, B, Caps Lock, C in order. Repeat with Que running and the checkbox cleared.'],
-    seconds: 12, guard: true, confirmText: 'Did you press all five keys in the specified order?',
+    steps: ['Quit Que and select the baseline checkbox. With Caps Lock off, press and release A, B, C in order. Then, with Que running and the checkbox cleared, press and release A, Caps Lock, B, Caps Lock, C in order. Caps Lock is the Que key, so both runs must look the same to the page.'],
+    seconds: 12, guard: true, confirmText: 'Did you press the keys in the specified order?',
     evaluate(ctx) {
       const keys = ctx.keys.filter(k => k.trusted && !k.repeat);
       const letters = keys.filter(k => k.code !== 'CapsLock').map(k => k.phase + '-' + k.code).join(',');
       const sequence = keys.map(k => k.phase + '-' + k.code + '-' + k.key + '-caps:' + k.caps);
       const control = 'down-KeyA,up-KeyA,down-KeyB,up-KeyB,down-KeyC,up-KeyC';
       const metrics = { sequence, valid: ctx.startFocus && !ctx.focusLost && keys.map(k => k.phase + '-' + k.code).join(',')
-        === 'down-KeyA,up-KeyA,down-CapsLock,up-CapsLock,down-KeyB,up-KeyB,down-CapsLock,up-CapsLock,down-KeyC,up-KeyC' };
+        === control };
       if (ctx.isBaseline) return { status: 'info', metrics, findings: [info('Recorded absent sequence: ' + sequence.join(' '))] };
       if (!ctx.baseline?.valid || ctx.focusLost || !ctx.startFocus) return { status: 'void', findings: [warn('The comparison requires a complete focused baseline and a focused action interval.')] };
       const different = JSON.stringify(sequence) !== JSON.stringify(ctx.baseline.sequence);

@@ -1,6 +1,7 @@
 {
   "controls": {
     "ui/chat/chat_bubble.py:ChatBubble._add_transcript/QPushButton/d07994c115/1": "QPushButton('Audio transcript \u25be')",
+    "ui/chat/chat_bubble.py:ChatBubble._init_UI/_MessageLabel/486bfeed4c/1": "_MessageLabel(html_message, is_reply=not self.is_user)",
     "ui/directory_picker.py:module.choose_directory/QFileDialog/4afe2cfd59/1": "QFileDialog(parent, title, current)",
     "ui/directory_picker.py:module.choose_file/QFileDialog/b11e8000e9/1": "QFileDialog(parent, title, current, name_filter)",
     "ui/input/input_field.py:InputField._init_UI/_AutoResizeTextEdit/568e894301/1": "_AutoResizeTextEdit()",

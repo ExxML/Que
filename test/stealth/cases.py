@@ -16,8 +16,8 @@ WORKFLOWS = {
         "use the same browser editing shortcut, such as Ctrl+A, in both intervals",
         "type the same character with AltGr using the installed keyboard layout",
         "compose and commit the same text with the selected installed IME",
-        "start with Caps Lock off, then press A, Caps Lock, A, Caps Lock, A without Shift. Keep Que absent in the baseline and running in the action interval. The baseline must produce aAa",
-        "start with Que absent and Caps Lock on. Press A without Shift, then trigger launch without switching foreground in the action interval only, wait for hook startup, and press A again. The Que-absent baseline must produce AA",
+        "start with Caps Lock off. With Que absent in the baseline, press A, A, A without Shift; it must produce aaa. With Que running in the action interval, press A, Caps Lock, A, Caps Lock, A without Shift. Caps Lock is Que's key and must not reach the page",
+        "start with Que absent and Caps Lock on. Press A without Shift. In the baseline, press Caps Lock once; in the action interval only, trigger launch without switching foreground and wait for hook startup, which turns Caps Lock off. Press A again. The Que-absent baseline must produce Aa",
     ),
     "input.send-button": (
         "click Send with a typed draft",

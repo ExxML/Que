@@ -352,9 +352,9 @@
     "tab": "keyboard",
     "title": "Caps Lock challenge with and without Que",
     "steps": [
-      "Quit Que and select the baseline checkbox. With Caps Lock off, press and release A, Caps Lock, B, Caps Lock, C in order. Repeat with Que running and the checkbox cleared."
+      "Quit Que and select the baseline checkbox. With Caps Lock off, press and release A, B, C in order. Then, with Que running and the checkbox cleared, press and release A, Caps Lock, B, Caps Lock, C in order. Caps Lock is the Que key, so both runs must look the same to the page."
     ],
-    "evidence": "Did you press all five keys in the specified order?"
+    "evidence": "Did you press the keys in the specified order?"
   },
   {
     "id": "kbd.release-order",

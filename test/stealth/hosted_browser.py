@@ -511,7 +511,8 @@ def run_browser_group(
             encoding="utf-8",
         )
     flags = (
-        ["-headless", "-no-remote", "-profile", str(profile)]
+        # Firefox's Windows launcher process can relaunch the browser and exit at once.
+        ["-headless", "-no-remote", "-wait-for-browser", "-profile", str(profile)]
         if browser == "firefox"
         else [
             "--headless",
@@ -558,7 +559,13 @@ def run_browser_group(
             )
         finally:
             if process.poll() is None:
-                process.terminate()
+                # End the browser's child processes too, so none outlives its profile.
+                subprocess.run(
+                    ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=False,
+                )
             process.wait(timeout=10)
 
 

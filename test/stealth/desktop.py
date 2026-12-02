@@ -318,7 +318,11 @@ def _capture(
         attempt = run_cell(directory, cell, config, identity, observe_page=True)
         observed = set()
         for result in assess(directory, attempt, config):
-            if result.check.endswith(".shell") and result.status == "INCONCLUSIVE":
+            # Hosted runners have no shell observer and no audio devices.
+            if result.status == "INCONCLUSIVE" and (
+                result.check.endswith(".shell")
+                or (hosted and result.check.endswith(".audio"))
+            ):
                 result.required = False
                 result.executed = False
             observed.add(result.check)

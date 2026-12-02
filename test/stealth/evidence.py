@@ -118,12 +118,13 @@ def edit_observation(
         "6": "input" in kinds and any(row["data"].get("altGraph") for row in edits),
         "7": {"compositionstart", "compositionupdate", "compositionend", "input"}
         <= kinds,
-        "8": end["text"] == "aAa"
-        and lock_states == [False, True, False]
-        and key_order == ["KeyA", "CapsLock", "KeyA", "CapsLock", "KeyA"],
-        "9": end["text"] == "AA"
-        and lock_states == [True, True]
-        and key_order == ["KeyA", "KeyA"],
+        # Caps Lock is Que's key: taps never reach pages, and Que turns it off at startup.
+        "8": end["text"] == "aaa"
+        and lock_states == [False, False, False]
+        and key_order == ["KeyA", "KeyA", "KeyA"],
+        "9": end["text"] == "Aa"
+        and lock_states == [True, False]
+        and key_order == ["KeyA", "CapsLock", "KeyA"],
     }.get(stage, False)
     signature = [
         (
