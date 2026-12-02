@@ -46,6 +46,15 @@ class SpeechFollowTests(unittest.TestCase):
         self.window.show()
         self.app.processEvents()
 
+    def settle(self) -> None:
+        """Wait until the throttled redraw and the reading refresh it queues have both run."""
+        chat = self.chat
+        for _ in range(100):
+            wait(10)
+            if not (chat.render_timer.isActive() or chat.reading_refresh_pending):
+                return
+        self.fail("The chat never finished redrawing.")
+
     def load_reply(self, markdown: str) -> ChatBubble:
         """Load a reply and return the displayed assistant bubble."""
         self.chat.load_messages([(markdown, False, "", (), False)])
@@ -263,31 +272,23 @@ class SpeechFollowTests(unittest.TestCase):
         self.assertFalse(bubble.message_label.tint_ranges)
         self.window.hide()
         chat.append_to_stream(text)
-        # One processEvents call does not reliably run a just-queued singleShot(0) on Windows
-        wait(80)
+        self.settle()
         self.assertFalse(bubble.message_label.tint_ranges)
         self.window.show()
-        wait(80)
-        label = bubble.message_label
-        self.assertTrue(
-            label.tint_ranges,
-            f"visible={chat.isVisible()} reading={chat.reading_bubble is bubble} "
-            f"position={chat.reading_position} pending={chat.reading_refresh_pending} "
-            f"highlight={chat.speech_highlight} message={len(bubble.message)} "
-            f"sources={None if label.source_positions is None else len(label.source_positions)} "
-            f"checked={label.source_checked} width={label.width()}",
-        )
+        self.settle()
+        self.assertTrue(bubble.message_label.tint_ranges)
         self.assertGreater(chat.scrollbar.value(), 0)
 
         previous_map = bubble.message_label.source_positions
         chat.append_to_stream("Next words. ")
-        wait(80)
+        self.settle()
         self.assertIs(bubble.message_label.source_positions, previous_map)
         self.assertTrue(bubble.message_label.tint_ranges)
 
         self.window.resize(470, 220)
         chat.set_stream_status("Waiting.")
         wait(170)
+        self.settle()
         self.assertTrue(bubble.message_label.tint_ranges)
         bubble.message_label.setText("Text with no source mapping.")
         self.assertIsNone(bubble.speech_line(position.word))
