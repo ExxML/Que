@@ -161,3 +161,10 @@ python native/build.py
 ```
 
 Needed only after changing `native/que_hook.c`. Needs MSVC or gcc. Commit both files.
+
+<br>
+<hr>
+<br>
+<div align="center">
+    <small>🤫</small>
+</div>
