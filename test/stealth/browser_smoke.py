@@ -49,6 +49,8 @@ def main() -> int:
                 "--headless",
                 "--dump-dom",
                 "--no-first-run",
+                # Edge signs fresh profiles into the Windows account; synced extensions open tabs.
+                "--disable-sync",
                 "--virtual-time-budget=6000",
                 f"--user-data-dir={directory / 'profile'}",
                 f"{server.origin}/?browser={args.browser}#{server.token}",

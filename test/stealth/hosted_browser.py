@@ -517,6 +517,8 @@ def run_browser_group(
         else [
             "--headless",
             "--no-first-run",
+            # Edge signs fresh profiles into the Windows account; synced extensions open tabs.
+            "--disable-sync",
             "--disable-background-timer-throttling",
             *(
                 ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]

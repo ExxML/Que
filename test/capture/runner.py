@@ -59,6 +59,8 @@ class BrowserStage:
                 f"--app={url}",
                 "--kiosk",
                 "--no-first-run",
+                # Edge signs fresh profiles into the Windows account; synced extensions open tabs.
+                "--disable-sync",
                 "--autoplay-policy=no-user-gesture-required",
                 f"--user-data-dir={directory / 'private' / 'backdrop'}",
                 f"--window-position={left},{top}",

@@ -387,7 +387,12 @@ def full(
             flags = (
                 ["-no-remote", "-profile", str(profile)]
                 if name == "firefox"
-                else [f"--user-data-dir={profile}", "--no-first-run", "--new-window"]
+                else [
+                    f"--user-data-dir={profile}",
+                    "--no-first-run",
+                    "--disable-sync",  # Keep the owner's synced account data out of test profiles.
+                    "--new-window",
+                ]
             )
             children.append(
                 subprocess.Popen(
