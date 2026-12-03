@@ -9,6 +9,7 @@ import os
 import secrets
 import subprocess
 import time
+import traceback
 import uuid
 from collections.abc import Callable
 from dataclasses import asdict
@@ -250,7 +251,9 @@ def run_cell(
                 fixture.command("capture", hidden=True)
             backdrop.phase(7)
             fixture.command("hide")
-            adapter.pump(0.5)
+            # VP8 re-encodes only changed blocks, so a codec error left by an exposure control
+            # lasts until the next keyframe (each second, see receiver.js); outlast one.
+            adapter.pump(1.5)
         if observe_page:
             backdrop.phase(8)
             backdrop.wait_presented(cell.source)
@@ -362,6 +365,7 @@ def run_cell(
             )
         ):  # Hosted runs record only the local fixture, so the error holds no meeting tokens
             print(f"{directory.name}: {type(error).__name__}: {error}", flush=True)
+            traceback.print_exc()
         record.update(
             state="incomplete",
             error=f"{type(error).__name__} during acquisition; see the private local error log.",

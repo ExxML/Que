@@ -11,7 +11,7 @@ async ({selector, canvasFPS}) => {
     if(!mime) throw new Error("Receiver has no supported recording codec");
     const state = {mime, frames:0, skipped:0, muted:0, ended:0, chunks:0, bytes:0, errors:[], maxGap:0, canvas:element instanceof HTMLCanvasElement, tracks:stream.getTracks().map(t=>({kind:t.kind,settings:t.getSettings()}))};
     let pending = Promise.resolve(), previous=0, presented=0, stopped=false;
-    const recorder = new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:12000000});
+    const recorder = new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:12000000, videoKeyFrameIntervalDuration:1000});
     for(const track of stream.getTracks()) {
         track.addEventListener("mute",()=>state.muted++);
         track.addEventListener("ended",()=>state.ended++);
