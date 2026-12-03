@@ -157,17 +157,17 @@ def focus_result(baseline: int, actions: list[dict[str, Any]]) -> Result:
             "Foreground ownership changed while operating Que's fixture surfaces.",
             kind="capture",
         )
-    if (
-        not baseline
-        or not actions
-        or any(
-            not action.get("ok") or not action.get("foreground") for action in actions
-        )
-    ):
+    missing = [
+        f"{action.get('command', 'runner')}:{action.get('surface') or ''}".rstrip(":")
+        for action in actions
+        if not action.get("ok") or not action.get("foreground")
+    ]
+    if not baseline or not actions or missing:
         return Result(
             "focus",
             "INCONCLUSIVE",
-            "Missing foreground or completed-action observation.",
+            "Missing foreground or completed-action observation"
+            + (f" ({', '.join(missing)})." if missing else "."),
             kind="capture",
         )
     return Result(

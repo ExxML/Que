@@ -434,6 +434,16 @@ class LifecycleTests(unittest.TestCase):
             focus_result(5, [{"ok": False}, {"ok": True, "foreground": 7}]).status,
             "FAIL",
         )
+        missing = focus_result(
+            5,
+            [
+                {"ok": True, "command": "surface", "surface": "main", "foreground": 5},
+                {"ok": True, "command": "state", "surface": None, "foreground": 0},
+                {"ok": True, "foreground": 0},
+            ],
+        )
+        self.assertEqual(missing.status, "INCONCLUSIVE")
+        self.assertIn("(state, runner).", missing.reason)
 
     def test_anonymous_tray_slot_and_named_variants(self) -> None:
         """Allow only an anonymous notification-area button."""

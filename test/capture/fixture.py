@@ -8,6 +8,7 @@ import json
 import queue
 import sys
 import threading
+import time
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -299,6 +300,12 @@ def run(source: Path) -> int:
             visible = [
                 widget for widget in application.topLevelWidgets() if widget.isVisible()
             ]
+            foreground = int(ctypes.windll.user32.GetForegroundWindow())
+            # Windows briefly reports no foreground window during unrelated activation changes.
+            deadline = time.monotonic() + 0.5
+            while not foreground and time.monotonic() < deadline:
+                time.sleep(0.02)
+                foreground = int(ctypes.windll.user32.GetForegroundWindow())
             reply(
                 {
                     "id": command.get("id"),
@@ -321,7 +328,7 @@ def run(source: Path) -> int:
                         for widget in visible
                     ],
                     "errors": policy.errors,
-                    "foreground": int(ctypes.windll.user32.GetForegroundWindow()),
+                    "foreground": foreground,
                     "cursor": list(win32gui.GetCursorPos()),
                     "recording": transcriber.recording,
                     "source_health": dict(transcriber.source_health),

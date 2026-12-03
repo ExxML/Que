@@ -197,6 +197,8 @@ def run_cell(
         stage = BrowserStage(
             directory, backdrop.url, environment["monitors"][cell.monitor]
         )
+        # Window sources are auto-selected by the fixture's title, so it must exist first.
+        stage.focus()
         adapter.start(cell, directory, backdrop.url)
         settings = config.apps.get(cell.app, {})
         inspections = _inspections(adapter, settings, ordinary_picker)
@@ -350,7 +352,10 @@ def run_cell(
         )
         if (
             os.environ.get("GITHUB_ACTIONS") == "true"
-            and not isinstance(adapter, MeetingAdapter)
+            and (
+                isinstance(adapter, LocalShareAdapter)
+                or not isinstance(adapter, MeetingAdapter)
+            )
         ):  # Hosted runs record only the local fixture, so the error holds no meeting tokens
             print(f"{directory.name}: {type(error).__name__}: {error}", flush=True)
         record.update(
@@ -409,9 +414,15 @@ def run_cell(
 def _action_state() -> dict[str, Any]:
     """Read foreground ownership and cursor position from the native input desktop."""
     gui = importlib.import_module("win32gui")
+    foreground = int(gui.GetForegroundWindow())
+    # Windows briefly reports no foreground window during unrelated activation changes.
+    deadline = time.monotonic() + 0.5
+    while not foreground and time.monotonic() < deadline:
+        time.sleep(0.02)
+        foreground = int(gui.GetForegroundWindow())
     return {
         "ok": True,
-        "foreground": int(gui.GetForegroundWindow()),
+        "foreground": foreground,
         "cursor": list(gui.GetCursorPos()),
     }
 
