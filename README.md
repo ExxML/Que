@@ -10,7 +10,7 @@
 [![Gemini API](https://img.shields.io/badge/Gemini-API-4285F4?style=flat&logo=googlegemini&logoColor=white)](https://aistudio.google.com/apikey)
 [![Claude Code](https://img.shields.io/badge/Claude-Code-D97757?style=flat&logo=claude&logoColor=white)](https://claude.com/claude-code)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-orange.svg)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/ExxML/Que/static-analysis.yml?branch=main&label=CI)](https://github.com/ExxML/Que/actions/workflows/static-analysis.yml)
+[![CI](https://img.shields.io/github/checks-status/ExxML/Que/main?label=CI)](https://github.com/ExxML/Que/actions?query=branch%3Amain)
 
 </div>
 
