@@ -114,7 +114,13 @@ def unlocked_desktop() -> bool:
         user32.CloseDesktop(desktop)
 
 
-def run(repository: Path, browser: str, output: Path | None, hosted: bool) -> int:
+def run(
+    repository: Path,
+    browser: str,
+    output: Path | None,
+    hosted: bool,
+    source: str = "all",
+) -> int:
     """Run local recorder cases and retain a distinct report for every invocation."""
     root = repository / ".stealth-runs"
     directory = (
@@ -136,6 +142,7 @@ def run(repository: Path, browser: str, output: Path | None, hosted: bool) -> in
         if hosted
         else "ordinary Chromium consent picker",
         "browsers": browsers,
+        "sources": source,
     }
     error_code = None
     try:
@@ -144,7 +151,9 @@ def run(repository: Path, browser: str, output: Path | None, hosted: bool) -> in
             record["fingerprint"] = identity
             atomic_json(directory / "desktop-attempt.json", record)
         metadata["fingerprint"] = identity
-        results.extend(_capture(repository, directory, identity, browsers, hosted))
+        results.extend(
+            _capture(repository, directory, identity, browsers, hosted, source)
+        )
     except KeyboardInterrupt:
         results.append(
             Result(
@@ -196,7 +205,8 @@ def run(repository: Path, browser: str, output: Path | None, hosted: bool) -> in
     print(f"Desktop audit report: {directory / 'report.html'}")
     if hosted and (summary := os.environ.get("GITHUB_STEP_SUMMARY")):
         with Path(summary).open("a", encoding="utf-8") as handle:
-            handle.write(f"\n### {browser} headed capture\n\n")
+            shares = "" if source == "all" else f" {source}"
+            handle.write(f"\n### {browser}{shares} headed capture\n\n")
             if code == 0:
                 handle.write(
                     "Calibrated staged desktop capture passed on the hosted image.\n"
@@ -293,6 +303,7 @@ def _capture(
     identity: dict[str, Any],
     browsers: list[str],
     hosted: bool,
+    source: str = "all",
 ) -> Iterator[Result]:
     """Reuse the capture runner and distinguish unavailable desktop capabilities."""
     if not unlocked_desktop() or not identity["monitors"]:
@@ -337,6 +348,10 @@ def _capture(
     cells = matrix(apps, config.monitors, config.repeats)
     if hosted:
         cells = [cell for cell in cells if cell.monitor == 0]
+    if source != "all":
+        cells = [cell for cell in cells if cell.source == source]
+        if not cells:
+            raise ValueError(f"No capture cell records a {source} share.")
     staged = stage(repository, directory, "source")
     if {f"src/{path}": value for path, value in staged["hashes"].items()} != identity[
         "source"

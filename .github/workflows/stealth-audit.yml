@@ -62,6 +62,37 @@ jobs:
             .stealth-runs/${{ matrix.browser }}-desktop/attempts/*/analysis.json
             .stealth-runs/${{ matrix.browser }}-desktop/attempts/*/page-observations.json
 
+  capture:
+    name: ${{ matrix.browser }} ${{ matrix.source }} capture
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, edge]
+        source: [monitor, window, tab]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Record and check a real ${{ matrix.source }} share (same steps as python test/run_ci.py ${{ matrix.browser }}-${{ matrix.source }})
+        run: python test/run_ci.py ${{ matrix.browser }}-${{ matrix.source }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.browser }}-${{ matrix.source }}-capture
+          if-no-files-found: error
+          include-hidden-files: true
+          path: |
+            .stealth-runs/${{ matrix.browser }}-desktop-${{ matrix.source }}/report.json
+            .stealth-runs/${{ matrix.browser }}-desktop-${{ matrix.source }}/report.html
+            .stealth-runs/${{ matrix.browser }}-desktop-${{ matrix.source }}/junit.xml
+            .stealth-runs/${{ matrix.browser }}-desktop-${{ matrix.source }}/attempts/*/attempt.json
+            .stealth-runs/${{ matrix.browser }}-desktop-${{ matrix.source }}/attempts/*/actions.json
+            .stealth-runs/${{ matrix.browser }}-desktop-${{ matrix.source }}/attempts/*/analysis.json
+            .stealth-runs/${{ matrix.browser }}-desktop-${{ matrix.source }}/attempts/*/page-observations.json
+
   compliance:
     name: Deterministic compliance audit
     runs-on: windows-latest

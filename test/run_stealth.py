@@ -542,6 +542,12 @@ def main() -> int:
     parser.add_argument(
         "--browser", choices=("all", "chrome", "edge", "firefox"), default="all"
     )
+    parser.add_argument(
+        "--source",
+        choices=("all", "monitor", "window", "tab"),
+        default="all",
+        help="Hosted desktop mode: record only this share type, so CI can run each in parallel.",
+    )
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--report-only", action="store_true")
@@ -587,6 +593,9 @@ def main() -> int:
         or args.target != "source"
     ):
         parser.error("--hosted requires an offline or desktop source audit")
+    # Local desktop history treats each report as complete coverage, so only CI splits it.
+    if args.source != "all" and (args.mode != "desktop" or not args.hosted):
+        parser.error("--source requires a hosted desktop audit")
     if platform.system() != "Windows":
         print(
             "Windows is required; desktop and hook coverage is unsupported on this platform."
@@ -609,7 +618,9 @@ def main() -> int:
 
         if args.mode == "desktop-status":
             return desktop.status(REPOSITORY)
-        return desktop.run(REPOSITORY, args.browser, args.output, args.hosted)
+        return desktop.run(
+            REPOSITORY, args.browser, args.output, args.hosted, args.source
+        )
     sys.path.insert(0, str(REPOSITORY / "src"))
     import onnxruntime  # type: ignore[import-untyped]  # noqa: F401  # Load before PyQt6, whose older msvcp140.dll crashes onnxruntime
 

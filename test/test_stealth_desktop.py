@@ -292,3 +292,29 @@ class DesktopBrowserStateTests(unittest.TestCase):
             self.assertEqual(results[f"{cell.id}.picker"].status, "INCONCLUSIVE")
             self.assertTrue(results[f"{cell.id}.picker"].required)
             self.assertEqual(run.call_args.args[2].apps, {})
+
+    def test_hosted_share_filter_records_only_that_share_and_never_nothing(
+        self,
+    ) -> None:
+        """Split hosted capture by share type without letting an empty split pass."""
+        cells = [
+            Cell("chrome-local", source, "default", 0, 1)
+            for source in ("monitor", "window", "tab")
+        ]
+        identity = {"source": {}, "browsers": {"chrome": [1, 0]}, "monitors": [{}]}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with (
+                patch("stealth.desktop.unlocked_desktop", return_value=True),
+                patch("stealth.desktop.matrix", return_value=cells),
+                patch("stealth.desktop.preflight", return_value=[]),
+                patch("stealth.desktop.stage", return_value={"hashes": {}}),
+                patch("stealth.desktop.run_cell", return_value=root) as run,
+                patch("stealth.desktop.assess", return_value=[]),
+            ):
+                list(_capture(root, root, identity, ["chrome"], True, "window"))
+                self.assertEqual(
+                    [call.args[1] for call in run.call_args_list], [cells[1]]
+                )
+                with self.assertRaisesRegex(ValueError, "No capture cell"):
+                    list(_capture(root, root, identity, ["chrome"], True, "region"))

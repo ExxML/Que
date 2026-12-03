@@ -6,6 +6,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from collections.abc import Iterator
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -25,14 +26,17 @@ from capture.contracts import APPLICATIONS, SURFACES, Capture, Config, matrix
 from capture.detector import (
     Detector,
     Observation,
+    features,
     identity,
     normalize,
+    prepare,
     synthetic_frame,
     synthetic_sequence,
 )
 from capture.diagnostics import focus_result, inventory_result, pointer_result
 from capture.media import executable, frames
 from capture.runner import assess, preflight, report, run_cell
+from numpy.typing import NDArray
 from stealth.isolation import digest
 from stealth.results import Result, atomic_json, verdict
 
@@ -126,6 +130,55 @@ class CalibrationTests(unittest.TestCase):
         canvas = np.zeros((800, 1200, 3), dtype=np.uint8)
         canvas[30:750, 100:1060] = frame
         self.assertEqual(identity(normalize(canvas)), (0xA123FFFF, 19, 0x123456))
+
+    def test_tile_measurements_match_the_reference_box_filter(self) -> None:
+        """Measure plain and shifted baselines exactly as the floating-point reference does."""
+        frame = _noisy(synthetic_frame(12345, 0, 7), np.random.default_rng(5))
+        np.testing.assert_array_equal(features(frame), _reference_features(frame))
+        prepared = prepare(frame)
+        normalized = normalize(frame)
+        np.testing.assert_array_equal(prepared.value, _reference_features(normalized))
+        shifted = [
+            _reference_features(np.roll(normalized, (dy, dx), axis=(0, 1)))
+            for dy in range(-2, 3)
+            for dx in range(-2, 3)
+        ]
+        np.testing.assert_array_equal(prepared.lower, np.minimum.reduce(shifted))
+        np.testing.assert_array_equal(prepared.upper, np.maximum.reduce(shifted))
+
+    def test_pipelined_feed_matches_ordered_feed_until_decoding_stops(self) -> None:
+        """Judge frames measured on worker threads in decode order, keeping those before an error."""
+        rng = np.random.default_rng(3)
+        items: list[tuple[NDArray[np.uint8], float]] = [
+            (np.zeros((720, 960, 3), dtype=np.uint8), 0.0)
+        ]
+        items += [
+            (_noisy(frame, rng), timestamp + 0.05)
+            for frame, timestamp in synthetic_sequence(12345, (0, 2, 10))
+        ]
+        items.append(items[-1])  # A repeated timestamp must still be rejected in order.
+        ordered = Detector(12345)
+        for frame, timestamp in items:
+            ordered.feed(frame, timestamp)
+
+        def decoded() -> Iterator[tuple[NDArray[np.uint8], float]]:
+            """Yield every frame, then fail like an interrupted decoder."""
+            yield from items
+            raise ValueError("decoder gap")
+
+        pipelined = Detector(12345)
+        with self.assertRaisesRegex(ValueError, "decoder gap"):
+            pipelined.feed_all(decoded(), workers=3)
+        self.assertEqual(pipelined.summary(), ordered.summary())
+        self.assertEqual(pipelined.calibration_errors, ordered.calibration_errors)
+        self.assertEqual(pipelined.trained, ordered.trained)
+        np.testing.assert_array_equal(pipelined.lower, ordered.lower)
+        np.testing.assert_array_equal(pipelined.upper, ordered.upper)
+        self.assertEqual(pipelined.examples.keys(), ordered.examples.keys())
+        for phase, example in ordered.examples.items():
+            np.testing.assert_array_equal(pipelined.examples[phase], example)
+        self.assertGreater(ordered.observations[2].changed, 0)
+        self.assertIn("Nonmonotonic or invalid media timestamps.", ordered.errors)
 
 
 class LifecycleTests(unittest.TestCase):
@@ -589,7 +642,13 @@ class MediaTests(unittest.TestCase):
                         }
                     )
 
+                def observe_all(items: Any) -> None:
+                    """Observe every decoded frame until the decoder stops."""
+                    for image, timestamp in items:
+                        observe(image, timestamp)
+
                 instance.feed.side_effect = observe
+                instance.feed_all.side_effect = observe_all
                 instance.health.side_effect = lambda _phases, _duration, **_kwargs: []
                 instance.summary.return_value = {}
                 return instance
@@ -693,6 +752,27 @@ class MediaTests(unittest.TestCase):
             self.assertEqual(
                 [identity(normalize(frame))[2] for frame, _ in decoded], [0, 1, 2, 3]
             )
+
+
+def _noisy(frame: NDArray[np.uint8], rng: np.random.Generator) -> NDArray[np.uint8]:
+    """Add codec-like pixel noise so tile extrema differ from tile means."""
+    noise = rng.integers(-6, 7, frame.shape)
+    return np.clip(frame.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+
+
+def _reference_features(frame: NDArray[np.uint8]) -> NDArray[np.float64]:
+    """Measure tiles with the original floating-point box filter and strided reductions."""
+    pixels = frame.astype(np.float64)
+    pixels = (
+        pixels
+        + np.roll(pixels, 1, axis=0)
+        + np.roll(pixels, 1, axis=1)
+        + np.roll(pixels, (1, 1), axis=(0, 1))
+    ) / 4
+    tiles = pixels[104:688, 32:928].reshape(73, 8, 112, 8, 3)
+    return np.stack(
+        (tiles.mean(axis=(1, 3)), tiles.min(axis=(1, 3)), tiles.max(axis=(1, 3)))
+    )
 
 
 if __name__ == "__main__":

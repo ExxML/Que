@@ -27,6 +27,9 @@ CI_PYTHON = (3, 13)
 ON_GITHUB = os.environ.get("GITHUB_ACTIONS") == "true"
 PYTHON = "{python}"  # Replaced with the CI interpreter when a step runs.
 RUNS = ".stealth-runs"  # Output root; local runs get a fresh folder under it, like CI's clean checkout.
+# Real capture records each share type in its own job so GitHub runs them in parallel.
+CAPTURE_BROWSERS = ("chrome", "edge")
+CAPTURE_SOURCES = ("monitor", "window", "tab")
 
 REQUIREMENTS = {
     "static": ["requirements.txt", "test/requirements-ci.txt"],
@@ -38,6 +41,11 @@ REQUIREMENTS = {
             *(["test/requirements-capture.txt"] if browser != "firefox" else []),
         ]
         for browser in ("chrome", "edge", "firefox")
+    },
+    **{
+        f"{browser}-{source}": ["requirements.txt", "test/requirements-capture.txt"]
+        for browser in CAPTURE_BROWSERS
+        for source in CAPTURE_SOURCES
     },
 }
 
@@ -132,11 +140,37 @@ JOBS: dict[str, list[tuple[str, list[str]]]] = {
                         ],
                     ),
                 ]
-                if browser in ("chrome", "edge")
+                if browser in CAPTURE_BROWSERS
                 else []
             ),
+            # Firefox has no real-capture adapter, so its desktop step only reports that.
+            *(
+                [
+                    (
+                        f"{browser} headed desktop capture when available",
+                        [
+                            PYTHON,
+                            "test/run_stealth.py",
+                            "--mode",
+                            "desktop",
+                            "--hosted",
+                            "--browser",
+                            browser,
+                            "--output",
+                            f".stealth-runs/{browser}-desktop",
+                        ],
+                    )
+                ]
+                if browser not in CAPTURE_BROWSERS
+                else []
+            ),
+        ]
+        for browser in ("chrome", "edge", "firefox")
+    },
+    **{
+        f"{browser}-{source}": [
             (
-                f"{browser} headed desktop capture when available",
+                f"{browser} headed {source} capture when available",
                 [
                     PYTHON,
                     "test/run_stealth.py",
@@ -145,12 +179,15 @@ JOBS: dict[str, list[tuple[str, list[str]]]] = {
                     "--hosted",
                     "--browser",
                     browser,
+                    "--source",
+                    source,
                     "--output",
-                    f".stealth-runs/{browser}-desktop",
+                    f".stealth-runs/{browser}-desktop-{source}",
                 ],
-            ),
+            )
         ]
-        for browser in ("chrome", "edge", "firefox")
+        for browser in CAPTURE_BROWSERS
+        for source in CAPTURE_SOURCES
     },
     "compliance": [
         (

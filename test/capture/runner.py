@@ -444,8 +444,7 @@ def decode_recording(
     """Keep decoded evidence even when later frames cannot be read."""
     detector = Detector(nonce)
     try:
-        for frame, timestamp in frames(path, config.ffmpeg):
-            detector.feed(frame, timestamp)
+        detector.feed_all(frames(path, config.ffmpeg))
     except Exception as error:  # noqa: BLE001  # Keep partial frames from any failed decoder.
         return detector, [f"Media decoding failed ({type(error).__name__})."]
     return detector, []

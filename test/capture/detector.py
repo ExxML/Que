@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import os
+from collections import deque
 from collections.abc import Iterable, Iterator
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -17,6 +20,10 @@ CONTROL_PHASES = (2, 3, 4, 5)
 # Live Chrome/Edge VP8 captures drift up to about 9 smoothed levels after calibration,
 # the weakest positive control moves about 31, and exposed Que surfaces at least 108.
 NOISE_MARGIN = 20.0
+# Start one tile below the header: its per-frame identity bits make the edge ring.
+TOP, LEFT, ROWS, COLUMNS = 104, 32, 73 * 8, 112 * 8
+# Training shifts the baseline by up to this many pixels each way.
+SHIFT = 2
 
 
 @dataclass
@@ -42,7 +49,13 @@ def normalize(frame: Frame) -> Frame:
     # A marker is at most 24 fixture pixels wide even when the fixture fills the frame.
     radius = 24 * frame.shape[1] / WIDTH / step
     for color, (corner_x, corner_y) in zip(COLORS, ((0, 0), (1, 0), (0, 1), (1, 1))):
-        mask = np.max(np.abs(image - np.array(color)), axis=2) < 65
+        difference = np.abs(image - np.array(color, dtype=np.int16))
+        # Per-channel comparisons equal max(difference) < 65 without a strided reduction.
+        mask = (
+            (difference[:, :, 0] < 65)
+            & (difference[:, :, 1] < 65)
+            & (difference[:, :, 2] < 65)
+        )
         marker_y, marker_x = np.nonzero(mask)
         if len(marker_x) < 6:
             raise ValueError("Missing or occluded fixture marker.")
@@ -115,22 +128,45 @@ def identity(frame: Frame) -> tuple[int, int, int]:
 
 def features(frame: Frame) -> NDArray[np.float64]:
     """Measure small tiles without averaging a transient across multiple frames."""
-    pixels = frame.astype(np.float64)
-    # A 2x2 box filter halves single-pixel codec ringing at checker corners, while a
-    # one-pixel line still moves its tile's extreme by about half its contrast.
-    pixels = (
-        pixels
-        + np.roll(pixels, 1, axis=0)
-        + np.roll(pixels, 1, axis=1)
-        + np.roll(pixels, (1, 1), axis=(0, 1))
-    ) / 4
-    # Start one tile below the header: its per-frame identity bits make the edge ring.
-    roi = pixels[104:688, 32:928]
-    # Both tile means and local extrema preserve thin borders and black replacements.
-    tiles = roi.reshape(73, 8, 112, 8, 3)
-    return np.stack(
-        (tiles.mean(axis=(1, 3)), tiles.min(axis=(1, 3)), tiles.max(axis=(1, 3)))
-    )
+    return _tiles(_box_sums(frame), 0, 0)
+
+
+@dataclass
+class Prepared:
+    """Hold one frame's order-independent measurements so worker threads can compute them."""
+
+    normalized: Frame | None = None
+    error: str | None = None
+    nonce: int = 0
+    phase: int = 0
+    tick: int = 0
+    value: NDArray[np.float64] | None = None
+    # Baseline frames carry the tile bounds of all their small shifts for training.
+    lower: NDArray[np.float64] | None = None
+    upper: NDArray[np.float64] | None = None
+
+
+def prepare(frame: Frame) -> Prepared:
+    """Normalize, identify and measure one frame without touching detector state."""
+    try:
+        normalized = normalize(frame)
+        nonce, phase, tick = identity(normalized)
+    except ValueError as error:
+        return Prepared(error=str(error))
+    sums = _box_sums(normalized)
+    prepared = Prepared(normalized, None, nonce, phase, tick, _tiles(sums, 0, 0))
+    if phase == 0:
+        # Marker localization in compressed video drifts by a pixel or two, which moves
+        # checker edges across tile boundaries; shifted baselines keep that drift quiet
+        # while interior tiles stay sensitive.
+        shifted = [
+            _tiles(sums, dy, dx)
+            for dy in range(-SHIFT, SHIFT + 1)
+            for dx in range(-SHIFT, SHIFT + 1)
+        ]
+        prepared.lower = np.minimum.reduce(shifted)
+        prepared.upper = np.maximum.reduce(shifted)
+    return prepared
 
 
 class Detector:
@@ -156,22 +192,53 @@ class Detector:
 
     def feed(self, frame: Frame, timestamp: float) -> None:
         """Inspect one decoded frame, retaining evidence gaps instead of skipping them."""
+        self.accept(prepare(frame), timestamp)
+
+    def feed_all(
+        self, frames: Iterable[tuple[Frame, float]], workers: int | None = None
+    ) -> None:
+        """Feed frames in order while worker threads measure the frames that follow.
+
+        Every frame is still judged in decode order, so the result equals calling feed
+        on each frame. Frames already decoded are judged before a decoder error propagates.
+
+        Args:
+            frames (Iterable[tuple[Frame, float]]): Decoded frames with their timestamps.
+            workers (int | None): Measuring threads; defaults to one per processor.
+        """
+        workers = workers or os.cpu_count() or 1
+        pending: deque[tuple[Future[Prepared], float]] = deque()
+        with ThreadPoolExecutor(workers) as pool:
+            try:
+                for frame, timestamp in frames:
+                    pending.append((pool.submit(prepare, frame), timestamp))
+                    # Bound buffered frames while keeping every worker busy.
+                    if len(pending) > 2 * workers:
+                        future, earlier = pending.popleft()
+                        self.accept(future.result(), earlier)
+            finally:
+                while pending:
+                    future, earlier = pending.popleft()
+                    self.accept(future.result(), earlier)
+
+    def accept(self, prepared: Prepared, timestamp: float) -> None:
+        """Judge one measured frame in decode order, retaining evidence gaps instead of skipping them."""
         if not np.isfinite(timestamp) or timestamp <= self.last_time:
             self._error("Nonmonotonic or invalid media timestamps.")
             return
         self.last_time = timestamp
-        try:
-            normalized = normalize(frame)
-            nonce, phase, tick = identity(normalized)
-            if nonce != self.nonce:
-                raise ValueError("Wrong capture source nonce.")
-        except ValueError as error:
+        error = prepared.error
+        if error is None and prepared.nonce != self.nonce:
+            error = "Wrong capture source nonce."
+        if error is not None:
             if not self.started:
                 self.setup_frames += 1
                 return
             self.bad_frames += 1
-            self._error(str(error))
+            self._error(error)
             return
+        normalized, phase, tick = prepared.normalized, prepared.phase, prepared.tick
+        assert normalized is not None
         if not self.started:
             if phase != 0:
                 self.setup_frames += 1
@@ -199,7 +266,7 @@ class Detector:
             if self.frozen:
                 self._error("Baseline changed after calibration was frozen.")
             elif self.trained < 240:
-                self.train(normalized)
+                self.train(prepared)
             return
         if not self.frozen:
             if self.trained < 10:
@@ -207,7 +274,8 @@ class Detector:
                 return
             self.frozen = True
         assert self.lower is not None and self.upper is not None
-        value = features(normalized)
+        value = prepared.value
+        assert value is not None
         score = (
             float(np.max(np.maximum(self.lower - value, value - self.upper)))
             - NOISE_MARGIN
@@ -218,24 +286,18 @@ class Detector:
                 observation.maximum = score
                 self.examples[phase] = normalized
 
-    def train(self, normalized: Frame) -> None:
+    def train(self, prepared: Prepared) -> None:
         """Widen the per-tile bounds by one baseline frame and its small shifts.
 
-        Marker localization in compressed video drifts by a pixel or two, which moves
-        checker edges across tile boundaries; shifted baselines keep that drift quiet
-        while interior tiles stay sensitive.
-
         Args:
-            normalized (Frame): A normalized phase-0 baseline frame.
+            prepared (Prepared): A phase-0 baseline frame measured by prepare.
         """
-        for dy in range(-2, 3):
-            for dx in range(-2, 3):
-                value = features(np.roll(normalized, (dy, dx), axis=(0, 1)))
-                if self.lower is None or self.upper is None:
-                    self.lower, self.upper = value, value.copy()
-                else:
-                    np.minimum(self.lower, value, out=self.lower)
-                    np.maximum(self.upper, value, out=self.upper)
+        assert prepared.lower is not None and prepared.upper is not None
+        if self.lower is None or self.upper is None:
+            self.lower, self.upper = prepared.lower.copy(), prepared.upper.copy()
+        else:
+            np.minimum(self.lower, prepared.lower, out=self.lower)
+            np.maximum(self.upper, prepared.upper, out=self.upper)
         self.trained += 1
 
     def health(
@@ -339,3 +401,47 @@ def synthetic_sequence(
                 frame[240:250, 300:500] = 255
             yield frame, tick / 10
             tick += 1
+
+
+def _box_sums(frame: Frame) -> NDArray[np.uint16]:
+    """Sum each pixel's 2x2 box over the comparison area plus the training shift margin.
+
+    A 2x2 box filter halves single-pixel codec ringing at checker corners, while a
+    one-pixel line still moves its tile's extreme by about half its contrast. Sums stay
+    exact integers (at most 4 x 255) and are scaled once per tile.
+    """
+    pixels = frame[
+        TOP - SHIFT - 1 : TOP + ROWS + SHIFT, LEFT - SHIFT - 1 : LEFT + COLUMNS + SHIFT
+    ].astype(np.uint16)
+    sums: NDArray[np.uint16] = (
+        pixels[1:, 1:] + pixels[:-1, 1:] + pixels[1:, :-1] + pixels[:-1, :-1]
+    )
+    return sums
+
+
+def _tiles(sums: NDArray[np.uint16], dy: int, dx: int) -> NDArray[np.float64]:
+    """Reduce 8x8 tiles to means and extrema, as seen in a frame shifted by (dy, dx)."""
+    # Shifting the frame down by dy reads each comparison pixel from dy rows above it.
+    window = sums[SHIFT - dy : SHIFT - dy + ROWS, SHIFT - dx : SHIFT - dx + COLUMNS]
+    reduced = []
+    # Both tile means and local extrema preserve thin borders and black replacements.
+    for operation, values in (
+        (np.add, window.astype(np.uint32)),
+        (np.minimum, window),
+        (np.maximum, window),
+    ):
+        # Elementwise folds of the 8 tile columns, then the 8 tile rows, are several
+        # times faster than reductions over strided axes and give identical integers.
+        columns = values.reshape(ROWS, COLUMNS // 8, 8, 3)
+        rows = _fold(operation, [columns[:, :, i] for i in range(8)])
+        tiles = rows.reshape(ROWS // 8, 8, COLUMNS // 8, 3)
+        reduced.append(_fold(operation, [tiles[:, i] for i in range(8)]))
+    # Box sums are 4x a pixel average, so a tile sum is 256x its mean.
+    return np.stack((reduced[0] / 256, reduced[1] / 4, reduced[2] / 4))
+
+
+def _fold(operation: np.ufunc, parts: list[NDArray[Any]]) -> NDArray[Any]:
+    """Combine a power-of-two count of equal arrays pairwise with an associative operation."""
+    while len(parts) > 1:
+        parts = [operation(parts[i], parts[i + 1]) for i in range(0, len(parts), 2)]
+    return parts[0]
