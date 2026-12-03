@@ -76,7 +76,9 @@ class BrowserStage:
             title="Que capture audit fixture", process=self.process.pid
         )
         window.wait("visible", timeout=20)
-        window.set_focus()
+        # Re-activating a window that is already being shared can crash or freeze the share.
+        if window.handle != importlib.import_module("win32gui").GetForegroundWindow():
+            window.set_focus()
         ctypes.windll.user32.SetCursorPos(*self.cursor)
 
     def close(self) -> None:

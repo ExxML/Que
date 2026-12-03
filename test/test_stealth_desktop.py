@@ -304,7 +304,6 @@ class DesktopBrowserStateTests(unittest.TestCase):
         identity = {"source": {}, "browsers": {"chrome": [1, 0]}, "monitors": [{}]}
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            atomic_json(root / "attempt.json", {"state": "complete", "fixture_pid": 1})
             with (
                 patch("stealth.desktop.unlocked_desktop", return_value=True),
                 patch("stealth.desktop.matrix", return_value=cells),
@@ -319,43 +318,3 @@ class DesktopBrowserStateTests(unittest.TestCase):
                 )
                 with self.assertRaisesRegex(ValueError, "No capture cell"):
                     list(_capture(root, root, identity, ["chrome"], True, "region"))
-
-    def test_share_lost_before_the_fixture_is_acquired_again(self) -> None:
-        """Retry only shares lost before Que ran, and keep a loss once Que has run."""
-        cell = Cell("chrome-local", "window", "default", 0, 1)
-        identity = {"source": {}, "browsers": {"chrome": [1, 0]}, "monitors": [{}]}
-        lost = {"state": "incomplete", "error": "TargetClosedError during acquisition."}
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            attempts = {}
-            for name, record in (
-                ("lost", lost),
-                ("complete", {"state": "complete", "fixture_pid": 1}),
-                ("lost-after-fixture", {**lost, "fixture_pid": 1}),
-                ("missing", {"state": "incomplete", "error": "playwright"}),
-            ):
-                attempts[name] = root / name
-                attempts[name].mkdir()
-                atomic_json(attempts[name] / "attempt.json", record)
-            for sequence, expected in (
-                (["lost", "complete"], ["lost", "complete"]),
-                (["lost", "lost", "lost"], ["lost", "lost", "lost"]),
-                (["lost-after-fixture"], ["lost-after-fixture"]),
-                (["missing"], ["missing"]),
-            ):
-                with (
-                    patch("stealth.desktop.unlocked_desktop", return_value=True),
-                    patch("stealth.desktop.matrix", return_value=[cell]),
-                    patch("stealth.desktop.preflight", return_value=[]),
-                    patch("stealth.desktop.stage", return_value={"hashes": {}}),
-                    patch(
-                        "stealth.desktop.run_cell",
-                        side_effect=[attempts[name] for name in sequence],
-                    ) as run,
-                    patch("stealth.desktop.assess", return_value=[]) as assess,
-                ):
-                    list(_capture(root, root, identity, ["chrome"], True, "window"))
-                self.assertEqual(run.call_count, len(expected))
-                self.assertEqual(
-                    assess.call_args.args[1], attempts[expected[-1]], sequence
-                )

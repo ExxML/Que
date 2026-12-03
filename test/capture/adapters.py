@@ -365,6 +365,12 @@ class LocalShareAdapter(MeetingAdapter):
         self.sender = self.receiver = page
         if ordinary_picker:
             self.picker(surface, title)
+        elif cell.source == "window":
+            # Activating a window after Chromium starts capturing it can crash the browser
+            # or freeze the share, so make the fixture the foreground window first.
+            importlib.import_module("pywinauto").Desktop(backend="uia").window(
+                title=FIXTURE_TITLE
+            ).set_focus()
         settings = page.evaluate(
             """async ({surface, ordinary}) => {
                 const pending = ordinary ? window.captureAuditPending :
@@ -410,8 +416,9 @@ class LocalShareAdapter(MeetingAdapter):
             importlib.import_module("pywinauto.timings").wait_until(
                 10, 0.2, lambda: bar.rectangle().width() == 0
             )
-        # A background recorder tab would throttle its preview element's frame callbacks.
-        page.bring_to_front()
+        if cell.source != "window":
+            # A background recorder tab would throttle its preview element's frame callbacks.
+            page.bring_to_front()
         self.version = str(browser.version)
         self._record("#capture-audit-share")
         if ordinary_picker:
