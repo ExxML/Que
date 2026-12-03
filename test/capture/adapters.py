@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import base64
 import importlib
+import json
 import os
 import shutil
 import subprocess
+import sys
 import time
 import uuid
 from collections.abc import Callable
@@ -25,6 +27,10 @@ from capture.contracts import APPLICATIONS, Capture, Cell
 
 FIXTURE_TITLE = "Que capture audit fixture"
 TAB_TITLE = f"{FIXTURE_TITLE} - tab"
+
+
+class PickerUnavailable(RuntimeError):
+    """Report an ordinary picker that the local accessibility adapter could not operate."""
 
 
 class MeetingAdapter:
@@ -295,11 +301,11 @@ class MeetingAdapter:
 
 
 class LocalShareAdapter(MeetingAdapter):
-    """Record Chromium's own screen-share track without a meeting or account.
+    """Record Chromium's own screen-share track without a meeting or account."""
 
-    Chromium's command-line auto-selection replaces the source picker, so this covers the
-    capture stack shared by browser meeting clients but not their WebRTC transport.
-    """
+    def __init__(self, name: str, settings: dict[str, Any]) -> None:
+        super().__init__(name, settings)
+        self.source_metadata: dict[str, Any] = {}
 
     def probe(self) -> list[str]:
         """Require only the browser and Windows automation dependencies."""
@@ -318,15 +324,18 @@ class LocalShareAdapter(MeetingAdapter):
         win32api = importlib.import_module("win32api")
         monitors = win32api.EnumDisplayMonitors()
         if cell.source == "tab":
+            title = TAB_TITLE
             selection = f"--auto-select-tab-capture-source-by-title={TAB_TITLE}"
         elif cell.source == "window":
+            title = FIXTURE_TITLE
             selection = f"--auto-select-desktop-capture-source={FIXTURE_TITLE}"
         else:
             # Chromium names a lone display "Entire screen" and numbers several displays.
-            name = (
+            title = (
                 "Entire screen" if len(monitors) == 1 else f"Screen {cell.monitor + 1}"
             )
-            selection = f"--auto-select-desktop-capture-source={name}"
+            selection = f"--auto-select-desktop-capture-source={title}"
+        ordinary_picker = bool(self.settings.get("ordinary_picker"))
         self.playwright = (
             importlib.import_module("playwright.sync_api").sync_playwright().start()
         )
@@ -334,7 +343,7 @@ class LocalShareAdapter(MeetingAdapter):
             channel="msedge" if self.name.startswith("edge") else "chrome",
             headless=False,
             args=[
-                selection,
+                *([] if ordinary_picker else [selection]),
                 "--disable-background-timer-throttling",
                 "--disable-backgrounding-occluded-windows",
                 "--disable-renderer-backgrounding",
@@ -352,17 +361,29 @@ class LocalShareAdapter(MeetingAdapter):
         page = context.new_page()
         page.set_default_timeout(15000)
         page.goto(f"{fixture_url}recorder")
+        surface = "browser" if cell.source == "tab" else cell.source
+        self.sender = self.receiver = page
+        if ordinary_picker:
+            self.picker(surface, title)
         settings = page.evaluate(
-            """async surface => {
-                const stream = await navigator.mediaDevices.getDisplayMedia({
-                    video: {displaySurface: surface, frameRate: 30}, audio: true,
-                    systemAudio: "include", selfBrowserSurface: "exclude"});
+            """async ({surface, ordinary}) => {
+                const pending = ordinary ? window.captureAuditPending :
+                    navigator.mediaDevices.getDisplayMedia({
+                        video: {displaySurface: surface, frameRate: 30}, audio: true,
+                        systemAudio: "include", selfBrowserSurface: "exclude"});
+                const stream = await Promise.race([pending, new Promise(resolve => setTimeout(resolve, 12000))]);
+                if (!stream) throw new Error(window.captureAuditDenied || 'No capture stream from the selected source');
                 const video = document.createElement("video");
                 video.id = "capture-audit-share"; video.muted = true; video.srcObject = stream;
                 document.body.append(video); await video.play();
-                return stream.getVideoTracks()[0].getSettings();
+                return {...stream.getVideoTracks()[0].getSettings(),
+                    audioTracks: stream.getAudioTracks().length};
             }""",
-            "browser" if cell.source == "tab" else cell.source,
+            {"surface": surface, "ordinary": ordinary_picker},
+        )
+        self.source_metadata.update(
+            picker="ordinary" if ordinary_picker else "auto-selected",
+            audio_tracks=settings["audioTracks"],
         )
         if cell.source == "monitor":
             left, top, right, bottom = win32api.GetMonitorInfo(
@@ -391,16 +412,94 @@ class LocalShareAdapter(MeetingAdapter):
             )
         # A background recorder tab would throttle its preview element's frame callbacks.
         page.bring_to_front()
-        self.sender = self.receiver = page
         self.version = str(browser.version)
         self._record("#capture-audit-share")
+        if ordinary_picker:
+            context.grant_permissions(["microphone"], origin=fixture_url.rstrip("/"))
+            page.add_script_tag(path=str(Path(__file__).with_name("microphone.js")))
+
+    def microphone(self, phase: int) -> None:
+        """Mark the measurement phase on the browser's own calibrated microphone probe."""
+        self.receiver.evaluate("phase => window.captureAuditMic.phase = phase", phase)
+
+    def picker(self, surface: str, title: str | None = None) -> list[dict[str, Any]]:
+        """Inventory the ordinary picker and share only the uniquely matched fixture source."""
+        page = self.sender
+        page.bring_to_front()
+        recorder = f"Que capture audit recorder {uuid.uuid4().hex[:12]}"
+        page.evaluate(
+            """({surface, recorder}) => {
+                document.title = recorder;
+                document.getElementById('capture-audit-open')?.remove();
+                const button = document.createElement('button');
+                button.id = 'capture-audit-open'; button.textContent = 'Open capture picker';
+                button.onclick = () => { window.captureAuditDenied = null;
+                    window.captureAuditPending = navigator.mediaDevices.getDisplayMedia({
+                        video: {displaySurface: surface, frameRate: 30}, audio: true,
+                        systemAudio: 'include', windowAudio: 'system', selfBrowserSurface: 'exclude'
+                    }).catch(error => { window.captureAuditDenied = error.name; return null; });
+                };
+                document.body.prepend(button);
+            }""",
+            {"surface": surface, "recorder": recorder},
+        )
+        page.locator("#capture-audit-open").click()
+        command = [
+            sys.executable,
+            str(Path(__file__).with_name("automation.py")),
+            recorder,
+            surface,
+            title or "",
+        ]
+        page.wait_for_timeout(
+            750
+        )  # Let the browser create its native accessibility tree.
+        with subprocess.Popen(
+            command,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        ) as picker:
+            deadline = time.monotonic() + 25
+            try:
+                while True:
+                    try:
+                        output, _ = picker.communicate(timeout=0.1)
+                        break
+                    except subprocess.TimeoutExpired:
+                        if time.monotonic() >= deadline:
+                            raise PickerUnavailable(
+                                "The ordinary picker accessibility request timed out."
+                            ) from None
+                        page.wait_for_timeout(100)
+            finally:
+                if picker.poll() is None:
+                    picker.kill()
+                    picker.communicate()
+        if picker.returncode:
+            raise PickerUnavailable(
+                "The ordinary picker could not complete the selected fixture action."
+            )
+        observations: list[dict[str, Any]] = json.loads(output)
+        if title is None:
+            page.wait_for_function("window.captureAuditDenied === 'NotAllowedError'")
+        return observations
 
     def finish(self) -> Capture:
         """Return the recorded track, keeping preview-element skips as evidence only."""
         capture = super().finish()
+        capture.metadata.update(self.source_metadata)
         # The element only previews the shared track: MediaRecorder records the track itself,
         # and the detector checks the decoded timestamps of every measured phase.
         capture.metadata["preview_skipped"] = capture.metadata.pop("skipped", 0)
+        if self.settings.get("ordinary_picker"):
+            capture.metadata["microphone"] = self.receiver.evaluate(
+                """() => { const mic = window.captureAuditMic;
+                    clearInterval(mic.timer); if (mic.track) mic.track.stop();
+                    return {status: mic.status, samples: mic.samples, events: mic.events}; }"""
+            )
         return capture
 
 

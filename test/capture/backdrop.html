@@ -13,9 +13,12 @@ function report(phase, change) {
     return fetch("/presented", {method:"POST", headers:{"Content-Type":"application/json"},
         body:JSON.stringify({nonce:state.nonce, phase, client, page, change})}).catch(()=>{});
 }
-for (const change of ["blur", "focus", "resize", "visibilitychange"]) {
-    (change === "visibilitychange" ? document : window).addEventListener(change, () => {
-        if (state.observe_page && client === "desktop") report(state.phase, change);
+for (const change of ["blur", "focus", "resize", "visibilitychange", "fullscreenchange",
+    "keydown", "keyup", "beforeinput", "input", "compositionstart", "compositionend",
+    "pointermove", "pointerdown", "pointerup", "wheel", "dragstart", "drop"]) {
+    const target = ["visibilitychange", "fullscreenchange"].includes(change) ? document : window;
+    target.addEventListener(change, event => {
+        if (state.observe_page && client === "desktop" && event.isTrusted) report(state.phase, change);
     });
 }
 const audioContext = new AudioContext();

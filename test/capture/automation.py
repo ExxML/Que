@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import json
+import re
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -84,6 +87,122 @@ def native_steps(
     return observations
 
 
+def native_inventory(window: Any, *, notification_area: bool = False) -> dict[str, Any]:
+    """Record accessible names and types from an owned picker or the Windows shell."""
+    return {
+        "controls": [
+            {
+                "text": str(control.window_text()),
+                "type": str(control.element_info.control_type),
+                "automation_id": str(control.element_info.automation_id),
+                "notification_area": notification_area,
+            }
+            for control in window.descendants()
+            if control.is_visible()
+        ]
+    }
+
+
+def shell_inventory() -> list[dict[str, Any]]:
+    """Sample the taskbar and the separate notification-area UIA subtree."""
+    win32gui = importlib.import_module("win32gui")
+    desktop = importlib.import_module("pywinauto").Desktop(backend="uia")
+    taskbar = win32gui.FindWindow("Shell_TrayWnd", None)
+    if not taskbar:
+        return []
+    tray = win32gui.FindWindowEx(taskbar, 0, "TrayNotifyWnd", None)
+    primary = native_inventory(desktop.window(handle=taskbar).wrapper_object())
+    if tray:
+        notification = native_inventory(
+            desktop.window(handle=tray).wrapper_object(), notification_area=True
+        )
+        for control in notification["controls"]:
+            unmarked = {**control, "notification_area": False}
+            if unmarked in primary["controls"]:
+                primary["controls"].remove(unmarked)
+        return [primary, notification]
+    return [primary]
+
+
+def picker_operation(
+    recorder: str, surface: str, title: str | None
+) -> list[dict[str, Any]]:
+    """Operate only the ordinary Chromium picker owned by the unique recorder window."""
+    desktop = importlib.import_module("pywinauto").Desktop(backend="uia")
+    unavailable = importlib.import_module(
+        "pywinauto.uia_defines"
+    ).NoPatternInterfaceError
+    deadline = time.monotonic() + 12
+    while time.monotonic() < deadline:
+        owners = desktop.windows(title_re=rf"^{re.escape(recorder)}(?: - .+)?$")
+        if len(owners) != 1:
+            time.sleep(0.15)
+            continue
+        window = owners[0]
+        controls = [
+            (control.window_text(), control.element_info.control_type, control)
+            for control in window.descendants()
+        ]
+        cancel = [
+            control
+            for name, kind, control in controls
+            if name == "Cancel" and kind == "Button"
+        ]
+        share = [
+            control
+            for name, kind, control in controls
+            if name in {"Share", "Share with Audio"} and kind == "Button"
+        ]
+        if len(share) != 1 or len(cancel) != 1:
+            time.sleep(0.15)
+            continue
+        if title is None:
+            tab = [
+                control
+                for name, kind, control in controls
+                if name == "Window" and kind == "TabItem"
+            ]
+            if len(tab) != 1:
+                raise RuntimeError(
+                    "The ordinary picker window category is unavailable."
+                )
+            if not tab[0].is_selected():
+                tab[0].select()
+                time.sleep(0.5)
+            inventory = native_inventory(window)
+            cancel[0].invoke()
+            return [inventory]
+        sources = [
+            control
+            for name, _, control in controls
+            if name == title or surface == "window" and name.startswith(f"{title} - ")
+        ]
+        if len(sources) != 1:
+            time.sleep(0.15)
+            continue
+        try:
+            sources[0].select()
+        except unavailable:
+            window.set_focus()
+            sources[0].click_input()
+        audio = [
+            control
+            for name, kind, control in controls
+            if kind == "CheckBox"
+            and "audio" in name.casefold()
+            and control.is_enabled()
+        ]
+        if len(audio) == 1 and audio[0].get_toggle_state() == 0:
+            audio[0].toggle()
+        if share[0].is_enabled():
+            share[0].invoke()
+            return []
+        raise RuntimeError("The picker did not confirm the selected source.")
+    raise RuntimeError(
+        "The ordinary picker or its unique fixture source was unavailable."
+    )
+
+
 def missing_module(name: str) -> str | None:
     """Return an actionable prerequisite without importing a GUI package during preflight."""
     return (
@@ -101,3 +220,12 @@ def dedicated_profile(value: str) -> Path:
             "Create a dedicated profile directory with a .que-capture-profile marker and sign in there first."
         )
     return path
+
+
+if __name__ == "__main__":
+    recorder_name, requested_surface, fixture_title = sys.argv[1:]
+    print(
+        json.dumps(
+            picker_operation(recorder_name, requested_surface, fixture_title or None)
+        )
+    )

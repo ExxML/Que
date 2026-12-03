@@ -4,12 +4,19 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
+from capture.audio import microphone_result
+from capture.contracts import Cell
 from capture.diagnostics import page_result
-from stealth.desktop import history
+from stealth.analysis import randomized_schedule
+from stealth.desktop import _capture, history
 from stealth.hosted_browser import PERMISSION_CONTEXTS, evaluate_permissions
 from stealth.isolation import digest
-from stealth.results import atomic_json
+from stealth.network_policy import MARKER
+from stealth.network_policy import evaluate as evaluate_network
+from stealth.resource_smoke import compare_resources
+from stealth.results import Result, atomic_json
 
 
 class DesktopHistoryTests(unittest.TestCase):
@@ -38,6 +45,8 @@ class DesktopHistoryTests(unittest.TestCase):
             self.assertEqual(status["case_last_pass"]["capture.main"]["time_ms"], 11)
             different = history(root, {**current, "source": {"src/que.py": "changed"}})
             self.assertTrue(different["last_pass"]["stale"])
+            self.assertFalse(different["last_pass"]["matches_checkout"])
+            self.assertTrue(different["last_pass"]["matches_browsers"])
 
     def _record(
         self, root: Path, start: int, fingerprint: dict[str, Any], summary: str | None
@@ -125,7 +134,161 @@ class DesktopBrowserStateTests(unittest.TestCase):
         )
         self.assertEqual(page_result(rows, {"10": 10}).status, "PASS")
         self.assertEqual(page_result(rows, {"10": 10, "11": 20}).status, "INCONCLUSIVE")
+        self.assertEqual(
+            page_result(
+                [
+                    *rows,
+                    {**stable, "event": "pointermove", "phase": 10, "received_ns": 12},
+                ],
+                {"10": 10},
+            ).status,
+            "FAIL",
+        )
         rows.append({**stable, "phase": 10, "received_ns": 12, "focus": False})
         finding = page_result(rows, {"10": 10, "11": 20})
         self.assertEqual(finding.status, "FAIL")
         self.assertEqual(finding.gaps, ["11"])
+
+    def test_real_microphone_requires_signal_and_live_samples(self) -> None:
+        """Distinguish acoustic calibration, a measured drop, and unavailable hardware."""
+        rows = [
+            {
+                "phase": phase,
+                "time": phase * 1000 + index * 100,
+                "rms": 0.05,
+                "tone": 0.85,
+                "live": True,
+            }
+            for phase in (80, 81, 82)
+            for index in range(12)
+        ]
+        probe = {"status": "live", "samples": rows}
+        states = [{"recording": False}, {"recording": True}, {"recording": False}]
+        self.assertEqual(microphone_result(probe, states).status, "PASS")
+        rows[18]["live"] = False
+        self.assertEqual(microphone_result(probe, states).status, "FAIL")
+        self.assertEqual(
+            microphone_result(
+                {
+                    **probe,
+                    "samples": rows[:12],
+                    "events": [{"phase": 81, "event": "ended"}],
+                },
+                states,
+            ).status,
+            "FAIL",
+        )
+        self.assertEqual(
+            microphone_result({**probe, "samples": rows[12:]}, states).status,
+            "INCONCLUSIVE",
+        )
+        self.assertEqual(
+            microphone_result({"status": "NotFoundError"}, states).status, "UNSUPPORTED"
+        )
+
+    def test_owned_requests_must_match_the_permission_state(self) -> None:
+        """Detect a request received while permission was denied or revoked."""
+        phases = [
+            {"phase": "default", "state": "prompt", "endpoint_receipts": 0},
+            {
+                "phase": "granted",
+                "state": "granted",
+                "marker": MARKER,
+                "status": 200,
+                "endpoint_receipts": 1,
+            },
+            {
+                "phase": "denied",
+                "state": "denied",
+                "error": "TypeError",
+                "endpoint_receipts": 0,
+            },
+            {
+                "phase": "revoked",
+                "state": "prompt",
+                "error": "TimeoutError",
+                "endpoint_receipts": 0,
+            },
+            {
+                "phase": "reacquired",
+                "state": "granted",
+                "marker": MARKER,
+                "status": 200,
+                "endpoint_receipts": 1,
+            },
+        ]
+        self.assertEqual(evaluate_network(phases).status, "PASS")
+        phases[2]["endpoint_receipts"] = 1
+        self.assertEqual(evaluate_network(phases).status, "FAIL")
+        self.assertEqual(evaluate_network(phases[:-1]).status, "FAIL")
+        self.assertEqual(
+            evaluate_network([{"feature": "unsupported"}]).status, "UNSUPPORTED"
+        )
+
+    def test_resource_comparison_rejects_missing_and_ineffective_controls(self) -> None:
+        """Require samples and an effective load, then retain a reproducible distinction."""
+        schedule = randomized_schedule(412)
+        pairs: list[list[dict[str, Any]]] = [
+            [
+                {
+                    "order": order,
+                    "baseline": {"worker": 10},
+                    "sham": {"worker": 10},
+                    "action": {"worker": 13},
+                    "load": {"worker": 17},
+                }
+                for order in batch
+            ]
+            for batch in schedule
+        ]
+        with patch("stealth.resource_smoke.METRICS", ("worker",)):
+            self.assertEqual(compare_resources(pairs, schedule)[0].status, "FAIL")
+            for batch in pairs:
+                for pair in batch:
+                    pair["load"]["worker"] = 10
+            self.assertEqual(
+                compare_resources(pairs, schedule)[0].status, "INCONCLUSIVE"
+            )
+            self.assertEqual(
+                compare_resources(pairs[:1], schedule)[0].status, "INCONCLUSIVE"
+            )
+
+    def test_automatic_capture_preserves_the_picker_gap(self) -> None:
+        """Retain automatic capture evidence and require the ordinary chooser separately."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            ordinary, automatic = root / "ordinary", root / "automatic"
+            ordinary.mkdir()
+            atomic_json(ordinary / "attempt.json", {"picker_unavailable": True})
+            cell = Cell("chrome-local", "tab", "default", 0, 1)
+            with (
+                patch("stealth.desktop.unlocked_desktop", return_value=True),
+                patch("stealth.desktop.matrix", return_value=[cell]),
+                patch("stealth.desktop.preflight", return_value=[]),
+                patch("stealth.desktop.stage", return_value={"hashes": {}}),
+                patch(
+                    "stealth.desktop.run_cell", side_effect=[ordinary, automatic]
+                ) as run,
+                patch(
+                    "stealth.desktop.assess",
+                    side_effect=[[], [Result(f"{cell.id}.main", "PASS", "measured")]],
+                ),
+            ):
+                results = {
+                    result.check: result
+                    for result in _capture(
+                        root,
+                        root,
+                        {
+                            "source": {},
+                            "browsers": {"chrome": [1, 0]},
+                            "monitors": [{}],
+                        },
+                        ["chrome"],
+                        False,
+                    )
+                }
+            self.assertEqual(results[f"{cell.id}.main"].status, "PASS")
+            self.assertEqual(results[f"{cell.id}.picker"].status, "INCONCLUSIVE")
+            self.assertTrue(results[f"{cell.id}.picker"].required)
+            self.assertEqual(run.call_args.args[2].apps, {})

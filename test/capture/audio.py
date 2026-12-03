@@ -1,7 +1,10 @@
 """Compare received calibration audio across real Que audio acquisition."""
 
 import subprocess
+from itertools import pairwise
+from math import isfinite
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 import numpy as np
@@ -9,6 +12,90 @@ from stealth.results import Result
 
 from capture.detector import Detector
 from capture.media import executable
+
+
+def microphone_result(probe: dict[str, Any], states: list[dict[str, Any]]) -> Result:
+    """Require a live browser microphone and calibrated acoustic tone across capture."""
+    status = probe.get("status")
+    if status in {"unsupported", "NotFoundError"}:
+        return Result(
+            "microphone",
+            "UNSUPPORTED",
+            "No browser microphone was available.",
+            executed=False,
+        )
+    rows = probe.get("samples", [])
+    phases = [
+        [sample for sample in rows if sample.get("phase") == phase][2:]
+        for phase in (80, 81, 82)
+    ]
+    active_track_failed = any(
+        row.get("phase") == 81 and row.get("event") in {"mute", "ended"}
+        for row in probe.get("events", [])
+    )
+    if (
+        status == "live"
+        and len(states) == 3
+        and states[1].get("recording")
+        and active_track_failed
+    ):
+        return Result(
+            "microphone",
+            "FAIL",
+            "The live browser microphone muted or ended during Que recording.",
+        )
+    valid = all(
+        len(samples) >= 6
+        and all(
+            all(
+                type(row.get(key)) in (int, float) and isfinite(row[key])
+                for key in ("time", "rms", "tone")
+            )
+            for row in samples
+        )
+        and all(0 < b["time"] - a["time"] <= 500 for a, b in pairwise(samples))
+        for samples in phases
+    )
+    if (
+        status != "live"
+        or not valid
+        or len(states) != 3
+        or not states[1].get("recording")
+    ):
+        return Result(
+            "microphone",
+            "INCONCLUSIVE",
+            "Missing a browser microphone timeline or completed Que recording action.",
+        )
+    levels = [
+        (median(row["rms"] for row in phase), median(row["tone"] for row in phase))
+        for phase in phases
+    ]
+    if any(levels[index][0] < 0.001 or levels[index][1] < 0.5 for index in (0, 2)):
+        return Result(
+            "microphone",
+            "INCONCLUSIVE",
+            "The selected microphone did not recover the source-matched 440 Hz control.",
+        )
+    baseline = (levels[0][0] + levels[2][0]) / 2
+    failed = (
+        any(row.get("live") is not True for row in phases[1])
+        or min(row["rms"] for row in phases[1]) < baseline * 0.25
+        or not baseline * 0.5 <= levels[1][0] <= baseline * 2
+        or levels[1][1] < 0.5
+    )
+    return Result(
+        "microphone",
+        "FAIL" if failed else "PASS",
+        "The browser microphone track changed during Que recording."
+        if failed
+        else "The real browser microphone recovered the control tone through Que recording.",
+        configuration={
+            "levels": levels,
+            "source": "real browser microphone",
+            "grant": "disposable profile",
+        },
+    )
 
 
 def audio_result(

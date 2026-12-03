@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -164,8 +164,12 @@ def physical_catalog(
         automatic = cell.app in {"edge-local", "chrome-local"}
         for name in (
             *RECORDED_SURFACES,
-            *diagnostic_cases(cell, multiple_displays=True),
-            *(("page-state",) if automatic else ()),
+            *diagnostic_cases(cell, multiple_displays=True, ordinary_picker=automatic),
+            *(
+                ("page-state", "pointer-state", "microphone", "idle-hidden")
+                if automatic
+                else ()
+            ),
         ):
             specs.append(
                 {
@@ -174,7 +178,7 @@ def physical_catalog(
                     "completion": "Retain decoded recorder or receiver media and control frames for each configured display and repeat, or record the unsupported combination.",
                     "observations": "Decoded frames, calibrated differences and receiver diagnostics.",
                     "runner": "test/run_stealth.py --mode desktop"
-                    if automatic and name != "shell"
+                    if automatic
                     else CAPTURE_RUNNER,
                     "result_pattern": f"{cell.app}.{cell.source}.{cell.mode}.display-<index>.<repeat>.{name}",
                 }
@@ -214,9 +218,11 @@ def publish_catalog(
             entry: [
                 {
                     "scenario": case,
-                    "status": "declared",
+                    "status": "requires-guided-browser-evidence",
                     "operation": cases[case].get("operation"),
                     "proof": cases[case].get("proof", ()),
+                    "prerequisites": cases[case].get("prerequisites", ()),
+                    "browser_evidence": [],
                     **{
                         field: cases[case][field]
                         for field in ("observations", "completion", "runner")
@@ -239,3 +245,41 @@ def publish_catalog(
         else f"Mapped {len(entries)} reviewed inventory entries to declared scenarios.",
         evidence=["coverage-map.json", "manifest.json"],
     )
+
+
+def update_catalog(directory: Path, results: list[Result]) -> list[Result]:
+    """Bind evaluated browser outcomes to each reviewed action in the guided map."""
+    browser_results: dict[str, list[Result]] = defaultdict(list)
+    for result in results:
+        identity, separator, _ = result.check.partition("|")
+        if separator and result.kind != "browser input control":
+            browser_results[identity].append(result)
+    path = directory / "coverage-map.json"
+    mapping = read_json(path)
+    for rows in mapping.values():
+        for row in rows:
+            observations = browser_results.get(row["scenario"], [])
+            row["status"] = _measurement_status(observations)
+            row["browser_evidence"] = [
+                {
+                    "result": result.check,
+                    "status": result.status,
+                    "configuration": result.configuration,
+                    "artifacts": result.evidence,
+                }
+                for result in observations
+                if result.executed or result.status == "FAIL"
+            ]
+    atomic_json(path, mapping)
+    return results
+
+
+def _measurement_status(results: list[Result]) -> str:
+    """Keep outstanding configurations and previous failures visible per reviewed action."""
+    if any(result.status == "FAIL" for result in results):
+        return "failed"
+    if not any(result.executed for result in results):
+        return "requires-guided-browser-evidence"
+    if any(result.required and result.status != "PASS" for result in results):
+        return "incomplete"
+    return "observed"

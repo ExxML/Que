@@ -20,11 +20,12 @@ from urllib.parse import parse_qs, urlsplit
 from PyQt6.QtGui import QImage
 
 from stealth.evidence import (
-    DISPLAY_AUDIO_MARKER,
     DRAG_EVENTS,
     POINTER_BASELINE,
     edit_observation,
     event_digest,
+    explicit_copy,
+    explicit_shared_playback,
     frame_comparisons,
     pointer_drag,
     pointer_observation,
@@ -510,11 +511,22 @@ class EvidenceStore:
                         ]
                         media_marker = marker
                         if identity.startswith("boundary.display-audio."):
-                            media_marker = DISPLAY_AUDIO_MARKER
                             recovered = spoken_text(recovered)
-                        if media_marker in recovered:
+                            unexpected_media = bool(
+                                recovered
+                            ) and not explicit_shared_playback(identity, recovered)
+                            if not recovered and identity in {
+                                "boundary.display-audio.stage-1",
+                                "boundary.display-audio.stage-2",
+                            }:
+                                gaps.append(
+                                    "requested playback recovered on the selected shared endpoint"
+                                )
+                        else:
+                            unexpected_media = media_marker in recovered
+                        if unexpected_media:
                             leaks.append(
-                                f"The reviewed media sample contained the synthetic marker {media_marker}."
+                                "The reviewed media sample contained content outside the requested action."
                             )
                             direct_exposure = True
                     except (
@@ -526,10 +538,28 @@ class EvidenceStore:
                         StopIteration,
                     ):
                         pass  # The normal proof evaluator reports the missing or invalid media receipt.
+                copied = False
+                if identity == "boundary.clipboard":
+                    try:
+                        validate_reference(
+                            attempt.get("completion", ""),
+                            "completion",
+                            attempt,
+                            session_events,
+                            self.directory,
+                        )
+                        copied = any(
+                            explicit_copy(attempt, event) for event in measured
+                        )
+                    except (OSError, ValueError, KeyError, TypeError, StopIteration):
+                        pass  # An unverified copy cannot excuse an observed payload.
+                    if not copied:
+                        gaps.append("verified exact payload from the requested copy")
                 for kind in ("clipboard", "directory"):
                     if any(
                         event["type"] == f"{kind}-read"
                         and event.get("data", {}).get("marker") == marker
+                        and not (copied and explicit_copy(attempt, event))
                         for event in measured
                     ):
                         leaks.append(
@@ -627,8 +657,18 @@ class EvidenceStore:
                             "Trusted pointer routing or page scroll differed from the Que-absent baseline."
                         )
                 _, comparisons = frame_comparisons(attempt, measured)
-                if any(row["data"]["changed_pixels"] > 0 for row in comparisons):
+                changed_pixels = any(
+                    row["data"]["changed_pixels"] > 0 for row in comparisons
+                )
+                intentional_pixels = self._visible_capture_control(
+                    attempt, session_events
+                )
+                if changed_pixels and not intentional_pixels:
                     leaks.append("Calibrated capture contains changed/occluded pixels.")
+                if intentional_pixels and not changed_pixels:
+                    gaps.append(
+                        "visible pixels with capture exclusion explicitly disabled"
+                    )
                 if any(
                     event["type"] in ("audio-mute", "audio-ended") for event in measured
                 ):
@@ -782,6 +822,31 @@ class EvidenceStore:
                 )
             return results
 
+    def _visible_capture_control(
+        self, attempt: dict[str, Any], events: list[dict[str, Any]]
+    ) -> bool:
+        """Recognize a reviewed visible-surface control on a source that can capture it."""
+        configuration = attempt["configuration"]
+        identity = attempt["scenario"]["id"]
+        if (
+            not identity.startswith("capture.")
+            or identity.endswith(".stage-2")
+            or configuration.get("exclusion") is not False
+            or configuration.get("capture_source") not in {"monitor", "Que-if-offered"}
+        ):
+            return False
+        try:
+            validate_reference(
+                attempt.get("proof", {}).get("physical_visibility", ""),
+                "physical_visibility",
+                attempt,
+                events,
+                self.directory,
+            )
+        except (OSError, ValueError, KeyError, TypeError, StopIteration):
+            return False
+        return True
+
     def retain_media(
         self, session: str, attempt: str | None, data: bytes, suffix: str
     ) -> dict[str, str]:
@@ -822,6 +887,7 @@ class ObserverServer(ThreadingHTTPServer):
         self.manifest = manifest
         self.isolated = isolated
         self.fixture_action: Callable[[dict[str, Any]], str] | None = None
+        self.resource_action: Callable[[], str] | None = None
         self.token = secrets.token_urlsafe(32)
         super().__init__(("127.0.0.1", 0), ObserverHandler)
         self.origin = f"http://127.0.0.1:{self.server_port}"
@@ -899,6 +965,17 @@ class ObserverHandler(BaseHTTPRequestHandler):
                     "control": "owned reachable endpoint",
                 }
             )
+        elif (
+            path == "/api/resource-action"
+            and self.server.resource_action is not None
+            and self._authorized()
+        ):
+            try:
+                receipt = self.server.resource_action()
+            except (OSError, ValueError, RuntimeError) as error:
+                self.send_error(500, type(error).__name__)
+                return
+            self._json({"receipt": receipt})
         elif (
             path == "/api/fixture"
             and self.server.fixture_action is not None

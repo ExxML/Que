@@ -7,16 +7,23 @@ import sys
 import threading
 import time
 import urllib.request
+import uuid
 from dataclasses import asdict
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from run_stealth import ASSETS, browser_path
 
+from stealth.analysis import paired_statistics, randomized_schedule
+from stealth.hosted_browser import action_operation, render_action, reply_worker
+from stealth.isolation import stage
 from stealth.manifest import scenarios
-from stealth.results import read_json
+from stealth.results import Result, atomic_json, read_json, write_reports
 from stealth.server import EvidenceStore, ObserverServer
+
+METRICS = ("animation", "worker", "render", "storage", "memory", "network", "audio")
 
 
 def main() -> int:
@@ -31,6 +38,10 @@ def main() -> int:
     directory = args.output.resolve()
     directory.mkdir(parents=True, exist_ok=False)
     (directory / "browser").mkdir()
+    (directory / "staged").mkdir()
+    stage(ASSETS.parent, directory / "staged", "source")
+    schedule = randomized_schedule(8821)
+    atomic_json(directory / "schedule.json", schedule)
     store = EvidenceStore(directory, [])
     items = scenarios(read_json(ASSETS / "stealth" / "inventory.json"))
     server = ObserverServer(
@@ -52,29 +63,127 @@ def main() -> int:
         stderr=subprocess.DEVNULL,
     )
     try:
-        target = _page_target(profile / "DevToolsActivePort", server.origin)
-        check = subprocess.run(
-            [
-                "node",
-                str(ASSETS / "stealth" / "resource_smoke.js"),
-                target["webSocketDebuggerUrl"],
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=120,
-        )
+        operation = action_operation("attachment")
+        with reply_worker(directory / "staged", directory) as worker:
+
+            def action() -> str:
+                """Bind a real staged attachment transition to its own completion receipt."""
+                attempt = str(uuid.uuid4())
+                return render_action(
+                    worker,
+                    directory,
+                    {
+                        "id": f"resource.attachment.{attempt}",
+                        "attempt": attempt,
+                        "start_ms": time.time_ns() // 1_000_000,
+                        "configuration": {"scope": "offscreen"},
+                        "scenario": {
+                            "id": "resource.attachment",
+                            "operation": operation,
+                        },
+                    },
+                )
+
+            server.resource_action = action
+            target = _page_target(profile / "DevToolsActivePort", server.origin)
+            check = subprocess.run(
+                [
+                    "node",
+                    str(ASSETS / "stealth" / "resource_smoke.js"),
+                    target["webSocketDebuggerUrl"],
+                    str(directory / "schedule.json"),
+                    str(directory / "resource-samples.json"),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=190,
+            )
         (directory / "result.log").write_text(
             check.stdout + check.stderr, encoding="utf-8"
         )
         print(check.stdout + check.stderr)
-        return check.returncode
+        if check.returncode:
+            return check.returncode
+        rows = read_json(directory / "resource-samples.json")
+        report = compare_resources(rows, schedule)
+        return write_reports(
+            directory,
+            {
+                "scope": "Offscreen Que attachment fixture and headless synthetic browser probes",
+                "browser": args.browser,
+            },
+            report,
+        )
     finally:
         process.terminate()
         process.wait(timeout=10)
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
+
+
+def compare_resources(
+    batches: list[list[dict[str, Any]]], schedule: list[list[str]]
+) -> list[Result]:
+    """Require matched successful intervals and an effective unrelated control for each metric."""
+    results = []
+    for metric in METRICS:
+        detail: dict[str, Any] = {}
+        try:
+            if len(batches) != len(schedule) or any(
+                [pair["order"] for pair in batch] != orders
+                for batch, orders in zip(batches, schedule, strict=True)
+            ):
+                raise ValueError("Missing or reordered interval pairs.")
+            for arm in ("sham", "action", "load"):
+                comparison = [
+                    [
+                        {
+                            "order": pair["order"],
+                            "baseline": pair["baseline"][metric],
+                            "action": pair[arm][metric],
+                        }
+                        for pair in batch
+                    ]
+                    for batch in batches
+                ]
+                detail[arm] = paired_statistics(
+                    comparison, comparisons=len(METRICS) * 3
+                )
+            changed = detail["action"]["potential_inference_channel"]
+            if (
+                detail["sham"]["potential_inference_channel"]
+                or not detail["load"]["potential_inference_channel"]
+            ):
+                raise ValueError(
+                    "The sham baseline was unstable or the unrelated load control was ineffective."
+                )
+        except (ValueError, KeyError, TypeError) as error:
+            results.append(
+                Result(
+                    f"resources.{metric}",
+                    "INCONCLUSIVE",
+                    str(error),
+                    "resource experiment",
+                    configuration=detail,
+                    evidence=["resource-samples.json", "schedule.json"],
+                )
+            )
+            continue
+        results.append(
+            Result(
+                f"resources.{metric}",
+                "FAIL" if changed else "PASS",
+                "A reproducible difference was measured at this sensitivity."
+                if changed
+                else "No reproducible difference at the measured sensitivity.",
+                "resource experiment",
+                configuration=detail,
+                evidence=["resource-samples.json", "schedule.json"],
+            )
+        )
+    return results
 
 
 def _page_target(port_file: Path, origin: str) -> dict[str, str]:

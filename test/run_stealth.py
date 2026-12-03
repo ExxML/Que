@@ -17,7 +17,12 @@ from pathlib import Path
 from typing import Any
 
 from stealth.analysis import randomized_schedule
-from stealth.catalog import guided_catalog, physical_catalog, publish_catalog
+from stealth.catalog import (
+    guided_catalog,
+    physical_catalog,
+    publish_catalog,
+    update_catalog,
+)
 from stealth.coverage import SourceCoverage, coverage_results
 from stealth.diagnostics import summarize_native
 from stealth.experiments import CONDITIONS, analyze_statistics
@@ -485,7 +490,7 @@ def full(
                     directory,
                     metadata,
                     base
-                    + store.results()
+                    + update_catalog(directory, store.results())
                     + analyze_statistics(directory)
                     + summarize_native(directory),
                 )
@@ -517,7 +522,7 @@ def full(
         directory,
         metadata,
         base
-        + store.results()
+        + update_catalog(directory, store.results())
         + analyze_statistics(directory)
         + summarize_native(directory),
     )
@@ -771,7 +776,7 @@ def main() -> int:
                 metadata,
                 base
                 + full_findings(directory)
-                + store.results()
+                + update_catalog(directory, store.results())
                 + analyze_statistics(directory)
                 + summarize_native(directory),
             )

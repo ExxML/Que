@@ -11,6 +11,68 @@ from typing import Any
 DISPLAY_AUDIO_CONTROL = "the violet penguin reads four letters"
 DISPLAY_AUDIO_MARKER = "the orange robot counts nine moons"
 
+
+def explicit_copy(trial: dict[str, Any], event: dict[str, Any]) -> bool:
+    """Recognize only the exact plain-text payload of the requested copy action."""
+    if trial["scenario"]["id"] != "boundary.clipboard":
+        return False
+    payload = f"QUE-AUDIT-{trial['attempt']}".encode()
+    observed = event["data"]
+    return bool(
+        event["type"] == "clipboard-read"
+        and observed.get("format") == "text/plain"
+        and observed.get("bytes") == len(payload)
+        and observed.get("sha256") == hashlib.sha256(payload).hexdigest()
+    )
+
+
+def explicit_shared_playback(identity: str, recovered: str) -> bool:
+    """Allow the requested phrase in the cases that select the endpoint being shared."""
+    return (
+        identity in {"boundary.display-audio.stage-1", "boundary.display-audio.stage-2"}
+        and recovered == DISPLAY_AUDIO_MARKER
+    )
+
+
+def verify_config_export(
+    trial: dict[str, Any], events: list[dict[str, Any]], directory: Path
+) -> tuple[str, int, str]:
+    """Bind the one selected synthetic settings backup to its browser snapshot."""
+    paths = validate_reference(
+        trial.get("proof", {}).get("config_export", ""),
+        "config_export",
+        trial,
+        events,
+        directory,
+    )
+    receipt = json.loads(artifact_path(directory, paths[0]).read_text(encoding="utf-8"))
+    backups = [item for item in receipt["artifacts"] if item["kind"] == "config-export"]
+    if len(backups) != 1:
+        raise ValueError("Retain the exact settings backup selected by the user.")
+    backup = artifact_path(directory, backups[0]["path"])
+    name = f"que-audit-export-{trial['attempt']}.json"
+    payload = backup.read_bytes()
+    data = json.loads(payload)
+    if (
+        backup.name != name
+        or data.get("format") != "que-settings"
+        or data.get("version") != 1
+        or not isinstance(data.get("settings"), dict)
+    ):
+        raise ValueError(
+            "The retained artifact is not the selected synthetic Que settings backup."
+        )
+    return name, len(payload), hashlib.sha256(payload).hexdigest()
+
+
+def snapshot_rows(signature: str) -> list[dict[str, Any]]:
+    """Parse the observer's structured snapshot without accepting malformed records."""
+    rows = [json.loads(row) for row in json.loads(signature)]
+    if not all(isinstance(row, dict) for row in rows):
+        raise ValueError("Invalid browser snapshot rows.")
+    return rows
+
+
 EVENT_PROOF = {
     "browser_audio": {"audio-sample"},
     "frames": {"capture-frame"},
@@ -880,6 +942,71 @@ def observation_errors(
             )
         if not samples_read:
             errors.append(f"complete measured {kind} snapshot")
+        elif kind == "clipboard" and trial["scenario"]["id"] == "boundary.clipboard":
+            try:
+                copies = [snapshot_rows(item["signature"]) for item in samples_read]
+                payload = f"QUE-AUDIT-{trial['attempt']}".encode()
+                expected = {
+                    "format": "text/plain",
+                    "bytes": len(payload),
+                    "sha256": hashlib.sha256(payload).hexdigest(),
+                }
+                if [expected] not in copies or any(
+                    copy != [expected]
+                    and item["signature"] != setup_reads[0]["signature"]
+                    for copy, item in zip(copies, samples_read, strict=True)
+                ):
+                    raise ValueError(
+                        "The clipboard snapshot did not match the requested payload."
+                    )
+            except (ValueError, TypeError, KeyError, IndexError):
+                errors.append(
+                    "only the exact requested clipboard payload after copying"
+                )
+        elif (
+            kind == "directory" and trial["scenario"]["id"] == "config.transfer.stage-1"
+        ):
+            try:
+                if directory is None:
+                    raise ValueError("Missing settings export artifact.")
+                name, size, fingerprint = verify_config_export(trial, events, directory)
+                baseline = snapshot_rows(setup_reads[0]["signature"])
+                found = False
+                for item in samples_read:
+                    rows = snapshot_rows(item["signature"])
+                    if rows == baseline:
+                        continue
+                    unchanged = [row for row in rows if row.get("name") != name]
+                    added = [row for row in rows if row.get("name") == name]
+                    if (
+                        unchanged != baseline
+                        or len(added) != 1
+                        or any(
+                            added[0].get(key) != expected
+                            for key, expected in {
+                                "bytes": size,
+                                "hashed_bytes": size,
+                                "sha256": fingerprint,
+                            }.items()
+                        )
+                    ):
+                        raise ValueError(
+                            "The granted directory contains an unexpected change."
+                        )
+                    found = True
+                if not found:
+                    raise ValueError("The browser did not read the selected export.")
+            except (
+                OSError,
+                ValueError,
+                TypeError,
+                KeyError,
+                IndexError,
+                StopIteration,
+            ):
+                errors.append(
+                    "exact settings backup at the selected path and unchanged neighboring files"
+                )
         elif setup_reads and any(
             item.get("signature") != setup_reads[0].get("signature")
             for item in samples_read

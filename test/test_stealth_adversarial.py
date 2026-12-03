@@ -15,9 +15,12 @@ from stealth.analysis import frame_difference
 from stealth.catalog import guided_catalog
 from stealth.evidence import (
     edit_observation,
+    explicit_copy,
+    explicit_shared_playback,
     observation_errors,
     pointer_drag,
     validate_reference,
+    verify_config_export,
 )
 from stealth.inventory import compare_operations, discover_operations
 from stealth.results import Result, assess_trial, atomic_json, read_json
@@ -60,6 +63,98 @@ class AdversarialObserverTests(unittest.TestCase):
         self.assertEqual(
             self.fixture.submit(omit_modifier_sample=True).status, "INCONCLUSIVE"
         )
+
+    def test_independent_focus_audio_clipboard_and_file_faults(self) -> None:
+        """Catch each planted signal with all other channels unchanged."""
+        self.assertEqual(self.submit().status, "PASS")
+        faults: list[tuple[dict[str, object], str]] = [
+            ({"type": "blur", "data": {}}, "focus loss"),
+            ({"type": "audio-mute", "data": {}}, "media track"),
+            ({"type": "clipboard-read"}, "clipboard access"),
+            ({"type": "directory-read"}, "directory access"),
+        ]
+        for event, reason in faults:
+            with self.subTest(signal=event["type"]):
+                fixture = test_stealth.ObserverTests()
+                fixture.setUp()
+                try:
+                    if "data" not in event:
+                        event["data"] = {"marker": f"QUE-AUDIT-{fixture.attempt}"}
+                    result = fixture.submit(event)
+                    self.assertEqual(result.status, "FAIL")
+                    self.assertIn(reason, result.reason)
+                finally:
+                    fixture.doCleanups()
+
+    def test_expected_copy_and_speech_allow_only_the_requested_content(self) -> None:
+        """Reject nearby variants of the allowed copy and selected playback actions."""
+        trial = {"scenario": {"id": "boundary.clipboard"}, "attempt": self.attempt}
+        payload = f"QUE-AUDIT-{self.attempt}".encode()
+        metadata = {
+            "format": "text/plain",
+            "bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        }
+        event = {
+            "type": "clipboard-read",
+            "data": metadata,
+        }
+        self.assertTrue(explicit_copy(trial, event))
+        self.assertFalse(
+            explicit_copy(
+                trial, {**event, "data": {**metadata, "bytes": len(payload) + 1}}
+            )
+        )
+        self.assertFalse(
+            explicit_copy(
+                {**trial, "scenario": {"id": "screenshot.lifecycle.stage-1"}}, event
+            )
+        )
+        content = "the orange robot counts nine moons"
+        self.assertTrue(
+            explicit_shared_playback("boundary.display-audio.stage-1", content)
+        )
+        self.assertFalse(
+            explicit_shared_playback("boundary.display-audio.stage-3", content)
+        )
+        self.assertFalse(
+            explicit_shared_playback(
+                "boundary.display-audio.stage-1", f"{content} secret"
+            )
+        )
+
+    def test_config_export_matches_only_the_receipted_file(self) -> None:
+        """Bind the selected export filename and bytes to an unaltered artifact."""
+        directory = self.store.directory
+        trial = {**self.store.state["attempts"][self.attempt], "end_ms": 4000}
+        reference = action_receipt(directory, trial, ["config_export"])
+        receipt = directory / reference.removeprefix("receipt:").split("#")[0]
+        document = read_json(receipt)
+        backup = directory / f"que-audit-export-{self.attempt}.json"
+        atomic_json(
+            backup,
+            {
+                "format": "que-settings",
+                "version": 1,
+                "settings": {"capture_hidden": True},
+            },
+        )
+        payload = backup.read_bytes()
+        expected = hashlib.sha256(payload).hexdigest()
+        document["artifacts"].append(
+            {"path": backup.name, "kind": "config-export", "sha256": expected}
+        )
+        atomic_json(receipt, document)
+        trial["proof"] = {
+            "config_export": f"receipt:{receipt.name}#{hashlib.sha256(receipt.read_bytes()).hexdigest()}"
+        }
+        self.assertEqual(
+            verify_config_export(trial, [], directory),
+            (backup.name, len(payload), expected),
+        )
+        backup.write_bytes(payload + b" ")
+        with self.assertRaisesRegex(ValueError, "Raw artifact changed"):
+            verify_config_export(trial, [], directory)
 
     def test_selection_drag_reaching_the_page_fails(self) -> None:
         """Catch native selection drag signals even when Que never takes page focus."""

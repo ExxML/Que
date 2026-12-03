@@ -12,7 +12,12 @@ from unittest.mock import patch
 
 from run_stealth import full_findings, hosted_offline_result
 from stealth import approve
-from stealth.catalog import guided_catalog, physical_catalog, publish_catalog
+from stealth.catalog import (
+    guided_catalog,
+    physical_catalog,
+    publish_catalog,
+    update_catalog,
+)
 from stealth.coverage import (
     SourceCoverage,
     coverage_results,
@@ -196,6 +201,39 @@ class CoverageCatalogTests(unittest.TestCase):
             )
             self.assertEqual(counts["failed"], 1)
             self.assertEqual(counts["unmeasured"], len(cases) - 1)
+            first, second, third, _ = entries["hotkey:toggle_history"]
+            update_catalog(
+                directory,
+                [
+                    Result(
+                        f"{first}|fixture",
+                        "PASS",
+                        "observed",
+                        evidence=["receipt.json"],
+                    ),
+                    Result(f"{second}|original", "FAIL", "unexpected effect"),
+                    Result(f"{second}|retry", "PASS", "clean retry"),
+                    Result(
+                        f"{third}|missing",
+                        "INCONCLUSIVE",
+                        "no action receipt",
+                        executed=False,
+                    ),
+                ],
+            )
+            rows = read_json(directory / "coverage-map.json")["hotkey:toggle_history"]
+            self.assertEqual(
+                [row["status"] for row in rows],
+                [
+                    "observed",
+                    "failed",
+                    "requires-guided-browser-evidence",
+                    "requires-guided-browser-evidence",
+                ],
+            )
+            self.assertEqual(
+                rows[0]["browser_evidence"][0]["artifacts"], ["receipt.json"]
+            )
             invalid = publish_catalog(
                 directory, cases, {**entries, "addition": (), "stale": ("missing",)}
             )

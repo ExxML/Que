@@ -36,8 +36,6 @@ if __name__ == "__main__":
     input_router = InputRouter(app, shortcut_manager)
     app.aboutToQuit.connect(shortcut_manager.stop)
     tray_icon = SystemTray(main_window, shortcut_manager)
-    tray_icon.setVisible(ai_sender.settings_store.system_tray())
-    main_window.settings_page.system_tray_saved.connect(tray_icon.setVisible)
 
     sys.exit(app.exec())
 

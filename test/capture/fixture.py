@@ -20,6 +20,7 @@ def run(source: Path) -> int:
     sys.path.insert(0, str(source))
     import onnxruntime  # type: ignore[import-untyped]  # noqa: F401  # Load before PyQt6, whose older msvcp140.dll crashes onnxruntime
     import win32api  # type: ignore[import-untyped]
+    import win32gui  # type: ignore[import-untyped]
     from PyQt6.QtCore import QPoint, Qt, QTimer
     from PyQt6.QtGui import QImage
     from PyQt6.QtWidgets import QApplication, QFileDialog, QMenu, QToolTip, QWidget
@@ -154,7 +155,6 @@ def run(source: Path) -> int:
                         window = MainWindow(sender, screenshot, transcriber)
                         shortcut = ShortcutManager(window, screenshot)
                         tray = SystemTray(window, shortcut)
-                        tray.setVisible(settings.system_tray())
                         router = InputRouter(application, shortcut)
                     window.chat_area.add_message("QUE CAPTURE FIXTURE", is_user=True)
                 # The runner numbers displays in Win32 order; Qt keeps each native origin.
@@ -322,6 +322,7 @@ def run(source: Path) -> int:
                     ],
                     "errors": policy.errors,
                     "foreground": int(ctypes.windll.user32.GetForegroundWindow()),
+                    "cursor": list(win32gui.GetCursorPos()),
                     "recording": transcriber.recording,
                     "source_health": dict(transcriber.source_health),
                     "audio_sources": list(opened),

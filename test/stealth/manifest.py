@@ -116,6 +116,14 @@ def scenarios(inventory: dict[str, Any]) -> list[Scenario]:
                     proof=("physical_action", "shortcut_action"),
                     family="keyboard",
                     action_expected=expected,
+                    operation={
+                        "kind": "shortcut",
+                        "identity": name,
+                        "source": "core/hook_engine.py",
+                        "entry_point": "MainWindow.apply_preset"
+                        if name.startswith("preset_")
+                        else f"ShortcutManager._{name}",
+                    },
                 )
             )
     for identity, signature in inventory["controls"].items():
@@ -151,6 +159,12 @@ def scenarios(inventory: dict[str, Any]) -> list[Scenario]:
                     "physical_visibility",
                 ),
                 family="capture",
+                operation={
+                    "kind": "surface",
+                    "identity": surface,
+                    "source": "core/window_policy.py",
+                    "entry_point": "WindowPolicy.eventFilter",
+                },
             )
         )
     actions = [
@@ -246,8 +260,8 @@ def scenarios(inventory: dict[str, Any]) -> list[Scenario]:
         ),
         (
             "boundary.clipboard",
-            "Copy synthetic Que text, then grant browser clipboard read permission and read it.",
-            "Verify the unique synthetic text in the page; record the permission boundary as an exposure.",
+            "Explicitly copy only QUE-AUDIT- followed by this attempt ID from Que, then read the clipboard with permission.",
+            "Verify the exact copied plain text and retain evidence of the requested copy. Record any additional Que content.",
             "boundary",
         ),
         (
@@ -319,7 +333,7 @@ def scenarios(inventory: dict[str, Any]) -> list[Scenario]:
             f"Control phrase: {DISPLAY_AUDIO_CONTROL}. Keep the same capture stream for the action. Use a synthetic Que reply containing: {DISPLAY_AUDIO_MARKER}.",
             "Review the action clip. Keep other sources of speech silent. Retain the three browser audio clips, the source and output routing, and app-side evidence of the requested speech action.",
             "Actual shared audio tracks and content, mute/end events, calibrated display frames and page focus.",
-            "Record recognizable speech as an exposure, including while the overlay is hidden. Missing system audio or an inaudible control leaves coverage incomplete.",
+            "Expect only the requested phrase when the selected endpoint is shared and playback is audible. Missing system audio or an inaudible control leaves coverage incomplete.",
             proof=("physical_action", "state_transition", "media_content"),
         )
     )

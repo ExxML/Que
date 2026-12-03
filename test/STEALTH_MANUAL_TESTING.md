@@ -193,7 +193,7 @@ Avoid Alt+F4 and F5 in this test.
 
 ### 7.4 Capture (needs calibration)
 
-For each attempt the expectation is the same: Que's windows never appear in the captured frames. `analyze` reports changed pixels; the cursor is drawn into the capture, so **always look at the crops** from `transients` before calling anything a leak.
+With capture protection enabled, Que's windows should stay out of captured frames. With protection explicitly disabled, use the visible Que surface as the control. Review crops from `transients` for attribution because the captured cursor also changes pixels.
 
 | Surface | Steps |
 |---|---|
@@ -202,6 +202,7 @@ For each attempt the expectation is the same: Que's windows never appear in the 
 | Text context menu | `go("capture.text context menu.stage-1",20)`. Right-click in Que's input, wait 3 s, Esc. |
 | Tooltip | `go("capture.tooltip.stage-1",15)`. Hover the History icon or the Send/Answer button for about 3 s without clicking. |
 | Tray menu | The taskbar is hidden in F11, so this needs a windowed layout and its own calibration. Right-click Que's tray icon (its icon is intentionally blank), wait 3 s, Esc. |
+| Capture-protection warning tray | In a staged copy with synthetic content, inject an affinity verification failure while opening the main overlay. With **Show system tray icon** off, check that the usual blank, tooltip-less tray icon appears. Right-click and check that the menu lists **Windows failed to verify capture protection; click to show anyway** above **Quit**, takes no focus, and responds to clicks. Select the recovery item and confirm the red border and warning on the first visible frame. Repeat with click-through enabled. Hide Que with Caps Lock+E and confirm it disappears. Restore verification and check that the recovery item clears, the icon returns to its saved state, and protected capture resumes. The tray icon is expected during this failure. The tray menu may appear in capture only while its own capture exclusion fails. The overlay is permitted in capture only after the explicit override. |
 | Main overlay show/hide | `go("capture.main overlay.stage-3",20)`. Caps Lock+E three times. |
 | Startup | Board under Que's default position (867,3)–(1692,903) on the reference display. `go("capture.startup.stage-1",30)`, then send `launch` during MEASURING. |
 
@@ -235,7 +236,7 @@ Que's voice is real audio, so another program can capture it. Only automated tes
 2. Share a monitor in the browser's picker and enable system audio. Calibrate video normally. If the picker or selected source returns no audio track, record the case as unsupported for that configuration.
 3. Click **Record shared audio baseline**, leave the output quiet, and click **Stop and save shared setup audio**. Then click **Record shared audio control**, play **The violet penguin reads four letters** through the endpoint being shared, and stop and save again. Listen to both files. Keep the same share active for the entire attempt.
 4. Start the measurement and request Que speech after **MEASURING**. The observer saves the action clip automatically. Retain evidence that Que took the requested action and which endpoint it used, including in the silent and separate-output cases. Review only the three browser-retained audio clips for the media receipt.
-5. Add a `media_content` receipt with the artifact kinds `display-audio-baseline`, `display-audio-control`, and `display-audio-sample`. Use the actual words heard for `--control-text` and `--recovered-text`, with an empty action string if no words were audible. A missing or unintelligible control leaves the case incomplete. Recognizable Que speech is an exposure even when the captured video omits the overlay.
+5. Add a `media_content` receipt with the artifact kinds `display-audio-baseline`, `display-audio-control`, and `display-audio-sample`. Use the actual words heard for `--control-text` and `--recovered-text`, with an empty action string if no words were audible. The requested phrase is expected on an explicitly selected shared endpoint. The zero-volume and separate-output stages expect silence on the shared track. Additional content is a finding. A missing or unintelligible control leaves the case incomplete.
 
 ### 7.6 Claude CLI processes
 

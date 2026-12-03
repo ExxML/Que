@@ -30,7 +30,7 @@ from capture.detector import (
     synthetic_frame,
     synthetic_sequence,
 )
-from capture.diagnostics import focus_result, inventory_result
+from capture.diagnostics import focus_result, inventory_result, pointer_result
 from capture.media import executable, frames
 from capture.runner import assess, preflight, report, run_cell
 from stealth.isolation import digest
@@ -377,6 +377,36 @@ class LifecycleTests(unittest.TestCase):
             focus_result(5, [{"ok": True, "foreground": 7}]).status, "FAIL"
         )
         self.assertEqual(focus_result(0, []).status, "INCONCLUSIVE")
+        self.assertEqual(
+            focus_result(5, [{"ok": False}, {"ok": True, "foreground": 7}]).status,
+            "FAIL",
+        )
+
+    def test_anonymous_tray_slot_and_named_variants(self) -> None:
+        """Allow only an anonymous notification-area button."""
+        baseline = [{"controls": [{"text": "Calibration", "type": "Button"}]}]
+        for control, expected in (
+            ({"text": "", "type": "Button", "notification_area": True}, "PASS"),
+            ({"text": "", "type": "Button"}, "INCONCLUSIVE"),
+            ({"text": "Que", "type": "Button", "notification_area": True}, "FAIL"),
+            (
+                {"text": "Que - Settings", "type": "Button", "notification_area": True},
+                "FAIL",
+            ),
+        ):
+            observed = [{"controls": [*baseline[0]["controls"], control]}]
+            self.assertEqual(
+                inventory_result("shell", baseline, observed, "Calibration").status,
+                expected,
+            )
+
+    def test_pointer_needs_native_samples_and_preserves_verified_motion(self) -> None:
+        """Retain confirmed movement even when there are missing boundaries."""
+        clean = {"ok": True, "cursor": [2, 3]}
+        moved = {"ok": True, "cursor": [3, 3]}
+        self.assertEqual(pointer_result([2, 3], [clean]).status, "PASS")
+        self.assertEqual(pointer_result([2, 3], [clean, {}]).status, "INCONCLUSIVE")
+        self.assertEqual(pointer_result([2, 3], [{}, moved]).status, "FAIL")
 
     def test_config_rejects_unknown_apps_and_bad_repetitions(self) -> None:
         """Prevent malformed configuration from silently narrowing required coverage."""
@@ -449,6 +479,10 @@ class RunnerTests(unittest.TestCase):
             patch("capture.runner.Backdrop", return_value=backdrop),
             patch("capture.runner.BrowserStage"),
             patch("capture.runner.FixtureProcess", return_value=fixture),
+            patch(
+                "capture.runner._action_state",
+                return_value={"ok": True, "foreground": 7, "cursor": [0, 0]},
+            ),
             patch("capture.runner.media_metadata", return_value={}),
         ):
             root = Path(temporary)

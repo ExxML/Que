@@ -130,6 +130,60 @@ class MainWindowBannerTests(unittest.TestCase):
         self.assertEqual(self.window.height(), height)
         self.assertTrue(self.banner.isHidden())
 
+    def test_window_warning_clears_before_the_overlay_is_restored(self) -> None:
+        """Remove a resolved warning before show and preserve unrelated warnings."""
+        policy = self.window.window_policy
+        warning = "Window protection failed."
+        self.banner.show_warning("Input protection is reduced.")
+        policy._report(100, "protection", warning)
+        self.app.processEvents()
+        self.assertTrue(self.banner.entries[warning].critical)
+
+        policy._clear_warnings(100, "protection")
+        policy.before_restore.emit()
+        self.assertNotIn(warning, self.banner.entries)
+        self.assertIn("Input protection is reduced.", self.banner.entries)
+
+        policy._report(100, "protection", warning)
+        self.app.processEvents()
+        self.assertIn(warning, self.banner.entries)
+        policy._clear_warnings(100, "protection")
+        self.app.processEvents()
+        self.assertNotIn(warning, self.banner.entries)
+
+    def test_resolved_window_error_never_opens_a_queued_banner(self) -> None:
+        """Ignore a failure that has recovered by the time the banner can update."""
+        policy = self.window.window_policy
+        policy._report(200, "protection", "Window protection check failed.")
+        policy._clear_warnings(200, "protection")
+        self.app.processEvents()
+        self.assertFalse(self.banner.wanted())
+        self.assertTrue(self.banner.badge.isHidden())
+
+    def test_hidden_overlay_does_not_paint_its_protection_warning(self) -> None:
+        """Keep the warning off the hidden overlay and clear it before restoring."""
+        policy = self.window.window_policy
+        hwnd = int(self.window.winId())
+        warning = "Window protection failed."
+        popup_warning = "Popup protection failed."
+        policy._report(300, "protection", popup_warning)
+        self.addCleanup(policy._clear_warnings, 300)
+        self.app.processEvents()
+        self.banner.dismiss_all()
+        policy.pending_widgets.add(self.window)
+        self.addCleanup(policy.pending_widgets.discard, self.window)
+        with patch("core.window_policy.native.IsWindowVisible", return_value=0):
+            policy._report(hwnd, "protection", warning)
+            self.app.processEvents()
+            self.assertIn(warning, policy.active_warnings.values())
+            self.assertTrue(self.banner.isHidden())
+            self.assertNotIn(warning, self.banner.entries)
+
+            policy._clear_warnings(hwnd, "protection")
+            policy.before_restore.emit()
+            self.assertTrue(self.banner.isHidden())
+            self.assertTrue(self.banner.entries[popup_warning].dismissed)
+
     def test_rows_resize_at_once_through_dismiss_and_badge(self) -> None:
         """Fit the rows shown after each change before the event loop runs."""
         height = self.window.height()

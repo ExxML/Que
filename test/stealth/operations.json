@@ -7062,339 +7062,668 @@
     "expression": "if user32.GetAsyncKeyState(VK_SHIFT) & 32768:",
     "sha256": "7314ce2f2d0a9c4b1a0de800e93d9d497463ec91d66fbd04735498b3ad045c3e"
   },
-  "core/window_policy.py:335:routine": {
+  "core/window_policy.py:635:routine": {
     "category": "routine",
     "source": "core/window_policy.py",
-    "line": 335,
+    "line": 635,
     "expression": "def install_window_policy(application: QApplication) -> WindowPolicy:",
     "sha256": "478b2e0c897aefb01b5a4642e427577719b9438748b6837293e3209d71834375"
   },
-  "core/window_policy.py:109:routine": {
+  "core/window_policy.py:126:routine": {
     "category": "routine",
     "source": "core/window_policy.py",
-    "line": 109,
+    "line": 126,
     "expression": "def __init__(self, application: QApplication) -> None:",
-    "sha256": "b0f3acd41b1a65d9c4d238fc04bd2e7b99b642c5fe34c9cf78e6e41e984c77dd"
+    "sha256": "d5b127dab2755aa6bb43abe25cde1307c4fcb7a47552e24a9e47ea83cd6912f9"
   },
-  "core/window_policy.py:146:routine": {
+  "core/window_policy.py:171:routine": {
     "category": "routine",
     "source": "core/window_policy.py",
-    "line": 146,
+    "line": 171,
     "expression": "def close(self) -> None:",
-    "sha256": "ceee0674e308f669fed53b68e80318793b395bd17fe94ed6e986a4fb22baff48"
+    "sha256": "7cca2988ad9d06640af05f2861080080aea7ec08007fe669df0e134f5a835fed"
   },
-  "core/window_policy.py:158:routine": {
+  "core/window_policy.py:188:routine": {
     "category": "routine",
     "source": "core/window_policy.py",
-    "line": 158,
+    "line": 188,
     "expression": "def set_capture_hidden(self, hidden: bool) -> None:",
-    "sha256": "baed44beb05fc18950448baf1c0c069f72d4b6bf84001186a5707b044c6603db"
+    "sha256": "061c3495472b3ec6a44b30ce2601d4a36fee6e07e39e723796c6828705370537"
   },
-  "core/window_policy.py:169:routine": {
+  "core/window_policy.py:216:routine": {
     "category": "routine",
     "source": "core/window_policy.py",
-    "line": 169,
+    "line": 216,
+    "expression": "def needs_capture_recovery(self, widget: QWidget) -> bool:",
+    "sha256": "709aaa0ac33a86c6002ab33330ded0a6a98631b4296d2ba6b24473edc32198fd"
+  },
+  "core/window_policy.py:229:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 229,
+    "expression": "def show_without_capture_protection(self, widget: QWidget) -> None:",
+    "sha256": "3aa3646c49b5f2cff0f27fc48e1a15e4d54dee7a3131a242fcd852257e535254"
+  },
+  "core/window_policy.py:240:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 240,
     "expression": "def protect(self, hwnd: int) -> bool:",
-    "sha256": "85024ed1f0e2f59262dc96543a501456689d63495f018a85239998945988f4b1"
+    "sha256": "21a1d244fd1738389726e8f243d62e2d188239d906d8eb0ea81255b8e4eaf77a"
   },
-  "core/window_policy.py:224:routine": {
+  "core/window_policy.py:305:routine": {
     "category": "routine",
     "source": "core/window_policy.py",
-    "line": 224,
+    "line": 305,
+    "expression": "def is_suppressed(self, widget: QWidget) -> bool:",
+    "sha256": "9bd8575dd242a39680d30bda28a305c01b689c236785bddbbc25f858d400bc3c"
+  },
+  "core/window_policy.py:318:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 318,
     "expression": "def eventFilter(self, watched: QObject | None, event: QEvent | None) -> bool:",
-    "sha256": "a664eab82623c3ab810d107f83fc8a53f06a93f2f992ff293284de08556076d5"
+    "sha256": "5b9dfe394640b93c99c167dad86cad4be6205b93f24af4b7002195a4deda5b56"
   },
-  "core/window_policy.py:263:routine": {
+  "core/window_policy.py:368:routine": {
     "category": "routine",
     "source": "core/window_policy.py",
-    "line": 263,
-    "expression": "def _report(self, message: str) -> None:",
-    "sha256": "e5663fe48cd061570938f18719f2e703cc433f18aa82adadf842a8ccd5bc22b9"
+    "line": 368,
+    "expression": "def _check_widget(self, widget: QWidget, hwnd: int, *, showing: bool) -> None:",
+    "sha256": "f086e51956c1a6d7b165fe4dbcf16b7bec637d502153351aa071151c839fce58"
   },
-  "core/window_policy.py:273:routine": {
+  "core/window_policy.py:386:routine": {
     "category": "routine",
     "source": "core/window_policy.py",
-    "line": 273,
+    "line": 386,
+    "expression": "def _queue_widget(self, widget: QWidget) -> None:",
+    "sha256": "23eb3ad8d9a6d638ecc474382e69c1efda24958db8adc7e48dad446b02fe1c7a"
+  },
+  "core/window_policy.py:397:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 397,
+    "expression": "def _hide_unverified(self, widget: QWidget, hwnd: int) -> None:",
+    "sha256": "30d2100396553057b4af382f7ccd64e4a9a18455cc8493bd21e93221fdcac301"
+  },
+  "core/window_policy.py:409:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 409,
+    "expression": "def _capture_failed(self, hwnd: int) -> bool:",
+    "sha256": "9af63802cafa1ffd703ec3e31a16aeb54db3b084feaafcbf14908cad432edb83"
+  },
+  "core/window_policy.py:420:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 420,
+    "expression": "def _override_matches(self, hwnd: int) -> bool:",
+    "sha256": "b5f635ef484c4b363f411d6b6e7b775a61312b07f194f61cc48fc24ce583ec9a"
+  },
+  "core/window_policy.py:436:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 436,
+    "expression": "def _can_show_unprotected(self, hwnd: int) -> bool:",
+    "sha256": "f49c423ac7bb4d56e8bc764e34320f5f350292aea7a496aeb72c21b66e090b61"
+  },
+  "core/window_policy.py:453:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 453,
+    "expression": "def _start_retry(self) -> None:",
+    "sha256": "2cc1c6c871ea489ec38eca377be3a0703124dbc75ae7c07587be914933b7b31a"
+  },
+  "core/window_policy.py:458:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 458,
+    "expression": "def _retry_visibility(self) -> None:",
+    "sha256": "7198b683bacd354e088041ebd7a2caa023c000ec89f7f7660242f50c98098bfd"
+  },
+  "core/window_policy.py:470:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 470,
+    "expression": "def _retry_widget(self, widget: QWidget) -> None:",
+    "sha256": "3285aa261d10ccd674cc7ba9749a89bd21d0a210127fe22eefdef26185a71940"
+  },
+  "core/window_policy.py:504:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 504,
+    "expression": "def _set_native_visibility(self, hwnd: int, visible: bool) -> bool:",
+    "sha256": "4ec2153091cee0cfd9734d4daba1bf795ecefb08cbadc910a93bdaed9530aff0"
+  },
+  "core/window_policy.py:526:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 526,
+    "expression": "def _report(self, hwnd: int, condition: str, message: str) -> None:",
+    "sha256": "1bb21e63e463bde56ebaaa35f057ed0bcea2e632b43bbae67f57d2465383fde4"
+  },
+  "core/window_policy.py:542:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 542,
+    "expression": "def _clear_warnings(self, hwnd: int, *conditions: str) -> None:",
+    "sha256": "66dbc7600ecbcf03f66e033171ab1d292c05ffcc6835c68e599998fc1a85a750"
+  },
+  "core/window_policy.py:556:routine": {
+    "category": "routine",
+    "source": "core/window_policy.py",
+    "line": 556,
     "expression": "def _on_activation(self, code: int, wparam: int, lparam: int) -> int:",
     "sha256": "ef5af88664b8b3690d907744101eb9e8d94ebe72e22728af8a5e20e598dafcd5"
   },
-  "core/window_policy.py:282:routine": {
+  "core/window_policy.py:565:routine": {
     "category": "routine",
     "source": "core/window_policy.py",
-    "line": 282,
+    "line": 565,
     "expression": "def _on_native_message(self, code: int, wparam: int, lparam: int) -> int:",
-    "sha256": "f80d63ac400d462e5b75fc8204bd83f18a7ca3f3c4f5abbe522e52cd91e72b1b"
+    "sha256": "1019a4ddebe1c3fc2877512becb6f390efcb19d327b6b19b9437b53a46b7091c"
   },
-  "core/window_policy.py:308:routine": {
+  "core/window_policy.py:593:routine": {
     "category": "routine",
     "source": "core/window_policy.py",
-    "line": 308,
+    "line": 593,
     "expression": "def _window_proc(self, hwnd: int, message: int, wparam: int, lparam: int, _subclass_id: int, _reference: int) -> int:",
-    "sha256": "68c6d05d213ce48ad12c9413cbd322b6325ae076a7b3b351ea9247df5abb7449"
+    "sha256": "bf46ecb1718524347d6ab39ec4b6bb3e15eb5bb8bfd216dcad819ea57094c612"
   },
-  "core/window_policy.py:131:branch": {
+  "core/window_policy.py:156:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 131,
+    "line": 156,
     "expression": "if self.native_enabled:",
     "sha256": "fe0cb4c7f166597c1927f8f97557da0f8f09c7259f51895f2eba6fe0f5f09469"
   },
-  "core/window_policy.py:178:branch": {
+  "core/window_policy.py:195:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 178,
+    "line": 195,
+    "expression": "if not hidden:",
+    "sha256": "6d0d875dca79c6135f4fd3c28761b123a3fca592ef0b7fdc4be736acfab18727"
+  },
+  "core/window_policy.py:197:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 197,
+    "expression": "if not self.native_enabled:",
+    "sha256": "902f74c5a74130c44107e784f2de872892a85803f4021de475217570e3f140ce"
+  },
+  "core/window_policy.py:235:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 235,
+    "expression": "if self.needs_capture_recovery(widget):",
+    "sha256": "52dcfcc73dc325077f8b14efb3e22c68e1aeae1e64fe26defc03589ff7219eee"
+  },
+  "core/window_policy.py:249:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 249,
     "expression": "if not self.native_enabled:",
     "sha256": "2c4b463627158194faf0429f208c9bfbf2daea9a7bb692fa40dba65150f50abf"
   },
-  "core/window_policy.py:180:branch": {
+  "core/window_policy.py:251:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 180,
+    "line": 251,
     "expression": "if hwnd in self.preparing:",
     "sha256": "200a933a5be1c94b2b90528983cf230f373252f0bc805370e8059b83e8434b7d"
-  },
-  "core/window_policy.py:226:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 226,
-    "expression": "if isinstance(watched, QWidget) and watched.isWindow() and (event is not None):",
-    "sha256": "2b9fedfb334726c5d9f77e1240dd540a508224ff4db28e74e6e1c9217b099495"
-  },
-  "core/window_policy.py:269:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 269,
-    "expression": "if message not in self.errors:",
-    "sha256": "36fb25f22e22ed9cd21b7a0cc3bde7050bd38c87b6a8c2e4fd74fe30f2ef1866"
-  },
-  "core/window_policy.py:136:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 136,
-    "expression": "if not self.call_hook:",
-    "sha256": "6fddfdba29e367c928b52b3315c387dbf187a1eae861901a6046b826770dcd35"
-  },
-  "core/window_policy.py:139:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 139,
-    "expression": "if not self.cbt_hook:",
-    "sha256": "6f2baaa2efc1285e1ec4ece9624378204181305924cc583c1ee6ded240243996"
-  },
-  "core/window_policy.py:154:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 154,
-    "expression": "if handle:",
-    "sha256": "d2c9efd9827f423edccd5238e9adc3562990edb2d9a59640de04eb362292f201"
-  },
-  "core/window_policy.py:166:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 166,
-    "expression": "if widget.testAttribute(Qt.WidgetAttribute.WA_WState_Created):",
-    "sha256": "a62746998a3b68237a05ba082dd9e0b4820e00ef975af1aa405b6108cb9a2d4b"
-  },
-  "core/window_policy.py:184:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 184,
-    "expression": "if hwnd not in self.subclassed:",
-    "sha256": "ba29f9a7d5743e72564589d75e4e9f1bddf206fb6ff25050eefbda7568579038"
-  },
-  "core/window_policy.py:190:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 190,
-    "expression": "if style & required != required:",
-    "sha256": "20366acfbebc44fce3308091848f64563b82298f755b024a91b9db84a2f4ed72"
-  },
-  "core/window_policy.py:207:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 207,
-    "expression": "if int(native.GetWindowLongPtrW(hwnd, -20)) & required != required:",
-    "sha256": "832cd3745d32fb064af5d82f5b6b2e7e692333b0fc24ca97f46ba5f77ee807bd"
-  },
-  "core/window_policy.py:210:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 210,
-    "expression": "if not native.SetWindowDisplayAffinity(hwnd, wanted):",
-    "sha256": "69fdaa36d37db12aae8d48f2885d64e34a23a3f20e30bec8004ca25e132ce518"
-  },
-  "core/window_policy.py:213:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 213,
-    "expression": "if not native.GetWindowDisplayAffinity(hwnd, ctypes.byref(affinity)):",
-    "sha256": "7051188cbddb3234ae31e1243f77eadaa441873479f31eda5dd20f6c9b0b7c39"
-  },
-  "core/window_policy.py:215:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 215,
-    "expression": "if affinity.value != wanted:",
-    "sha256": "a2e9f5f801639e1a14d7911fe7037f65fde8e10b2c806d330e65362af5168513"
-  },
-  "core/window_policy.py:218:failure": {
-    "category": "failure",
-    "source": "core/window_policy.py",
-    "line": 218,
-    "expression": "except Exception as error:",
-    "sha256": "02c2d4ddf262de1fa9af2c629006fdb0ae9bf42f736ddf4d5d2f7e90302f684f"
-  },
-  "core/window_policy.py:227:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 227,
-    "expression": "if event.type() in (QEvent.Type.Polish, QEvent.Type.Show):",
-    "sha256": "7592806772afa49b4423adae2e5ece3f12c4670c5675c8f69921ba930b695044"
-  },
-  "core/window_policy.py:245:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 245,
-    "expression": "if event.type() in (QEvent.Type.Show, QEvent.Type.WinIdChange):",
-    "sha256": "652a70e36d6e37809b3fbed2fb3cf9f2392a8ea3d7d31f42adf0b092fb22fe3c"
-  },
-  "core/window_policy.py:276:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 276,
-    "expression": "if code in (5, 9):",
-    "sha256": "6a1bb4f41b12b4687cff983ca9dbfe9194567b87056a2ff66da65e7bddd0c55a"
-  },
-  "core/window_policy.py:279:failure": {
-    "category": "failure",
-    "source": "core/window_policy.py",
-    "line": 279,
-    "expression": "except BaseException:",
-    "sha256": "e46911312b78c0643ebf26c68791ed9e5528a5f294ad4c3b821bfa95f6727f91"
-  },
-  "core/window_policy.py:285:branch": {
-    "category": "branch",
-    "source": "core/window_policy.py",
-    "line": 285,
-    "expression": "if code >= 0:",
-    "sha256": "f2915ec2a880549f85068a206814b64dcd123632a2d52d4b3035b93ed1e6b0ff"
-  },
-  "core/window_policy.py:305:failure": {
-    "category": "failure",
-    "source": "core/window_policy.py",
-    "line": 305,
-    "expression": "except BaseException:",
-    "sha256": "48634db4358daf286d3ae656b4ec288697ca3d4fa6dffa62aec54750a37c50c1"
   },
   "core/window_policy.py:320:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
     "line": 320,
-    "expression": "if message == 70:",
-    "sha256": "a9fb2a92f8955fac3400a3b36e9bc18290a92ca7de0bdc994c54b14e7cef2003"
+    "expression": "if isinstance(watched, QWidget) and watched.isWindow() and (event is not None):",
+    "sha256": "26fb0d6b38169c8f571a09348b4565cc648ffa25b20b9a1d0695ed31da61b293"
   },
-  "core/window_policy.py:325:branch": {
+  "core/window_policy.py:379:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 325,
-    "expression": "if message == 130:",
-    "sha256": "419d64cea1123f8b9738eec018a85c22a7b2a7171bdb1d4de38141473d45d222"
+    "line": 379,
+    "expression": "if showing:",
+    "sha256": "21e30c922b6f38fc8361ebfcc5a806a58b2a878dbbea93adf7f7ee6d739a8110"
   },
-  "core/window_policy.py:329:failure": {
-    "category": "failure",
-    "source": "core/window_policy.py",
-    "line": 329,
-    "expression": "except BaseException:",
-    "sha256": "4c471c696605b59051775e65729df9b4d25d8bc51b6e7e411801e46c7c466593"
-  },
-  "core/window_policy.py:185:branch": {
+  "core/window_policy.py:381:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 185,
-    "expression": "if not controls.SetWindowSubclass(hwnd, self.subclass_proc, 1, 0):",
-    "sha256": "8bb7bc87795639472f4fcbba7e55274bea1ea4775cead757d12dcd62c9799a13"
+    "line": 381,
+    "expression": "if not protected and (showing or (self.capture_hidden and widget.isVisible())):",
+    "sha256": "1f62883d79007ef706abf3c289fd5718e7f852ddcc8bc1846c7e093d15cfbaec"
   },
-  "core/window_policy.py:193:branch": {
+  "core/window_policy.py:392:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 193,
-    "expression": "if not result and ctypes.get_last_error():",
-    "sha256": "0dac51264560b0a1abd6a5904043d08f89ddd44aed244b5ef3172feb562d9695"
+    "line": 392,
+    "expression": "if widget not in self.pending_widgets:",
+    "sha256": "c2e06fe3398fb07544cdbf1a50532ccc76ab03b924a42a462a0c77dd334cdb92"
   },
-  "core/window_policy.py:196:branch": {
+  "core/window_policy.py:404:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 196,
-    "expression": "if not style & WS_EX_LAYERED and (widget is None or not widget.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)) and (not native.SetLayeredWindowAttributes(hwnd, 0, 255, 2)):",
-    "sha256": "c8c4b7f7e527aca2c665b88aff2e24f4270a548c2b611d72562f532c1c06e43e"
+    "line": 404,
+    "expression": "if native.IsWindowVisible(hwnd) and (not self._set_native_visibility(hwnd, False)):",
+    "sha256": "9abe2577851804b49c644ad9295ef321fa5c1de8edeba10b62c04769ea66affd"
   },
-  "core/window_policy.py:228:branch": {
+  "core/window_policy.py:455:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 228,
-    "expression": "if watched.windowType() == Qt.WindowType.Popup:",
-    "sha256": "6a98e7c2abfd5571b96efb377ef2efaaa45da55beecca908205c9db7ab8b00cf"
+    "line": 455,
+    "expression": "if not self.retry_timer.isActive():",
+    "sha256": "47fc224bf9465012141edff2bd3e8829c719751cd3fd76dd369b9c934e4560f0"
   },
-  "core/window_policy.py:255:branch": {
+  "core/window_policy.py:467:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 255,
-    "expression": "if hwnd:",
-    "sha256": "100482d503743dccba22967f8f20d5956acb5f6bf92f529bbf460fc6925f2de8"
+    "line": 467,
+    "expression": "if not self.pending_widgets and (not self.pending_handles):",
+    "sha256": "45432c6bf1e9e003bb78ec3941fc111c30e3b90dca13fbfa62c0aa557245c0ac"
   },
-  "core/window_policy.py:289:branch": {
+  "core/window_policy.py:476:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 289,
-    "expression": "if message.message in (1, 70) and (not native.GetWindowLongPtrW(message.hwnd, -16) & WS_CHILD):",
-    "sha256": "19ad7496d605a4acd2df57223a35a4baac49a3c39d5c2f71da6d880d15e5847d"
+    "line": 476,
+    "expression": "if sip.isdeleted(widget) or widget.isHidden():",
+    "sha256": "9114675e0df3271a3ed5df5e3fa8b6351dc485bd9d0f393d7d4b4af568b752ab"
   },
-  "core/window_policy.py:323:branch": {
+  "core/window_policy.py:482:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 323,
-    "expression": "if position.flags & SWP_SHOWWINDOW and (not self.protect(hwnd)):",
-    "sha256": "0f952707fb5b1487c64eb1f94d364224752e97732923b97c2baad1ca612ea178"
+    "line": 482,
+    "expression": "if not hwnd:",
+    "sha256": "08431ae6041a2e0a3cc8eaa8a1e5532ae48a265605c54b7e3e465b6a8dbd0b05"
   },
-  "core/window_policy.py:330:branch": {
+  "core/window_policy.py:485:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 330,
-    "expression": "if position is not None:",
-    "sha256": "f92a71222c88686423a896e9bf79318ed0ee809497ce2aef0a14c38319d20658"
+    "line": 485,
+    "expression": "if not protected:",
+    "sha256": "287874e615f70c5b07d2d831bf29012144501fbda454644aa4d9bc4459652cf6"
   },
-  "core/window_policy.py:237:branch": {
+  "core/window_policy.py:493:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 237,
-    "expression": "if event.type() == QEvent.Type.Polish:",
-    "sha256": "da4bdff196d181000c1c4b381f76c75ecf1e4c983c07a0df10a8d7e8c13f36ac"
+    "line": 493,
+    "expression": "if widget in self.pending_widgets and int(widget.effectiveWinId() or 0) == hwnd and self._set_native_visibility(hwnd, True):",
+    "sha256": "9cfd617ef362e5fc5856a0b5e6c49d9a5cdd4b7fe2152e177f7e988422475a38"
+  },
+  "core/window_policy.py:516:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 516,
+    "expression": "if not visible and native.IsWindowVisible(hwnd):",
+    "sha256": "5bff2082406ddd7f16f08abc668aff1c018ed692e3016f4f41d648786d6605d9"
+  },
+  "core/window_policy.py:518:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 518,
+    "expression": "if bool(native.IsWindowVisible(hwnd)) == visible:",
+    "sha256": "625433115fedcb20cf2ea9163f428c5452971b1cb17544f8de43118213b224e0"
+  },
+  "core/window_policy.py:535:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 535,
+    "expression": "if self.active_warnings.get(key) != message:",
+    "sha256": "7c40638ee51335d6eb865c2202da472f241d55edf4d9caf7ae8a2c83ba3eaeef"
+  },
+  "core/window_policy.py:538:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 538,
+    "expression": "if message not in self.errors:",
+    "sha256": "36fb25f22e22ed9cd21b7a0cc3bde7050bd38c87b6a8c2e4fd74fe30f2ef1866"
+  },
+  "core/window_policy.py:553:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 553,
+    "expression": "if any(removed):",
+    "sha256": "d2840dd2aab87a35e7bc455bc9f825fac67bcd46cfe7df4e92f47627bc1a976a"
+  },
+  "core/window_policy.py:144:background": {
+    "category": "background",
+    "source": "core/window_policy.py",
+    "line": 144,
+    "expression": "QTimer(self)",
+    "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
+  },
+  "core/window_policy.py:161:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 161,
+    "expression": "if not self.call_hook:",
+    "sha256": "6fddfdba29e367c928b52b3315c387dbf187a1eae861901a6046b826770dcd35"
+  },
+  "core/window_policy.py:164:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 164,
+    "expression": "if not self.cbt_hook:",
+    "sha256": "6f2baaa2efc1285e1ec4ece9624378204181305924cc583c1ee6ded240243996"
+  },
+  "core/window_policy.py:184:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 184,
+    "expression": "if handle:",
+    "sha256": "d2c9efd9827f423edccd5238e9adc3562990edb2d9a59640de04eb362292f201"
+  },
+  "core/window_policy.py:201:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 201,
+    "expression": "if widget.testAttribute(Qt.WidgetAttribute.WA_WState_Created):",
+    "sha256": "81d3c4783369371d6f486fc37c164d8d13862cfbd3bfef425be4ab6f3049e116"
+  },
+  "core/window_policy.py:209:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 209,
+    "expression": "if native.IsWindowVisible(hwnd) and (not self.protect(hwnd)) and hidden:",
+    "sha256": "910c32f05a6e07c89504c099adf4d021aee4edd2636161dce962b05eefb9ab11"
   },
   "core/window_policy.py:257:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
     "line": 257,
-    "expression": "if self.native_enabled and event.type() == QEvent.Type.Show:",
-    "sha256": "f5995726bbceae63b66dba3fde45ba51a86794096d27c8ae08d9640fe46d5d69"
+    "expression": "if hwnd not in self.subclassed:",
+    "sha256": "ba29f9a7d5743e72564589d75e4e9f1bddf206fb6ff25050eefbda7568579038"
   },
-  "core/window_policy.py:294:branch": {
+  "core/window_policy.py:263:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 294,
-    "expression": "if hwnd not in self.subclassed and controls.SetWindowSubclass(hwnd, self.subclass_proc, 1, 0):",
-    "sha256": "7d871f8d950fa992ee698f71b98a55f017fc56217aad92a2ad649e06aad04be8"
+    "line": 263,
+    "expression": "if style & required != required:",
+    "sha256": "20366acfbebc44fce3308091848f64563b82298f755b024a91b9db84a2f4ed72"
+  },
+  "core/window_policy.py:280:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 280,
+    "expression": "if int(native.GetWindowLongPtrW(hwnd, -20)) & required != required:",
+    "sha256": "832cd3745d32fb064af5d82f5b6b2e7e692333b0fc24ca97f46ba5f77ee807bd"
+  },
+  "core/window_policy.py:286:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 286,
+    "expression": "if not native.SetWindowDisplayAffinity(hwnd, wanted):",
+    "sha256": "69fdaa36d37db12aae8d48f2885d64e34a23a3f20e30bec8004ca25e132ce518"
+  },
+  "core/window_policy.py:289:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 289,
+    "expression": "if not native.GetWindowDisplayAffinity(hwnd, ctypes.byref(affinity)):",
+    "sha256": "7051188cbddb3234ae31e1243f77eadaa441873479f31eda5dd20f6c9b0b7c39"
+  },
+  "core/window_policy.py:291:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 291,
+    "expression": "if affinity.value != wanted:",
+    "sha256": "a2e9f5f801639e1a14d7911fe7037f65fde8e10b2c806d330e65362af5168513"
+  },
+  "core/window_policy.py:293:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 293,
+    "expression": "if self._override_matches(hwnd):",
+    "sha256": "c19f05913ae5c5c677113303ef0bfc83265fc204c720c475b84ea1aa08583ca2"
+  },
+  "core/window_policy.py:297:failure": {
+    "category": "failure",
+    "source": "core/window_policy.py",
+    "line": 297,
+    "expression": "except Exception as error:",
+    "sha256": "0ccbb651025be7c9dc52afaa0e5c5491515a18fc62886967c6d4c15d9cafd434"
+  },
+  "core/window_policy.py:321:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 321,
+    "expression": "if event.type() in (QEvent.Type.Polish, QEvent.Type.Show):",
+    "sha256": "7592806772afa49b4423adae2e5ece3f12c4670c5675c8f69921ba930b695044"
+  },
+  "core/window_policy.py:339:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 339,
+    "expression": "if self.native_enabled and event.type() in (QEvent.Type.Show, QEvent.Type.WinIdChange):",
+    "sha256": "c4b15130ff3773cf27fa54c980990b1b0dad3f66d443cd33d9a15d913dbcac31"
+  },
+  "core/window_policy.py:349:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 349,
+    "expression": "if event.type() == QEvent.Type.Close or (event.type() == QEvent.Type.Hide and (not event.spontaneous())):",
+    "sha256": "6968ba140c3d68cd3b4f211249df1a1e7fda0c6cc4eb585de50b5ac6ee95ebbe"
+  },
+  "core/window_policy.py:382:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 382,
+    "expression": "if not allowed:",
+    "sha256": "5a09ba54f12fc1196d2c254ad853affb93772e226dc005500f41ea390fefa3cc"
+  },
+  "core/window_policy.py:465:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 465,
+    "expression": "if self.protect(hwnd):",
+    "sha256": "c0ac8abd105c429b162ea9d542225ef85a428c63bc2bcf2e1809cd93eb33482b"
+  },
+  "core/window_policy.py:477:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 477,
+    "expression": "if widget is self.capture_override:",
+    "sha256": "c82d961539cf2d748e3e5bbc40ee1e52cd73e3e85924bad201ec4d8a01dcb149"
+  },
+  "core/window_policy.py:486:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 486,
+    "expression": "if not self._can_show_unprotected(hwnd):",
+    "sha256": "a3d585bb6f226d5d05e09206841ea323d0fc806bb2935c6b94968f5ece0d42bb"
+  },
+  "core/window_policy.py:489:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 489,
+    "expression": "if native.IsWindowVisible(hwnd):",
+    "sha256": "50bc87dfc71bde5f8698c54a3cad2cefaa3495a3c8f845b1bc1000e07ce152cb"
+  },
+  "core/window_policy.py:500:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 500,
+    "expression": "if protected and (not self._capture_failed(hwnd)):",
+    "sha256": "7baccb2851d1f9e6897fba7c418d36bbdec313215b5f5434b069c105250e3da6"
+  },
+  "core/window_policy.py:559:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 559,
+    "expression": "if code in (5, 9):",
+    "sha256": "6a1bb4f41b12b4687cff983ca9dbfe9194567b87056a2ff66da65e7bddd0c55a"
+  },
+  "core/window_policy.py:562:failure": {
+    "category": "failure",
+    "source": "core/window_policy.py",
+    "line": 562,
+    "expression": "except BaseException:",
+    "sha256": "e46911312b78c0643ebf26c68791ed9e5528a5f294ad4c3b821bfa95f6727f91"
+  },
+  "core/window_policy.py:568:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 568,
+    "expression": "if code >= 0:",
+    "sha256": "69088d74fc0481e34f44c5b9b0fcaa683f13603b9799bb7835e66fc393708c78"
+  },
+  "core/window_policy.py:590:failure": {
+    "category": "failure",
+    "source": "core/window_policy.py",
+    "line": 590,
+    "expression": "except BaseException:",
+    "sha256": "48634db4358daf286d3ae656b4ec288697ca3d4fa6dffa62aec54750a37c50c1"
+  },
+  "core/window_policy.py:605:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 605,
+    "expression": "if message == 70:",
+    "sha256": "3112691c76008db3308aa8aadcfedc67b5a363f6784e0d5e55aaaf019344d99a"
+  },
+  "core/window_policy.py:623:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 623,
+    "expression": "if message == 130:",
+    "sha256": "810662cb24bfb69815d140aea2d0eadda751a20bb29c949ec97d15d3d1cdbaf4"
+  },
+  "core/window_policy.py:629:failure": {
+    "category": "failure",
+    "source": "core/window_policy.py",
+    "line": 629,
+    "expression": "except BaseException:",
+    "sha256": "4c471c696605b59051775e65729df9b4d25d8bc51b6e7e411801e46c7c466593"
+  },
+  "core/window_policy.py:205:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 205,
+    "expression": "if not widget.isVisible():",
+    "sha256": "1cd87c0449f54bd6a393600fa2ca72a0a2ed6c77ae8ef25be9d3f54b5baf1b41"
+  },
+  "core/window_policy.py:258:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 258,
+    "expression": "if not controls.SetWindowSubclass(hwnd, self.subclass_proc, 1, 0):",
+    "sha256": "8bb7bc87795639472f4fcbba7e55274bea1ea4775cead757d12dcd62c9799a13"
+  },
+  "core/window_policy.py:266:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 266,
+    "expression": "if not result and ctypes.get_last_error():",
+    "sha256": "0dac51264560b0a1abd6a5904043d08f89ddd44aed244b5ef3172feb562d9695"
+  },
+  "core/window_policy.py:269:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 269,
+    "expression": "if not style & WS_EX_LAYERED and (widget is None or not widget.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)) and (not native.SetLayeredWindowAttributes(hwnd, 0, 255, 2)):",
+    "sha256": "c8c4b7f7e527aca2c665b88aff2e24f4270a548c2b611d72562f532c1c06e43e"
   },
   "core/window_policy.py:298:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
     "line": 298,
+    "expression": "if condition == 'protection':",
+    "sha256": "a00dacae2bad89a98bf15428492324f0367cc9fd3ce60c756e151aa464763710"
+  },
+  "core/window_policy.py:322:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 322,
+    "expression": "if watched.windowType() == Qt.WindowType.Popup:",
+    "sha256": "6a98e7c2abfd5571b96efb377ef2efaaa45da55beecca908205c9db7ab8b00cf"
+  },
+  "core/window_policy.py:347:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 347,
+    "expression": "if hwnd:",
+    "sha256": "475729e6efeba2a694b4a079684e2645a555253c56ad5ef035fa6b52b7126a8c"
+  },
+  "core/window_policy.py:352:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 352,
+    "expression": "if watched is self.capture_override:",
+    "sha256": "1c547bf4ba9fb2a27900b25be6ee0b0d03967142b887e304c085efb2a87e2d97"
+  },
+  "core/window_policy.py:358:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 358,
+    "expression": "if self.native_enabled and event.type() == QEvent.Type.Hide and hwnd and native.IsWindowVisible(hwnd):",
+    "sha256": "328a8e78fda7ea2c82aad2254f18dbdfed9d4f3272d6d450fc859080eafb1d55"
+  },
+  "core/window_policy.py:572:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 572,
+    "expression": "if message.message == 130 and int(message.hwnd) not in self.subclassed:",
+    "sha256": "4a88adac11fda06da05d6ca54bc38e00cb3c48bce0037115c9415e690744fd73"
+  },
+  "core/window_policy.py:574:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 574,
+    "expression": "if message.message in (1, 70) and (not native.GetWindowLongPtrW(message.hwnd, -16) & WS_CHILD):",
+    "sha256": "19ad7496d605a4acd2df57223a35a4baac49a3c39d5c2f71da6d880d15e5847d"
+  },
+  "core/window_policy.py:608:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 608,
+    "expression": "if position.flags & SWP_HIDEWINDOW and hwnd in self.pending_handles:",
+    "sha256": "3cde8acd86c6ad99eb709d9e9a52be9ba3ab146d617688378a979cd1e45645d4"
+  },
+  "core/window_policy.py:611:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 611,
+    "expression": "if position.flags & SWP_SHOWWINDOW and (hwnd in self.preparing or (not self.protect(hwnd) and (not self._can_show_unprotected(hwnd)))):",
+    "sha256": "738db6bc66a286f571c71cd26205ceba3088c7c55d9a3dee6ca1e9f7723a06aa"
+  },
+  "core/window_policy.py:630:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 630,
+    "expression": "if position is not None:",
+    "sha256": "f92a71222c88686423a896e9bf79318ed0ee809497ce2aef0a14c38319d20658"
+  },
+  "core/window_policy.py:331:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 331,
+    "expression": "if event.type() == QEvent.Type.Polish:",
+    "sha256": "da4bdff196d181000c1c4b381f76c75ecf1e4c983c07a0df10a8d7e8c13f36ac"
+  },
+  "core/window_policy.py:579:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 579,
+    "expression": "if hwnd not in self.subclassed and controls.SetWindowSubclass(hwnd, self.subclass_proc, 1, 0):",
+    "sha256": "7d871f8d950fa992ee698f71b98a55f017fc56217aad92a2ad649e06aad04be8"
+  },
+  "core/window_policy.py:583:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 583,
     "expression": "if message.message == 70:",
     "sha256": "0d32329d5f4f841b7e3e447a2c71ed804f8112a46c659d6c9f0786fae9f46e91"
   },
-  "core/window_policy.py:302:branch": {
+  "core/window_policy.py:618:branch": {
     "category": "branch",
     "source": "core/window_policy.py",
-    "line": 302,
+    "line": 618,
+    "expression": "if widget is None:",
+    "sha256": "8e97ab0b25d92b61cf2642bdf89b67dcab6443149b769481786d21765c9d8955"
+  },
+  "core/window_policy.py:587:branch": {
+    "category": "branch",
+    "source": "core/window_policy.py",
+    "line": 587,
     "expression": "if position.flags & SWP_SHOWWINDOW:",
     "sha256": "53546d74bfe86a42880577a038fb085ce8c866255d3f96260130008d3848be07"
   },
@@ -7410,7 +7739,7 @@
     "source": "que.py",
     "line": 21,
     "expression": "if __name__ == '__main__':",
-    "sha256": "4e973ec6ffa01aaf6e3425c697f4f473d471c74da20f4b1ffc382973306317dd"
+    "sha256": "aff695af828bf88a65f7f52b39ad9c8292df7328f1e182598a7609cac2123492"
   },
   "ui/chat/ai_formatter.py:143:routine": {
     "category": "routine",
@@ -12968,796 +13297,796 @@
     "source": "ui/window/main_window.py",
     "line": 64,
     "expression": "def __init__(self, ai_sender: AISender, screenshot_manager: ScreenshotManager, transcriber: Transcriber | None=None, speaker: Speaker | None=None) -> None:",
-    "sha256": "8f4242590da72964713c184a408bd5dfd71402a6abb3ada4b0f4604a618cc652"
+    "sha256": "f1fd0200af92856a02a75e8d66c8bd232265d1fcc91ee9ae4323517b22b78789"
   },
-  "ui/window/main_window.py:160:routine": {
+  "ui/window/main_window.py:164:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 160,
+    "line": 164,
     "expression": "def toggle_window_visibility(self) -> None:",
     "sha256": "8e3c08580cc26b21bd3dabfefe87ec4510b287ec36c78d315373195789590cbf"
   },
-  "ui/window/main_window.py:168:routine": {
+  "ui/window/main_window.py:172:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 168,
-    "expression": "def on_window_policy_failed(self, message: str) -> None:",
-    "sha256": "16441df1bdbbb57b71fb7c0f6564d7bad8458f37dbe984a204bfce5825b4d56f"
-  },
-  "ui/window/main_window.py:178:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 178,
+    "line": 172,
     "expression": "def hide(self) -> None:",
     "sha256": "b6e116864480cbebd383a0376e3f2192c5849e67ecff545c771c32626db01944"
   },
-  "ui/window/main_window.py:197:routine": {
+  "ui/window/main_window.py:191:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 197,
+    "line": 191,
     "expression": "def set_capture_hidden(self, hidden: bool) -> None:",
-    "sha256": "9bf217a7a92d9278f0e7e7ec62f405ef4750889ba0575de781713968f524094e"
+    "sha256": "dacb7c4f3586a5efbd6c9b67776b66a0378d907d2f3f7cd3ab83c1d759c32611"
   },
-  "ui/window/main_window.py:208:routine": {
+  "ui/window/main_window.py:202:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 208,
+    "line": 202,
     "expression": "def set_click_through(self, enabled: bool) -> None:",
     "sha256": "c51c273ef896e45e5bb0b108449bf8ca9bb57abe23c77b6257284d5fa48fa60a"
   },
-  "ui/window/main_window.py:218:routine": {
+  "ui/window/main_window.py:212:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 218,
+    "line": 212,
     "expression": "def set_prompt_protection(self, enabled: bool) -> None:",
     "sha256": "d59f03bbb63a3de0f8c484a745a51e4eded6e12e94e4385ea746cb5611abf002"
+  },
+  "ui/window/main_window.py:221:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 221,
+    "expression": "def speak_latest(self) -> None:",
+    "sha256": "5063e79ba2c48e9e89e2ce7466828462df2caf5b7a16d619d5075974d1a31853"
   },
   "ui/window/main_window.py:227:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
     "line": 227,
-    "expression": "def speak_latest(self) -> None:",
-    "sha256": "5063e79ba2c48e9e89e2ce7466828462df2caf5b7a16d619d5075974d1a31853"
-  },
-  "ui/window/main_window.py:233:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 233,
     "expression": "def speak_from(self, chat_bubble: ChatBubble, global_position: QPoint) -> None:",
     "sha256": "4076e8812005cf4a7b4b504c498083879ebe697a4d72487f1a71ed833ef8cfff"
   },
-  "ui/window/main_window.py:246:routine": {
+  "ui/window/main_window.py:240:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 246,
+    "line": 240,
     "expression": "def send_message(self, message: str, display: str='') -> None:",
     "sha256": "b3c78f3738181529c36934023982c291115b9cec9d2fa30b5494a652bce6df80"
   },
-  "ui/window/main_window.py:274:routine": {
+  "ui/window/main_window.py:268:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 274,
+    "line": 268,
     "expression": "def send_prompt(self, label: str, prompt: str) -> None:",
     "sha256": "0dd3c83f5319e9745efd8abb9da98d45aece6b9485a144eb0bf104642f620341"
   },
-  "ui/window/main_window.py:294:routine": {
+  "ui/window/main_window.py:288:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 294,
+    "line": 288,
     "expression": "def apply_preset(self, slot: int) -> None:",
     "sha256": "9d28089bc7c992c37146a16073e5818a5fd554f2802434db57edfbe4fe6d3dbf"
   },
-  "ui/window/main_window.py:324:routine": {
+  "ui/window/main_window.py:318:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 324,
+    "line": 318,
     "expression": "def toggle_history(self) -> None:",
     "sha256": "7435360b78312586da0c0857d5214916776da91060d512082676ef02fd18b5c0"
   },
-  "ui/window/main_window.py:333:routine": {
+  "ui/window/main_window.py:327:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 333,
+    "line": 327,
     "expression": "def show_settings(self) -> None:",
     "sha256": "bfbf96f1732685db079cf064d4ec15a46d1293b321867e118b39068dfcc3da5c"
   },
-  "ui/window/main_window.py:348:routine": {
+  "ui/window/main_window.py:342:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 348,
+    "line": 342,
     "expression": "def show_chat(self) -> None:",
     "sha256": "72cc1eff1707f49b2aed52701c2dcae4e26e4e1bad28c38f1b65f275f0b11c31"
   },
-  "ui/window/main_window.py:355:routine": {
+  "ui/window/main_window.py:349:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 355,
+    "line": 349,
     "expression": "def shortcut_scroll(self, amount: int) -> None:",
     "sha256": "29f2d8fb752b76fd85b30c8f0baef408146b4169c37a3922075971bcded1fd4d"
   },
-  "ui/window/main_window.py:366:routine": {
+  "ui/window/main_window.py:360:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 366,
+    "line": 360,
     "expression": "def quit_app(self) -> None:",
     "sha256": "d7f3d6899d6d01f05e11038eea3cac21ecda31c46a65ec1d24e40c57048c109d"
   },
-  "ui/window/main_window.py:370:routine": {
+  "ui/window/main_window.py:364:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 370,
+    "line": 364,
     "expression": "def finish_quit(self) -> None:",
     "sha256": "54b8ddd460a05cde8f1756f369aa26f34b2e4e9f8a0ee4ef2692b85ac13d6084"
   },
-  "ui/window/main_window.py:385:routine": {
+  "ui/window/main_window.py:379:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 385,
+    "line": 379,
     "expression": "def resizeEvent(self, event: QResizeEvent | None) -> None:",
     "sha256": "d035847ca959dedf7f732d428863b4382d9c7749520f9ce8a551376599ca6df8"
   },
-  "ui/window/main_window.py:398:routine": {
+  "ui/window/main_window.py:392:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 398,
+    "line": 392,
     "expression": "def mousePressEvent(self, event: QMouseEvent | None) -> None:",
     "sha256": "c56d07065a3d731e0aeae40e6640be343e39b7370319e2dbddc9966226fe9c28"
   },
-  "ui/window/main_window.py:409:routine": {
+  "ui/window/main_window.py:403:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 409,
+    "line": 403,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "33c05fbf2f4dcb6723f83c224dd59fb693569ce42d3952f483726ba6ae930a4b"
   },
-  "ui/window/main_window.py:414:routine": {
+  "ui/window/main_window.py:408:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 414,
+    "line": 408,
     "expression": "def _init_UI(self) -> None:",
     "sha256": "ca5a4796522b7b033a97563f51c9bdea9f692934ec6cfbb580c052854ad3b281"
   },
-  "ui/window/main_window.py:605:routine": {
+  "ui/window/main_window.py:599:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 605,
+    "line": 599,
     "expression": "def _show_voice_notice(self, message: str) -> None:",
     "sha256": "e4c675867032af05b361ad914f9826fdafca2b12aa6786f69c39d631f80153e4"
+  },
+  "ui/window/main_window.py:611:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 611,
+    "expression": "def _clear_voice_notice(self) -> None:",
+    "sha256": "9613a7304e0993cc548bf60c3b40e21020330ef07149a42a3592af422901f807"
   },
   "ui/window/main_window.py:617:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
     "line": 617,
-    "expression": "def _clear_voice_notice(self) -> None:",
-    "sha256": "9613a7304e0993cc548bf60c3b40e21020330ef07149a42a3592af422901f807"
-  },
-  "ui/window/main_window.py:623:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 623,
     "expression": "def _on_voice_download_finished(self, error: str) -> None:",
     "sha256": "ea5ef85adaa8a49d6aae967314bf876664864b1d895043764f14af65625523a7"
   },
-  "ui/window/main_window.py:632:routine": {
+  "ui/window/main_window.py:626:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 632,
+    "line": 626,
     "expression": "def _on_speech_failed(self, message: str) -> None:",
     "sha256": "bcc41c46643cf67fb2476007887570241f55629817aafd9fd9a0d66335660d0d"
   },
-  "ui/window/main_window.py:640:routine": {
+  "ui/window/main_window.py:634:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 640,
+    "line": 634,
     "expression": "def _on_models_loaded(self, revision: int, result: ProviderResult) -> None:",
     "sha256": "b588f37b6d3a1a967c96564c3ab41d1f04e946e072333110d2170439020e5f16"
   },
-  "ui/window/main_window.py:654:routine": {
+  "ui/window/main_window.py:648:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 654,
+    "line": 648,
     "expression": "def _on_models_failed(self, revision: int, error: str) -> None:",
     "sha256": "f7e057c1aac1e0aa63769262e2ef8bae8b23e2738d0e83b64b84b2facfd17ec4"
   },
-  "ui/window/main_window.py:664:routine": {
+  "ui/window/main_window.py:658:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 664,
+    "line": 658,
     "expression": "def _refresh_models(self) -> None:",
     "sha256": "8c8e23b9a9b3ade8aac9182ebb06ab178a6c8bcb8a9eed523daa14bbe9b55b15"
   },
-  "ui/window/main_window.py:671:routine": {
+  "ui/window/main_window.py:665:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 671,
+    "line": 665,
     "expression": "def _apply_models(self, result: ProviderResult, use_defaults: bool=True) -> None:",
     "sha256": "3bffba4fb0bc7aaa7b769346ea447a2250bb1f06216d3016d194af53be393da2"
   },
-  "ui/window/main_window.py:694:routine": {
+  "ui/window/main_window.py:688:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 694,
+    "line": 688,
     "expression": "def _on_settings_saved(self, result: ProviderResult) -> None:",
     "sha256": "42629737ff3d94dd1ec66f724c88aca7aa1bbc509946fc27055287248d5a0ce4"
   },
-  "ui/window/main_window.py:704:routine": {
+  "ui/window/main_window.py:698:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 704,
+    "line": 698,
     "expression": "def _on_config_ai_saved(self, selected: set[str]) -> None:",
     "sha256": "31ad11aa94d8eab78464a81e37f215b3d49f7d03565664f42ce0c1822b322db2"
   },
-  "ui/window/main_window.py:728:routine": {
+  "ui/window/main_window.py:722:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 728,
+    "line": 722,
     "expression": "def _apply_saved_connection(self, provider: str) -> bool:",
     "sha256": "c84acd75198147e0b718aff16841bde38f05bae6318a04b47c858e986a9b6ee2"
   },
-  "ui/window/main_window.py:739:routine": {
+  "ui/window/main_window.py:733:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 739,
+    "line": 733,
     "expression": "def _choose_claude_directory(self) -> None:",
     "sha256": "85c5eb9cc136f7461d19b1d9df8e65e690fec037b19a9e6fef7b6838bf27aca2"
   },
-  "ui/window/main_window.py:748:routine": {
+  "ui/window/main_window.py:742:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 748,
+    "line": 742,
     "expression": "def _set_claude_directory(self, directory: str) -> None:",
     "sha256": "5ee305c5234278a6cbb75735491743093fe8aa9049168388a09faf73d8aeb2d8"
   },
-  "ui/window/main_window.py:758:routine": {
+  "ui/window/main_window.py:752:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 758,
+    "line": 752,
     "expression": "def _show_claude_directory(self) -> None:",
     "sha256": "50395a3da63f045beae5df958c88f9dd3b1fbe53a933666588d56bf4d2642aa8"
   },
-  "ui/window/main_window.py:765:routine": {
+  "ui/window/main_window.py:759:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 765,
+    "line": 759,
     "expression": "def _close_settings(self) -> None:",
     "sha256": "085a5d76ee11fdf0bc500435e4c3b3afa796f0141da3aa84e2b2d2cfe2a650ec"
+  },
+  "ui/window/main_window.py:772:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 772,
+    "expression": "def _new_chat(self) -> None:",
+    "sha256": "9b0aece907d6aaad7da88aa242bb4454a8e03235cf0344d7ca401d676ccb4710"
   },
   "ui/window/main_window.py:778:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
     "line": 778,
-    "expression": "def _new_chat(self) -> None:",
-    "sha256": "9b0aece907d6aaad7da88aa242bb4454a8e03235cf0344d7ca401d676ccb4710"
-  },
-  "ui/window/main_window.py:784:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 784,
     "expression": "def _clear_all_chat(self) -> None:",
     "sha256": "8581d240f99d71bff5253919ac73423a48e18d4145a08d53d485b1e5fe0ee84c"
   },
-  "ui/window/main_window.py:802:routine": {
+  "ui/window/main_window.py:796:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 802,
+    "line": 796,
     "expression": "def _position_screenshot_tray(self) -> None:",
     "sha256": "41b4559fdbfafe6fb64b217dbaa248deead0795009edd2bd9df965554eb61781"
   },
-  "ui/window/main_window.py:820:routine": {
+  "ui/window/main_window.py:814:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 820,
+    "line": 814,
     "expression": "def _sync_transcript_panel(self) -> None:",
     "sha256": "6192e40adac546e359be2d1a7ed22a9ed7b767282836d0f0a8fa126340374da5"
   },
-  "ui/window/main_window.py:835:routine": {
+  "ui/window/main_window.py:829:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 835,
+    "line": 829,
     "expression": "def _sync_status_banner(self) -> None:",
     "sha256": "1183e6d1f592a2eb49e61a396b8e939fcd589c8b4d643afbacf8a55c1aab8ff6"
   },
-  "ui/window/main_window.py:846:routine": {
+  "ui/window/main_window.py:840:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 846,
-    "expression": "def _paint_frame(self, painter: QPainter) -> None:",
-    "sha256": "390bac026ebb53a1d9c0b451646a5e52c71e81f24fcf3950d7bc2723c711d97b"
+    "line": 840,
+    "expression": "def _sync_window_policy_warnings(self) -> None:",
+    "sha256": "937c92b9ef909d957ac31adb2b31a9bdc6b750cc37e46e8bbe1f87c7978f1f6c"
   },
-  "ui/window/main_window.py:879:routine": {
+  "ui/window/main_window.py:857:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 879,
+    "line": 857,
+    "expression": "def _paint_frame(self, painter: QPainter) -> None:",
+    "sha256": "e82fb00b3d82736cd6f008b8145b7ae1348e3d84ad798724da1ccb8dfde897b6"
+  },
+  "ui/window/main_window.py:892:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 892,
     "expression": "def _position_history_sidebar(self) -> None:",
     "sha256": "ae27d84deba1256801a6bbfc1e45988ca243970a6b0ba8401bfad058a487648f"
   },
-  "ui/window/main_window.py:886:routine": {
+  "ui/window/main_window.py:899:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 886,
+    "line": 899,
     "expression": "def _position_screenshot_viewer(self) -> None:",
     "sha256": "e49ef48fce149c59ff31d7a7d3e80866f8a6167501aaec63b6729b3735602f91"
   },
-  "ui/window/main_window.py:891:routine": {
+  "ui/window/main_window.py:904:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 891,
+    "line": 904,
     "expression": "def _open_screenshots(self, paths: list[str], index: int) -> None:",
     "sha256": "4a10c2b71ae65c93a3855f63e2300accb9820cc9c14b14b1dc7e875cf987dd67"
-  },
-  "ui/window/main_window.py:903:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 903,
-    "expression": "def _refresh_history(self) -> None:",
-    "sha256": "9ae2bf0e955cd71bd49abe607608993f0931596f6ee19bfd15612e8bf7c12a3d"
-  },
-  "ui/window/main_window.py:911:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 911,
-    "expression": "def _on_history_closed(self) -> None:",
-    "sha256": "57e9739a390e748e9c6a6156c500d7966c999096169106fa0ac52b8d0d595ca1"
   },
   "ui/window/main_window.py:916:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
     "line": 916,
+    "expression": "def _refresh_history(self) -> None:",
+    "sha256": "9ae2bf0e955cd71bd49abe607608993f0931596f6ee19bfd15612e8bf7c12a3d"
+  },
+  "ui/window/main_window.py:924:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 924,
+    "expression": "def _on_history_closed(self) -> None:",
+    "sha256": "57e9739a390e748e9c6a6156c500d7966c999096169106fa0ac52b8d0d595ca1"
+  },
+  "ui/window/main_window.py:929:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 929,
     "expression": "def _on_turn_started(self, interaction_request: InteractionRequest) -> None:",
     "sha256": "cd1ede9bfe31c56ec3c327e92a733fa88e49af83bfa0ea255d39a1b93e603cef"
   },
-  "ui/window/main_window.py:943:routine": {
+  "ui/window/main_window.py:956:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 943,
+    "line": 956,
     "expression": "def _on_turn_committed(self, interaction_request: InteractionRequest, interaction_id: str, response: str) -> None:",
     "sha256": "247f308d95c998b08c395b81e5b1231916fb89edd10c3aba179ec5f85e9191e7"
   },
-  "ui/window/main_window.py:967:routine": {
+  "ui/window/main_window.py:980:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 967,
+    "line": 980,
     "expression": "def _on_reply_interrupted(self, provider: str, response: str, stopped: bool) -> None:",
     "sha256": "b4940f81f38684162ee837e9f7c71b68023b92d57efc15fcac6143509f59cbcb"
   },
-  "ui/window/main_window.py:985:routine": {
+  "ui/window/main_window.py:998:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 985,
+    "line": 998,
     "expression": "def _save_conversation(self, conversation: Conversation) -> None:",
     "sha256": "f4175deefebfeb8d4c54c91db65747de9b47f838576c842600bd2e9d2ee3e2c7"
   },
-  "ui/window/main_window.py:999:routine": {
+  "ui/window/main_window.py:1012:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 999,
+    "line": 1012,
     "expression": "def _open_conversation(self, conversation_id: str) -> None:",
     "sha256": "81bbeb4d8751eeb46faf8e342939d09ee1fe2ddc0ee6b819f7d9f35e7775b3dc"
   },
-  "ui/window/main_window.py:1038:routine": {
+  "ui/window/main_window.py:1051:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 1038,
+    "line": 1051,
     "expression": "def _delete_conversation(self, conversation_id: str) -> None:",
     "sha256": "0d6bbd33128db7ca266543e6a0cd37da661c5794e0feb04948bd1f3e5d448c2a"
   },
-  "ui/window/main_window.py:1056:routine": {
+  "ui/window/main_window.py:1069:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 1056,
+    "line": 1069,
     "expression": "def _unset_cursor_recursive(self, widget: QWidget) -> None:",
     "sha256": "3334937ac5c41d9a46c08373e42bc6764d44f8cc4d01e9dca79aa93a4efd4bde"
-  },
-  "ui/window/main_window.py:1068:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 1068,
-    "expression": "def _on_input_height_changed(self, delta_height: int) -> None:",
-    "sha256": "e2da17bbd9d5c9bf44f09448040a19662d3f52217d0387b0d781f58596e16acf"
-  },
-  "ui/window/main_window.py:1076:routine": {
-    "category": "routine",
-    "source": "ui/window/main_window.py",
-    "line": 1076,
-    "expression": "def _ensure_window_visible(self) -> None:",
-    "sha256": "1ad972d39dba160dcbb990101d55752a551f1e0289b69e3d59d57ecfd213de2f"
   },
   "ui/window/main_window.py:1081:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
     "line": 1081,
+    "expression": "def _on_input_height_changed(self, delta_height: int) -> None:",
+    "sha256": "e2da17bbd9d5c9bf44f09448040a19662d3f52217d0387b0d781f58596e16acf"
+  },
+  "ui/window/main_window.py:1089:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 1089,
+    "expression": "def _ensure_window_visible(self) -> None:",
+    "sha256": "1ad972d39dba160dcbb990101d55752a551f1e0289b69e3d59d57ecfd213de2f"
+  },
+  "ui/window/main_window.py:1094:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 1094,
     "expression": "def _is_topmost_window(self) -> bool | None:",
     "sha256": "eacbb9d05e3185dbe7941fd816c9b5ddac33019a01c209130ea6505c8a78af03"
   },
-  "ui/window/main_window.py:154:branch": {
+  "ui/window/main_window.py:158:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 154,
+    "line": 158,
     "expression": "if self.ai_sender.provider == 'gemini' and (not self.ai_sender.api_key):",
     "sha256": "26ea57b6ffe73b30950907082eb3710bfa71dfe3ccacf7c3dbc53de06c6e4155"
   },
-  "ui/window/main_window.py:162:branch": {
+  "ui/window/main_window.py:166:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 162,
+    "line": 166,
     "expression": "if self.isVisible():",
     "sha256": "e230e188853e1a358fa27300ab798ea13415a42e54fafdfb164e3f08c363a1b7"
   },
-  "ui/window/main_window.py:180:branch": {
+  "ui/window/main_window.py:174:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 180,
+    "line": 174,
     "expression": "if hasattr(self, 'input_field'):",
     "sha256": "df882663d7ba3fee24eccfbbca2ee7eba942684a841bfe660e52c793e4be1586"
   },
-  "ui/window/main_window.py:230:branch": {
+  "ui/window/main_window.py:224:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 230,
+    "line": 224,
     "expression": "if reply is not None:",
     "sha256": "f88c3d403bdd232e82b4692a4734f3c12ffe765897c257d9911871a8c8220e49"
   },
-  "ui/window/main_window.py:241:branch": {
+  "ui/window/main_window.py:235:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 241,
+    "line": 235,
     "expression": "if line is None:",
     "sha256": "53040b49a264fcfa697f49ecdf88f9176bbdb6e9fc30b57dcf2daee83a5f2cc8"
   },
-  "ui/window/main_window.py:253:branch": {
+  "ui/window/main_window.py:247:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 253,
+    "line": 247,
     "expression": "if not self.ai_sender.model:",
     "sha256": "c3e9dfa8544b946e3b09bdbe4791fabaafba55c1c0b259d534c4ad2fbd4bec40"
   },
-  "ui/window/main_window.py:282:branch": {
+  "ui/window/main_window.py:276:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 282,
+    "line": 276,
     "expression": "if note:",
     "sha256": "b6ff27427bf80d479d6222869da46aa5ed1ddf15607e0ea9437775f6dfb63ac1"
   },
-  "ui/window/main_window.py:306:branch": {
+  "ui/window/main_window.py:300:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 306,
+    "line": 300,
     "expression": "if not model:",
     "sha256": "03a2b8f5f0977154cacf76fdee0d2d689ce44741337d8252cc932042aa6d43db"
   },
-  "ui/window/main_window.py:326:branch": {
+  "ui/window/main_window.py:320:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 326,
+    "line": 320,
     "expression": "if not self.history_sidebar.opened:",
     "sha256": "041a3ec5b3d997f272d7455186a92f0c5610cefe9b3cd884c6516b73832ba14c"
   },
-  "ui/window/main_window.py:337:branch": {
+  "ui/window/main_window.py:331:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 337,
+    "line": 331,
     "expression": "if self.pages.currentIndex() == 1:",
     "sha256": "cdea1636adb6ae449a715f5e1b0badee6d53399f51b8771b6f5ae007dd629085"
   },
-  "ui/window/main_window.py:352:branch": {
+  "ui/window/main_window.py:346:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 352,
+    "line": 346,
     "expression": "if self.pages.currentIndex() == 1:",
     "sha256": "f258fa6029b5f42f8a042a4415e9a1df9ec85ad53068b06ccb4dd4c28d71a947"
   },
-  "ui/window/main_window.py:361:branch": {
+  "ui/window/main_window.py:355:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 361,
+    "line": 355,
     "expression": "if self.pages.currentIndex() == 1:",
     "sha256": "7d24eefbeb3f16cf139e33f4d4c8da6c3e2a9c1d80cb487035a937f14dd6208f"
   },
-  "ui/window/main_window.py:373:branch": {
+  "ui/window/main_window.py:367:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 373,
+    "line": 367,
     "expression": "if self.worker is not None:",
     "sha256": "a5ad60410db08e8577740de63f7d5afb94704de0a5349511ecbe2af4bab085f9"
   },
-  "ui/window/main_window.py:382:branch": {
+  "ui/window/main_window.py:376:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 382,
+    "line": 376,
     "expression": "if app is not None:",
     "sha256": "9f8f15521dd304c43199add447899cb356397a0a7942367a456baf257187166e"
   },
-  "ui/window/main_window.py:404:branch": {
+  "ui/window/main_window.py:398:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 404,
+    "line": 398,
     "expression": "if self.pages.currentIndex() == 0:",
     "sha256": "64b1abf58a1d023576367eea5930dc44ed2c36603dde5fa4590768e8f3651fee"
   },
-  "ui/window/main_window.py:611:branch": {
+  "ui/window/main_window.py:605:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 611,
+    "line": 605,
     "expression": "if message != self.voice_notice:",
     "sha256": "39e3fb94d11d2b5958a86e9c3795ca99510339566a36f0a02c97576a5f0ad545"
   },
-  "ui/window/main_window.py:629:branch": {
+  "ui/window/main_window.py:623:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 629,
+    "line": 623,
     "expression": "if not error:",
     "sha256": "cc4d800d3c4658d4f4974029778d4885898d3d5e1702d4d8398a7ce8f7c0a6d2"
   },
-  "ui/window/main_window.py:647:branch": {
+  "ui/window/main_window.py:641:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 647,
+    "line": 641,
     "expression": "if revision != self.catalog_revision or result.provider != self.ai_sender.provider:",
     "sha256": "e11ce1c44a19036e28da446d97c30b7ea4e7565cea9cbe98080c6f57e44ac27d"
   },
-  "ui/window/main_window.py:661:branch": {
+  "ui/window/main_window.py:655:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 661,
+    "line": 655,
     "expression": "if revision == self.catalog_revision:",
     "sha256": "8ea20290a4e8352283adafe00e4f117d075c9e0fc29ce6457a09e19957062a1c"
   },
-  "ui/window/main_window.py:680:branch": {
+  "ui/window/main_window.py:674:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 680,
+    "line": 674,
     "expression": "if use_defaults and model in self.ai_sender.models:",
     "sha256": "c06c9251832857458da1b3a5f356c03d30941f3b7ce021044d3da921f0c81a43"
   },
-  "ui/window/main_window.py:682:branch": {
+  "ui/window/main_window.py:676:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 682,
+    "line": 676,
     "expression": "if use_defaults and effort in self.ai_sender.models[self.ai_sender.model].effort_levels:",
     "sha256": "7f6706e342ef900280d33be491ed972fe3b0507987591cfc511905776e993ce3"
+  },
+  "ui/window/main_window.py:713:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 713,
+    "expression": "if connection_changed and self._apply_saved_connection(provider):",
+    "sha256": "41b01f1734cb1449877e276ce1d58168208132b90898ff45786bffed00c5f647"
   },
   "ui/window/main_window.py:719:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
     "line": 719,
-    "expression": "if connection_changed and self._apply_saved_connection(provider):",
-    "sha256": "41b01f1734cb1449877e276ce1d58168208132b90898ff45786bffed00c5f647"
+    "expression": "if 'gemini_key' in selected and provider == 'claude':",
+    "sha256": "5677022cd13cbd628d47042a8d0a295fe6e1a969a316419960cc34d6a4e25107"
   },
   "ui/window/main_window.py:725:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
     "line": 725,
-    "expression": "if 'gemini_key' in selected and provider == 'claude':",
-    "sha256": "5677022cd13cbd628d47042a8d0a295fe6e1a969a316419960cc34d6a4e25107"
-  },
-  "ui/window/main_window.py:731:branch": {
-    "category": "branch",
-    "source": "ui/window/main_window.py",
-    "line": 731,
     "expression": "if provider == self.ai_sender.provider and api_key == self.ai_sender.api_key:",
     "sha256": "c8acd497ce9935ad1e05849be4ad530e3736c200d1a46474d164c615ef6fc398"
   },
-  "ui/window/main_window.py:745:branch": {
+  "ui/window/main_window.py:739:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 745,
+    "line": 739,
     "expression": "if directory:",
     "sha256": "ac6a8cd6712f048b467c75deab991ea59bae302cd013e2600738f315ce88c193"
   },
-  "ui/window/main_window.py:795:branch": {
+  "ui/window/main_window.py:789:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 795,
+    "line": 789,
     "expression": "if self.ai_sender.models:",
     "sha256": "c009c5af6fd810267a261a15399f11fc2f7d91e9e1d04e0c8d1baa5fce960107"
   },
-  "ui/window/main_window.py:805:branch": {
+  "ui/window/main_window.py:799:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 805,
+    "line": 799,
     "expression": "if self.pages.currentIndex() == 1:",
     "sha256": "01bcc443aded5001f6fdb21783d5b32c40d034824b958093457c4cd0c0294e06"
   },
-  "ui/window/main_window.py:831:branch": {
+  "ui/window/main_window.py:825:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 831,
+    "line": 825,
     "expression": "if delta:",
     "sha256": "512e83f59cb1b012db347e896ab603113111890a4cc3d59fbedacc57ec830cf7"
   },
-  "ui/window/main_window.py:843:branch": {
+  "ui/window/main_window.py:837:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 843,
+    "line": 837,
     "expression": "if delta:",
     "sha256": "512e83f59cb1b012db347e896ab603113111890a4cc3d59fbedacc57ec830cf7"
   },
-  "ui/window/main_window.py:873:branch": {
+  "ui/window/main_window.py:847:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 873,
+    "line": 847,
+    "expression": "if self.window_policy.is_suppressed(self) and self.window_policy.capture_override is not self:",
+    "sha256": "68a4abd702e975408ec38e6a89ca7fcf18bc7bc217d30e6850efa5e4f1ecec35"
+  },
+  "ui/window/main_window.py:886:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 886,
     "expression": "if self.click_through:",
     "sha256": "482b2f9692b86dbdad31fcc38b522bf20c2eda96a6473ef79b53544b247ba9cc"
   },
-  "ui/window/main_window.py:913:branch": {
+  "ui/window/main_window.py:926:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 913,
+    "line": 926,
     "expression": "if self.pages.currentIndex() == 0:",
     "sha256": "64b1abf58a1d023576367eea5930dc44ed2c36603dde5fa4590768e8f3651fee"
-  },
-  "ui/window/main_window.py:925:branch": {
-    "category": "branch",
-    "source": "ui/window/main_window.py",
-    "line": 925,
-    "expression": "if conversation is None:",
-    "sha256": "ec3ffcf5221a8bf7998eb3a65aa5334c08a2d9009f8671cd4bd802956dcc02b5"
-  },
-  "ui/window/main_window.py:933:branch": {
-    "category": "branch",
-    "source": "ui/window/main_window.py",
-    "line": 933,
-    "expression": "if interaction_request.transcript:",
-    "sha256": "f64a785b9ccb0450d63a750d4b0a8ebd20c04366c5ad673f0a16b69be7826639"
   },
   "ui/window/main_window.py:938:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
     "line": 938,
+    "expression": "if conversation is None:",
+    "sha256": "ec3ffcf5221a8bf7998eb3a65aa5334c08a2d9009f8671cd4bd802956dcc02b5"
+  },
+  "ui/window/main_window.py:946:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 946,
+    "expression": "if interaction_request.transcript:",
+    "sha256": "f64a785b9ccb0450d63a750d4b0a8ebd20c04366c5ad673f0a16b69be7826639"
+  },
+  "ui/window/main_window.py:951:branch": {
+    "category": "branch",
+    "source": "ui/window/main_window.py",
+    "line": 951,
     "expression": "if screenshots:",
     "sha256": "61dc2a67cbafb8ae9d922369468e00e709d2e5c48cb77e44e967776d6a404ce6"
   },
-  "ui/window/main_window.py:980:branch": {
+  "ui/window/main_window.py:993:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 980,
+    "line": 993,
     "expression": "if stopped:",
     "sha256": "e4d5110b0d0ccaf356de641478f3fa8dc28752296420217df17f36e88cd1287a"
   },
-  "ui/window/main_window.py:996:branch": {
+  "ui/window/main_window.py:1009:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 996,
+    "line": 1009,
     "expression": "if self.history_sidebar.opened:",
     "sha256": "5b6a050f0f61404a87d503aad068f63c8cae061fc82b1d48ce25b431ade95b93"
   },
-  "ui/window/main_window.py:1007:branch": {
+  "ui/window/main_window.py:1020:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1007,
+    "line": 1020,
     "expression": "if self.pages.currentIndex() == 1:",
     "sha256": "f258fa6029b5f42f8a042a4415e9a1df9ec85ad53068b06ccb4dd4c28d71a947"
   },
-  "ui/window/main_window.py:1010:branch": {
+  "ui/window/main_window.py:1023:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1010,
+    "line": 1023,
     "expression": "if conversation is None or conversation in self.conversations.values():",
     "sha256": "5ecdc42960833a4163735c112c83421921118528f2b7aa778e930f1b57b2eb8e"
   },
-  "ui/window/main_window.py:1013:branch": {
+  "ui/window/main_window.py:1026:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1013,
+    "line": 1026,
     "expression": "if conversation.provider != self.ai_sender.provider:",
     "sha256": "5ff95ea1e1c23402e10678f4fec35c8ea557a43f3cfa123830029ed119d72974"
   },
-  "ui/window/main_window.py:1044:branch": {
+  "ui/window/main_window.py:1057:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1044,
+    "line": 1057,
     "expression": "if any((conversation is not None and conversation.conversation_id == conversation_id for conversation in self.conversations.values())):",
     "sha256": "9c1376e446ad620ec023a0cff99174a7e1f1739358b0c71ecaa6601031da5c2d"
   },
-  "ui/window/main_window.py:1078:branch": {
+  "ui/window/main_window.py:1091:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1078,
+    "line": 1091,
     "expression": "if self.isVisible() and self._is_topmost_window() is False:",
     "sha256": "97b41d318fa96104f2130bb647d73698403da50fd5bedd23ef42d421bdf6419f"
   },
-  "ui/window/main_window.py:145:background": {
+  "ui/window/main_window.py:149:background": {
     "category": "background",
     "source": "ui/window/main_window.py",
-    "line": 145,
+    "line": 149,
     "expression": "QTimer(self)",
     "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
   },
-  "ui/window/main_window.py:174:background": {
-    "category": "background",
-    "source": "ui/window/main_window.py",
-    "line": 174,
-    "expression": "QTimer.singleShot(0, lambda: self.status_banner.show_warning(message, critical=True))",
-    "sha256": "af651fa32e5b8eca30b12f7099ff3f5b2a058afcc5dc755ec3b8748b8915bac7"
-  },
-  "ui/window/main_window.py:191:branch": {
+  "ui/window/main_window.py:185:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 191,
+    "line": 185,
     "expression": "if hasattr(self, 'screenshot_viewer'):",
     "sha256": "8bb5803ae76239fac9d80f0c264e12a6cbd0438e367af2f99219fcdb9ee38eb6"
   },
-  "ui/window/main_window.py:290:branch": {
+  "ui/window/main_window.py:284:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 290,
+    "line": 284,
     "expression": "if self.ai_sender.model:",
     "sha256": "a9414a46d72f3b2a510c7c18e96f34639c7696f8f555231885b168ce9d3a79c3"
   },
-  "ui/window/main_window.py:308:branch": {
+  "ui/window/main_window.py:302:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 308,
+    "line": 302,
     "expression": "if not input_settings.models:",
     "sha256": "d4d045d1009f33ae735b3fd29e4663c82a39d2544e2b65441949503568db361f"
   },
-  "ui/window/main_window.py:600:background": {
+  "ui/window/main_window.py:594:background": {
     "category": "background",
     "source": "ui/window/main_window.py",
-    "line": 600,
+    "line": 594,
     "expression": "QTimer(self)",
     "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
   },
-  "ui/window/main_window.py:721:branch": {
+  "ui/window/main_window.py:715:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 721,
+    "line": 715,
     "expression": "if provider in selected and self.ai_sender.models:",
     "sha256": "41224e52616996ba685843fc76bb7eb2dd1c2e743e6437125db202160b11387c"
   },
-  "ui/window/main_window.py:994:failure": {
+  "ui/window/main_window.py:1007:failure": {
     "category": "failure",
     "source": "ui/window/main_window.py",
-    "line": 994,
+    "line": 1007,
     "expression": "except OSError as e:",
     "sha256": "2cf5ff96cca80cc7475630380bad3e7ba58a4e980c21a8478068002f1c7b35a6"
   },
-  "ui/window/main_window.py:1051:failure": {
+  "ui/window/main_window.py:1064:failure": {
     "category": "failure",
     "source": "ui/window/main_window.py",
-    "line": 1051,
+    "line": 1064,
     "expression": "except OSError as e:",
     "sha256": "2cf5ff96cca80cc7475630380bad3e7ba58a4e980c21a8478068002f1c7b35a6"
   },
-  "ui/window/main_window.py:1121:branch": {
+  "ui/window/main_window.py:1134:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1121,
+    "line": 1134,
     "expression": "if self.topmost_error:",
     "sha256": "cec17613e08b9a68efd3a7543505cb517bdde9d0178449634633a86afd286c75"
   },
-  "ui/window/main_window.py:1125:failure": {
+  "ui/window/main_window.py:1138:failure": {
     "category": "failure",
     "source": "ui/window/main_window.py",
-    "line": 1125,
+    "line": 1138,
     "expression": "except Exception as error:",
     "sha256": "7c1cb994403c8fe9a01c509f316adfa89fc1b57b3f8bb9b07a5b6ece6f7b2af7"
   },
-  "ui/window/main_window.py:312:branch": {
+  "ui/window/main_window.py:306:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 312,
+    "line": 306,
     "expression": "if model not in input_settings.models or effort not in input_settings.models[model].effort_levels:",
     "sha256": "b145aca4824786356bcbe1a1cb14c7982eb334120496442f3bbc5793c66b470a"
   },
-  "ui/window/main_window.py:1115:branch": {
+  "ui/window/main_window.py:1128:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1115,
+    "line": 1128,
     "expression": "if hwnd_at_pt:",
     "sha256": "7d4be610f1bc308cbcbe67b1c6aa413e8fbdc27b888d739303f0da8543227209"
   },
-  "ui/window/main_window.py:1127:branch": {
+  "ui/window/main_window.py:1140:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1127,
+    "line": 1140,
     "expression": "if self.topmost_error != message:",
     "sha256": "b2a4db73a801078743996a1c171fe80240d060b8f1c6bbbb10fa89f1414aeb6f"
   },
-  "ui/window/main_window.py:1119:branch": {
+  "ui/window/main_window.py:1132:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1119,
+    "line": 1132,
     "expression": "if int(target_root) in windows_above:",
     "sha256": "d832c73f021c7bb5a45f769988c89d599b8ff5d6cd65acf6398ef858d7dc7baf"
   },
@@ -15693,31 +16022,59 @@
     "expression": "if row is not None:",
     "sha256": "04d5ea7ddad94387d8ecf8573ab38ad4bd601bd5d8c08b54e7dfb3ef1dd9d780"
   },
-  "ui/window/system_tray.py:13:routine": {
+  "ui/window/system_tray.py:16:routine": {
     "category": "routine",
     "source": "ui/window/system_tray.py",
-    "line": 13,
+    "line": 16,
     "expression": "def __init__(self, main_window: MainWindow, shortcut_manager: ShortcutManager) -> None:",
-    "sha256": "c2d8484d1a8958f457328a6714b4ea70c99afeee8efb1272f85051b9b3b3afb0"
+    "sha256": "7003f23ea4387e13caef9100016f5f2fdc182c722d642fd4e25f1e2b5a891dcc"
   },
-  "ui/window/system_tray.py:39:routine": {
+  "ui/window/system_tray.py:53:routine": {
     "category": "routine",
     "source": "ui/window/system_tray.py",
-    "line": 39,
+    "line": 53,
+    "expression": "def _set_preferred_visible(self, visible: bool) -> None:",
+    "sha256": "d02b13bb597f7711851abbca96adc862a538c2dec8be2d3bc3dc21ad42c1f31c"
+  },
+  "ui/window/system_tray.py:62:routine": {
+    "category": "routine",
+    "source": "ui/window/system_tray.py",
+    "line": 62,
+    "expression": "def _sync(self) -> None:",
+    "sha256": "0b65aa1b94774f1a6401992496284b8483b614559705f9c5126c20f1bb3a6078"
+  },
+  "ui/window/system_tray.py:73:routine": {
+    "category": "routine",
+    "source": "ui/window/system_tray.py",
+    "line": 73,
     "expression": "def _on_tray_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:",
     "sha256": "c26d610224786f2767a407f06ff488726c64a2561c481e9aa82e76f3aeba7abd"
   },
-  "ui/window/system_tray.py:49:routine": {
+  "ui/window/system_tray.py:83:routine": {
     "category": "routine",
     "source": "ui/window/system_tray.py",
-    "line": 49,
+    "line": 83,
+    "expression": "def _show_anyway(self) -> None:",
+    "sha256": "857ff16fa863e31814ae2dea58db639e425474f77c98afcd305ae91f9c9a3dee"
+  },
+  "ui/window/system_tray.py:87:routine": {
+    "category": "routine",
+    "source": "ui/window/system_tray.py",
+    "line": 87,
     "expression": "def _quit_app(self) -> None:",
     "sha256": "d9658032b9773c9f281eb6da0a517c0ce44ff4d778e1929158d87e9ac66d2d04"
   },
-  "ui/window/system_tray.py:46:branch": {
+  "ui/window/system_tray.py:66:branch": {
     "category": "branch",
     "source": "ui/window/system_tray.py",
-    "line": 46,
+    "line": 66,
+    "expression": "if policy.tray_menu is self.menu and (not active):",
+    "sha256": "eea73a9dcbd1b9a9342c402ff70b082e1c9d39856289965254c7fafcfa4c5d35"
+  },
+  "ui/window/system_tray.py:80:branch": {
+    "category": "branch",
+    "source": "ui/window/system_tray.py",
+    "line": 80,
     "expression": "if reason == QSystemTrayIcon.ActivationReason.Trigger:",
     "sha256": "3fa12232798b27531ccee401027a2c386b498dae422ed0425794a000fa5baf0a"
   },

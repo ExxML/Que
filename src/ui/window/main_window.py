@@ -90,9 +90,13 @@ class MainWindow(QWidget):
         self.preset_hint = ""
         self._init_UI()
         self.worker = AIReceiver(ai_sender, self.chat_area)
-        self.window_policy.failed.connect(self.on_window_policy_failed)
-        for error in self.window_policy.errors:
-            self.status_banner.show_warning(error, critical=True)
+        self.window_policy_warnings: set[str] = set()
+        self.window_policy.warnings_changed.connect(  # type: ignore[call-arg]  # PyQt's stub omits the connection type.
+            self._sync_window_policy_warnings, Qt.ConnectionType.QueuedConnection
+        )
+        # The Qt retry can update the banner before restoring native visibility.
+        self.window_policy.before_restore.connect(self._sync_window_policy_warnings)
+        self._sync_window_policy_warnings()
         self.worker.turn_started.connect(self._on_turn_started)
         self.worker.turn_committed.connect(self._on_turn_committed)
         self.worker.reply_interrupted.connect(self._on_reply_interrupted)
@@ -165,16 +169,6 @@ class MainWindow(QWidget):
             self.show()
             self.raise_()  # Bring to front
 
-    def on_window_policy_failed(self, message: str) -> None:
-        """Defer error rendering until the native window callback has returned.
-
-        Args:
-            message (str): The window protection failure.
-        """
-        QTimer.singleShot(
-            0, lambda: self.status_banner.show_warning(message, critical=True)
-        )
-
     def hide(self) -> None:
         """Close settings popups and flush the backing store before hiding."""
         if hasattr(self, "input_field"):
@@ -201,8 +195,8 @@ class MainWindow(QWidget):
             hidden (bool): Whether screenshots, recordings, and screen sharing should omit Que.
         """
         self.window_policy.set_capture_hidden(hidden)
-        # A failed exclusion leaves the window capturable, so the red border must show then too
-        self.capture_hidden = hidden and self.window_policy.protect(int(self.winId()))
+        # The policy keeps unverified windows hidden until the requested protection applies.
+        self.capture_hidden = hidden
         self.update()
 
     def set_click_through(self, enabled: bool) -> None:
@@ -843,6 +837,23 @@ class MainWindow(QWidget):
         if delta:
             self.resize(self.width(), self.height() + delta)
 
+    def _sync_window_policy_warnings(self) -> None:
+        """Display current window protection warnings and remove resolved entries."""
+        active = set(self.window_policy.active_warnings.values())
+        for message in self.window_policy_warnings - active:
+            self.status_banner.clear_warning(message)
+        self.window_policy_warnings.intersection_update(active)
+        # Keep new warnings out of the backing store while the overlay is suppressed.
+        if (
+            self.window_policy.is_suppressed(self)
+            and self.window_policy.capture_override is not self
+        ):
+            return
+        for message in sorted(active - self.window_policy_warnings):
+            self.status_banner.show_warning(message, critical=True)
+        self.window_policy_warnings = active
+        self.update()
+
     def _paint_frame(self, painter: QPainter) -> None:
         """Paint the rounded window background and border in window coordinates.
 
@@ -864,9 +875,11 @@ class MainWindow(QWidget):
             border_width, border_width, -border_width, -border_width
         )
         painter.setBrush(Qt.BrushStyle.NoBrush)
+        # Red whenever this window could be captured: shown by consent, or its native hide failed
         border_color = (
             qcolor(PRIMARY_COLOR, LINE_ALPHA)
             if self.capture_hidden
+            and not self.window_policy.needs_capture_recovery(self)
             else qcolor(DANGER_COLOR)
         )
         pen = QPen(border_color, border_width)

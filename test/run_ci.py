@@ -65,6 +65,10 @@ JOBS: dict[str, list[tuple[str, list[str]]]] = {
         ),
         ("Capture sender JavaScript", ["node", "--check", "test/capture/sender.js"]),
         (
+            "Capture microphone JavaScript",
+            ["node", "--check", "test/capture/microphone.js"],
+        ),
+        (
             "Capture recorder transport",
             [
                 PYTHON,
@@ -106,6 +110,17 @@ JOBS: dict[str, list[tuple[str, list[str]]]] = {
             *(
                 [
                     (
+                        f"{browser} simulated public-origin network permissions",
+                        [
+                            PYTHON,
+                            "test/stealth/network_policy.py",
+                            "--browser",
+                            browser,
+                            "--output",
+                            f".stealth-runs/{browser}-network-policy",
+                        ],
+                    ),
+                    (
                         f"{browser} resource and generated audio controls",
                         [
                             PYTHON,
@@ -115,7 +130,7 @@ JOBS: dict[str, list[tuple[str, list[str]]]] = {
                             "--output",
                             f".stealth-runs/{browser}-resource-smoke",
                         ],
-                    )
+                    ),
                 ]
                 if browser in ("chrome", "edge")
                 else []

@@ -63,11 +63,14 @@ class Backdrop:
                     return
                 try:
                     value = json.loads(self.rfile.read(length))
+                    change = value.get("change")
                     if value["nonce"] != state["nonce"] or value["client"] not in (
                         "desktop",
                         "tab",
                     ):
                         raise ValueError("Wrong fixture identity.")
+                    if change is not None and not isinstance(change, str):
+                        raise ValueError("Invalid page event.")
                     with condition:
                         if (
                             observe_page
@@ -88,6 +91,7 @@ class Backdrop:
                                 {
                                     "phase": int(value["phase"]),
                                     "received_ns": time.monotonic_ns(),
+                                    "event": change,
                                     **{
                                         key: page[key]
                                         for key in (
@@ -99,7 +103,7 @@ class Backdrop:
                                     },
                                 }
                             )
-                        if value.get("change"):
+                        if change:
                             self.send_response(204)
                             self.end_headers()
                             return

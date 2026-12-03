@@ -200,7 +200,9 @@ def matrix(apps: list[str], monitors: tuple[int, ...], repeats: int) -> list[Cel
     return result
 
 
-def diagnostic_cases(cell: Cell, multiple_displays: bool) -> tuple[str, ...]:
+def diagnostic_cases(
+    cell: Cell, multiple_displays: bool, ordinary_picker: bool = False
+) -> tuple[str, ...]:
     """List diagnostics the recorder requests for a cell."""
     excluded = set()
     if cell.app not in ("zoom-desktop", "webex-desktop"):
@@ -209,6 +211,8 @@ def diagnostic_cases(cell: Cell, multiple_displays: bool) -> tuple[str, ...]:
         excluded.add("monitor-transition")
     if APPLICATIONS[cell.app][0] == "local":
         excluded.update(("picker", "share-restart", "source-change"))
-        if cell.source != "tab":
+        if ordinary_picker:
+            excluded.discard("picker")
+        elif cell.source != "tab":
             excluded.add("audio")
     return tuple(name for name in DIAGNOSTICS if name not in excluded)

@@ -1,4 +1,5 @@
 "use strict";
+const fs = require("node:fs");
 // Headless harness self-test only. These clicks operate the observer's own probes, never Que or physical keys.
 const socket = new WebSocket(process.argv[2]), pending = new Map();
 let sequence = 0;
@@ -14,6 +15,72 @@ function evaluate(expression, userGesture = false) {
     });
 }
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function measureResources(arm) {
+    const context = window.resourceComparisonAudio;
+    const audioStart = context.currentTime;
+    const marker = evidence.at(-1).seq, runtime = 550, time = performance.now();
+    const animation = [], render = [], network = [];
+    let previous = time, active = true;
+    const renderContext = document.createElement("canvas").getContext("2d", {willReadFrequently: true});
+    function frame(now) {
+        if (!active) return;
+        animation.push(now - previous);
+        previous = now;
+        const start = performance.now();
+        for (let index = 0; index < (arm === "load" ? 9000 : 300); index++) {
+            renderContext.fillStyle = index % 2 ? "#246" : "#ace";
+            renderContext.fillRect(index % 128, (index * 7) % 128, 64, 64);
+        }
+        renderContext.getImageData(0, 0, 1, 1);
+        render.push(performance.now() - start);
+        requestAnimationFrame(frame);
+    }
+    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const action = arm === "action" ? (async () => {
+        for (let index = 0; index < 3; index++) {
+            const response = await api("/api/resource-action");
+            if (!response.receipt?.startsWith("receipt:")) throw new Error("Missing staged attachment receipt");
+            await pause(110);
+        }
+    })() : Promise.resolve();
+    if (arm === "load") {
+        worker.postMessage({load: true});
+        $("storage-load").click(); $("memory-load").click();
+        await context.suspend();
+    }
+    requestAnimationFrame(frame);
+    const ping = (async () => {
+        while (active) {
+            const start = performance.now();
+            await Promise.all(Array.from({length: arm === "load" ? 16 : 1}, () => api(`/api/ping?probe=${crypto.randomUUID()}`)));
+            if (active) network.push(performance.now() - start);
+            await pause(60);
+        }
+    })();
+    try {
+        await Promise.all([action, pause(runtime)]);
+    } finally {
+        active = false;
+        if (arm === "load") {
+            worker.postMessage({load: false});
+            $("storage-load").click(); $("memory-load").click();
+            await context.resume();
+        }
+        await ping;
+    }
+    const elapsed = performance.now() - time;
+    const rows = evidence.filter(row => row.seq > marker);
+    const samples = (type, key) => rows.filter(row => row.type === type).map(row => row.data[key]);
+    const center = values => {
+        const finite = values.filter(Number.isFinite).sort((a, b) => a - b);
+        return finite.length >= 2 ? finite[Math.floor(finite.length / 2)] : null;
+    };
+    return {animation: center(animation.slice(1)), render: center(render), network: center(network),
+        worker: center(samples("worker-timing", "receive_interval_ms")),
+        memory: center(samples("memory-sample", "duration")),
+        storage: center(samples("storage-sample", "duration")),
+        audio: context.state === "running" ? elapsed - (context.currentTime - audioStart) * 1000 : null};
+}
 async function verifySharedAudioRecorder() {
     return evaluate(`(async () => {
         const context = new AudioContext();
@@ -64,6 +131,29 @@ async function main() {
         await sleep(100);
     }
     if (samples.errors.length || samples.storage < 3 || samples.memory < 3) throw new Error(JSON.stringify(samples));
+    await evaluate(`(async () => {
+        const context = new AudioContext(), oscillator = context.createOscillator(), gain = context.createGain();
+        gain.gain.value = 0; oscillator.connect(gain).connect(context.destination); oscillator.start();
+        await context.resume(); window.resourceComparisonAudio = context; return true;
+    })()`, true);
+    const schedule = JSON.parse(fs.readFileSync(process.argv[3], "utf8")), batches = [];
+    for (const orders of schedule) {
+        const batch = [];
+        for (const [index, order] of orders.entries()) {
+            const arms = ["sham", "action", "load"];
+            const ordered = [...arms.slice(index % arms.length), ...arms.slice(0, index % arms.length)];
+            if (order === "AB") ordered.unshift("baseline"); else ordered.push("baseline");
+            const trial = {order};
+            for (const arm of ordered) {
+                trial[arm] = await evaluate(`(${measureResources})(${JSON.stringify(arm)})`);
+                await sleep(70);
+            }
+            batch.push(trial);
+        }
+        batches.push(batch);
+        fs.writeFileSync(process.argv[4], JSON.stringify(batches));
+    }
+    await evaluate("window.resourceComparisonAudio.close().then(() => true)");
     await evaluate('$("storage-stop").click(); $("memory-probe").click(); true');
     let stopped = false;
     for (let index = 0; index < 50; index++) {

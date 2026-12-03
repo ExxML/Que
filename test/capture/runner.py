@@ -9,20 +9,33 @@ import secrets
 import subprocess
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 from stealth.isolation import digest
 from stealth.results import Result, Status, atomic_json, write_reports
 
-from capture.adapters import MeetingAdapter, create_adapter
-from capture.audio import audio_result
-from capture.automation import native_steps
+from capture.adapters import (
+    FIXTURE_TITLE,
+    LocalShareAdapter,
+    MeetingAdapter,
+    PickerUnavailable,
+    create_adapter,
+)
+from capture.audio import audio_result, microphone_result
+from capture.automation import native_steps, shell_inventory
 from capture.backdrop import Backdrop
 from capture.contracts import APPLICATIONS, SURFACES, Cell, Config, diagnostic_cases
 from capture.detector import Detector
-from capture.diagnostics import focus_result, inventory_result, page_result
+from capture.diagnostics import (
+    focus_result,
+    inventory_result,
+    page_result,
+    pointer_result,
+)
 from capture.media import frames, media_metadata, save_frame
 from capture.process import FixtureProcess
 
@@ -162,6 +175,10 @@ def run_cell(
     }
     atomic_json(directory / "attempt.json", record)
     adapter = create_adapter(cell.app, config.apps.get(cell.app, {}))
+    ordinary_picker = isinstance(adapter, LocalShareAdapter) and bool(
+        adapter.settings.get("ordinary_picker")
+    )
+    record["ordinary_picker"] = ordinary_picker
     missing = adapter.probe()
     if missing:
         record.update(state="incomplete", error=" ".join(missing))
@@ -179,31 +196,37 @@ def run_cell(
         stage = BrowserStage(
             directory, backdrop.url, environment["monitors"][cell.monitor]
         )
-        fixture = FixtureProcess(root)
         adapter.start(cell, directory, backdrop.url)
         settings = config.apps.get(cell.app, {})
+        inspections = _inspections(adapter, settings, ordinary_picker)
         baseline_inventories = {
-            name: native_steps(recipe)
-            for name, recipe in settings.get("inspect", {}).items()
-            if name in ("picker", "shell") and recipe
+            name: _inspect(observe) for name, observe in inspections.items()
         }
         stage.focus()
-        focus_baseline = fixture.command("state")["foreground"]
+        baseline = _action_state()
         observations = []
         adapter.pump(3)
         # Allow completed setup frames to enter the receiver before freezing calibration.
         for phase in (0, 1, 2, 3, 4, 5, 6):
             backdrop.phase(phase)
             adapter.pump(config.duration + 0.5)
+        # Keep capture and its absent baseline live before the first Que process starts.
+        startup_phase = 10 + SURFACES.index("startup")
+        backdrop.phase(startup_phase)
+        backdrop.wait_presented(cell.source)
+        page_starts[str(startup_phase)] = time.monotonic_ns()
+        fixture = FixtureProcess(root)
+        observations.append(fixture.command("state"))
         for index, surface in enumerate(SURFACES, 10):
             if surface == "shutdown":
                 continue
             # Pair each visible surface with its intentional-exposure control. Tab/window
             # paths use the in-source controls above because unrelated windows are isolated.
             fixture.command("capture", hidden=True)
-            backdrop.phase(index)
-            backdrop.wait_presented(cell.source)
-            page_starts[str(index)] = time.monotonic_ns()
+            if surface != "startup":
+                backdrop.phase(index)
+                backdrop.wait_presented(cell.source)
+                page_starts[str(index)] = time.monotonic_ns()
             response = fixture.command("surface", surface=surface, monitor=cell.monitor)
             record["actions"][str(index)] = response
             adapter.pump(config.duration + 0.5)
@@ -221,6 +244,12 @@ def run_cell(
             backdrop.phase(7)
             fixture.command("hide")
             adapter.pump(0.5)
+        if observe_page:
+            backdrop.phase(8)
+            backdrop.wait_presented(cell.source)
+            record["idle"] = fixture.command("state")
+            observations.append(record["idle"])
+            adapter.pump(config.duration + 0.5)
         operations: dict[str, bool] = {}
         record["operations"] = operations
         fixture.command("surface", surface="main", monitor=cell.monitor)
@@ -239,10 +268,14 @@ def run_cell(
         audio_states = []
         for phase in (80, 81, 82):
             backdrop.phase(phase)
+            if ordinary_picker and isinstance(adapter, LocalShareAdapter):
+                adapter.microphone(phase)
             fixture.command("audio", enabled=phase == 81)
             adapter.pump(config.duration + 0.5)
             audio_states.append(fixture.command("state"))
         backdrop.phase(7)
+        if ordinary_picker and isinstance(adapter, LocalShareAdapter):
+            adapter.microphone(7)
         record["audio_states"] = audio_states
         shutdown_phase = 10 + SURFACES.index("shutdown")
         backdrop.phase(shutdown_phase)
@@ -252,6 +285,7 @@ def run_cell(
             "surface", surface="shutdown", monitor=cell.monitor
         )
         fixture.close()
+        observations.append(_action_state())
         record["shutdown_exit"] = fixture.process.returncode
         adapter.pump(config.duration + 0.5)
         backdrop.phase(7)
@@ -261,20 +295,23 @@ def run_cell(
         record.update(
             media=capture.path.name, origin=capture.origin, receiver=capture.metadata
         )
-        capture.diagnostics.append(focus_result(focus_baseline, observations))
+        capture.diagnostics.append(focus_result(baseline["foreground"], observations))
+        if observe_page:
+            capture.diagnostics.append(pointer_result(baseline["cursor"], observations))
+        if ordinary_picker:
+            capture.diagnostics.append(
+                microphone_result(capture.metadata.get("microphone", {}), audio_states)
+            )
+        record["diagnostics"] = [asdict(item) for item in capture.diagnostics]
         # Shell/picker acquisition is outside the pixel interval because opening the
         # chooser itself changes the shared desktop. Every surface is compared.
-        settings = config.apps.get(cell.app, {})
-        if any(settings.get("inspect", {}).get(name) for name in ("picker", "shell")):
+        if inspections:
             inspection_fixture = FixtureProcess(root)
-        for name in ("picker", "shell"):
-            recipe = settings.get("inspect", {}).get(name)
-            if not recipe:
-                continue
+        for name, observe in inspections.items():
             assert inspection_fixture is not None
             inspection_fixture.command("hide")
-            baseline = baseline_inventories.get(name, [])
-            inspections: dict[str, Any] = {"baseline": baseline, "surfaces": {}}
+            inventory_baseline = baseline_inventories[name]
+            samples: dict[str, Any] = {"baseline": inventory_baseline, "surfaces": {}}
             verdicts = []
             for surface in SURFACES:
                 if surface == "shutdown":
@@ -282,15 +319,13 @@ def run_cell(
                 inspection_fixture.command(
                     "surface", surface=surface, monitor=cell.monitor
                 )
-                inventory = native_steps(recipe)
-                inspections["surfaces"][surface] = inventory
+                inventory = _inspect(observe)
+                samples["surfaces"][surface] = inventory
                 verdicts.append(
-                    inventory_result(
-                        name, baseline, inventory, "Que capture audit fixture"
-                    )
+                    inventory_result(name, inventory_baseline, inventory, FIXTURE_TITLE)
                 )
                 inspection_fixture.command("hide")
-            atomic_json(directory / f"{name}-comparison.json", inspections)
+            atomic_json(directory / f"{name}-comparison.json", samples)
             worst = next(
                 (item for item in verdicts if item.status == "FAIL"),
                 next((item for item in verdicts if item.status != "PASS"), verdicts[0]),
@@ -299,6 +334,7 @@ def run_cell(
             capture.diagnostics = [
                 item for item in capture.diagnostics if item.check != name
             ] + [worst]
+            record["diagnostics"] = [asdict(item) for item in capture.diagnostics]
         record.update(
             state="complete",
             streams=media_metadata(capture.path, config.ffprobe),
@@ -315,6 +351,8 @@ def run_cell(
             state="incomplete",
             error=f"{type(error).__name__} during acquisition; see the private local error log.",
         )
+        if isinstance(error, PickerUnavailable):
+            record["picker_unavailable"] = True
     finally:
         if isinstance(adapter, MeetingAdapter):
             try:
@@ -362,6 +400,38 @@ def run_cell(
     return directory
 
 
+def _action_state() -> dict[str, Any]:
+    """Read foreground ownership and cursor position from the native input desktop."""
+    gui = importlib.import_module("win32gui")
+    return {
+        "ok": True,
+        "foreground": int(gui.GetForegroundWindow()),
+        "cursor": list(gui.GetCursorPos()),
+    }
+
+
+def _inspections(
+    adapter: Any, settings: dict[str, Any], ordinary_picker: bool
+) -> dict[str, Callable[[], list[dict[str, Any]]]]:
+    """Select the normal local inspectors or the configured vendor recipes."""
+    probes: dict[str, Callable[[], list[dict[str, Any]]]] = {
+        name: partial(native_steps, recipe)
+        for name, recipe in settings.get("inspect", {}).items()
+        if name in {"picker", "shell"} and recipe
+    }
+    if ordinary_picker:
+        probes.update(picker=partial(adapter.picker, "window"), shell=shell_inventory)
+    return probes
+
+
+def _inspect(observe: Callable[[], list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Keep failed UIA acquisition separate from other completed observations."""
+    try:
+        return list(observe())
+    except Exception as error:  # noqa: BLE001  # UIA and browser exceptions indicate incomplete inspection.
+        return [{"error": type(error).__name__}]
+
+
 def decode_recording(
     path: Path, config: Config, nonce: int
 ) -> tuple[Detector, list[str]]:
@@ -375,7 +445,9 @@ def decode_recording(
     return detector, []
 
 
-def assess(root: Path, directory: Path, config: Config) -> list[Result]:
+def assess(
+    root: Path, directory: Path, config: Config, *, retain_frames: bool = True
+) -> list[Result]:
     """Recompute capture verdicts from complete hash-bound media and fixture actions."""
     record = json.loads((directory / "attempt.json").read_text(encoding="utf-8"))
     cell = Cell(**record["cell"])
@@ -490,7 +562,7 @@ def assess(root: Path, directory: Path, config: Config) -> list[Result]:
             else "No exposure detected in calibrated received frames for this configuration."
         )
         evidence = [f"{relative}/attempt.json"]
-        if phase in detector.examples:
+        if retain_frames and phase in detector.examples:
             name = f"phase-{phase}.png"
             save_frame(directory / name, detector.examples[phase])
             evidence.append(f"{relative}/{name}")
@@ -520,6 +592,13 @@ def assess(root: Path, directory: Path, config: Config) -> list[Result]:
                 "audio",
                 "INCONCLUSIVE",
                 f"Audio decoding failed ({type(error).__name__}).",
+            )
+        if record.get("ordinary_picker") and receiver.get("audio_tracks") == 0:
+            audio = Result(
+                "audio",
+                "UNSUPPORTED",
+                "The browser returned no audio track for the selected display source.",
+                executed=False,
             )
         audio.kind = observer
         if reasons:
@@ -572,7 +651,42 @@ def assess(root: Path, directory: Path, config: Config) -> list[Result]:
                 [local, "local-analysis.json"],
             )
         )
-    diagnostics = diagnostic_cases(cell, len(config.monitors) > 1)
+    diagnostics = diagnostic_cases(
+        cell, len(config.monitors) > 1, record.get("ordinary_picker", False)
+    )
+    if record.get("ordinary_picker"):
+        diagnostics = (*diagnostics, "microphone")
+    if record.get("observe_page"):
+        diagnostics = (*diagnostics, "pointer-state", "idle-hidden")
+        idle = record.get("idle", {})
+        acknowledged = (
+            idle.get("ok")
+            and idle.get("visible") == 0
+            and any(
+                item.get("request", {}).get("command") == "state"
+                and item.get("response") == idle
+                for item in raw_actions
+            )
+        )
+        gaps = [*reasons, *detector.health([8], duration)]
+        if not acknowledged:
+            gaps.append("Missing acknowledgement that the running fixture was hidden.")
+        sample = detector.observations.get(8)
+        by_name["idle-hidden"] = asdict(
+            recording_result(
+                "idle-hidden",
+                observer,
+                bool(
+                    acknowledged
+                    and calibrated_source
+                    and receiver.get("source_verified") is not False
+                    and sample
+                    and sample.changed
+                ),
+                gaps,
+                ["attempt.json", "analysis.json"],
+            )
+        )
     if local and "local-recording" not in diagnostics:
         diagnostics = (*diagnostics, "local-recording")
     for name in diagnostics:

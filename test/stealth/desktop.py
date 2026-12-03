@@ -7,7 +7,7 @@ import subprocess
 import time
 import uuid
 from collections.abc import Iterator
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -21,19 +21,21 @@ from stealth.results import Result, atomic_json, read_json, write_reports
 CAPTURE_BROWSERS = {"chrome": "chrome-local", "edge": "edge-local"}
 DEFERRED = {
     "input": "Physical keyboard, touchpad, IME and elevated input require a guided run.",
-    "picker": "Real picker inventory, consent prompts and source changes require a guided run.",
-    "media": "Live camera, microphone and shared system-audio content require calibrated devices and consent.",
+    "picker": "Consent denial, source changes and graphical picker thumbnails require guided checks.",
+    "media": "Camera and identifiable speech or other content require guided calibration and review.",
     "providers": "Live providers and their account and network conditions require a guided run.",
     "other": "See the guided matrix for browser variants, permission combinations, resources and display setups outside this run.",
 }
 
 
-def fingerprint(repository: Path, browsers: list[str]) -> dict[str, Any]:
+def fingerprint(
+    repository: Path, browsers: list[str], *, hosted: bool = False
+) -> dict[str, Any]:
     """Identify the current code, browser versions and locally testable desktop."""
     import win32api  # type: ignore[import-untyped]
     from run_stealth import browser_path
 
-    from stealth.native import environment
+    from stealth.native import audio_environment, environment
 
     display = environment()
     versions: dict[str, list[int] | None] = {}
@@ -56,6 +58,12 @@ def fingerprint(repository: Path, browsers: list[str]) -> dict[str, Any]:
             for file in (harness / name).glob("*")
         ),
     ]
+    sound = {}
+    if not hosted:
+        try:
+            sound = audio_environment()
+        except (ImportError, OSError, RuntimeError, ValueError) as error:
+            sound = {"unavailable": type(error).__name__}
     return {
         "source": {
             file.relative_to(repository).as_posix(): digest(file)
@@ -70,6 +78,7 @@ def fingerprint(repository: Path, browsers: list[str]) -> dict[str, Any]:
         "windows": display["windows"],
         "monitors": display["monitors"],
         "keyboard_layout": display["keyboard_layout"],
+        "audio": sound,
     }
 
 
@@ -122,12 +131,15 @@ def run(repository: Path, browser: str, output: Path | None, hosted: bool) -> in
     browsers = list(CAPTURE_BROWSERS) if browser == "all" else [browser]
     metadata: dict[str, Any] = {
         "mode": "hosted-desktop" if hosted else "desktop",
-        "scope": "Calibrated desktop recording of staged source widgets. Controls select the browser capture source automatically.",
+        "scope": "Calibrated browser recording of staged source widgets.",
+        "picker": "automatic hosted source selection"
+        if hosted
+        else "ordinary Chromium consent picker",
         "browsers": browsers,
     }
     error_code = None
     try:
-        identity = fingerprint(repository, browsers)
+        identity = fingerprint(repository, browsers, hosted=hosted)
         if not hosted:
             record["fingerprint"] = identity
             atomic_json(directory / "desktop-attempt.json", record)
@@ -221,6 +233,22 @@ def history(root: Path, fingerprint_value: dict[str, Any]) -> dict[str, Any]:
             "report": str(path),
             "report_html": str(directory / "report.html"),
         }
+        recorded = attempt.get("fingerprint")
+        if isinstance(recorded, dict):
+            keys = ("windows", "monitors", "keyboard_layout", "audio")
+            row["matches_checkout"] = all(
+                recorded.get(key) == fingerprint_value.get(key)
+                for key in ("source", "harness")
+            )
+            row["matches_browsers"] = all(
+                fingerprint_value.get("browsers", {}).get(name) == version
+                for name, version in recorded.get("browsers", {}).items()
+            )
+            row["matches_devices"] = all(
+                json.dumps(recorded.get(key), sort_keys=True)
+                == json.dumps(fingerprint_value.get(key), sort_keys=True)
+                for key in keys
+            )
         try:
             if not attempt.get("finished_ms") or digest(path) != attempt.get(
                 "report_sha256"
@@ -296,7 +324,9 @@ def _capture(
     if not apps:
         return
     config = Config(
-        {}, tuple(range(len(identity["monitors"]))), repeats=1 if hosted else 3
+        {app: {"ordinary_picker": True} for app in apps} if not hosted else {},
+        tuple(range(len(identity["monitors"]))),
+        repeats=1 if hosted else 3,
     )
     checks = preflight(config, apps)
     if any(check.status != "PASS" for check in checks):
@@ -317,11 +347,31 @@ def _capture(
         print(f"Testing {cell.id}", flush=True)
         attempt = run_cell(directory, cell, config, identity, observe_page=True)
         observed = set()
-        for result in assess(directory, attempt, config):
+        results = assess(directory, attempt, config, retain_frames=not hosted)
+        if not hosted and read_json(attempt / "attempt.json").get("picker_unavailable"):
+            # Keep the previously supported capture path available when UIA cannot operate the picker.
+            yield from (result for result in results if result.status == "FAIL")
+            picker_check = f"{cell.id}.picker"
+            yield Result(
+                picker_check,
+                "INCONCLUSIVE",
+                "The ordinary picker accessibility request could not complete. The automatic-source retry covers capture independently.",
+                "browser UI diagnostic",
+                evidence=[f"{attempt.relative_to(directory).as_posix()}/attempt.json"],
+                executed=False,
+            )
+            observed.add(picker_check)
+            fallback = replace(config, apps={})
+            automatic_attempt = run_cell(
+                directory, cell, fallback, identity, observe_page=True
+            )
+            results = assess(directory, automatic_attempt, fallback)
+        for result in results:
             # Hosted runners have no shell observer and no audio devices.
-            if result.status == "INCONCLUSIVE" and (
-                result.check.endswith(".shell")
-                or (hosted and result.check.endswith(".audio"))
+            if (
+                hosted
+                and result.status == "INCONCLUSIVE"
+                and result.check.endswith((".shell", ".audio"))
             ):
                 result.required = False
                 result.executed = False
@@ -329,8 +379,13 @@ def _capture(
             yield result
         for name in (
             *SURFACES,
-            *diagnostic_cases(cell, len(config.monitors) > 1),
+            *diagnostic_cases(
+                cell, len(config.monitors) > 1, ordinary_picker=not hosted
+            ),
             "page-state",
+            "pointer-state",
+            "idle-hidden",
+            *(("microphone",) if not hosted else ()),
         ):
             if f"{cell.id}.{name}" not in observed:
                 yield Result(

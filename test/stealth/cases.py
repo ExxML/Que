@@ -240,6 +240,13 @@ def expand_cases(items: list[Scenario]) -> list[Scenario]:
                     )
                 elif item.id == "audio.devices" and index in {5, 6, 11}:
                     expected_browser_events = ("devicechange",)
+                stage_proof = item.proof
+                if item.id == "config.transfer" and index == 1:
+                    stage = (
+                        "export the settings backup to que-audit-export-<attempt>.json in the granted synthetic folder. "
+                        "Calibrate the directory probe and retain a config_export receipt with a config-export artifact"
+                    )
+                    stage_proof = (*stage_proof, "directory_probe", "config_export")
                 expanded.append(
                     replace(
                         item,
@@ -247,6 +254,7 @@ def expand_cases(items: list[Scenario]) -> list[Scenario]:
                         action=f"Only this stage: {stage}. Context: {item.action}",
                         completion=f"Retain before/after artifacts proving this specific stage: {stage}. {item.completion}",
                         expected_browser_events=expected_browser_events,
+                        proof=stage_proof,
                     )
                 )
         else:
