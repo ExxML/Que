@@ -27,7 +27,8 @@ async function measureResources(arm) {
         animation.push(now - previous);
         previous = now;
         const start = performance.now();
-        for (let index = 0; index < (arm === "load" ? 9000 : 300); index++) {
+        // Load draws past a 60 Hz frame (16.7 ms) so the control visibly delays animation frames
+        for (let index = 0; arm === "load" ? performance.now() - start < 20 : index < 300; index++) {
             renderContext.fillStyle = index % 2 ? "#246" : "#ace";
             renderContext.fillRect(index % 128, (index * 7) % 128, 64, 64);
         }

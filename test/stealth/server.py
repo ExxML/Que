@@ -896,6 +896,8 @@ class ObserverServer(ThreadingHTTPServer):
 class ObserverHandler(BaseHTTPRequestHandler):
     """Expose only explicitly allowlisted public assets and browser evidence ingestion."""
 
+    # Keep-alive: one connection per request exhausts Windows loopback ports under probe bursts
+    protocol_version = "HTTP/1.1"
     server: ObserverServer
 
     def handle(self) -> None:

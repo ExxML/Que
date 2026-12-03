@@ -5,6 +5,7 @@ from __future__ import annotations
 import ctypes
 import importlib
 import json
+import os
 import secrets
 import subprocess
 import time
@@ -347,6 +348,11 @@ def run_cell(
         (private / "error.txt").write_text(
             f"{type(error).__name__}: {error}", encoding="utf-8"
         )
+        if (
+            os.environ.get("GITHUB_ACTIONS") == "true"
+            and not isinstance(adapter, MeetingAdapter)
+        ):  # Hosted runs record only the local fixture, so the error holds no meeting tokens
+            print(f"{directory.name}: {type(error).__name__}: {error}", flush=True)
         record.update(
             state="incomplete",
             error=f"{type(error).__name__} during acquisition; see the private local error log.",

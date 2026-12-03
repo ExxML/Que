@@ -592,7 +592,10 @@ class EvidenceContractTests(unittest.TestCase):
         trial = {
             "attempt": "sample",
             "start_ms": 10,
-            "scenario": {"proof": ["clipboard_probe"]},
+            "scenario": {
+                "id": "research.clipboard-formats",
+                "proof": ["clipboard_probe"],
+            },
         }
         setup = [
             {
@@ -957,8 +960,11 @@ class EvidenceContractTests(unittest.TestCase):
             }
         )
         result = store.results()[0]
+        self.assertEqual((result.status, result.kind), ("PASS", "browser protection"))
+        trial["scenario"]["id"] = "boundary.display-audio.stage-3"
+        result = store.results()[0]
         self.assertEqual((result.status, result.kind), ("FAIL", "direct exposure"))
-        self.assertIn("the orange robot counts nine moons", result.reason)
+        self.assertIn("content outside the requested action", result.reason)
 
     def test_camera_cannot_be_substituted_by_display_capture(self) -> None:
         """Reject display PNGs used as evidence for an unmeasured camera boundary."""

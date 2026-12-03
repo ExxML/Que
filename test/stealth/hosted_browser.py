@@ -540,10 +540,16 @@ def run_browser_group(
             stdout=log,
             stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
+            # Firefox can restart itself at startup without -headless; the environment survives the restart.
+            env={**os.environ, "MOZ_HEADLESS": "1"} if browser == "firefox" else None,
         )
         try:
             started = time.monotonic()
-            while time.monotonic() - started < 125 and process.poll() is None:
+            # A clean Firefox exit can be that restart, which keeps the URL and still reaches the marker.
+            while time.monotonic() - started < 125 and process.poll() in (
+                None,
+                *((0,) if browser == "firefox" else ()),
+            ):
                 with server.store.lock:
                     for path in set(paths.glob("*.jsonl")) - existing:
                         timeline = path.read_text(encoding="utf-8")
@@ -567,6 +573,24 @@ def run_browser_group(
                     check=False,
                 )
             process.wait(timeout=10)
+            if browser == "firefox":
+                # The restarted browser is not in the launcher's process tree; find it by its profile.
+                subprocess.run(
+                    [
+                        "powershell",
+                        "-NoProfile",
+                        "-Command",
+                        (
+                            "Get-CimInstance Win32_Process -Filter \"Name='firefox.exe'\" | "
+                            "Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:QUE_PROFILE) } | "
+                            "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+                        ),
+                    ],
+                    env={**os.environ, "QUE_PROFILE": str(profile)},
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=False,
+                )
 
 
 def main() -> int:

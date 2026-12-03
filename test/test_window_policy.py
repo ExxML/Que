@@ -652,6 +652,10 @@ class TrayRecoveryTests(PolicyTestCase):
                 "ui.window.main_window.ChatHistory",
                 return_value=ChatHistory(root / "history.json"),
             ),
+            patch(  # Earlier tests leave their own policy on the shared app
+                "ui.window.main_window.install_window_policy",
+                return_value=self.policy,
+            ),
         ):
             self.window = MainWindow(AISender(self.store), ScreenshotManager())
         self.addCleanup(self.window.close)
