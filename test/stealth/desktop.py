@@ -19,6 +19,9 @@ from stealth.isolation import digest, source_files, stage
 from stealth.results import Result, atomic_json, read_json, write_reports
 
 CAPTURE_BROWSERS = {"chrome": "chrome-local", "edge": "edge-local"}
+SHARE_RETRIES = (
+    2  # Extra acquisitions when a share is lost before Que's fixture starts.
+)
 DEFERRED = {
     "input": "Physical keyboard, touchpad, IME and elevated input require a guided run.",
     "picker": "Consent denial, source changes and graphical picker thumbnails require guided checks.",
@@ -361,6 +364,21 @@ def _capture(
     for cell in cells:
         print(f"Testing {cell.id}", flush=True)
         attempt = run_cell(directory, cell, config, identity, observe_page=True)
+        for _retry in range(SHARE_RETRIES):
+            record = read_json(attempt / "attempt.json")
+            # A share lost before Que's fixture started holds no Que evidence, so acquire it
+            # again (hosted Chrome can lose a window share to the runner's capture stack).
+            if (
+                "fixture_pid" in record
+                or record.get("picker_unavailable")
+                or "during acquisition" not in str(record.get("error", ""))
+            ):
+                break
+            print(
+                f"{cell.id}: share lost before the fixture started; retrying.",
+                flush=True,
+            )
+            attempt = run_cell(directory, cell, config, identity, observe_page=True)
         observed = set()
         results = assess(directory, attempt, config, retain_frames=not hosted)
         if not hosted and read_json(attempt / "attempt.json").get("picker_unavailable"):
