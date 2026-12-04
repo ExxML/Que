@@ -14321,17 +14321,17 @@
     "expression": "if event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right):",
     "sha256": "6c38641eb733dfe530aea984c65baa7a52a9f011382f45e20a82c04cfcd0702e"
   },
-  "ui/window/settings_page.py:2731:routine": {
+  "ui/window/settings_page.py:2770:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2731,
+    "line": 2770,
     "expression": "def _format_size(size: int) -> str:",
     "sha256": "4ca0a34e52addcf1f526f3353f9bbbae9ada0c931ed3d7d56b60d70969770ba3"
   },
-  "ui/window/settings_page.py:2774:routine": {
+  "ui/window/settings_page.py:2813:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2774,
+    "line": 2813,
     "expression": "def _fill_efforts(combo: QComboBox, models: tuple[ModelOption, ...], index: int, effort: str, restore: bool) -> None:",
     "sha256": "705a2329a4034a6bd09040c50545d49d9bb00936c0dd9e0fd932911e024150d2"
   },
@@ -14340,1265 +14340,1300 @@
     "source": "ui/window/settings_page.py",
     "line": 79,
     "expression": "def __init__(self, settings_store: SettingsStore, claude_bridge: ClaudeBridge, transcriber: Transcriber, chat_history: ChatHistory, parent: QWidget, speaker: Speaker | None=None) -> None:",
-    "sha256": "b44d95799be5bef5f5d0afd709e63e7479baefb55aa41823f5de859d39d316a2"
+    "sha256": "428437cb4cbe52f497e00bb2cc9b1305f07b5c045c41e3f2614e9e9b6fb8245b"
   },
-  "ui/window/settings_page.py:142:routine": {
+  "ui/window/settings_page.py:143:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 142,
+    "line": 143,
     "expression": "def open_settings(self) -> None:",
     "sha256": "416f062f3b745ca291ce45e60fc42082ab49c2c92809a3b299ad71b908169d38"
   },
-  "ui/window/settings_page.py:179:routine": {
+  "ui/window/settings_page.py:180:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 179,
+    "line": 180,
     "expression": "def shortcut_scroll(self, amount: int) -> None:",
     "sha256": "b03bb053bb94d315251d95c2ef25ff9d0346f9e22d678a8220cda8076f6ae2ce"
   },
-  "ui/window/settings_page.py:191:routine": {
+  "ui/window/settings_page.py:192:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 191,
+    "line": 192,
     "expression": "def hideEvent(self, event: QHideEvent | None) -> None:",
-    "sha256": "c4948305de5fd86a7b5ee3c82488c687307663574bc158e09f7c72dff973ab27"
+    "sha256": "0f779091e752e5d5025e62f1bc5a32c4d766535ee620f755c962c49328a1d960"
   },
-  "ui/window/settings_page.py:205:routine": {
+  "ui/window/settings_page.py:207:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 205,
+    "line": 207,
     "expression": "def _init_UI(self) -> None:",
     "sha256": "9e09d36276705ad0eedc2004017584e42124501076d2cf9af2d013ef3a0e7e59"
   },
-  "ui/window/settings_page.py:681:routine": {
+  "ui/window/settings_page.py:683:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 681,
+    "line": 683,
     "expression": "def _load_ai_settings(self) -> None:",
     "sha256": "403bf0bcc2b2fb99116f7570564002a707f8284abdc0af3754ad819ac29066be"
   },
-  "ui/window/settings_page.py:703:routine": {
+  "ui/window/settings_page.py:705:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 703,
+    "line": 705,
     "expression": "def _flush_context_edits(self) -> bool:",
     "sha256": "437c18e737a81845c2a9b107b1c698438831cbd0c39c64c06d33e75239ab7563"
   },
-  "ui/window/settings_page.py:714:routine": {
+  "ui/window/settings_page.py:716:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 714,
+    "line": 716,
     "expression": "def _apply_imported_config(self, selected: set[str]) -> None:",
     "sha256": "6cc116c80bdd577b12fecdb2da446c4de6cf46427df3fdd0440b8c2b96225fa5"
   },
-  "ui/window/settings_page.py:823:routine": {
+  "ui/window/settings_page.py:825:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 823,
+    "line": 825,
     "expression": "def _init_capture_settings(self, layout: QVBoxLayout) -> None:",
     "sha256": "06545a1ba7c1f9a39ab457538939dc7da76e0006a0934159bb914eea5f2ae138"
   },
-  "ui/window/settings_page.py:890:routine": {
+  "ui/window/settings_page.py:892:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 890,
+    "line": 892,
     "expression": "def _save_prompt_protection(self, enabled: bool) -> None:",
     "sha256": "929af61e287ca090e19edbc1ddd1b72b0ac8361a6b722b24f380a72699c32620"
   },
-  "ui/window/settings_page.py:907:routine": {
+  "ui/window/settings_page.py:909:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 907,
+    "line": 909,
     "expression": "def _load_capture_settings(self) -> None:",
     "sha256": "a6b76c8ab00ff1b28f80681756614932a18d614110b1687b973a85d9e4af3972"
   },
-  "ui/window/settings_page.py:917:routine": {
+  "ui/window/settings_page.py:919:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 917,
+    "line": 919,
     "expression": "def _set_capture_options_visible(self, visible: bool) -> None:",
     "sha256": "6be8350d0ffa9274a77cdd879f3e0f7d0be69404d972b15427ce916429729e9f"
   },
-  "ui/window/settings_page.py:926:routine": {
+  "ui/window/settings_page.py:928:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 926,
+    "line": 928,
     "expression": "def _on_capture_provider_changed(self) -> None:",
     "sha256": "c4d3df0ca856eee9b8f3fe4ff34a91d5f74af2a86370a9df672c36443d6e6542"
   },
-  "ui/window/settings_page.py:932:routine": {
+  "ui/window/settings_page.py:934:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 932,
+    "line": 934,
     "expression": "def _refresh_capture_models(self) -> None:",
     "sha256": "e7e8b5b4a281c47358dbf34f17f63c102ebbbc0ba411258d6e4683e139262f22"
   },
-  "ui/window/settings_page.py:961:routine": {
+  "ui/window/settings_page.py:963:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 961,
+    "line": 963,
     "expression": "def _on_capture_models_loaded(self, revision: int, result: ProviderResult) -> None:",
     "sha256": "e1c56e08062f26bcaea4400a545c7208e626bf8a55ab4e3e049f4dd5ac71bf5e"
   },
-  "ui/window/settings_page.py:998:routine": {
+  "ui/window/settings_page.py:1000:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 998,
+    "line": 1000,
     "expression": "def _on_capture_models_failed(self, revision: int, error: str) -> None:",
     "sha256": "4cbec7f00a55c52e856f5989418665a2a3a451dba12d0ff625a18eb0e3f2b729"
   },
-  "ui/window/settings_page.py:1009:routine": {
+  "ui/window/settings_page.py:1011:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1009,
+    "line": 1011,
     "expression": "def _show_capture_efforts(self, index: int, effort: str, *, restore: bool=False) -> None:",
     "sha256": "f196dabe973e306a65b9f3cfd7be4754e51f5c8624ef631bdd30aadbaca3c691"
   },
-  "ui/window/settings_page.py:1023:routine": {
+  "ui/window/settings_page.py:1025:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1023,
+    "line": 1025,
     "expression": "def _on_capture_model_changed(self, index: int) -> None:",
     "sha256": "f69b61ffe7a8c0b328187ff55978bf10118cca6c0fda17b46d01a65476b9f29a"
   },
-  "ui/window/settings_page.py:1034:routine": {
+  "ui/window/settings_page.py:1036:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1034,
+    "line": 1036,
     "expression": "def _save_capture_selection(self) -> None:",
     "sha256": "196bf90493daa6aca757c2e87f7526ccf33e3c52fd8c1727952cec2e6bb9bb81"
   },
-  "ui/window/settings_page.py:1060:routine": {
+  "ui/window/settings_page.py:1062:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1060,
+    "line": 1062,
     "expression": "def _init_fact_sheet_settings(self, layout: QVBoxLayout) -> None:",
     "sha256": "5256e32a05af273d996822a41a22626acafabb70ce15fe3ebbd3ae13f1960994"
   },
-  "ui/window/settings_page.py:1104:routine": {
+  "ui/window/settings_page.py:1106:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1104,
+    "line": 1106,
     "expression": "def _load_fact_settings(self) -> None:",
     "sha256": "1d767252d2191de3bcd017f2ccde79440d2135db34e9bae5c647689d95c79a30"
   },
-  "ui/window/settings_page.py:1114:routine": {
+  "ui/window/settings_page.py:1116:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1114,
+    "line": 1116,
     "expression": "def _on_fact_provider_changed(self) -> None:",
     "sha256": "95d824a843d1b84dc3e8620a84bb6d064034e7e28092134887a37d3d1cbed7f3"
   },
-  "ui/window/settings_page.py:1120:routine": {
+  "ui/window/settings_page.py:1122:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1120,
+    "line": 1122,
     "expression": "def _refresh_fact_models(self) -> None:",
     "sha256": "68fc217adeaca15c4a0c2f48962617ca1ed992a565e8a827c2733395635d2da2"
   },
-  "ui/window/settings_page.py:1143:routine": {
+  "ui/window/settings_page.py:1145:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1143,
+    "line": 1145,
     "expression": "def _on_fact_models_loaded(self, revision: int, result: ProviderResult) -> None:",
     "sha256": "f67acd2a21a64dce2ba1691aaf63082c552f3ab218d5a3e2ca480c489abd1515"
   },
-  "ui/window/settings_page.py:1180:routine": {
+  "ui/window/settings_page.py:1182:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1180,
+    "line": 1182,
     "expression": "def _on_fact_models_failed(self, revision: int, error: str) -> None:",
     "sha256": "0faa56ac698ee75f67d2f94cc348655ff5ffe75d5b2470b99ad7f3078dbe1720"
   },
-  "ui/window/settings_page.py:1191:routine": {
+  "ui/window/settings_page.py:1193:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1191,
+    "line": 1193,
     "expression": "def _on_fact_model_changed(self, index: int) -> None:",
     "sha256": "b82c0873a3f984e068bdc3aaabec499ec0ffc128e9ffcc90829825ce6d11f149"
   },
-  "ui/window/settings_page.py:1206:routine": {
+  "ui/window/settings_page.py:1208:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1206,
+    "line": 1208,
     "expression": "def _save_fact_selection(self) -> None:",
     "sha256": "bb6fbff85f6eb3854b128930ee8f7e37aeb4d658b9783b26ed6881ff48f3405b"
   },
-  "ui/window/settings_page.py:1229:routine": {
+  "ui/window/settings_page.py:1231:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1229,
+    "line": 1231,
     "expression": "def _fact_sheet_model(self) -> tuple[str, str]:",
     "sha256": "c99298a46140aaa87e5afcd82097b72da8d83b790e1c7f81eb9955a7848c672f"
   },
-  "ui/window/settings_page.py:1240:routine": {
+  "ui/window/settings_page.py:1242:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1240,
+    "line": 1242,
     "expression": "def _init_prompts_tab(self) -> None:",
     "sha256": "0beeed8e22bde6799f3afae478e3b84d867379c3bc14924e6a247bc76123e68f"
   },
-  "ui/window/settings_page.py:1292:routine": {
+  "ui/window/settings_page.py:1294:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1292,
+    "line": 1294,
     "expression": "def _init_speech_settings(self, layout: QVBoxLayout, form: QFormLayout) -> None:",
     "sha256": "c67e21aae9b54d916f0584bd9a008861567a2ccfa78f1c098139b0615269f326"
   },
-  "ui/window/settings_page.py:1330:routine": {
+  "ui/window/settings_page.py:1332:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1330,
+    "line": 1332,
     "expression": "def _init_speech_follow(self, layout: QVBoxLayout) -> None:",
     "sha256": "e0a0111f0fb4698bf29db4da6f5995482f785395b9392058cd4f65b186c30ace"
   },
-  "ui/window/settings_page.py:1368:routine": {
+  "ui/window/settings_page.py:1370:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1368,
+    "line": 1370,
     "expression": "def _init_speech_volume(self, form: QFormLayout) -> None:",
     "sha256": "8255fd55cc83b00059527849e40f6006e6431fbb7082db83eb071c713b29067b"
   },
-  "ui/window/settings_page.py:1383:routine": {
+  "ui/window/settings_page.py:1385:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1383,
+    "line": 1385,
     "expression": "def _init_speech_speed(self, form: QFormLayout) -> None:",
     "sha256": "e76ad1308bd6a0532d4fe725975f0234a01b5d97b1cda684648d3272dd4d26bd"
   },
-  "ui/window/settings_page.py:1398:routine": {
+  "ui/window/settings_page.py:1400:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1398,
+    "line": 1400,
     "expression": "def _add_model_row(self, form: QFormLayout, name: str, combo: QComboBox, button: QPushButton) -> None:",
     "sha256": "7f79036e265f5600752b64926c5378a29b1d978f827575305ce5285712a1b8d7"
   },
-  "ui/window/settings_page.py:1420:routine": {
+  "ui/window/settings_page.py:1422:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1420,
+    "line": 1422,
     "expression": "def _add_speech_slider(self, form: QFormLayout, name: str, slider: QSlider) -> QLabel:",
     "sha256": "e07b1eb19e483265dce34eeae1083da60f8593f75472b6514013cb045d8d7699"
   },
-  "ui/window/settings_page.py:1449:routine": {
+  "ui/window/settings_page.py:1451:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1449,
+    "line": 1451,
     "expression": "def _init_audio_tab(self) -> None:",
     "sha256": "a5c7e68bb5b664fddb19be74d95c9396eb342256ada5b988b1d8534532399124"
   },
-  "ui/window/settings_page.py:1509:routine": {
+  "ui/window/settings_page.py:1511:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1509,
+    "line": 1511,
     "expression": "def _on_settings_tab_changed(self, index: int) -> None:",
-    "sha256": "a6826babeae30413279cd8072aaa4ebdcab8f3225c7df035bfad791fbde8f6e1"
+    "sha256": "54738e7bdf6c39ecd211908985fd00e4602d27b546da80de86999603668505c8"
   },
-  "ui/window/settings_page.py:1519:routine": {
+  "ui/window/settings_page.py:1522:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1519,
+    "line": 1522,
     "expression": "def _refresh_audio_devices(self) -> None:",
     "sha256": "8579008d9aba0550470ff1ca67b16fa1ceccfe4c3b3ad2791e312d12b9cee355"
   },
-  "ui/window/settings_page.py:1530:routine": {
+  "ui/window/settings_page.py:1533:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1530,
+    "line": 1533,
     "expression": "def _on_audio_devices_loaded(self, devices: dict[str, list[str]], error: str) -> None:",
     "sha256": "940d0a2a95616dafeacbdd6df3bd386e92f480ba1a4f533862140981d604c4d5"
   },
-  "ui/window/settings_page.py:1580:routine": {
+  "ui/window/settings_page.py:1583:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1580,
+    "line": 1583,
     "expression": "def _save_audio_device(self, source: str, index: int) -> None:",
     "sha256": "e41d516fe7b6ac5b3f0a13e7775faaf372294623b4af9125aa35dd9d90acf285"
   },
-  "ui/window/settings_page.py:1603:routine": {
+  "ui/window/settings_page.py:1606:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1603,
+    "line": 1606,
     "expression": "def _add_tab(self, name: str) -> QVBoxLayout:",
     "sha256": "bf661083d678e7d2e7504e85004b8afa2cc83e5675bb38906cce1962dacdb2c1"
   },
-  "ui/window/settings_page.py:1628:routine": {
+  "ui/window/settings_page.py:1631:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1628,
+    "line": 1631,
     "expression": "def _add_toggle(self, layout: QVBoxLayout, checkbox: QCheckBox, hint: str) -> None:",
     "sha256": "87c9496b50af69018f85dd7def9c1ffd935017b64d58a98209b4ad2ef79d477d"
   },
-  "ui/window/settings_page.py:1645:routine": {
+  "ui/window/settings_page.py:1648:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1645,
+    "line": 1648,
     "expression": "def _select_provider(self, provider: str) -> None:",
     "sha256": "9742520adb133b414cb7ca0d3c74f592cba1fcac6d615142c52e28975a9cdce9"
   },
-  "ui/window/settings_page.py:1665:routine": {
+  "ui/window/settings_page.py:1668:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1665,
+    "line": 1668,
     "expression": "def _update_provider(self) -> None:",
     "sha256": "2c7ee4995b8b81ab126686d56afbe628ccf764da8d906910d7a7653fe8675dec"
   },
-  "ui/window/settings_page.py:1679:routine": {
+  "ui/window/settings_page.py:1682:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1679,
+    "line": 1682,
     "expression": "def _choose_directory(self) -> None:",
     "sha256": "ca6b2ee4b04c1a4ad11057113e1128ba48cc8c8a888f3297158613411e2feb78"
   },
-  "ui/window/settings_page.py:1687:routine": {
+  "ui/window/settings_page.py:1690:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1687,
+    "line": 1690,
     "expression": "def _save_directory(self, directory: str) -> None:",
     "sha256": "b686ee90774270652479c9a45cd5ace99a7fd25d3a7f537aa5fce5292c063909"
   },
-  "ui/window/settings_page.py:1704:routine": {
+  "ui/window/settings_page.py:1707:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1704,
+    "line": 1707,
     "expression": "def _show_directory(self, directory: str) -> None:",
     "sha256": "736adb3be79e2dc235c34edb18aa7e13706714624b9a3842b83dc8ebe97e9a96"
   },
-  "ui/window/settings_page.py:1713:routine": {
+  "ui/window/settings_page.py:1716:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1713,
+    "line": 1716,
     "expression": "def _upload_document(self, kind: str) -> None:",
     "sha256": "93231d4be814219c3efeb00210a7f18fde34dbfd11e29e3a6acb3052bc55d9fd"
   },
-  "ui/window/settings_page.py:1735:routine": {
+  "ui/window/settings_page.py:1738:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1735,
+    "line": 1738,
     "expression": "def _save_document(self, kind: str, name: str, text: str) -> None:",
     "sha256": "3cb7653287e94230909653083a59ec4dded88c891648dfbe6c6f247b745e8cef"
   },
-  "ui/window/settings_page.py:1755:routine": {
+  "ui/window/settings_page.py:1758:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1755,
+    "line": 1758,
     "expression": "def _save_context_text(self) -> bool:",
     "sha256": "3affd848adf3be2862730159ebb1c442457fd8bfb367d24c53c0081ed964e280"
   },
-  "ui/window/settings_page.py:1794:routine": {
+  "ui/window/settings_page.py:1797:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1794,
+    "line": 1797,
     "expression": "def _show_prompts(self) -> None:",
     "sha256": "a3207f270fd9ea383701191a028e417dcb78c978fd3ab395a86d88cafa84da86"
   },
-  "ui/window/settings_page.py:1806:routine": {
+  "ui/window/settings_page.py:1809:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1806,
+    "line": 1809,
     "expression": "def _on_prompt_edited(self, key: str) -> None:",
     "sha256": "be8ee705998e65be5fb2de625f66f81242888309a318d9dc947fb5f774a410e8"
   },
-  "ui/window/settings_page.py:1818:routine": {
+  "ui/window/settings_page.py:1821:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1818,
+    "line": 1821,
     "expression": "def _reset_prompt(self, key: str) -> None:",
     "sha256": "8b835c3c88182b5068ad5dbdd65a64ad3cd62187615413b2abb0581fe7b595e1"
   },
-  "ui/window/settings_page.py:1830:routine": {
+  "ui/window/settings_page.py:1833:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1830,
+    "line": 1833,
     "expression": "def _save_prompts(self) -> bool:",
     "sha256": "19b5219f46b99a68e838fc09b1b938d1dd156c8dd9af91c504e937232c5acc8f"
   },
-  "ui/window/settings_page.py:1870:routine": {
+  "ui/window/settings_page.py:1873:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1870,
+    "line": 1873,
     "expression": "def _mark_prompt(self, key: str, invalid: bool) -> None:",
     "sha256": "401a5f8e7c9ae7ecde8a70d3d3a995f9493c2523e1d52bc0e9c64712cf4c171c"
   },
-  "ui/window/settings_page.py:1885:routine": {
+  "ui/window/settings_page.py:1888:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1885,
+    "line": 1888,
     "expression": "def _show_job_details_count(self) -> None:",
     "sha256": "ca3d235cf646fbe2cb5d4385f84ad4aed3587ee1879e927108131ce1298aef76"
   },
-  "ui/window/settings_page.py:1891:routine": {
+  "ui/window/settings_page.py:1894:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1891,
+    "line": 1894,
     "expression": "def _show_documents(self) -> None:",
     "sha256": "70e0a1529c4af856830732fe8a40377041db6556f6b60cce61d9b14f3f389f7b"
   },
-  "ui/window/settings_page.py:1901:routine": {
+  "ui/window/settings_page.py:1904:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1901,
+    "line": 1904,
     "expression": "def _link_resume_detail(self, folder: bool) -> None:",
     "sha256": "a77125bdf3b8f7de7d7aeb2986976a96456a2bf610a0853e633fc90aa777478e"
   },
-  "ui/window/settings_page.py:1945:routine": {
+  "ui/window/settings_page.py:1948:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1945,
+    "line": 1948,
     "expression": "def _save_detail_names(self) -> bool:",
     "sha256": "33b45af4f8e7e9e262995df4872f8383176b703c40452f87fbb8bf3016065796"
   },
-  "ui/window/settings_page.py:1953:routine": {
+  "ui/window/settings_page.py:1956:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1953,
+    "line": 1956,
     "expression": "def _save_resume_details(self, details: list[tuple[str, str]], rebuild: bool=True) -> bool:",
     "sha256": "8bcf5cc2fdc46b6a4a7a15598cf7346252d8a8062f8631f44cb1d78151aeb09c"
   },
-  "ui/window/settings_page.py:1981:routine": {
+  "ui/window/settings_page.py:1984:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 1981,
+    "line": 1984,
     "expression": "def _write_selected_fact_sheets(self) -> None:",
     "sha256": "d4696e801b17c081deaddf22a666c7742bdf7f337d47844d2a5315d0d00f64df"
   },
-  "ui/window/settings_page.py:2001:routine": {
+  "ui/window/settings_page.py:2004:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2001,
+    "line": 2004,
     "expression": "def _toggle_fact_selection(self) -> None:",
     "sha256": "1691a6a29f185dce99519cfbda5b092aa8558db2d65bdce333c55813e71e597b"
   },
-  "ui/window/settings_page.py:2010:routine": {
+  "ui/window/settings_page.py:2013:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2010,
+    "line": 2013,
     "expression": "def _update_fact_selection(self) -> None:",
     "sha256": "a52e361a037687b4d5ff5b044031a0cefa8d7114cf715954817e4b7836f8d13c"
   },
-  "ui/window/settings_page.py:2020:routine": {
+  "ui/window/settings_page.py:2023:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2020,
+    "line": 2023,
     "expression": "def _show_fact_sheets(self) -> None:",
     "sha256": "616661156c53ddff251540cdb28cb22eebe26db7b85a943e745e39e840408f42"
   },
-  "ui/window/settings_page.py:2069:routine": {
+  "ui/window/settings_page.py:2072:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2069,
+    "line": 2072,
     "expression": "def _resume_details(self) -> list[tuple[str, str]]:",
     "sha256": "e3103c9fced3c3c642e8cf2528d9b394f2847fbfdbc1f2bcd02e1f4bc4cc9b04"
   },
-  "ui/window/settings_page.py:2079:routine": {
+  "ui/window/settings_page.py:2082:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2079,
+    "line": 2082,
     "expression": "def _show_resume_details(self) -> None:",
-    "sha256": "e764bb2b387e7525d901b435064331f887d6ad6ebd00b42ecd7356177f5771fa"
+    "sha256": "ab1228917f708207132c4cd434d32a21420c196f870f538f919e54ed308cef18"
   },
-  "ui/window/settings_page.py:2155:routine": {
+  "ui/window/settings_page.py:2156:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2155,
-    "expression": "def _show_screenshots_size(self) -> None:",
-    "sha256": "7b16a5115c9771356625de11a660c0634cc217537b9684ec651c2b5aa5e1aaa1"
-  },
-  "ui/window/settings_page.py:2162:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2162,
-    "expression": "def _delete_screenshots(self) -> None:",
-    "sha256": "fcde5ecf6da80bffeb72564f96d56f89e8019c59fc91284eaab8959a78da86e2"
+    "line": 2156,
+    "expression": "def _confirm_resume_detail_removal(self, button: QPushButton, index: int) -> None:",
+    "sha256": "a479a22e0860f0bc7c6bb2bef367d51cdd93536e2a86d431e3faa49198fa8bb0"
   },
   "ui/window/settings_page.py:2175:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
     "line": 2175,
-    "expression": "def _set_screenshots_armed(self, armed: bool) -> None:",
-    "sha256": "37ef4876797cfe75677f74b9224e9a244b0e01517fa2526140d4f1b83b87f6ff"
+    "expression": "def _clear_resume_detail_removal(self) -> None:",
+    "sha256": "ea2bce32a84cd41919cca53d656cccb0dcef23a9526a42b6459c7a626ca3487c"
   },
-  "ui/window/settings_page.py:2196:routine": {
+  "ui/window/settings_page.py:2184:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2196,
+    "line": 2184,
+    "expression": "def _show_screenshots_size(self) -> None:",
+    "sha256": "7b16a5115c9771356625de11a660c0634cc217537b9684ec651c2b5aa5e1aaa1"
+  },
+  "ui/window/settings_page.py:2191:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2191,
+    "expression": "def _delete_screenshots(self) -> None:",
+    "sha256": "fcde5ecf6da80bffeb72564f96d56f89e8019c59fc91284eaab8959a78da86e2"
+  },
+  "ui/window/settings_page.py:2204:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2204,
+    "expression": "def _set_screenshots_armed(self, armed: bool) -> None:",
+    "sha256": "fd46c21c0f909a7a3bd1ee44ca8b1fbba65b3c3f5bf6943e6f9c5cf625815926"
+  },
+  "ui/window/settings_page.py:2221:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2221,
+    "expression": "@staticmethod",
+    "sha256": "b5629b64bceac6370a3005e34584dfc9212b6256c6c85d2a9e7aab65e070b435"
+  },
+  "ui/window/settings_page.py:2235:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2235,
     "expression": "def _select_whisper(self, model: str) -> None:",
     "sha256": "9d7e1c0a0a1fb9fc5a4fc7037fcf15ee88b3e33ce295d5efd2e6319f49ba675b"
-  },
-  "ui/window/settings_page.py:2207:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2207,
-    "expression": "def _refresh_whisper(self) -> None:",
-    "sha256": "902916be1cc8059f05ab27a527245da443da52caaec6db302e0ae2b52deb8a73"
-  },
-  "ui/window/settings_page.py:2224:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2224,
-    "expression": "def _on_whisper_changed(self, index: int) -> None:",
-    "sha256": "af0bac1a74f96647a90345bbb68ec689885c21afdaa0899c202a4726bdf6a736"
   },
   "ui/window/settings_page.py:2246:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
     "line": 2246,
+    "expression": "def _refresh_whisper(self) -> None:",
+    "sha256": "902916be1cc8059f05ab27a527245da443da52caaec6db302e0ae2b52deb8a73"
+  },
+  "ui/window/settings_page.py:2263:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2263,
+    "expression": "def _on_whisper_changed(self, index: int) -> None:",
+    "sha256": "af0bac1a74f96647a90345bbb68ec689885c21afdaa0899c202a4726bdf6a736"
+  },
+  "ui/window/settings_page.py:2285:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2285,
     "expression": "def _download_whisper(self) -> None:",
     "sha256": "3725a59b702bba7986ccf934da3f5d6593782201d8fd4cd750d8b29693ada022"
   },
-  "ui/window/settings_page.py:2256:routine": {
+  "ui/window/settings_page.py:2295:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2256,
+    "line": 2295,
     "expression": "def _on_whisper_downloaded(self, model: str, error: str) -> None:",
     "sha256": "fb3d2e4db90ae415a54806a06878efe199c62a43a4382d7c075fe01cc7a6c525"
   },
-  "ui/window/settings_page.py:2283:routine": {
+  "ui/window/settings_page.py:2322:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2283,
+    "line": 2322,
     "expression": "def _show_download_status(self, text: str) -> None:",
     "sha256": "95f267383011444637c0125900b40a01c2a837c457dc2bdc7f97162ff00399c7"
   },
-  "ui/window/settings_page.py:2292:routine": {
+  "ui/window/settings_page.py:2331:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2292,
+    "line": 2331,
     "expression": "def _refresh_voice_buttons(self) -> None:",
     "sha256": "352830ce7cbda07a7bea6adb3c75f7ca2a909857aac5c956bc242f749b021f2b"
   },
-  "ui/window/settings_page.py:2309:routine": {
+  "ui/window/settings_page.py:2348:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2309,
+    "line": 2348,
     "expression": "def _download_voice(self) -> None:",
     "sha256": "184d7b01564ad334cb51370e79fb1ce9358205187c0cda65352ba6345e2272cf"
   },
-  "ui/window/settings_page.py:2318:routine": {
+  "ui/window/settings_page.py:2357:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2318,
+    "line": 2357,
     "expression": "def _on_voice_downloaded(self, error: str) -> None:",
     "sha256": "0aa0eb86c345b18bb5e073dcd71f58e9d397e0ec62249ebb585e7055efbccba9"
-  },
-  "ui/window/settings_page.py:2332:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2332,
-    "expression": "def _refresh_speech_volume(self) -> None:",
-    "sha256": "e92abb8f0644dc398a2bcab70a8cb64949d6867d5c8953d7cdbcdfb32849469c"
-  },
-  "ui/window/settings_page.py:2339:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2339,
-    "expression": "def _show_speech_volume_value(self, volume: int) -> None:",
-    "sha256": "050e11f041e43bf2c5e749f052029b8a9abf48e8ea71bd313bb5278ea8d3e027"
-  },
-  "ui/window/settings_page.py:2347:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2347,
-    "expression": "def _save_speech_volume(self, volume: int) -> None:",
-    "sha256": "9f93abf8d8c6f0e100ed7defe0581830c10407ef311bd7090b8db40fe535d70d"
-  },
-  "ui/window/settings_page.py:2364:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2364,
-    "expression": "def _refresh_speech_speed(self) -> None:",
-    "sha256": "e639d0960e6e28c0aaa76db29265a3c1fce0237ed19bb420baa29695db67bd97"
   },
   "ui/window/settings_page.py:2371:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
     "line": 2371,
+    "expression": "def _refresh_speech_volume(self) -> None:",
+    "sha256": "e92abb8f0644dc398a2bcab70a8cb64949d6867d5c8953d7cdbcdfb32849469c"
+  },
+  "ui/window/settings_page.py:2378:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2378,
+    "expression": "def _show_speech_volume_value(self, volume: int) -> None:",
+    "sha256": "050e11f041e43bf2c5e749f052029b8a9abf48e8ea71bd313bb5278ea8d3e027"
+  },
+  "ui/window/settings_page.py:2386:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2386,
+    "expression": "def _save_speech_volume(self, volume: int) -> None:",
+    "sha256": "9f93abf8d8c6f0e100ed7defe0581830c10407ef311bd7090b8db40fe535d70d"
+  },
+  "ui/window/settings_page.py:2403:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2403,
+    "expression": "def _refresh_speech_speed(self) -> None:",
+    "sha256": "e639d0960e6e28c0aaa76db29265a3c1fce0237ed19bb420baa29695db67bd97"
+  },
+  "ui/window/settings_page.py:2410:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2410,
     "expression": "def _show_speech_speed_value(self, speed: int) -> None:",
     "sha256": "57ced709a9548bbc11ffb673132c5d6457e70699ded7a5ce98c850bc3c60a10a"
   },
-  "ui/window/settings_page.py:2379:routine": {
+  "ui/window/settings_page.py:2418:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2379,
+    "line": 2418,
     "expression": "def _save_speech_speed(self, speed: int) -> None:",
     "sha256": "498df0dfaad2782407c69f0a2e9cc75ea42a4585647efd9e6a4d4f2d891209a9"
   },
-  "ui/window/settings_page.py:2396:routine": {
+  "ui/window/settings_page.py:2435:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2396,
+    "line": 2435,
     "expression": "def _save_whisper_model(self, model: str) -> None:",
     "sha256": "9ac19643328d4f92378611eb2f660057196b30e255953a7885c8f0861c7bc72a"
   },
-  "ui/window/settings_page.py:2411:routine": {
+  "ui/window/settings_page.py:2450:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2411,
+    "line": 2450,
     "expression": "def _save_toggle(self, save: Callable[[bool], None], saved: pyqtBoundSignal, name: str, enabled: bool) -> None:",
     "sha256": "09cc2034148734ecb1c6eaf2026c287d64092a013db087548e2b641e60b06437"
   },
-  "ui/window/settings_page.py:2436:routine": {
+  "ui/window/settings_page.py:2475:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2436,
+    "line": 2475,
     "expression": "def _on_key_changed(self, _text: str) -> None:",
     "sha256": "b08f2ebeafb310f990856bc1d970f226d8b9545e7dc78524b72168972894a081"
   },
-  "ui/window/settings_page.py:2448:routine": {
+  "ui/window/settings_page.py:2487:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2448,
+    "line": 2487,
     "expression": "def _toggle_key(self, visible: bool) -> None:",
     "sha256": "d4e2f0387720ac0b620a11052d75367a89d1465961f0f5c02f0226b6cb0c101c"
   },
-  "ui/window/settings_page.py:2459:routine": {
+  "ui/window/settings_page.py:2498:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2459,
+    "line": 2498,
     "expression": "def _refresh(self, test_generation: bool) -> None:",
     "sha256": "5ab04e7fedfaf33ad8032a6758bfb0c155c48942c6a75f1e40bd0a7b28f98cdd"
   },
-  "ui/window/settings_page.py:2490:routine": {
+  "ui/window/settings_page.py:2529:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2490,
+    "line": 2529,
     "expression": "def _clear_models(self) -> None:",
     "sha256": "04e5e375676bf6bb5f6c7e2bbf1c6010b89b22cdc83498f1d54d2f55f8a756ce"
   },
-  "ui/window/settings_page.py:2508:routine": {
+  "ui/window/settings_page.py:2547:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2508,
+    "line": 2547,
     "expression": "def _set_loading(self, loading: bool) -> None:",
     "sha256": "59bb8b7e6a219a5cb03c26b4536b7db9475bfe5a7a886d6a0c25c01c84cf812f"
   },
-  "ui/window/settings_page.py:2518:routine": {
+  "ui/window/settings_page.py:2557:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2518,
+    "line": 2557,
     "expression": "def _on_loaded(self, revision: int, result: ProviderResult) -> None:",
     "sha256": "65a7e63a550d0b96a55ad90bf4b3076185762c4cc5deb66336411c38a727ede1"
-  },
-  "ui/window/settings_page.py:2544:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2544,
-    "expression": "def _on_failed(self, revision: int, error: str) -> None:",
-    "sha256": "d6beb6be085917c8547ec114c3a85f91126de2567134f74080f6d7768bfc05ac"
-  },
-  "ui/window/settings_page.py:2559:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2559,
-    "expression": "def _on_model_changed(self, index: int, *, save: bool=True) -> None:",
-    "sha256": "fb664d458090600ff116d136f6624acfc5016a3e1ba5adc0471cc54f74f52ab5"
   },
   "ui/window/settings_page.py:2583:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
     "line": 2583,
+    "expression": "def _on_failed(self, revision: int, error: str) -> None:",
+    "sha256": "d6beb6be085917c8547ec114c3a85f91126de2567134f74080f6d7768bfc05ac"
+  },
+  "ui/window/settings_page.py:2598:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2598,
+    "expression": "def _on_model_changed(self, index: int, *, save: bool=True) -> None:",
+    "sha256": "fb664d458090600ff116d136f6624acfc5016a3e1ba5adc0471cc54f74f52ab5"
+  },
+  "ui/window/settings_page.py:2622:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2622,
     "expression": "def _save(self) -> None:",
     "sha256": "f237b83bd58727243b3e3db60c9b6742f32b356a3d2d8dfe0071089852b045a1"
   },
-  "ui/window/settings_page.py:2624:routine": {
+  "ui/window/settings_page.py:2663:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2624,
+    "line": 2663,
     "expression": "def _show_presets(self) -> None:",
     "sha256": "b4e84ae0b28f97a19989747dc461fc7399de2c90c5ea60673868fb2155bb31b4"
-  },
-  "ui/window/settings_page.py:2643:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2643,
-    "expression": "def _show_preset_efforts(self, preset_model: QComboBox, preset_effort: QComboBox, effort: str) -> None:",
-    "sha256": "e33c37e7ab602ea2d577d5d10cb1e5d0b918e85982a73191118aab5546db7433"
-  },
-  "ui/window/settings_page.py:2670:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2670,
-    "expression": "def _on_preset_model_changed(self, row: int) -> None:",
-    "sha256": "c36653aa26fcda45ce0ff95d21a5d5e36a4730043191ccb9e1d78cea4a3efb5f"
   },
   "ui/window/settings_page.py:2682:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
     "line": 2682,
-    "expression": "def _save_presets(self) -> None:",
-    "sha256": "6f2a050732732aad66f5d61f122210572a5f265418e702b6387a0dd2f6ca0c5b"
+    "expression": "def _show_preset_efforts(self, preset_model: QComboBox, preset_effort: QComboBox, effort: str) -> None:",
+    "sha256": "e33c37e7ab602ea2d577d5d10cb1e5d0b918e85982a73191118aab5546db7433"
   },
-  "ui/window/settings_page.py:2708:routine": {
+  "ui/window/settings_page.py:2709:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
-    "line": 2708,
-    "expression": "def wheelEvent(self, event: QWheelEvent | None) -> None:",
-    "sha256": "64a1d966ded0f5488de783076e1b1d58e26f420f1abac66d82149888559242a1"
+    "line": 2709,
+    "expression": "def _on_preset_model_changed(self, row: int) -> None:",
+    "sha256": "c36653aa26fcda45ce0ff95d21a5d5e36a4730043191ccb9e1d78cea4a3efb5f"
   },
   "ui/window/settings_page.py:2721:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
     "line": 2721,
+    "expression": "def _save_presets(self) -> None:",
+    "sha256": "6f2a050732732aad66f5d61f122210572a5f265418e702b6387a0dd2f6ca0c5b"
+  },
+  "ui/window/settings_page.py:2747:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2747,
     "expression": "def wheelEvent(self, event: QWheelEvent | None) -> None:",
-    "sha256": "d65234b2c2a72030d267f8efa035d12ab96e70179c63285119dbaf3d0636cfb9"
-  },
-  "ui/window/settings_page.py:2751:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2751,
-    "expression": "def __init__(self, name: str) -> None:",
-    "sha256": "d9cc0220458031a993d82c8f21233a639e1287c9e92877fe87b061e0764cc3ea"
-  },
-  "ui/window/settings_page.py:2755:routine": {
-    "category": "routine",
-    "source": "ui/window/settings_page.py",
-    "line": 2755,
-    "expression": "def select_from_start(self) -> None:",
-    "sha256": "4d372ad7e2f378a4b79332a94af3b393b8918e3be61772c27894f92cf9893ff8"
+    "sha256": "64a1d966ded0f5488de783076e1b1d58e26f420f1abac66d82149888559242a1"
   },
   "ui/window/settings_page.py:2760:routine": {
     "category": "routine",
     "source": "ui/window/settings_page.py",
     "line": 2760,
+    "expression": "def wheelEvent(self, event: QWheelEvent | None) -> None:",
+    "sha256": "d65234b2c2a72030d267f8efa035d12ab96e70179c63285119dbaf3d0636cfb9"
+  },
+  "ui/window/settings_page.py:2790:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2790,
+    "expression": "def __init__(self, name: str) -> None:",
+    "sha256": "d9cc0220458031a993d82c8f21233a639e1287c9e92877fe87b061e0764cc3ea"
+  },
+  "ui/window/settings_page.py:2794:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2794,
+    "expression": "def select_from_start(self) -> None:",
+    "sha256": "4d372ad7e2f378a4b79332a94af3b393b8918e3be61772c27894f92cf9893ff8"
+  },
+  "ui/window/settings_page.py:2799:routine": {
+    "category": "routine",
+    "source": "ui/window/settings_page.py",
+    "line": 2799,
     "expression": "def focusOutEvent(self, event: QFocusEvent | None) -> None:",
     "sha256": "dc02fb5a92cbbd1c465972aa2b823dee8ebf19a18efa932e51831ad6f6ecc53a"
-  },
-  "ui/window/settings_page.py:197:branch": {
-    "category": "branch",
-    "source": "ui/window/settings_page.py",
-    "line": 197,
-    "expression": "if self.context_text_timer.isActive():",
-    "sha256": "04ddfab9779853ed118ac7c25ea276bb6e0f330f7895db9fa7cc75c6d8c39529"
   },
   "ui/window/settings_page.py:199:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
     "line": 199,
-    "expression": "if self.details_timer.isActive():",
-    "sha256": "c4d2a5531996eb0527fa597e46f987be3142c31acae8951d589468869d451430"
+    "expression": "if self.context_text_timer.isActive():",
+    "sha256": "04ddfab9779853ed118ac7c25ea276bb6e0f330f7895db9fa7cc75c6d8c39529"
   },
   "ui/window/settings_page.py:201:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
     "line": 201,
+    "expression": "if self.details_timer.isActive():",
+    "sha256": "c4d2a5531996eb0527fa597e46f987be3142c31acae8951d589468869d451430"
+  },
+  "ui/window/settings_page.py:203:branch": {
+    "category": "branch",
+    "source": "ui/window/settings_page.py",
+    "line": 203,
     "expression": "if self.prompts_timer.isActive():",
     "sha256": "641f8858d2acac34f630c1076dbf4cc37f8c222ab2dc01e61e93d08c98af3d96"
   },
-  "ui/window/settings_page.py:700:branch": {
+  "ui/window/settings_page.py:702:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 700,
+    "line": 702,
     "expression": "if self.settings_store.error:",
     "sha256": "a69ed693c263fe26c71b05a548150ef79a429c4f70a3268e13aad2d7ac0a027e"
   },
-  "ui/window/settings_page.py:722:branch": {
+  "ui/window/settings_page.py:724:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 722,
+    "line": 724,
     "expression": "if ai_changes:",
     "sha256": "4b012107aba4760ec09d5396c8eac40658ccca895027b8ecf1af153368167ded"
-  },
-  "ui/window/settings_page.py:727:branch": {
-    "category": "branch",
-    "source": "ui/window/settings_page.py",
-    "line": 727,
-    "expression": "if capture_settings_changed and (not ai_changes):",
-    "sha256": "44d5ebad9dcce9b4666924e6cccd5c6303aeb3373bcddf6a1bd1cc2093bc22e5"
   },
   "ui/window/settings_page.py:729:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
     "line": 729,
+    "expression": "if capture_settings_changed and (not ai_changes):",
+    "sha256": "44d5ebad9dcce9b4666924e6cccd5c6303aeb3373bcddf6a1bd1cc2093bc22e5"
+  },
+  "ui/window/settings_page.py:731:branch": {
+    "category": "branch",
+    "source": "ui/window/settings_page.py",
+    "line": 731,
     "expression": "if capture_settings_changed or selected.intersection((f'prompts.{key}' for key in CAPTURE_PROMPTS)):",
     "sha256": "3207a9b303cea21e0131e49502a25bc34b38ad5e793fb7aff57a6ac80b0450ca"
   },
-  "ui/window/settings_page.py:733:branch": {
+  "ui/window/settings_page.py:735:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 733,
+    "line": 735,
     "expression": "if self.models and any((key.startswith(f'presets.{self.provider}.') for key in selected)):",
     "sha256": "ba70ea51dc69994b7d26dadc23def0105e0f9e4b27e6caedd692d2f80b58e02f"
   },
-  "ui/window/settings_page.py:737:branch": {
+  "ui/window/settings_page.py:739:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 737,
+    "line": 739,
     "expression": "if 'claude_directory' in selected:",
     "sha256": "5f84263995b0148b17bc5a028b07fb7f72142cde4901d6f402bc67e1e903e2b0"
   },
-  "ui/window/settings_page.py:741:branch": {
+  "ui/window/settings_page.py:743:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 741,
+    "line": 743,
     "expression": "if 'instruction' in selected:",
     "sha256": "f770d5d950f4822295f8480f5738317ee4c7a65d12629ae1a0552051a26d7db7"
   },
-  "ui/window/settings_page.py:744:branch": {
+  "ui/window/settings_page.py:746:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 744,
+    "line": 746,
     "expression": "if 'job_details' in selected:",
     "sha256": "b772c86a9767dfc36fe9ff94c5da57af84d9422759c2f4db6393a89e45d9e9a7"
-  },
-  "ui/window/settings_page.py:748:branch": {
-    "category": "branch",
-    "source": "ui/window/settings_page.py",
-    "line": 748,
-    "expression": "if any((key.startswith('context_documents.') for key in selected)):",
-    "sha256": "bd82610c1cc3b24b0d22edd7a2e673586da5ea03a2324d2a018e47c957e22cea"
   },
   "ui/window/settings_page.py:750:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
     "line": 750,
-    "expression": "if 'resume_details' in selected:",
-    "sha256": "4d279336bf76a55e78cd229f4396cdc71a56f72b0da722ee09bf79220c248892"
+    "expression": "if any((key.startswith('context_documents.') for key in selected)):",
+    "sha256": "bd82610c1cc3b24b0d22edd7a2e673586da5ea03a2324d2a018e47c957e22cea"
   },
   "ui/window/settings_page.py:752:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
     "line": 752,
-    "expression": "if selected & {'resume_details', 'fact_sheets'}:",
-    "sha256": "6337f2dc4171eb0b02777e1a3c87d9413691b4ecfff6e6b545a7f1791be24aec"
+    "expression": "if 'resume_details' in selected:",
+    "sha256": "4d279336bf76a55e78cd229f4396cdc71a56f72b0da722ee09bf79220c248892"
   },
   "ui/window/settings_page.py:754:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
     "line": 754,
-    "expression": "if 'fact_sheet_writer' in selected:",
-    "sha256": "3f9af9f85d2b3cf1739d260054e1a96ece5d6efc05725ea2b6fc00849512b848"
+    "expression": "if selected & {'resume_details', 'fact_sheets'}:",
+    "sha256": "6337f2dc4171eb0b02777e1a3c87d9413691b4ecfff6e6b545a7f1791be24aec"
   },
   "ui/window/settings_page.py:756:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
     "line": 756,
-    "expression": "if 'whisper_model' in selected:",
-    "sha256": "6cd6c3cf6d418d0f8f8e13e03c92705772bcb5e92afa2850ade7052a465a5bff"
+    "expression": "if 'fact_sheet_writer' in selected:",
+    "sha256": "3f9af9f85d2b3cf1739d260054e1a96ece5d6efc05725ea2b6fc00849512b848"
   },
-  "ui/window/settings_page.py:762:branch": {
+  "ui/window/settings_page.py:758:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 762,
-    "expression": "if any((key.startswith('prompts.') for key in selected)):",
-    "sha256": "d6eb45838412b527968028ebe9096faa4f05e1bf364798bfc4bb26fa2a0f8782"
+    "line": 758,
+    "expression": "if 'whisper_model' in selected:",
+    "sha256": "6cd6c3cf6d418d0f8f8e13e03c92705772bcb5e92afa2850ade7052a465a5bff"
   },
   "ui/window/settings_page.py:764:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
     "line": 764,
-    "expression": "if 'speech_volume' in selected:",
-    "sha256": "bd39f0625e2291ba77465c12f668dec1b0b0dd2b7484063c26f3823b3872ddc5"
+    "expression": "if any((key.startswith('prompts.') for key in selected)):",
+    "sha256": "d6eb45838412b527968028ebe9096faa4f05e1bf364798bfc4bb26fa2a0f8782"
   },
   "ui/window/settings_page.py:766:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
     "line": 766,
-    "expression": "if 'speech_speed' in selected:",
-    "sha256": "d7b4c0033d47628d4bcb730a775c73fb4d1e5da9f19f885cfc8154c7ab31a6aa"
+    "expression": "if 'speech_volume' in selected:",
+    "sha256": "bd39f0625e2291ba77465c12f668dec1b0b0dd2b7484063c26f3823b3872ddc5"
   },
   "ui/window/settings_page.py:768:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
     "line": 768,
+    "expression": "if 'speech_speed' in selected:",
+    "sha256": "d7b4c0033d47628d4bcb730a775c73fb4d1e5da9f19f885cfc8154c7ab31a6aa"
+  },
+  "ui/window/settings_page.py:770:branch": {
+    "category": "branch",
+    "source": "ui/window/settings_page.py",
+    "line": 770,
     "expression": "if selected & {'audio_device_you', 'audio_device_them', 'audio_device_speaker'} and self.audio_refresh.isEnabled():",
     "sha256": "010ee56b3d2dbb5a64e98f38547b8347866b9b53c01cf9398318c6543c6c77af"
   },
-  "ui/window/settings_page.py:903:branch": {
+  "ui/window/settings_page.py:905:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 903,
+    "line": 905,
     "expression": "if saved != enabled:",
     "sha256": "6820bd79e9b3699b75ed6ee409f9f3da0e8470693645563e0d7dc08ebc093821"
   },
-  "ui/window/settings_page.py:929:branch": {
+  "ui/window/settings_page.py:931:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 929,
+    "line": 931,
     "expression": "if not self.capture_provider_combo.currentData():",
     "sha256": "dd0eddb6e546bed85185a080dd7b525fdc0217c70c346b16c484e14279440c70"
   },
-  "ui/window/settings_page.py:948:branch": {
+  "ui/window/settings_page.py:950:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 948,
+    "line": 950,
     "expression": "if not provider:",
     "sha256": "f15bbe0cfc125d817f82500872967375cca1e188abf90699cc3215a0ced51864"
   },
-  "ui/window/settings_page.py:952:branch": {
+  "ui/window/settings_page.py:954:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 952,
+    "line": 954,
     "expression": "if provider == 'gemini' and (not api_key):",
     "sha256": "b4765f24a2cac1ea150e521ae7fa1efbe25006015b012addfc060b9039ebe70b"
   },
-  "ui/window/settings_page.py:968:branch": {
+  "ui/window/settings_page.py:970:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 968,
+    "line": 970,
     "expression": "if revision != self.capture_revision or result.provider != self.capture_provider_combo.currentData():",
     "sha256": "17be5db9070789dc71f02ba5b74e3ec210beb65b8389c26f9f26f39c1a40c1a8"
   },
-  "ui/window/settings_page.py:987:branch": {
+  "ui/window/settings_page.py:989:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 987,
+    "line": 989,
     "expression": "if same_provider and (index == -1 or self.capture_effort_combo.currentIndex() == -1):",
     "sha256": "66393e062bfcd9f5020e785c8b2d149b8e8a1f9b6036ac69e9becccf6728672b"
   },
-  "ui/window/settings_page.py:1005:branch": {
+  "ui/window/settings_page.py:1007:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1005,
+    "line": 1007,
     "expression": "if revision == self.capture_revision:",
     "sha256": "47db4620b564104ad64158a0721d83e6f1373fa6aca54fe895913eda04f1f630"
   },
-  "ui/window/settings_page.py:1039:branch": {
+  "ui/window/settings_page.py:1041:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1039,
+    "line": 1041,
     "expression": "if provider and (model is None or effort is None):",
     "sha256": "01da04355eab0f7e734a83b7807ea587938d2bf1b3f315557e5b9d2cc55eee63"
   },
-  "ui/window/settings_page.py:1046:branch": {
+  "ui/window/settings_page.py:1048:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1046,
+    "line": 1048,
     "expression": "if selection == self.settings_store.capture_extraction():",
     "sha256": "4d4af41a4cf5be9bc5bc4814cccc6de817abe2e248670e9737a191f57c963079"
   },
-  "ui/window/settings_page.py:1117:branch": {
+  "ui/window/settings_page.py:1119:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1117,
+    "line": 1119,
     "expression": "if not self.fact_provider_combo.currentData():",
     "sha256": "5243dc9f53764d382223e91809d8f9ecca8acecc91ebcc2d3a8d903dd8a0ebd3"
   },
-  "ui/window/settings_page.py:1137:branch": {
+  "ui/window/settings_page.py:1139:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1137,
+    "line": 1139,
     "expression": "if not provider:",
     "sha256": "f15bbe0cfc125d817f82500872967375cca1e188abf90699cc3215a0ced51864"
   },
-  "ui/window/settings_page.py:1150:branch": {
+  "ui/window/settings_page.py:1152:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1150,
+    "line": 1152,
     "expression": "if revision != self.fact_revision or result.provider != self.fact_provider_combo.currentData():",
     "sha256": "d2b96aaaa9244da66dbd2397229128ad395489abfc50a13ed58098b98589069e"
   },
-  "ui/window/settings_page.py:1169:branch": {
+  "ui/window/settings_page.py:1171:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1169,
+    "line": 1171,
     "expression": "if same_provider and (index == -1 or self.fact_effort_combo.currentIndex() == -1):",
     "sha256": "0ef3939bc3d4b6448adc1d9d2b1557eff411050dc6105a5a9c4462a83415582e"
   },
-  "ui/window/settings_page.py:1187:branch": {
+  "ui/window/settings_page.py:1189:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1187,
+    "line": 1189,
     "expression": "if revision == self.fact_revision:",
     "sha256": "a5d713da400c73b15065beecd3f822bde5fb30b5d61e62426a9f627588820846"
   },
-  "ui/window/settings_page.py:1211:branch": {
+  "ui/window/settings_page.py:1213:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1211,
+    "line": 1213,
     "expression": "if provider and (model is None or effort is None):",
     "sha256": "01da04355eab0f7e734a83b7807ea587938d2bf1b3f315557e5b9d2cc55eee63"
   },
-  "ui/window/settings_page.py:1218:branch": {
+  "ui/window/settings_page.py:1220:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1218,
+    "line": 1220,
     "expression": "if selection == self.settings_store.fact_sheet_writer():",
     "sha256": "e71397542c89222be8db3aca4f1f14d23b5ae5c65821440a9fcc619f486c279f"
   },
-  "ui/window/settings_page.py:1236:branch": {
+  "ui/window/settings_page.py:1238:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1236,
+    "line": 1238,
     "expression": "if selection.provider:",
     "sha256": "f50a00f9101cc3de46a8511a3b63534bb6193b12da3406f0ea609d844b61ebf6"
   },
-  "ui/window/settings_page.py:1516:branch": {
+  "ui/window/settings_page.py:1519:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1516,
+    "line": 1519,
     "expression": "if index == self.audio_tab_index:",
     "sha256": "1993cb28bdd1dcb78837695ee8b57864876fbc3f47ae0a097de70142ff821edb"
   },
-  "ui/window/settings_page.py:1521:branch": {
+  "ui/window/settings_page.py:1524:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1521,
+    "line": 1524,
     "expression": "if not self.audio_refresh.isEnabled():",
     "sha256": "143889faa979b7f190e363f2391bc6a8b44f4189961cc49bda355891af833a89"
   },
-  "ui/window/settings_page.py:1539:branch": {
+  "ui/window/settings_page.py:1542:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1539,
+    "line": 1542,
     "expression": "if not error:",
     "sha256": "6e732a2ca235a218afe99fa8962ec41b6852a5364066487668c37d5847d10ef8"
   },
-  "ui/window/settings_page.py:1572:branch": {
+  "ui/window/settings_page.py:1575:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1572,
+    "line": 1575,
     "expression": "if not error and duplicate_names:",
     "sha256": "c3924cf9007312e30eb5e4fa8fdb083ee0b8ede217080ae3bde973a50ff740a5"
   },
-  "ui/window/settings_page.py:1590:branch": {
+  "ui/window/settings_page.py:1593:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1590,
+    "line": 1593,
     "expression": "if not isinstance(name, str) or name == saved:",
     "sha256": "770473afc40220a9ea921ed4f3989f1dcf09128fda75b7ed4306a5e57e12cf59"
-  },
-  "ui/window/settings_page.py:1651:branch": {
-    "category": "branch",
-    "source": "ui/window/settings_page.py",
-    "line": 1651,
-    "expression": "if self.provider == provider:",
-    "sha256": "66f1dcefcf23e8605c6a22f135392ab4e54f27c75753d27eb31df135d714fac6"
   },
   "ui/window/settings_page.py:1654:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
     "line": 1654,
+    "expression": "if self.provider == provider:",
+    "sha256": "66f1dcefcf23e8605c6a22f135392ab4e54f27c75753d27eb31df135d714fac6"
+  },
+  "ui/window/settings_page.py:1657:branch": {
+    "category": "branch",
+    "source": "ui/window/settings_page.py",
+    "line": 1657,
     "expression": "if self.models:",
     "sha256": "bf525f403847639270882d784641b7f2e9b38056900a0a77905a5d0c7d021698"
   },
-  "ui/window/settings_page.py:1684:branch": {
+  "ui/window/settings_page.py:1687:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1684,
+    "line": 1687,
     "expression": "if directory:",
     "sha256": "bcfd671310d45d364967de47b1175e642d6a2ef938f8f0ab70c1e961b6ad96b5"
   },
-  "ui/window/settings_page.py:1725:branch": {
+  "ui/window/settings_page.py:1728:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1725,
+    "line": 1728,
     "expression": "if not filename:",
     "sha256": "8a2124a9601f5bd1b66b28ab1582357db447e88c1defb5da5eab17231b100a08"
   },
-  "ui/window/settings_page.py:1866:branch": {
+  "ui/window/settings_page.py:1869:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1866,
+    "line": 1869,
     "expression": "if capture_changed:",
     "sha256": "eee07f296fd9fe7dd59716a3a45657208e6cd0d46254f73138033d664b5557df"
   },
-  "ui/window/settings_page.py:1909:branch": {
+  "ui/window/settings_page.py:1912:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1909,
+    "line": 1912,
     "expression": "if folder:",
     "sha256": "f1571f004debf3aa55378b831ee543e15d4c63d40fa7442a60f51c25b4c34154"
   },
-  "ui/window/settings_page.py:1926:branch": {
+  "ui/window/settings_page.py:1929:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1926,
+    "line": 1929,
     "expression": "if not path:",
     "sha256": "737655fe7be723935d6a5faf085f251881a7bb06dc252a1c28c05a62b5ebcb9e"
   },
-  "ui/window/settings_page.py:1930:branch": {
+  "ui/window/settings_page.py:1933:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1930,
+    "line": 1933,
     "expression": "if not self._save_resume_details([*details, (name, path)]):",
     "sha256": "b531cb26c92634e18c7dea53b58a4ccea45756b5190a519cb6e164461c03fff1"
   },
-  "ui/window/settings_page.py:1932:branch": {
+  "ui/window/settings_page.py:1935:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1932,
+    "line": 1935,
     "expression": "if folder:",
     "sha256": "1457c7b0ce81ff4f71c4d2219ae6136aa805e0f8812c747208bac8252d13faf6"
   },
-  "ui/window/settings_page.py:1949:branch": {
+  "ui/window/settings_page.py:1952:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1949,
+    "line": 1952,
     "expression": "if details != self.settings_store.resume_details():",
     "sha256": "32e4c642f8c909ce913fdb9f5f88de57d8a836a927f8a56dc9bf4cdcdc99196b"
   },
-  "ui/window/settings_page.py:1973:branch": {
+  "ui/window/settings_page.py:1976:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1973,
+    "line": 1976,
     "expression": "if rebuild:",
     "sha256": "3384e8294b8a93150b576c197ed3f0740afd0ec75c36068bb16bf94770a43949"
   },
-  "ui/window/settings_page.py:2053:branch": {
+  "ui/window/settings_page.py:2056:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2053,
+    "line": 2056,
     "expression": "if not total:",
     "sha256": "86874d1280bbb952dd8412ca8c9b9665e469b2775dd8dede693b21b679c5becf"
   },
-  "ui/window/settings_page.py:2086:branch": {
+  "ui/window/settings_page.py:2089:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2086,
+    "line": 2089,
     "expression": "if layout == self.detail_layout and self._resume_details() == details:",
     "sha256": "b07f7c00f9ea2865e998fda07a381a0b24ab67436b65ff19f8cc0c4888d3d635"
   },
-  "ui/window/settings_page.py:2164:branch": {
+  "ui/window/settings_page.py:2165:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2164,
+    "line": 2165,
+    "expression": "if not confirmed:",
+    "sha256": "9e0d02ea006bc2e9f8cde1ae44ff6a3c20968688b45a5983b37d8c23b6925499"
+  },
+  "ui/window/settings_page.py:2178:branch": {
+    "category": "branch",
+    "source": "ui/window/settings_page.py",
+    "line": 2178,
+    "expression": "if button is not None:",
+    "sha256": "cb6ab3e185c39c4cb8d03a0e83880e4c88ed9cf424884aecb0ac06bfdc963610"
+  },
+  "ui/window/settings_page.py:2193:branch": {
+    "category": "branch",
+    "source": "ui/window/settings_page.py",
+    "line": 2193,
     "expression": "if not self.screenshots_armed:",
     "sha256": "c6bd0608272990f62f159c80f77ae6dde5408490d335f959d9d9871122659279"
   },
-  "ui/window/settings_page.py:2167:branch": {
+  "ui/window/settings_page.py:2196:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2167,
+    "line": 2196,
     "expression": "if self.chat_history.delete_screenshots():",
     "sha256": "1aeec15dc885c74db3f4f62f90ef33f2ba99f011b4a1aefd104cf55edd9177fb"
   },
-  "ui/window/settings_page.py:2232:branch": {
+  "ui/window/settings_page.py:2271:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2232,
+    "line": 2271,
     "expression": "if model in self.transcriber.downloaded_models():",
     "sha256": "55e32e64aad119ebd8679229b9c56f22aaf837418ab8573cdfdf0ee711c8216a"
   },
-  "ui/window/settings_page.py:2237:branch": {
+  "ui/window/settings_page.py:2276:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2237,
+    "line": 2276,
     "expression": "if self.transcriber.downloading:",
     "sha256": "641692f2285cc0e6a9faee60070f6f44f7fb4135fcd856a72345784f34a995ea"
   },
-  "ui/window/settings_page.py:2263:branch": {
+  "ui/window/settings_page.py:2302:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2263,
+    "line": 2302,
     "expression": "if error:",
     "sha256": "6c89a473828a057c9230178c25a5728d48565ab0154e8a5003e4234ae3e2edf5"
   },
-  "ui/window/settings_page.py:2311:branch": {
+  "ui/window/settings_page.py:2350:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2311,
+    "line": 2350,
     "expression": "if self.speaker.download():",
     "sha256": "a1c6f22d8c3544f887d2a62b2c6d3bbc1ab3abb0eaa80dbca7e7088b149012a6"
   },
-  "ui/window/settings_page.py:2466:branch": {
+  "ui/window/settings_page.py:2505:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2466,
+    "line": 2505,
     "expression": "if self.models:",
     "sha256": "bf525f403847639270882d784641b7f2e9b38056900a0a77905a5d0c7d021698"
   },
-  "ui/window/settings_page.py:2472:branch": {
+  "ui/window/settings_page.py:2511:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2472,
+    "line": 2511,
     "expression": "if self.provider == 'gemini' and (not self.key_input.text().strip()):",
     "sha256": "dd0eecbdfd0679832186a536228c265866d3512d0a94c7b02ec439e5ab2f159c"
   },
-  "ui/window/settings_page.py:2525:branch": {
+  "ui/window/settings_page.py:2564:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2525,
+    "line": 2564,
     "expression": "if revision != self.revision or result.provider != self.provider:",
     "sha256": "bd04b8754c01f9b8a629deefc629668cc4e65b37342e525d3e7e0bf02582c436"
   },
-  "ui/window/settings_page.py:2551:branch": {
+  "ui/window/settings_page.py:2590:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2551,
+    "line": 2590,
     "expression": "if revision != self.revision:",
     "sha256": "7c3fbef74cb85db93357014c9329de5fc6fe2f217a171dd3572202a6ba76cc4f"
   },
-  "ui/window/settings_page.py:2580:branch": {
+  "ui/window/settings_page.py:2619:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2580,
+    "line": 2619,
     "expression": "if save:",
     "sha256": "49e157059744eb3e78cbb3de9f9cfdbc5fc5fbbafb79236ece2b6a3c9c2fbe2a"
   },
-  "ui/window/settings_page.py:2585:branch": {
+  "ui/window/settings_page.py:2624:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2585,
+    "line": 2624,
     "expression": "if not self.models or self.loading:",
     "sha256": "d02dee79115e843216ed70cb5a4dfa416f7385a816d496201144510c16aba95b"
   },
-  "ui/window/settings_page.py:2589:branch": {
+  "ui/window/settings_page.py:2628:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2589,
+    "line": 2628,
     "expression": "if model is None or effort is None:",
     "sha256": "1e584f39021f7ca07c0176c2dc1c81b2cbd31b27105042a8360801d85d74a3e3"
   },
-  "ui/window/settings_page.py:2595:branch": {
+  "ui/window/settings_page.py:2634:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2595,
+    "line": 2634,
     "expression": "if self.provider == self.settings_store.provider() and (model, effort) == self.settings_store.defaults(self.provider) and (api_key == saved_key) and (not self.settings_store.error):",
     "sha256": "a013e36b7a8ee0e1bd38c4eb7e06a2510078a41708193469f46f0c9c08fcfad5"
   },
-  "ui/window/settings_page.py:2617:branch": {
+  "ui/window/settings_page.py:2656:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2617,
+    "line": 2656,
     "expression": "if api_key != saved_key and self.capture_provider_combo.currentData() == 'gemini':",
     "sha256": "d05f0bc70ed370cd0079663b687db6461274429a246ee6f79ff05aa5e87497e1"
   },
-  "ui/window/settings_page.py:2684:branch": {
+  "ui/window/settings_page.py:2723:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2684,
+    "line": 2723,
     "expression": "if not self.models or self.loading:",
     "sha256": "d02dee79115e843216ed70cb5a4dfa416f7385a816d496201144510c16aba95b"
   },
-  "ui/window/settings_page.py:2693:branch": {
+  "ui/window/settings_page.py:2732:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2693,
+    "line": 2732,
     "expression": "if presets == self.settings_store.presets(self.provider):",
     "sha256": "9673caf01c4df595be0e7f0ef491073e4ca355a09055441dc01af52c0b93b891"
   },
-  "ui/window/settings_page.py:2714:branch": {
+  "ui/window/settings_page.py:2753:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2714,
+    "line": 2753,
     "expression": "if event is not None:",
     "sha256": "45f89b392e263f6adf5247f06b02bab2f219cce1e33d85ca0e4fe6594a58d87a"
   },
-  "ui/window/settings_page.py:2727:branch": {
+  "ui/window/settings_page.py:2766:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2727,
+    "line": 2766,
     "expression": "if event is not None:",
     "sha256": "45f89b392e263f6adf5247f06b02bab2f219cce1e33d85ca0e4fe6594a58d87a"
   },
-  "ui/window/settings_page.py:2742:branch": {
+  "ui/window/settings_page.py:2781:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2742,
+    "line": 2781,
     "expression": "if value < 1024:",
     "sha256": "ae7d776c541f6d843020a9c8d0691d235ad71b472ca7b6bbabdad1a5b0511b90"
   },
-  "ui/window/settings_page.py:2767:branch": {
+  "ui/window/settings_page.py:2806:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2767,
+    "line": 2806,
     "expression": "if event is not None and event.reason() not in (Qt.FocusReason.PopupFocusReason, Qt.FocusReason.ActiveWindowFocusReason):",
     "sha256": "05ec328d7e1d0f0d1c9276e6d7a07f0407355424b2cdc5573fd4bb1446bbfc74"
   },
-  "ui/window/settings_page.py:2795:branch": {
+  "ui/window/settings_page.py:2834:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2795,
+    "line": 2834,
     "expression": "if 0 <= index < len(models):",
     "sha256": "72f20e9d84c91fb1fb15d4279174f9d9c7aacdc70bda71a09d28acdfda0ffbd3"
   },
@@ -15630,276 +15665,276 @@
     "expression": "QTimer(self)",
     "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
   },
-  "ui/window/settings_page.py:817:branch": {
+  "ui/window/settings_page.py:819:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 817,
+    "line": 819,
     "expression": "if key in selected:",
     "sha256": "55d10b3948f0cfc4e5953d4480ad501169471c728c8417d5b0e906b552834167"
   },
-  "ui/window/settings_page.py:1050:failure": {
+  "ui/window/settings_page.py:1052:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 1050,
+    "line": 1052,
     "expression": "except (OSError, ValueError):",
     "sha256": "d5aaffd455238a201f270fcdcb68c6dcf3bb7ea909a2e96da2b4db493f2f7784"
   },
-  "ui/window/settings_page.py:1222:failure": {
+  "ui/window/settings_page.py:1224:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 1222,
+    "line": 1224,
     "expression": "except (OSError, ValueError):",
     "sha256": "7fdc82f39db95876d6ba1098797dbdc2178225d3fd59d09ffede2b2b84baec02"
   },
-  "ui/window/settings_page.py:1252:branch": {
+  "ui/window/settings_page.py:1254:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1252,
+    "line": 1254,
     "expression": "if prompt.section != section:",
     "sha256": "11a375f238d4484901bfc3dc27b0902ccbb4d17591ae85625eb4afb046026456"
   },
-  "ui/window/settings_page.py:1574:branch": {
+  "ui/window/settings_page.py:1577:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1574,
+    "line": 1577,
     "expression": "if not error and (not any(self.audio_devices.values())):",
     "sha256": "fb7c6fc10712e7b2565905a1e0de5d3529d10c4a808f845e87957668d31c2158"
   },
-  "ui/window/settings_page.py:1594:failure": {
+  "ui/window/settings_page.py:1597:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 1594,
+    "line": 1597,
     "expression": "except OSError:",
     "sha256": "1443ed23a23a8466eae08449ab3d845e484203dd914a4db5e48d8c7efcb0cc2a"
   },
-  "ui/window/settings_page.py:1695:failure": {
+  "ui/window/settings_page.py:1698:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 1695,
+    "line": 1698,
     "expression": "except OSError:",
     "sha256": "ee76c68ea715ac568294fe058e89f515fc2c5ff49de8f0344a41b4c07b2199b4"
   },
-  "ui/window/settings_page.py:1730:failure": {
+  "ui/window/settings_page.py:1733:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 1730,
+    "line": 1733,
     "expression": "except ValueError as error:",
     "sha256": "10364f0d9dd0c1190b40e21e76d45883979096d44350142ad03f1fb1c476105a"
   },
-  "ui/window/settings_page.py:1745:failure": {
+  "ui/window/settings_page.py:1748:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 1745,
+    "line": 1748,
     "expression": "except OSError:",
     "sha256": "1d9d362e72d661b35aee8f3f6a73dec805da030924e059a8a250fe6d260d8211"
   },
-  "ui/window/settings_page.py:1778:branch": {
+  "ui/window/settings_page.py:1781:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1778,
+    "line": 1781,
     "expression": "if text == current():",
     "sha256": "37e0519de073f4a9bf17f32f83244304955213cf0036bea035964a621b7c24fc"
   },
-  "ui/window/settings_page.py:1788:branch": {
+  "ui/window/settings_page.py:1791:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1788,
+    "line": 1791,
     "expression": "if saved:",
     "sha256": "1df5238fd210dc641b683cb26d205877c73eafd98d0764b2609cdf3fcfc74533"
   },
-  "ui/window/settings_page.py:1801:branch": {
+  "ui/window/settings_page.py:1804:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1801,
+    "line": 1804,
     "expression": "if editor.toPlainText() != text:",
     "sha256": "abb943301baa5a824ba46c6482879af54dd4bf4199a0559ad04e5d4e3eb2b65f"
   },
-  "ui/window/settings_page.py:1846:branch": {
+  "ui/window/settings_page.py:1849:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1846,
+    "line": 1849,
     "expression": "if invalid:",
     "sha256": "c122aa9622f8ad93b1d990ccdedded5c54891fc5807fb6d8bfced25136585d9c"
   },
-  "ui/window/settings_page.py:1853:branch": {
+  "ui/window/settings_page.py:1856:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1853,
+    "line": 1856,
     "expression": "if text == self.settings_store.prompts()[key]:",
     "sha256": "659ccefec12146f3bce195c7dc78a8bd0eb65cff4cd708c2c83e8bb412b3ba1c"
   },
-  "ui/window/settings_page.py:1920:branch": {
+  "ui/window/settings_page.py:1923:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1920,
+    "line": 1923,
     "expression": "if path:",
     "sha256": "b928bd3719620ff5036e1ec5c6e0c131780bf3f1056bc405688f17031b2527fb"
   },
-  "ui/window/settings_page.py:1968:failure": {
+  "ui/window/settings_page.py:1971:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 1968,
+    "line": 1971,
     "expression": "except OSError:",
     "sha256": "8b83f18aecd5a872a9ea00da8007fc8f913f5b629cf718760295473bd183f490"
   },
-  "ui/window/settings_page.py:2046:branch": {
+  "ui/window/settings_page.py:2049:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2046,
+    "line": 2049,
     "expression": "if state == 'writing':",
     "sha256": "08ae817fbb874f63e6d5c98d93f46fba206713a902243bfb3ff314a07c504ba5"
   },
-  "ui/window/settings_page.py:2055:branch": {
+  "ui/window/settings_page.py:2058:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2055,
+    "line": 2058,
     "expression": "if writing:",
     "sha256": "c29692eec29bea83e43644496e2eb429eb0011b07a21928bdb0076934b1ee0ca"
   },
-  "ui/window/settings_page.py:2093:branch": {
+  "ui/window/settings_page.py:2097:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2093,
+    "line": 2097,
     "expression": "if (widget := item.widget()) is not None:",
-    "sha256": "36eda5b233a76b09033f09aa04c67ceb6b1029edc178df5cf457130cb0cc9318"
+    "sha256": "53916df6781345d641d5831fa8373f99a5d59b9ba876326c331112bcd9301212"
   },
-  "ui/window/settings_page.py:2116:branch": {
+  "ui/window/settings_page.py:2121:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2116,
+    "line": 2121,
     "expression": "if kind == 'folder':",
     "sha256": "0a92c38ec08fa5fabd919f296bf23fc1100eedae271c78ff517333463955eb23"
   },
-  "ui/window/settings_page.py:2127:branch": {
+  "ui/window/settings_page.py:2132:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2127,
+    "line": 2132,
     "expression": "if not exists:",
     "sha256": "dfcc0327f032b6bbb5ca319304e9bf3924ca6a1c4d661bf84f933fc2be3b1485"
   },
-  "ui/window/settings_page.py:2234:branch": {
+  "ui/window/settings_page.py:2273:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2234,
+    "line": 2273,
     "expression": "if not self.transcriber.downloading:",
     "sha256": "d326a1caa7553a372de23bb258df921d18458bafe823e164e2c5f07b12940ce3"
   },
-  "ui/window/settings_page.py:2267:branch": {
+  "ui/window/settings_page.py:2306:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2267,
+    "line": 2306,
     "expression": "if self.keep_voice_preference:",
     "sha256": "2171bf390a355494b963e5811e5b4790cce9d122e125dab3412c983b0f97aab7"
   },
-  "ui/window/settings_page.py:2355:failure": {
+  "ui/window/settings_page.py:2394:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 2355,
+    "line": 2394,
     "expression": "except OSError:",
     "sha256": "fcb2dc02d915366910544a919aff4396291458b054786249a9690923af9b1063"
   },
-  "ui/window/settings_page.py:2387:failure": {
+  "ui/window/settings_page.py:2426:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 2387,
+    "line": 2426,
     "expression": "except OSError:",
     "sha256": "d6718984b40597fda10ad9b0f4d950cf667e32e9b11c315f08e0cb6e622dacd1"
   },
-  "ui/window/settings_page.py:2404:failure": {
+  "ui/window/settings_page.py:2443:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 2404,
+    "line": 2443,
     "expression": "except OSError:",
     "sha256": "a9dc5a21c9646feb62ec11abbdee9d0412c89127af349e5e3f8c37bdeaff8181"
   },
-  "ui/window/settings_page.py:2428:failure": {
+  "ui/window/settings_page.py:2467:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 2428,
+    "line": 2467,
     "expression": "except OSError:",
     "sha256": "2a9100fe29c0d3796e5fbdcc05c687e8ec4e5c2c4a35b44f553514772e1277ba"
   },
-  "ui/window/settings_page.py:2570:branch": {
+  "ui/window/settings_page.py:2609:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2570,
+    "line": 2609,
     "expression": "if not 0 <= index < len(self.models):",
     "sha256": "0662b6c174382ecae4004d7d9659b52d681c897a64d839a481f7288e4579afbb"
   },
-  "ui/window/settings_page.py:2610:failure": {
+  "ui/window/settings_page.py:2649:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 2610,
+    "line": 2649,
     "expression": "except Exception:",
     "sha256": "17dcba25a90332830b6be4f35eacc14278b5b8995f652b70cd912aad34f83a51"
   },
-  "ui/window/settings_page.py:2635:branch": {
+  "ui/window/settings_page.py:2674:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2635,
+    "line": 2674,
     "expression": "if preset_model.findData(model) < 0:",
     "sha256": "82654c22de5694b740c1c3af3bf60510056beb7b37a4960449739e91f9155042"
   },
-  "ui/window/settings_page.py:2697:failure": {
+  "ui/window/settings_page.py:2736:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 2697,
+    "line": 2736,
     "expression": "except OSError:",
     "sha256": "e06aa77f55f5ac89d6e62971e417a612312810d816930df589b9213567e17e82"
   },
-  "ui/window/settings_page.py:1559:branch": {
+  "ui/window/settings_page.py:1562:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1559,
+    "line": 1562,
     "expression": "if index < 0:",
     "sha256": "1a3b6bd6b9385d6ed262554a8b3d4acf77d6f0908aaf27919893527166ee8eed"
   },
-  "ui/window/settings_page.py:1782:failure": {
+  "ui/window/settings_page.py:1785:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 1782,
+    "line": 1785,
     "expression": "except OSError:",
     "sha256": "b7397183bc15799250b4fdf095ae98b7bce0cba04eec19b73d0df15d5fa59353"
   },
-  "ui/window/settings_page.py:1857:failure": {
+  "ui/window/settings_page.py:1860:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 1857,
+    "line": 1860,
     "expression": "except OSError:",
     "sha256": "dc0d8ed1a87f05e08525b4644ab806941b5dfbd02cf017dafbe623201b5800c6"
   },
-  "ui/window/settings_page.py:2061:branch": {
+  "ui/window/settings_page.py:2064:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2061,
+    "line": 2064,
     "expression": "if error:",
     "sha256": "fefa5ade2e7d20819279e709b0d44cecd3a3609cf52679e153acec21cf8fcb95"
   },
-  "ui/window/settings_page.py:2113:branch": {
+  "ui/window/settings_page.py:2118:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 2113,
+    "line": 2118,
     "expression": "if kind != 'folder':",
     "sha256": "f644307276f5d941724c1fb70daf53fd62298f611d5ee3ac5a09978a1e45efe0"
   },
-  "ui/window/settings_page.py:1550:branch": {
+  "ui/window/settings_page.py:1553:branch": {
     "category": "branch",
     "source": "ui/window/settings_page.py",
-    "line": 1550,
+    "line": 1553,
     "expression": "if count > 1:",
     "sha256": "bdf60c140bf32aec114ade3c44994db3fade8d15a8adfae229386555a0af8b6c"
   },
-  "ui/window/settings_page.py:1923:failure": {
+  "ui/window/settings_page.py:1926:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 1923,
+    "line": 1926,
     "expression": "except ValueError as error:",
     "sha256": "10364f0d9dd0c1190b40e21e76d45883979096d44350142ad03f1fb1c476105a"
   },
-  "ui/window/settings_page.py:2272:failure": {
+  "ui/window/settings_page.py:2311:failure": {
     "category": "failure",
     "source": "ui/window/settings_page.py",
-    "line": 2272,
+    "line": 2311,
     "expression": "except OSError:",
     "sha256": "7eecac86bb38f0f495bd503ba2b47fbb310934f19e1c344a4ea273e28ddd47a8"
   },

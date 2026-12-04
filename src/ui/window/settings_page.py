@@ -134,6 +134,7 @@ class SettingsPage(QWidget):
         )  # Prompts typed in since they were last saved
         self.detail_rows: list[tuple[_ResumeDetailNameEdit, str]] = []
         self.detail_layout: list[tuple[str, bool, bool]] = []  # Path, is folder, exists
+        self.armed_detail_remove: QPushButton | None = None
         self.fact_marks: dict[str, tuple[QCheckBox, QLabel]] = {}
         self.audio_devices: dict[str, list[str]] = {}
         self._init_UI()
@@ -189,11 +190,12 @@ class SettingsPage(QWidget):
         scrollbar.setValue(scrollbar.value() + amount)
 
     def hideEvent(self, event: QHideEvent | None) -> None:
-        """Save pending instruction, job detail, resume detail and prompt edits when leaving settings or hiding Que.
+        """Cancel link removal and save pending edits when leaving settings or hiding Que.
 
         Args:
             event (QHideEvent | None): The hide event.
         """
+        self._clear_resume_detail_removal()
         if self.context_text_timer.isActive():
             self._save_context_text()
         if self.details_timer.isActive():
@@ -1507,11 +1509,12 @@ class SettingsPage(QWidget):
         self.transcriber.audio_devices_loaded.connect(self._on_audio_devices_loaded)
 
     def _on_settings_tab_changed(self, index: int) -> None:
-        """Refresh Audio devices and let Config show its own operation status.
+        """Cancel link removal, refresh Audio devices and let Config show its own status.
 
         Args:
             index (int): The selected settings tab.
         """
+        self._clear_resume_detail_removal()
         self.save_status.setVisible(index != self.config_tab_index)
         if index == self.audio_tab_index:
             self._refresh_audio_devices()
@@ -2088,9 +2091,11 @@ class SettingsPage(QWidget):
                 with QSignalBlocker(checkbox):
                     checkbox.setChecked(False)
             return
+        self._clear_resume_detail_removal()
         self.detail_layout = layout
         while (item := self.details_list.takeAt(0)) is not None:
             if (widget := item.widget()) is not None:
+                widget.setEnabled(False)
                 widget.deleteLater()
         self.detail_rows = []
         self.fact_marks = {}
@@ -2133,12 +2138,8 @@ class SettingsPage(QWidget):
             remove_button = QPushButton("Remove")
             remove_button.setAccessibleName(f"Remove link to {source.name}")
             remove_button.clicked.connect(
-                lambda _checked, index=index: self._save_resume_details(
-                    [
-                        detail
-                        for position, detail in enumerate(self._resume_details())
-                        if position != index
-                    ]
+                lambda _checked, button=remove_button, index=index: (
+                    self._confirm_resume_detail_removal(button, index)
                 )
             )
             row = QWidget()
@@ -2151,6 +2152,34 @@ class SettingsPage(QWidget):
             row_layout.addWidget(remove_button)
             self.details_list.addWidget(row)
             self.detail_rows.append((name_input, path))
+
+    def _confirm_resume_detail_removal(self, button: QPushButton, index: int) -> None:
+        """Ask for confirmation on the first click and remove the link on the second.
+
+        Args:
+            button (QPushButton): The link's Remove button.
+            index (int): The link's row index.
+        """
+        confirmed = self.armed_detail_remove is button
+        self._clear_resume_detail_removal()
+        if not confirmed:
+            self.armed_detail_remove = button
+            button.setText("Click again to remove")
+            button.setAccessibleDescription("Activate again to remove this link.")
+            self._set_button_armed(button, True)
+            return
+        details = self._resume_details()
+        del details[index]
+        self._save_resume_details(details)
+
+    def _clear_resume_detail_removal(self) -> None:
+        """Return the pending Remove button to its normal state."""
+        button = self.armed_detail_remove
+        if button is not None:
+            self.armed_detail_remove = None
+            button.setText("Remove")
+            button.setAccessibleDescription("")
+            self._set_button_armed(button, False)
 
     def _show_screenshots_size(self) -> None:
         """Display the storage used by stored screenshots and reset the delete button."""
@@ -2186,6 +2215,16 @@ class SettingsPage(QWidget):
         button.setToolTip(
             "This can't be undone. Switch tabs to cancel." if armed else ""
         )
+        self._set_button_armed(button, armed)
+
+    @staticmethod
+    def _set_button_armed(button: QPushButton, armed: bool) -> None:
+        """Apply the settings page's confirmation style to a button.
+
+        Args:
+            button (QPushButton): The button to restyle.
+            armed (bool): Whether the button is asking for confirmation.
+        """
         # A page rule keyed on this property restyles reliably; clearing a widget's own sheet left it red
         button.setProperty("armed", armed)
         style = button.style()

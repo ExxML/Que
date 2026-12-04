@@ -254,7 +254,7 @@
     "ui/window/settings_page.py:SettingsPage._init_audio_tab/self.audio_refresh.clicked.connect(self._refresh_audio_devices)",
     "ui/window/settings_page.py:SettingsPage._init_audio_tab/self.transcriber.audio_devices_loaded.connect(self._on_audio_devices_loaded)",
     "ui/window/settings_page.py:SettingsPage._show_resume_details/name_input.textChanged.connect(self.details_timer.start)",
-    "ui/window/settings_page.py:SettingsPage._show_resume_details/remove_button.clicked.connect(lambda _checked, index=index: self._save_resume_details([detail for (position, detail) in enumerate(self._resume_details()) if position != index]))",
+    "ui/window/settings_page.py:SettingsPage._show_resume_details/remove_button.clicked.connect(lambda _checked, button=remove_button, index=index: self._confirm_resume_detail_removal(button, index))",
     "ui/window/status_banner.py:StatusBanner._init_UI/self.badge.clicked.connect(self.show_all)",
     "ui/window/status_banner.py:StatusBanner._row/dismiss.clicked.connect(lambda: self._dismiss(text))",
     "ui/window/system_tray.py:SystemTray.__init__/quit_action.triggered.connect(self._quit_app)",

@@ -368,8 +368,64 @@ class SettingsDocumentsTests(unittest.TestCase):
                 remove = button
         assert remove is not None
         remove.click()
+        self.assertEqual(remove.text(), "Click again to remove")
+        self.assertEqual(
+            self.store.resume_details(),
+            [("Que overlay", str(notes)), ("Que", str(project))],
+        )
+        remove.click()
         self.assertEqual(self.store.resume_details(), [("Que", str(project))])
         self.assertEqual(len(self.page.detail_rows), 1)
+        self.assertEqual(notes.read_text(encoding="utf-8"), "Details")
+
+    def test_folder_link_removal_confirms_inline_and_can_be_cancelled(self) -> None:
+        """Keep confirmation in Settings and remove only the confirmed row."""
+        folder = Path(self.directory.name) / "project"
+        folder.mkdir()
+        links = [("First item", str(folder)), ("Second item", str(folder))]
+        self.store.save_resume_details(links)
+        self.page._show_resume_details()
+        context_tab = next(
+            index
+            for index in range(self.page.tab_bar.count())
+            if self.page.tab_bar.tabText(index) == "Context"
+        )
+        self.page.tab_bar.setCurrentIndex(context_tab)
+        first, second = [
+            button
+            for button in self.page.findChildren(QPushButton)
+            if button.accessibleName() == "Remove link to project"
+        ]
+        windows = set(self.app.topLevelWidgets())
+
+        first.click()
+        self.assertTrue(first.property("armed"))
+        second.click()
+        self.assertEqual(first.text(), "Remove")
+        self.assertFalse(first.property("armed"))
+        self.assertEqual(second.text(), "Click again to remove")
+        self.assertEqual(set(self.app.topLevelWidgets()), windows)
+
+        self.page.tab_bar.setCurrentIndex(0)
+        self.assertEqual(second.text(), "Remove")
+        self.page.tab_bar.setCurrentIndex(context_tab)
+        second.click()
+        self.page.hideEvent(None)
+        self.assertEqual(second.text(), "Remove")
+        self.assertEqual(SettingsStore(self.store.path).resume_details(), links)
+
+        second.click()
+        with patch.object(self.store, "save_resume_details", side_effect=OSError):
+            second.click()
+        self.assertIn("could not be saved", self.page.save_status.text())
+        self.assertEqual(second.text(), "Remove")
+        self.assertEqual(self.store.resume_details(), links)
+
+        second.click()
+        second.click()
+        self.assertEqual(SettingsStore(self.store.path).resume_details(), links[:1])
+        self.assertTrue(folder.is_dir())
+        self.assertFalse(first.isEnabled())
 
     def test_long_resume_detail_name_shows_its_beginning(self) -> None:
         """Show the start of a long name when loading, linking, or leaving its editor."""
