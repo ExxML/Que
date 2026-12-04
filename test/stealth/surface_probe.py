@@ -17,6 +17,7 @@ import onnxruntime  # type: ignore[import-untyped]  # noqa: F401  # Load before 
 from PyQt6.QtCore import QMimeData, QPoint, Qt, QTimer
 from PyQt6.QtWidgets import (
     QApplication,
+    QDialogButtonBox,
     QFileDialog,
     QMenu,
     QMessageBox,
@@ -27,7 +28,7 @@ from PyQt6.QtWidgets import (
 from core.ai_sender import AISender
 from core.chat_history import ChatHistory
 from core.hook_client import HookClient
-from core.hook_engine import QUE_KEY, HookEngine
+from core.hook_engine import QUE_KEY, HookEngine, _MouseData
 from core.screenshot_manager import ScreenshotManager
 from core.settings import SettingsStore
 from core.shortcut_manager import ShortcutManager
@@ -276,7 +277,9 @@ def run() -> dict[str, object]:
             interactions.append("dismiss-warnings-shortcut")
             banner.clear_warning("Fixture ongoing warning.")
 
-            def click(widget: QWidget | None, point: QPoint) -> None:
+            def click(
+                widget: QWidget | None, point: QPoint, *, hit_test: bool = False
+            ) -> None:
                 """Route a logical widget click through the production mouse receiver."""
                 router.refresh_regions()
                 assert widget is not None
@@ -290,6 +293,26 @@ def run() -> dict[str, object]:
                 native.ClientToScreen(
                     wintypes.HWND(int(top.winId())), ctypes.byref(native_point)
                 )
+                if hit_test:
+                    hit = next(
+                        (
+                            hwnd
+                            for hwnd, left, top_edge, right, bottom in router.regions
+                            if left <= native_point.x < right
+                            and top_edge <= native_point.y < bottom
+                        ),
+                        0,
+                    )
+                    assert hit == int(top.winId()), (
+                        f"{type(top).__name__} is behind the routed window {hit}."
+                    )
+                    event = _MouseData(pt=native_point)
+                    for message in (0x201, 0x202):
+                        assert (
+                            engine._process_pointer(0, message, ctypes.addressof(event))
+                            == 1
+                        )
+                    return
                 router.on_pointer(
                     0x201, native_point.x, native_point.y, 0, int(top.winId())
                 )
@@ -438,6 +461,62 @@ def run() -> dict[str, object]:
             click(config.export_button, config.export_button.rect().center())
             assert backup.is_file()
             completed.append(surface)
+            original_backup = backup.read_bytes()
+            settings_page.instruction_input.setPlainText("Config overwrite fixture")
+            surface = "config-export-overwrite"
+
+            def answer_overwrite(picker: QFileDialog, *, replace: bool) -> None:
+                """Check the overwrite prompt and answer through Que's input routing."""
+                prompt = app.activeModalWidget()
+                assert isinstance(prompt, QMessageBox), "Overwrite prompt did not open."
+                hwnd = int(prompt.winId())
+                assert any(
+                    row["surface"] == surface and row["hwnd"] == hwnd for row in samples
+                ), "Overwrite prompt had no visible native window."
+                window._ensure_window_visible()
+                assert native.GetForegroundWindow() == config_foreground
+                assert not native.GetCapture()
+                assert backup.read_bytes() == original_backup
+                if not replace:
+                    assert prompt.defaultButton() is prompt.button(
+                        QMessageBox.StandardButton.No
+                    )
+                    key(0x0D)
+                    key(0x0D, False)
+                    assert app.activeModalWidget() is picker
+                    return
+                yes = prompt.button(QMessageBox.StandardButton.Yes)
+                assert yes is not None
+                click(yes, yes.rect().center(), hit_test=True)
+
+            def save_over_existing() -> None:
+                """Decline the first save, then confirm from the same picker."""
+                picker = app.activeModalWidget()
+                assert isinstance(picker, QFileDialog)
+                picker.selectFile(backup.stem)
+                buttons = picker.findChild(QDialogButtonBox)
+                assert buttons is not None
+                save = buttons.button(QDialogButtonBox.StandardButton.Save)
+                assert save is not None
+                QTimer.singleShot(100, lambda: answer_overwrite(picker, replace=False))
+                click(save, save.rect().center(), hit_test=True)
+                assert picker.isVisible()
+                assert backup.read_bytes() == original_backup
+                QTimer.singleShot(100, lambda: answer_overwrite(picker, replace=True))
+                click(save, save.rect().center(), hit_test=True)
+
+            QTimer.singleShot(100, save_over_existing)
+            click(
+                config.export_button,
+                config.export_button.rect().center(),
+                hit_test=True,
+            )
+            assert (
+                settings.read_config(backup)[0]["instruction"]
+                == "Config overwrite fixture"
+            )
+            assert native.GetForegroundWindow() == config_foreground
+            completed.append(surface)
             settings_page.instruction_input.setPlainText("Config import fixture")
             surface = "config-import-picker"
             QTimer.singleShot(
@@ -452,7 +531,7 @@ def run() -> dict[str, object]:
             click(choice, QPoint(8, choice.height() // 2))
             assert choice.isChecked()
             click(config.apply_button, config.apply_button.rect().center())
-            assert settings.instruction() == "Config export fixture"
+            assert settings.instruction() == "Config overwrite fixture"
             assert native.GetForegroundWindow() == config_foreground
             completed.append(surface)
             interactions.append("config-transfer")

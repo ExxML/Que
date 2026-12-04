@@ -13,7 +13,7 @@ from PyQt6.QtCore import (
     QTimer,
     pyqtSignal,
 )
-from PyQt6.QtWidgets import QApplication, QWidget
+from PyQt6.QtWidgets import QApplication, QFileDialog, QMessageBox, QWidget
 
 from core.win32_hook import HOOKPROC
 
@@ -329,11 +329,17 @@ class WindowPolicy(QObject):
                         | Qt.WindowType.WindowTransparentForInput
                     )
                 elif event.type() == QEvent.Type.Polish:
-                    watched.setWindowFlags(
+                    flags = (
                         watched.windowFlags()
                         | Qt.WindowType.WindowDoesNotAcceptFocus
                         | Qt.WindowType.WindowTransparentForInput
                     )
+                    if isinstance(watched, QMessageBox) and isinstance(
+                        watched.parentWidget(), QFileDialog
+                    ):
+                        # Qt's picker messages must stay above the picker in the hook's hit order.
+                        flags |= Qt.WindowType.WindowStaysOnTopHint
+                    watched.setWindowFlags(flags)
                 watched.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
                 watched.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
             if self.native_enabled and event.type() in (
