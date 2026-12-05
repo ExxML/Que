@@ -133,6 +133,14 @@ class ActionTests(ShortcutTestCase):
             INTERVIEW_LABEL, INTERVIEW_PROMPT
         )
 
+    def test_answer_without_screenshot(self) -> None:
+        """Send the interview prompt for Caps+V without capturing the screen."""
+        self.manager._run_action("answer_without_screenshot")
+        self.screenshots.take_screenshot.assert_not_called()
+        self.window.send_prompt.assert_called_once_with(
+            INTERVIEW_LABEL, INTERVIEW_PROMPT
+        )
+
     def test_answer_sends_the_edited_interview_prompt(self) -> None:
         """Join the saved interview sections, so edits in Settings reach the next answer."""
         prompts = dict(DEFAULT_PROMPTS, interview_code="Edited coding format")

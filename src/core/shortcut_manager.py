@@ -385,6 +385,10 @@ class ShortcutManager(QObject):
     def _answer(self) -> None:
         """Take a screenshot then answer the interview question, whatever kind it is."""
         self._screenshot()
+        self._answer_without_screenshot()
+
+    def _answer_without_screenshot(self) -> None:
+        """Answer the interview question from the transcript, without taking a screenshot."""
         self.prompt_signal.emit(
             INTERVIEW_LABEL,
             interview_prompt(self.main_window.ai_sender.settings_store.prompts()),

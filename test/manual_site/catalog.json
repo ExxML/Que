@@ -212,6 +212,15 @@
     "evidence": "Did the shortcut work in Que (answer interview question)?"
   },
   {
+    "id": "kbd.sc.answer_without_screenshot",
+    "tab": "keyboard",
+    "title": "Answer without screenshot",
+    "steps": [
+      "AI answer with no new screenshot (needs an API key). Wait for the first streamed text."
+    ],
+    "evidence": "Did the shortcut work in Que (answer without screenshot)?"
+  },
+  {
     "id": "kbd.sc.toggle_prompt_protection",
     "tab": "keyboard",
     "title": "Toggle prompt protection",

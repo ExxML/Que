@@ -5156,40 +5156,47 @@
     "source": "core/shortcut_manager.py",
     "line": 385,
     "expression": "def _answer(self) -> None:",
-    "sha256": "435a5b4f9449fcf68bccf35c1bad05f7f59be9fafef5d9dbf4e397a26bb56e8e"
+    "sha256": "5ac797a6a89554b350496e32be45634b4957993d8fa8a063e16a0bf169ac2d32"
   },
-  "core/shortcut_manager.py:393:routine": {
+  "core/shortcut_manager.py:390:routine": {
     "category": "routine",
     "source": "core/shortcut_manager.py",
-    "line": 393,
-    "expression": "def _speak_latest(self) -> None:",
-    "sha256": "0ffa61c6d304a153f45b0badad7e3286808b9b9a59238e33a8fb4e6318aaa793"
+    "line": 390,
+    "expression": "def _answer_without_screenshot(self) -> None:",
+    "sha256": "0ae815f78887116a11293b74e5d9edbede9cd95e0bf03f77d79b05f7004a6fe5"
   },
   "core/shortcut_manager.py:397:routine": {
     "category": "routine",
     "source": "core/shortcut_manager.py",
     "line": 397,
-    "expression": "def _toggle_speech(self) -> None:",
-    "sha256": "3182c1bbd90c44f0759597484d3fc5886a38e5deef2e1cef8f93714968755355"
+    "expression": "def _speak_latest(self) -> None:",
+    "sha256": "0ffa61c6d304a153f45b0badad7e3286808b9b9a59238e33a8fb4e6318aaa793"
   },
   "core/shortcut_manager.py:401:routine": {
     "category": "routine",
     "source": "core/shortcut_manager.py",
     "line": 401,
-    "expression": "def _rewind_speech(self) -> None:",
-    "sha256": "f95e14bf1f069db019fbb43d632069cf920c12b21b418bc7572f6ee86e1450a5"
+    "expression": "def _toggle_speech(self) -> None:",
+    "sha256": "3182c1bbd90c44f0759597484d3fc5886a38e5deef2e1cef8f93714968755355"
   },
   "core/shortcut_manager.py:405:routine": {
     "category": "routine",
     "source": "core/shortcut_manager.py",
     "line": 405,
-    "expression": "def _skip_speech(self) -> None:",
-    "sha256": "7f54c8b78094d0ee73190c7fc4a373c201cef517992682489ba49d9c5a8ce0e1"
+    "expression": "def _rewind_speech(self) -> None:",
+    "sha256": "f95e14bf1f069db019fbb43d632069cf920c12b21b418bc7572f6ee86e1450a5"
   },
   "core/shortcut_manager.py:409:routine": {
     "category": "routine",
     "source": "core/shortcut_manager.py",
     "line": 409,
+    "expression": "def _skip_speech(self) -> None:",
+    "sha256": "7f54c8b78094d0ee73190c7fc4a373c201cef517992682489ba49d9c5a8ce0e1"
+  },
+  "core/shortcut_manager.py:413:routine": {
+    "category": "routine",
+    "source": "core/shortcut_manager.py",
+    "line": 413,
     "expression": "def _dismiss_warnings(self) -> None:",
     "sha256": "9089936cf936dbfe340965503a1cb0e231079bec6a64a93457f8445230af0116"
   },

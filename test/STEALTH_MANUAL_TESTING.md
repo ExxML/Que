@@ -74,6 +74,7 @@ For a self-judging, click-through version of most of these tests, run `python te
   | Caps Lock+Esc | Stop the reply being generated | no |
   | Caps Lock+1 … Caps Lock+0 | Switch this chat to model preset 1 … 10 | no |
   | Caps Lock+C | Screenshot and answer the interview question (any kind, including follow-ups) | no |
+  | Caps Lock+V | Answer the interview question without a new screenshot | no |
   | Caps Lock+T | Toggle prompt injection protection | no |
 
 - Avoid browser-bound keys in pass-through tests (for example Ctrl+G opens Edge's find bar, Ctrl+Shift+R reloads the page).

@@ -32,6 +32,7 @@ HOTKEYS = [
     (8, 78, "new_chat", False, False),
     (8, 72, "toggle_history", False, False),
     (8, 67, "answer", False, False),
+    (8, 86, "answer_without_screenshot", False, False),
     (8, 84, "toggle_prompt_protection", False, False),
     (8, 27, "stop_generation", False, False),
     (8, 65, "dismiss_warnings", False, False),
