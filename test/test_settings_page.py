@@ -16,7 +16,6 @@ from test_main_window import FLASH, WindowTestCase
 from core.capture_evidence import ExtractionSettings
 from core.provider_catalog import ProviderResult
 from core.settings import WHISPER_MODELS, SettingsStore
-from ui.theme import WARNING_COLOR, qss
 from ui.window.settings_page import _SettingsComboBox
 
 UNWRITABLE = "Check that Que's data folder is writable."
@@ -195,18 +194,23 @@ class ToggleTests(SettingsTestCase):
         self.assertEqual(applied, [True])
         self.assertTrue(self.store.click_through())
 
-    def test_prompt_protection_updates_the_outline_and_saved_setting(self) -> None:
+    def test_prompt_protection_updates_the_shield_and_saved_setting(self) -> None:
         """Apply the checkbox to the next send and restore it through configuration."""
         checkbox = self.page.prompt_protection_checkbox
         field = self.window.input_field
         self.assertTrue(checkbox.isChecked())
         self.assertTrue(self.store.prompt_protection())
+        shield = field.input_settings.shield_icon
+        self.assertFalse(shield.isHidden())
+        self.assertIn("Caps Lock+T", shield.toolTip())
+        self.assertFalse(shield.grab().isNull())
         style = field.input_container.styleSheet()
         checkbox.toggle()
         self.assertFalse(self.store.prompt_protection())
         self.assertFalse(SettingsStore(self.store.path).prompt_protection())
         self.assertFalse(self.store.config_values()["prompt_protection"])
-        self.assertIn(qss(WARNING_COLOR), field.input_container.styleSheet())
+        self.assertTrue(shield.isHidden())
+        self.assertEqual(field.input_container.styleSheet(), style)
         self.assertIn("off", field.input_field.accessibleDescription())
         self.assertEqual(field.input_field.placeholderText(), "How can I help you?")
         with tempfile.TemporaryDirectory() as directory:
@@ -219,17 +223,16 @@ class ToggleTests(SettingsTestCase):
             self.store.import_config(values)
         self.page._apply_imported_config({"prompt_protection"})
         self.assertTrue(checkbox.isChecked())
-        self.assertEqual(field.input_container.styleSheet(), style)
+        self.assertFalse(shield.isHidden())
 
     def test_prompt_protection_write_failure_rolls_back_the_checkbox(self) -> None:
         """Keep the input indicator and checkbox consistent with the persisted setting."""
         checkbox = self.page.prompt_protection_checkbox
         field = self.window.input_field
-        style = field.input_container.styleSheet()
         with patch.object(self.store, "save_prompt_protection", side_effect=OSError):
             checkbox.toggle()
         self.assertTrue(checkbox.isChecked())
-        self.assertEqual(field.input_container.styleSheet(), style)
+        self.assertFalse(field.input_settings.shield_icon.isHidden())
         self.assertIn("could not be saved", self.status())
 
 

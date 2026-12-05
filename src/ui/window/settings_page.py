@@ -838,7 +838,7 @@ class SettingsPage(QWidget):
         self._add_toggle(
             layout,
             self.prompt_protection_checkbox,
-            "Caps Lock+T toggles protection. When off, screenshots and transcripts go directly to the reply provider and the input outline turns amber.",
+            "Caps Lock+T toggles protection. When off, screenshots and transcripts go directly to the reply provider and the shield beside the model picker disappears.",
         )
         hint = QLabel(
             "Choose which provider reads screenshots and transcripts before Que replies."

@@ -91,7 +91,7 @@ Every shortcut starts with **Caps Lock**, which never toggles while Que runs. Sh
 
 ### Good to know
 
-- **Prompt injection protection** (on by default, Settings → AI → **Capture extraction**): a separate request reads screenshots and transcripts first, so text planted on screen can't hijack the reply. You can pick its provider and model there. An amber input field outline means protection is off.
+- **Prompt injection protection** (on by default, Settings → AI → **Capture extraction**): a separate request reads screenshots and transcripts first, so text planted on screen can't hijack the reply. You can pick its provider and model there. A shield icon beside the model picker means protection is on.
 - **History:** completed chats are saved locally and can be resumed from the sidebar. Delete one with its × button or the Delete key (press twice). Stopped or failed replies aren't saved.
 - **Admin apps** (Settings → Window): turn on **Allow shortcuts in admin apps** so shortcuts also work in apps like Task Manager. Que then asks for administrator permission when it starts, so start Que before other apps.
 - **System tray icon** (Settings → Window): optional. Without it, use **Caps+E** and **Caps+Alt+Shift+Q**.

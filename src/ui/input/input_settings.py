@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QFontMetrics, QPainter, QPaintEvent, QPen
+from PyQt6.QtGui import QFontMetrics, QPainter, QPainterPath, QPaintEvent, QPen
 from PyQt6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
 from core.model_catalog import ModelOption
@@ -39,6 +39,7 @@ class InputSettings(QWidget):
         self.set_recording(False)
         self.stop_button = _StopButton()
         self.stop_button.hide()  # Shown only while a reply is generating
+        self.shield_icon = _ShieldIcon()
         self.directory_widget = QWidget()
         self.directory_widget.hide()
         self.directory_button = QPushButton()
@@ -176,6 +177,7 @@ class InputSettings(QWidget):
         layout.addWidget(self.directory_widget)
         layout.addWidget(self.record_button)
         layout.addStretch()
+        layout.addWidget(self.shield_icon)
         layout.addWidget(self.model_dropdown)
         layout.addWidget(self.effort_dropdown)
         layout.addWidget(self.stop_button)
@@ -237,6 +239,37 @@ class _RecordButton(QPushButton):
         painter.drawArc(QRectF(center - 5.5, 6.5, 11, 11), 200 * 16, 140 * 16)
         painter.drawLine(QPointF(center, 17.5), QPointF(center, 20))
         painter.drawLine(QPointF(center - 3, 20), QPointF(center + 3, 20))
+
+
+class _ShieldIcon(QWidget):
+    """Draw a shield shown while prompt injection protection is on."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        # As wide as the glyph, so the row's spacing alone separates it from its neighbours
+        self.setFixedSize(14, 24)
+        self.setAccessibleName("Prompt injection protection")
+        self.setToolTip(
+            "Prompt injection protection is on: a separate request reads screenshots and "
+            "transcripts first, so text planted on screen can't hijack the reply. "
+            "Caps Lock+T toggles it."
+        )
+
+    def paintEvent(self, _event: QPaintEvent | None) -> None:
+        """Paint the shield outline in the idle icon color."""
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        pen = QPen(qcolor(PRIMARY_COLOR, CONTROL_ALPHA), 1.4)
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+        painter.setPen(pen)
+        shield = QPainterPath(QPointF(7, 4.5))
+        shield.lineTo(12.5, 6.5)
+        shield.lineTo(12.5, 11)
+        shield.cubicTo(12.5, 15.5, 10, 18, 7, 19.5)
+        shield.cubicTo(4, 18, 1.5, 15.5, 1.5, 11)
+        shield.lineTo(1.5, 6.5)
+        shield.closeSubpath()
+        painter.drawPath(shield)
 
 
 class _StopButton(QPushButton):

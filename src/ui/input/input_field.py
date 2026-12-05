@@ -34,7 +34,6 @@ from ui.theme import (
     LINE_ALPHA,
     PRIMARY_COLOR,
     TEXT_ALPHA,
-    WARNING_COLOR,
     qcolor,
     qss,
 )
@@ -57,19 +56,12 @@ class InputField(QWidget):
         self._init_UI()
 
     def set_prompt_protection(self, enabled: bool) -> None:
-        """Display the capture protection setting on the input outline.
+        """Show the shield icon only while capture protection is on.
 
         Args:
             enabled (bool): Whether new turns use capture extraction.
         """
-        color = qss(PRIMARY_COLOR, LINE_ALPHA) if enabled else qss(WARNING_COLOR)
-        self.input_container.setStyleSheet(f"""
-            QWidget#inputContainer {{
-                background-color: transparent;
-                border: 1px solid {color};
-                border-radius: {INPUT_CORNER_RADIUS}px;
-            }}
-        """)
+        self.input_settings.shield_icon.setVisible(enabled)
         state = "on" if enabled else "off"
         self.input_field.setAccessibleDescription(
             f"Prompt injection protection is {state}. Press Caps Lock+T to toggle it."
@@ -88,6 +80,13 @@ class InputField(QWidget):
         self.input_container = QWidget()
         self.input_container.setObjectName("inputContainer")
         self.input_container.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.input_container.setStyleSheet(f"""
+            QWidget#inputContainer {{
+                background-color: transparent;
+                border: 1px solid {qss(PRIMARY_COLOR, LINE_ALPHA)};
+                border-radius: {INPUT_CORNER_RADIUS}px;
+            }}
+        """)
 
         input_container_layout = QVBoxLayout(self.input_container)
         input_container_layout.setContentsMargins(
