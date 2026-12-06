@@ -30,7 +30,7 @@ from core.prompts import ANSWER_INSTRUCTION, EXTRACTION_INSTRUCTION
 WARM_DELAY = 0.3  # Seconds a turn's settings must stay unchanged before its CLI starts
 WARM_IDLE = 600.0  # Seconds an unused pre-started CLI waits before it is closed
 CACHE_FRESH = 3000.0  # Seconds a cached system prompt is treated as still cached; the cache keeps it 1 hour
-CACHE_IDLE = 10800.0  # Seconds without a Claude turn or setting change after which the cache is left to expire
+CACHE_IDLE = 43200.0  # Seconds without a Claude turn or setting change after which the cache is left to expire
 SESSION_FLAGS = ("--session-id=", "--resume=", "--resume-session-at=")
 SYSTEM_PROMPT_DEFAULTS = {
     "--system-prompt": EXTRACTION_INSTRUCTION,
