@@ -275,7 +275,7 @@ class AISender:
                 checkpoint,
                 self.claude_directory,
                 tuple(Path(path) for _name, path in details if Path(path).is_dir()),
-                prompts["capture_answer"] if protected else "",
+                prompts["capture_answer"] if protected or parts is not None else "",
                 parts,
                 None if parts is None else partial(_background, *parts),
             )
@@ -429,7 +429,10 @@ class AISender:
         )
         if request.provider == "claude":
             if request.cache_background:
-                system_prompt = join_system_prompt(system_prompt, request.background())
+                # Kept whatever the protection setting, so toggling it never re-caches the background
+                system_prompt = join_system_prompt(
+                    request.prompts["capture_answer"], request.background()
+                )
             return self.claude_bridge.send_message(
                 prompt,
                 attachments,

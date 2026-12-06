@@ -258,6 +258,7 @@ class InteractionsTests(unittest.TestCase):
         store = self.sender.settings_store
         with (
             patch.object(store, "prompt_protection", return_value=False),
+            patch.object(store, "cache_background", return_value=False),
             patch.object(
                 store,
                 "capture_extraction",

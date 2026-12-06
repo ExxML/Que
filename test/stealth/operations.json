@@ -216,55 +216,6 @@
     "expression": "if not stop_flag.is_set():",
     "sha256": "17fc4b07a06cb367aa8031af77e2f2195d6031fd92542cbed318835f1c379bf9"
   },
-  "core/ai_sender.py:638:routine": {
-    "category": "routine",
-    "source": "core/ai_sender.py",
-    "line": 638,
-    "expression": "def _gemini_parts(attachments: Iterable[str], prompt: str) -> list[dict[str, str]]:",
-    "sha256": "cd4a090e39dbe0cfe228a858a648d0be69f448d7749261b1a815a47942bc2e2d"
-  },
-  "core/ai_sender.py:674:routine": {
-    "category": "routine",
-    "source": "core/ai_sender.py",
-    "line": 674,
-    "expression": "def _gemini_extract(client: genai.Client | None, selection: ExtractionSettings, screenshots: tuple[CaptureImage, ...], prompt: str, stop_flag: threading.Event, *, system_prompt: str) -> object:",
-    "sha256": "72f3bf2e368865480a20c3cf35f1a7b6b35d1bed6a2db6d8813eea015e8104fb"
-  },
-  "core/ai_sender.py:725:routine": {
-    "category": "routine",
-    "source": "core/ai_sender.py",
-    "line": 725,
-    "expression": "def _read_gemini_stream(stream: Stream[interactions.InteractionSSEEvent] | interactions.Interaction, on_chunk: Callable[[str], None], stop_flag: threading.Event) -> interactions.InteractionCompletedEvent | None:",
-    "sha256": "3a1e517c10b02976e4f15ca50d5a44d46b68e04a95bfa641356d7c0ccea22fe4"
-  },
-  "core/ai_sender.py:768:routine": {
-    "category": "routine",
-    "source": "core/ai_sender.py",
-    "line": 768,
-    "expression": "def _background(context: str, details: tuple[tuple[str, str], ...], browse: bool, prompts: Mapping[str, str], facts_directory: Path | None, source_skipped: tuple[str, ...]) -> str:",
-    "sha256": "7b49d6bb7b57d16ed5e4467225cea839334ec5e9058d67882a989519d128e944"
-  },
-  "core/ai_sender.py:797:routine": {
-    "category": "routine",
-    "source": "core/ai_sender.py",
-    "line": 797,
-    "expression": "def _resume_details_context(details: tuple[tuple[str, str], ...], browse: bool, prompts: Mapping[str, str], facts_directory: Path | None=None, source_skipped: tuple[str, ...]=()) -> str:",
-    "sha256": "109aededcdc8c680c24507677b5d385f351811e8e736ee0aa63d4bc2ecf0da2b"
-  },
-  "core/ai_sender.py:865:routine": {
-    "category": "routine",
-    "source": "core/ai_sender.py",
-    "line": 865,
-    "expression": "def _fact_sheet_body(text: str, current: bool, browse: bool, prompts: Mapping[str, str]) -> str:",
-    "sha256": "31e23da803148d8c545531ddd03a262b8bfd7c66bbf23545c69b13f08f45d78b"
-  },
-  "core/ai_sender.py:888:routine": {
-    "category": "routine",
-    "source": "core/ai_sender.py",
-    "line": 888,
-    "expression": "def _read_detail(path: Path, prompts: Mapping[str, str]) -> str:",
-    "sha256": "352fab8ab488e2bd81affa5eb0156591c7fe91cdcb76dba54cc8d3ff4908c6f2"
-  },
   "core/ai_sender.py:72:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
@@ -340,7 +291,7 @@
     "source": "core/ai_sender.py",
     "line": 241,
     "expression": "def prewarm(self) -> None:",
-    "sha256": "6623914c064a426546b00db3359b3b82103a3f3129552268daf40337d4551a9d"
+    "sha256": "e4aba1a1c46e59d9777ee8bff0e38e5ba149061e8fd0664a1c580579a3217ec5"
   },
   "core/ai_sender.py:284:routine": {
     "category": "routine",
@@ -382,84 +333,7 @@
     "source": "core/ai_sender.py",
     "line": 398,
     "expression": "def send_message(self, interaction_request: InteractionRequest, on_chunk: Callable[[str], None], stop_flag: threading.Event, on_status: Callable[[str], None] | None=None, on_usage: Callable[[int, int], None] | None=None) -> str | None:",
-    "sha256": "09d8cb815c0daf65150748d7732b61d03342f9156fab4a802fb17b8b9c1a3f69"
-  },
-  "core/ai_sender.py:500:routine": {
-    "category": "routine",
-    "source": "core/ai_sender.py",
-    "line": 500,
-    "expression": "def _extraction_settings(self) -> ExtractionSettings:",
-    "sha256": "13e4844122ea1c4467bc701c5e3f284f7fd3b9f1dda2a90890b1ba60b59d6b04"
-  },
-  "core/ai_sender.py:511:routine": {
-    "category": "routine",
-    "source": "core/ai_sender.py",
-    "line": 511,
-    "expression": "def _reply_capture(self, request: InteractionRequest, stop_flag: threading.Event, on_status: Callable[[str], None] | None) -> tuple[tuple[str, ...], CaptureEvidence] | None:",
-    "sha256": "ecfcd9f173f037f9bad1263d9c640e52ca1c5da749aca508353aea421b9131b9"
-  },
-  "core/ai_sender.py:539:routine": {
-    "category": "routine",
-    "source": "core/ai_sender.py",
-    "line": 539,
-    "expression": "def _extract_capture(self, request: InteractionRequest, screenshots: tuple[str, ...], stop_flag: threading.Event, on_status: Callable[[str], None] | None) -> CaptureEvidence | None:",
-    "sha256": "b844e39d0647756e9e41510da99295a7f13f1eb4df4c6093219cf6e636ef3dab"
-  },
-  "core/ai_sender.py:607:routine": {
-    "category": "routine",
-    "source": "core/ai_sender.py",
-    "line": 607,
-    "expression": "def _context(self) -> str:",
-    "sha256": "5519efb1af9f29c9211dfa31ebc65d3ff152057328dadc092b62fae924fd5057"
-  },
-  "core/ai_sender.py:720:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 720,
-    "expression": "if _read_gemini_stream(stream, chunks.append, stop_flag) is None:",
-    "sha256": "49ea23141e8771fe8576cd82e18f935f300a0b3ea09acf3471f268e0b5385c30"
-  },
-  "core/ai_sender.py:740:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 740,
-    "expression": "if isinstance(stream, interactions.Interaction):",
-    "sha256": "1f057fb74e2b1143a1c02366147b0120aac29ab3f086e4c72f685a9edbb5eec8"
-  },
-  "core/ai_sender.py:761:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 761,
-    "expression": "if stop_flag.is_set():",
-    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
-  },
-  "core/ai_sender.py:763:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 763,
-    "expression": "if completed is None:",
-    "sha256": "dff084ccdadb84d394f9924e7aaadae34bb2e151855378192bda5d6a1bcfad4e"
-  },
-  "core/ai_sender.py:789:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 789,
-    "expression": "if not details:",
-    "sha256": "f674e3456728202f37dd8322ca68d9423e28b3d644abdc5a3d9190c4d7833cd2"
-  },
-  "core/ai_sender.py:880:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 880,
-    "expression": "if not current:",
-    "sha256": "b427d7d8297c8873b1ac201ad9004038cb75278935623d99ee689b62e1478e15"
-  },
-  "core/ai_sender.py:882:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 882,
-    "expression": "if browse:",
-    "sha256": "ea22536e239b1c31eabeb261962b0602d33cb9f039242fff0ea3eaa089001c72"
+    "sha256": "14b045e2d18f696fecceca587a9ed992da99c62d6d62066ae56c38d2c9cbbd63"
   },
   "core/ai_sender.py:89:branch": {
     "category": "branch",
@@ -564,14 +438,7 @@
     "source": "core/ai_sender.py",
     "line": 430,
     "expression": "if request.provider == 'claude':",
-    "sha256": "7b2891ff4eb11790e97fb87b4c72fb00c4fa2209b5966f7e441ebed522368adc"
-  },
-  "core/ai_sender.py:449:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 449,
-    "expression": "if client is None:",
-    "sha256": "d09ae98a88fa7585d49be8c2123dde28f5f169d6e5230a29bb7747cbcf9d780d"
+    "sha256": "56fd8de76aedbf2759028d9a4e9927b2a4b30f7b01c6eadbf73cf68c40d9ae4a"
   },
   "core/ai_sender.py:452:branch": {
     "category": "branch",
@@ -580,103 +447,12 @@
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/ai_sender.py:507:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 507,
-    "expression": "if selection.provider in ('claude', 'gemini'):",
-    "sha256": "141c9a74bf00df092e5674c2aa4f1712f2f13c4cfa2b359a0106629848e31712"
-  },
-  "core/ai_sender.py:527:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 527,
-    "expression": "if not request.prompt_protection:",
-    "sha256": "56d01a881c9a2daefeb5aedb540f8eabc5aa8d309b82b71bdc2fabebb695d196"
-  },
-  "core/ai_sender.py:558:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 558,
-    "expression": "if not utterances and request.transcript:",
-    "sha256": "fdb9523b15dd75115cd617199e5244e5fb967ab8a86823eee331efdd18ebc975"
-  },
-  "core/ai_sender.py:560:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 560,
-    "expression": "if not screenshots and (not utterances):",
-    "sha256": "fade6c1d8d4faed7eabeb1e55462bc10e39aef22bf82bf49e56b9a9c5d091826"
-  },
-  "core/ai_sender.py:565:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 565,
-    "expression": "if selection.provider == 'gemini' and request.client is None:",
-    "sha256": "a6d28c0e5f31a61802625acdbad143773d97b3cbcd1bd4854cc74602bdd3755e"
-  },
-  "core/ai_sender.py:569:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 569,
-    "expression": "if on_status is not None:",
-    "sha256": "838493c06b618f197832b9b5a6560b15bc870629e5b96427c7e43fff30e18bfe"
-  },
-  "core/ai_sender.py:571:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 571,
-    "expression": "if stop_flag.is_set():",
-    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
-  },
-  "core/ai_sender.py:616:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 616,
-    "expression": "if instruction:",
-    "sha256": "48fb0a1df0ed1abe37749cdb0c0aa015e56778f7c33b8d89ab134ce0ea3a8e3e"
-  },
   "core/ai_sender.py:619:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
     "line": 619,
     "expression": "if job_details:",
     "sha256": "aece96b1e78af92a009af1ba540cdf897f0b12fc329ea49736b9ae9fa2bdeaf9"
-  },
-  "core/ai_sender.py:627:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 627,
-    "expression": "if sections:",
-    "sha256": "270758b51495dd9d64152f665e36539763b16fe36d8ff7a1e3a86c4af68c8774"
-  },
-  "core/ai_sender.py:652:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 652,
-    "expression": "if mime_type.startswith('text/'):",
-    "sha256": "1648e026b6badd38acdaee7ac91d9bf51b929ca96f92a194f3312f7b0ec2613e"
-  },
-  "core/ai_sender.py:661:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 661,
-    "expression": "if kind not in ('image', 'audio', 'video'):",
-    "sha256": "ed44117e10bc7b7794050fb632e0c4e982a4b87f8f6113d82d85a1b2151a441a"
-  },
-  "core/ai_sender.py:827:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 827,
-    "expression": "if not source.exists():",
-    "sha256": "b12b91e0f134cfcb2bc24ba9035b2f50cd72b640f16dab3b1f20aaacff1755e9"
-  },
-  "core/ai_sender.py:900:failure": {
-    "category": "failure",
-    "source": "core/ai_sender.py",
-    "line": 900,
-    "expression": "except ValueError as error:",
-    "sha256": "deb681b87a4c53a983e11f45f4256a89c5fd018e1642cf221d25516855743d1c"
   },
   "core/ai_sender.py:211:branch": {
     "category": "branch",
@@ -690,21 +466,7 @@
     "source": "core/ai_sender.py",
     "line": 431,
     "expression": "if request.cache_background:",
-    "sha256": "70b0121f3cb42316a9206306ccd729da27ed06277e863ea0cf48df790e6d082a"
-  },
-  "core/ai_sender.py:472:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 472,
-    "expression": "if completed is None:",
-    "sha256": "19fa5e60b83b797c32bdc2ca0eca0e5ca720f671e9bfcafeea1115d055202c93"
-  },
-  "core/ai_sender.py:474:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 474,
-    "expression": "if not completed.interaction.id:",
-    "sha256": "80d18703a6038af17ec6f1d47dc3be0dd0ab06c298dffe633ce4b823a7162758"
+    "sha256": "85a4da1e84a1cb49ca4afa1876fad25f90347cf67ca50745ecec62fe1d00b30a"
   },
   "core/ai_sender.py:477:branch": {
     "category": "branch",
@@ -712,76 +474,6 @@
     "line": 477,
     "expression": "if usage is not None and on_usage is not None:",
     "sha256": "776aa09ff06a7740963a4e87dd9cc389017157dcc68550530d4998ef8c972301"
-  },
-  "core/ai_sender.py:483:failure": {
-    "category": "failure",
-    "source": "core/ai_sender.py",
-    "line": 483,
-    "expression": "except Exception as exc:",
-    "sha256": "1015f4b32daa6e953d8a021af05b0f8128edf1c80a88fcd77cda982407c994c1"
-  },
-  "core/ai_sender.py:576:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 576,
-    "expression": "if stop_flag.is_set():",
-    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
-  },
-  "core/ai_sender.py:597:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 597,
-    "expression": "if stop_flag.is_set():",
-    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
-  },
-  "core/ai_sender.py:600:failure": {
-    "category": "failure",
-    "source": "core/ai_sender.py",
-    "line": 600,
-    "expression": "except Exception as exc:",
-    "sha256": "0fbdf76a74dcf6ce12c64d8a7a5f746541a92bae05b697a59babc95a449d835a"
-  },
-  "core/ai_sender.py:745:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 745,
-    "expression": "if stop_flag.is_set():",
-    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
-  },
-  "core/ai_sender.py:747:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 747,
-    "expression": "if isinstance(event, interactions.StepDelta):",
-    "sha256": "494737f39d99b3fee4c5aec344898ff08833e2bd841953e09ba9b13ede92f6a5"
-  },
-  "core/ai_sender.py:829:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 829,
-    "expression": "if plan.get(path, (0, False))[1]:",
-    "sha256": "68d0c7a60186be4c218013389de825b4bd6be0b75e8c0545a9f4f980bef9b939"
-  },
-  "core/ai_sender.py:484:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 484,
-    "expression": "if stop_flag.is_set():",
-    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
-  },
-  "core/ai_sender.py:486:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 486,
-    "expression": "if request.previous_interaction_id:",
-    "sha256": "7a2fdd5054013df8421bb6eb805d31b016147a702782693be859fe17b98b1e4f"
-  },
-  "core/ai_sender.py:601:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 601,
-    "expression": "if stop_flag.is_set():",
-    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
   "core/ai_sender.py:748:branch": {
     "category": "branch",
@@ -796,41 +488,6 @@
     "line": 750,
     "expression": "if isinstance(event, interactions.ErrorEvent):",
     "sha256": "014d075fdf65d8879ad01e7b84ce3d4879b7de1939ee7366228e2d8cbe965604"
-  },
-  "core/ai_sender.py:839:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 839,
-    "expression": "if sheet is not None:",
-    "sha256": "774b77c46e2a8b2435696600c74795037ad01d9680f3006d4d36e294e64f902a"
-  },
-  "core/ai_sender.py:755:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 755,
-    "expression": "if isinstance(event, interactions.InteractionCompletedEvent):",
-    "sha256": "cdbfb2dab49cdf9c779b57c229245401588a2e0fc5e0d26b9698027bc7cde455"
-  },
-  "core/ai_sender.py:841:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 841,
-    "expression": "if source.is_dir() and browse:",
-    "sha256": "6d5b12688a99fd2d90429db45998dc583b2abfa3a0de4c1bb80df4472b899233"
-  },
-  "core/ai_sender.py:756:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 756,
-    "expression": "if event.interaction.status != 'completed':",
-    "sha256": "b921a9a8b9579e185d13856b51d6db45a0acebea4ed8fda7a60fad9253801165"
-  },
-  "core/ai_sender.py:843:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 843,
-    "expression": "if source.is_dir():",
-    "sha256": "dd1f9f5f93f8e31ac670b41e19a6b9dc0bbc0e2bc2515cdcc06e5b4fa188ab7f"
   },
   "core/capture_evidence.py:66:routine": {
     "category": "routine",
@@ -12970,20 +12627,6 @@
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "7c408279911b26552cbd63a5db5ad18fe60beb83ffd740c3ee280dd452eb6823"
   },
-  "ui/input/input_settings.py:351:routine": {
-    "category": "routine",
-    "source": "ui/input/input_settings.py",
-    "line": 351,
-    "expression": "def __init__(self) -> None:",
-    "sha256": "7686c9ae96fbd1f2fde2b5710027bac1a17bc498e4fadd931ff6495dff0b7692"
-  },
-  "ui/input/input_settings.py:359:routine": {
-    "category": "routine",
-    "source": "ui/input/input_settings.py",
-    "line": 359,
-    "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
-    "sha256": "aede5ee5b543473834990c4f614f0bd43b5d02a8948c2512ed1595d833e0503c"
-  },
   "ui/input/input_settings.py:78:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
@@ -16952,5 +16595,362 @@
     "line": 260,
     "expression": "if self.transcriber.recording:",
     "sha256": "03650126fa25524da494d777e747701f4bdccdc68d68859a2b795f272f8f205e"
+  },
+  "core/ai_sender.py:638:routine": {
+    "category": "routine",
+    "source": "core/ai_sender.py",
+    "line": 638,
+    "expression": "def _gemini_parts(attachments: Iterable[str], prompt: str) -> list[dict[str, str]]:",
+    "sha256": "cd4a090e39dbe0cfe228a858a648d0be69f448d7749261b1a815a47942bc2e2d"
+  },
+  "core/ai_sender.py:674:routine": {
+    "category": "routine",
+    "source": "core/ai_sender.py",
+    "line": 674,
+    "expression": "def _gemini_extract(client: genai.Client | None, selection: ExtractionSettings, screenshots: tuple[CaptureImage, ...], prompt: str, stop_flag: threading.Event, *, system_prompt: str) -> object:",
+    "sha256": "72f3bf2e368865480a20c3cf35f1a7b6b35d1bed6a2db6d8813eea015e8104fb"
+  },
+  "core/ai_sender.py:725:routine": {
+    "category": "routine",
+    "source": "core/ai_sender.py",
+    "line": 725,
+    "expression": "def _read_gemini_stream(stream: Stream[interactions.InteractionSSEEvent] | interactions.Interaction, on_chunk: Callable[[str], None], stop_flag: threading.Event) -> interactions.InteractionCompletedEvent | None:",
+    "sha256": "3a1e517c10b02976e4f15ca50d5a44d46b68e04a95bfa641356d7c0ccea22fe4"
+  },
+  "core/ai_sender.py:768:routine": {
+    "category": "routine",
+    "source": "core/ai_sender.py",
+    "line": 768,
+    "expression": "def _background(context: str, details: tuple[tuple[str, str], ...], browse: bool, prompts: Mapping[str, str], facts_directory: Path | None, source_skipped: tuple[str, ...]) -> str:",
+    "sha256": "7b49d6bb7b57d16ed5e4467225cea839334ec5e9058d67882a989519d128e944"
+  },
+  "core/ai_sender.py:797:routine": {
+    "category": "routine",
+    "source": "core/ai_sender.py",
+    "line": 797,
+    "expression": "def _resume_details_context(details: tuple[tuple[str, str], ...], browse: bool, prompts: Mapping[str, str], facts_directory: Path | None=None, source_skipped: tuple[str, ...]=()) -> str:",
+    "sha256": "109aededcdc8c680c24507677b5d385f351811e8e736ee0aa63d4bc2ecf0da2b"
+  },
+  "core/ai_sender.py:865:routine": {
+    "category": "routine",
+    "source": "core/ai_sender.py",
+    "line": 865,
+    "expression": "def _fact_sheet_body(text: str, current: bool, browse: bool, prompts: Mapping[str, str]) -> str:",
+    "sha256": "31e23da803148d8c545531ddd03a262b8bfd7c66bbf23545c69b13f08f45d78b"
+  },
+  "core/ai_sender.py:888:routine": {
+    "category": "routine",
+    "source": "core/ai_sender.py",
+    "line": 888,
+    "expression": "def _read_detail(path: Path, prompts: Mapping[str, str]) -> str:",
+    "sha256": "352fab8ab488e2bd81affa5eb0156591c7fe91cdcb76dba54cc8d3ff4908c6f2"
+  },
+  "core/ai_sender.py:500:routine": {
+    "category": "routine",
+    "source": "core/ai_sender.py",
+    "line": 500,
+    "expression": "def _extraction_settings(self) -> ExtractionSettings:",
+    "sha256": "13e4844122ea1c4467bc701c5e3f284f7fd3b9f1dda2a90890b1ba60b59d6b04"
+  },
+  "core/ai_sender.py:511:routine": {
+    "category": "routine",
+    "source": "core/ai_sender.py",
+    "line": 511,
+    "expression": "def _reply_capture(self, request: InteractionRequest, stop_flag: threading.Event, on_status: Callable[[str], None] | None) -> tuple[tuple[str, ...], CaptureEvidence] | None:",
+    "sha256": "ecfcd9f173f037f9bad1263d9c640e52ca1c5da749aca508353aea421b9131b9"
+  },
+  "core/ai_sender.py:539:routine": {
+    "category": "routine",
+    "source": "core/ai_sender.py",
+    "line": 539,
+    "expression": "def _extract_capture(self, request: InteractionRequest, screenshots: tuple[str, ...], stop_flag: threading.Event, on_status: Callable[[str], None] | None) -> CaptureEvidence | None:",
+    "sha256": "b844e39d0647756e9e41510da99295a7f13f1eb4df4c6093219cf6e636ef3dab"
+  },
+  "core/ai_sender.py:607:routine": {
+    "category": "routine",
+    "source": "core/ai_sender.py",
+    "line": 607,
+    "expression": "def _context(self) -> str:",
+    "sha256": "5519efb1af9f29c9211dfa31ebc65d3ff152057328dadc092b62fae924fd5057"
+  },
+  "core/ai_sender.py:720:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 720,
+    "expression": "if _read_gemini_stream(stream, chunks.append, stop_flag) is None:",
+    "sha256": "49ea23141e8771fe8576cd82e18f935f300a0b3ea09acf3471f268e0b5385c30"
+  },
+  "core/ai_sender.py:740:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 740,
+    "expression": "if isinstance(stream, interactions.Interaction):",
+    "sha256": "1f057fb74e2b1143a1c02366147b0120aac29ab3f086e4c72f685a9edbb5eec8"
+  },
+  "core/ai_sender.py:761:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 761,
+    "expression": "if stop_flag.is_set():",
+    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
+  },
+  "core/ai_sender.py:763:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 763,
+    "expression": "if completed is None:",
+    "sha256": "dff084ccdadb84d394f9924e7aaadae34bb2e151855378192bda5d6a1bcfad4e"
+  },
+  "core/ai_sender.py:789:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 789,
+    "expression": "if not details:",
+    "sha256": "f674e3456728202f37dd8322ca68d9423e28b3d644abdc5a3d9190c4d7833cd2"
+  },
+  "core/ai_sender.py:880:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 880,
+    "expression": "if not current:",
+    "sha256": "b427d7d8297c8873b1ac201ad9004038cb75278935623d99ee689b62e1478e15"
+  },
+  "core/ai_sender.py:882:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 882,
+    "expression": "if browse:",
+    "sha256": "ea22536e239b1c31eabeb261962b0602d33cb9f039242fff0ea3eaa089001c72"
+  },
+  "core/ai_sender.py:449:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 449,
+    "expression": "if client is None:",
+    "sha256": "d09ae98a88fa7585d49be8c2123dde28f5f169d6e5230a29bb7747cbcf9d780d"
+  },
+  "core/ai_sender.py:507:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 507,
+    "expression": "if selection.provider in ('claude', 'gemini'):",
+    "sha256": "141c9a74bf00df092e5674c2aa4f1712f2f13c4cfa2b359a0106629848e31712"
+  },
+  "core/ai_sender.py:527:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 527,
+    "expression": "if not request.prompt_protection:",
+    "sha256": "56d01a881c9a2daefeb5aedb540f8eabc5aa8d309b82b71bdc2fabebb695d196"
+  },
+  "core/ai_sender.py:558:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 558,
+    "expression": "if not utterances and request.transcript:",
+    "sha256": "fdb9523b15dd75115cd617199e5244e5fb967ab8a86823eee331efdd18ebc975"
+  },
+  "core/ai_sender.py:560:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 560,
+    "expression": "if not screenshots and (not utterances):",
+    "sha256": "fade6c1d8d4faed7eabeb1e55462bc10e39aef22bf82bf49e56b9a9c5d091826"
+  },
+  "core/ai_sender.py:565:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 565,
+    "expression": "if selection.provider == 'gemini' and request.client is None:",
+    "sha256": "a6d28c0e5f31a61802625acdbad143773d97b3cbcd1bd4854cc74602bdd3755e"
+  },
+  "core/ai_sender.py:569:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 569,
+    "expression": "if on_status is not None:",
+    "sha256": "838493c06b618f197832b9b5a6560b15bc870629e5b96427c7e43fff30e18bfe"
+  },
+  "core/ai_sender.py:571:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 571,
+    "expression": "if stop_flag.is_set():",
+    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
+  },
+  "core/ai_sender.py:616:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 616,
+    "expression": "if instruction:",
+    "sha256": "48fb0a1df0ed1abe37749cdb0c0aa015e56778f7c33b8d89ab134ce0ea3a8e3e"
+  },
+  "core/ai_sender.py:627:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 627,
+    "expression": "if sections:",
+    "sha256": "270758b51495dd9d64152f665e36539763b16fe36d8ff7a1e3a86c4af68c8774"
+  },
+  "core/ai_sender.py:652:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 652,
+    "expression": "if mime_type.startswith('text/'):",
+    "sha256": "1648e026b6badd38acdaee7ac91d9bf51b929ca96f92a194f3312f7b0ec2613e"
+  },
+  "core/ai_sender.py:661:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 661,
+    "expression": "if kind not in ('image', 'audio', 'video'):",
+    "sha256": "ed44117e10bc7b7794050fb632e0c4e982a4b87f8f6113d82d85a1b2151a441a"
+  },
+  "core/ai_sender.py:827:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 827,
+    "expression": "if not source.exists():",
+    "sha256": "b12b91e0f134cfcb2bc24ba9035b2f50cd72b640f16dab3b1f20aaacff1755e9"
+  },
+  "core/ai_sender.py:900:failure": {
+    "category": "failure",
+    "source": "core/ai_sender.py",
+    "line": 900,
+    "expression": "except ValueError as error:",
+    "sha256": "deb681b87a4c53a983e11f45f4256a89c5fd018e1642cf221d25516855743d1c"
+  },
+  "core/ai_sender.py:472:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 472,
+    "expression": "if completed is None:",
+    "sha256": "19fa5e60b83b797c32bdc2ca0eca0e5ca720f671e9bfcafeea1115d055202c93"
+  },
+  "core/ai_sender.py:474:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 474,
+    "expression": "if not completed.interaction.id:",
+    "sha256": "80d18703a6038af17ec6f1d47dc3be0dd0ab06c298dffe633ce4b823a7162758"
+  },
+  "core/ai_sender.py:483:failure": {
+    "category": "failure",
+    "source": "core/ai_sender.py",
+    "line": 483,
+    "expression": "except Exception as exc:",
+    "sha256": "1015f4b32daa6e953d8a021af05b0f8128edf1c80a88fcd77cda982407c994c1"
+  },
+  "core/ai_sender.py:576:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 576,
+    "expression": "if stop_flag.is_set():",
+    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
+  },
+  "core/ai_sender.py:597:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 597,
+    "expression": "if stop_flag.is_set():",
+    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
+  },
+  "core/ai_sender.py:600:failure": {
+    "category": "failure",
+    "source": "core/ai_sender.py",
+    "line": 600,
+    "expression": "except Exception as exc:",
+    "sha256": "0fbdf76a74dcf6ce12c64d8a7a5f746541a92bae05b697a59babc95a449d835a"
+  },
+  "core/ai_sender.py:745:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 745,
+    "expression": "if stop_flag.is_set():",
+    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
+  },
+  "core/ai_sender.py:747:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 747,
+    "expression": "if isinstance(event, interactions.StepDelta):",
+    "sha256": "494737f39d99b3fee4c5aec344898ff08833e2bd841953e09ba9b13ede92f6a5"
+  },
+  "core/ai_sender.py:829:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 829,
+    "expression": "if plan.get(path, (0, False))[1]:",
+    "sha256": "68d0c7a60186be4c218013389de825b4bd6be0b75e8c0545a9f4f980bef9b939"
+  },
+  "core/ai_sender.py:484:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 484,
+    "expression": "if stop_flag.is_set():",
+    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
+  },
+  "core/ai_sender.py:486:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 486,
+    "expression": "if request.previous_interaction_id:",
+    "sha256": "7a2fdd5054013df8421bb6eb805d31b016147a702782693be859fe17b98b1e4f"
+  },
+  "core/ai_sender.py:601:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 601,
+    "expression": "if stop_flag.is_set():",
+    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
+  },
+  "core/ai_sender.py:839:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 839,
+    "expression": "if sheet is not None:",
+    "sha256": "774b77c46e2a8b2435696600c74795037ad01d9680f3006d4d36e294e64f902a"
+  },
+  "core/ai_sender.py:755:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 755,
+    "expression": "if isinstance(event, interactions.InteractionCompletedEvent):",
+    "sha256": "cdbfb2dab49cdf9c779b57c229245401588a2e0fc5e0d26b9698027bc7cde455"
+  },
+  "core/ai_sender.py:841:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 841,
+    "expression": "if source.is_dir() and browse:",
+    "sha256": "6d5b12688a99fd2d90429db45998dc583b2abfa3a0de4c1bb80df4472b899233"
+  },
+  "core/ai_sender.py:756:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 756,
+    "expression": "if event.interaction.status != 'completed':",
+    "sha256": "b921a9a8b9579e185d13856b51d6db45a0acebea4ed8fda7a60fad9253801165"
+  },
+  "core/ai_sender.py:843:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 843,
+    "expression": "if source.is_dir():",
+    "sha256": "dd1f9f5f93f8e31ac670b41e19a6b9dc0bbc0e2bc2515cdcc06e5b4fa188ab7f"
+  },
+  "ui/input/input_settings.py:351:routine": {
+    "category": "routine",
+    "source": "ui/input/input_settings.py",
+    "line": 351,
+    "expression": "def __init__(self) -> None:",
+    "sha256": "7686c9ae96fbd1f2fde2b5710027bac1a17bc498e4fadd931ff6495dff0b7692"
+  },
+  "ui/input/input_settings.py:359:routine": {
+    "category": "routine",
+    "source": "ui/input/input_settings.py",
+    "line": 359,
+    "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
+    "sha256": "aede5ee5b543473834990c4f614f0bd43b5d02a8948c2512ed1595d833e0503c"
   }
 }

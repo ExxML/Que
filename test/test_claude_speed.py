@@ -27,8 +27,10 @@ from core.claude_bridge import (
     ClaudeTurn,
     _tool_status,
     describe_cache,
+    join_system_prompt,
 )
 from core.model_catalog import ModelOption
+from core.prompts import ANSWER_INSTRUCTION
 from core.settings import SettingsStore
 from ui.chat.chat_area import RENDER_INTERVAL, ChatArea
 
@@ -606,6 +608,27 @@ class SenderPrewarmTests(unittest.TestCase):
             self.sender.prewarm()
         self.assertIsNone(extract.call_args.args[0])
         self.assertEqual(self.prewarm.call_args.args[0].system_prompt, "")
+
+    def test_cached_background_prompt_ignores_protection(self) -> None:
+        """Keep one cached system prompt so toggling protection never re-caches the background."""
+        self.store.save_cache_background(True)
+        self.store.save_instruction("Be brief")
+        self.sender.configure("claude", "")
+        self.sender.set_models(CLAUDE)
+        turn = self.prewarm.call_args.args[0]
+        self.store.save_prompt_protection(False)
+        self.sender.prewarm()
+        self.assertEqual(self.prewarm.call_args.args[0], turn)
+        self.assertEqual(turn.system_prompt, ANSWER_INSTRUCTION)
+        request = self.sender.prepare_request("Hi")
+        with patch.object(
+            self.sender.claude_bridge, "send_message", return_value="a1"
+        ) as send:
+            self.sender.send_message(request, lambda _text: None, threading.Event())
+        self.assertEqual(
+            send.call_args.kwargs["system_prompt"],
+            join_system_prompt(turn.system_prompt, turn.background()),
+        )
 
     def test_receiver_shows_status_and_prewarms_after_errors_and_stops(self) -> None:
         """Route tool status to the bubble and ready a CLI for the retry."""
