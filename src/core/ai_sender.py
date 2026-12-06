@@ -66,6 +66,7 @@ class InteractionRequest:
     ] = ()  # Linked folders whose source files are never sent
     # Claude gets the background in its cached system prompt on every turn instead of the first message
     cache_background: bool = False
+    context_window: int = 0  # The model's input token limit, or 0 when unknown
 
     @property
     def prompt(self) -> str:
@@ -337,6 +338,7 @@ class AISender:
             self.provider == "claude" and self.settings_store.cache_background()
         )
         session_id = self.claude_session_id
+        option = self.models.get(self.model)
         if not self.previous_interaction_id:
             # A retried first turn never resumes the session of an uncommitted one
             session_id, self.next_session_id = self.next_session_id, str(uuid4())
@@ -368,6 +370,7 @@ class AISender:
             self.settings_store.prompt_protection(),
             tuple(self.settings_store.source_skipped()),
             cache_background,
+            option.context_window if option is not None else 0,
         )
 
     def commit_interaction(
@@ -398,6 +401,7 @@ class AISender:
         on_chunk: Callable[[str], None],
         stop_flag: threading.Event,
         on_status: Callable[[str], None] | None = None,
+        on_usage: Callable[[int, int], None] | None = None,
     ) -> str | None:
         """Stream a captured turn without modifying shared conversation state.
 
@@ -406,6 +410,8 @@ class AISender:
             on_chunk (Callable[[str], None]): Callback for visible response text.
             stop_flag (threading.Event): The request's cancellation flag.
             on_status (Callable[[str], None], optional): Callback describing Claude's tool use.
+            on_usage (Callable[[int, int], None], optional): Callback given the tokens in context
+                after the reply and the context window, or 0 when the window is unknown.
 
         Returns:
             str | None: The completed interaction ID, or None when canceled.
@@ -437,6 +443,7 @@ class AISender:
                 request.folders,
                 on_status,
                 system_prompt=system_prompt,
+                on_usage=on_usage,
             )
         client = request.client
         if client is None:
@@ -466,6 +473,12 @@ class AISender:
                 return None
             if not completed.interaction.id:
                 raise RuntimeError("Gemini returned an unsuccessful interaction.")
+            usage = completed.interaction.usage
+            if usage is not None and on_usage is not None:
+                on_usage(
+                    (usage.total_input_tokens or 0) + (usage.total_output_tokens or 0),
+                    request.context_window,
+                )
             return completed.interaction.id
         except Exception as exc:
             if stop_flag.is_set():

@@ -42,10 +42,14 @@ if any(arg.startswith('--json-schema=') for arg in sys.argv):
     sys.exit(0)
 events=[
  {'type':'assistant','uuid':'a1','message':{'content':[{'type':'tool_use','name':'Read','input':{'file_path':'C:/x/pkg/app.py'}}]}},
+ {'type':'stream_event','event':{'type':'message_start','message':{'model':'claude-sonnet'}}},
  {'type':'stream_event','event':{'delta':{'type':'text_delta','text':'Done.'}}},
+ {'type':'stream_event','event':{'type':'message_delta','usage':{'input_tokens':5,
+  'cache_creation_input_tokens':1200,'cache_read_input_tokens':300,'output_tokens':95}}},
  {'type':'assistant','uuid':'a2','message':{'content':[{'type':'text','text':'Done.'}]}},
  {'type':'result','subtype':'success','is_error':False,'session_id':p['session_id'],'result':'Sheet text',
-  'usage':{'cache_creation_input_tokens':1200,'cache_read_input_tokens':300}}]
+  'usage':{'cache_creation_input_tokens':1200,'cache_read_input_tokens':300},
+  'modelUsage':{'claude-sonnet':{'contextWindow':200000},'claude-haiku':{'contextWindow':1000000}}}]
 for e in events: print(json.dumps(e),flush=True)
 """
 CLAUDE = (ModelOption("sonnet", "Claude Sonnet", ("default", "high")),)
@@ -151,6 +155,12 @@ class PrewarmTests(unittest.TestCase):
         self.assertTrue(wait_until(lambda: self.bridge.answer_warm.waiting is not None))
         assert self.bridge.answer_warm.waiting is not None
         return self.bridge.answer_warm.waiting[2]
+
+    def test_turn_reports_its_context_size_and_window(self) -> None:
+        """Report the last API call's whole context and the replying model's window."""
+        usage: list[tuple[int, int]] = []
+        self.send(on_usage=lambda tokens, window: usage.append((tokens, window)))
+        self.assertEqual(usage, [(1600, 200000)])
 
     def test_matching_turn_uses_the_waiting_cli_and_reports_tools(self) -> None:
         """Start one hidden CLI for repeated identical requests and use it for the turn."""
@@ -606,7 +616,13 @@ class SenderPrewarmTests(unittest.TestCase):
         chat.streaming_text = ""
         receiver = AIReceiver(self.sender, chat)
 
-        def send(_request: Any, _on_chunk: Any, stop_flag: Any, on_status: Any) -> None:
+        def send(
+            _request: Any,
+            _on_chunk: Any,
+            stop_flag: Any,
+            on_status: Any,
+            _on_usage: Any,
+        ) -> None:
             """Report one tool status, then fail.
 
             Args:

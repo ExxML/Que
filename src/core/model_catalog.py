@@ -25,6 +25,7 @@ class ModelOption:
     display_name: str
     effort_levels: tuple[str, ...]
     effort_warning: str = ""
+    context_window: int = 0  # Input token limit, or 0 when the provider does not say
 
 
 def compatible_model(
@@ -77,7 +78,9 @@ def compatible_model(
         or display_name.startswith("models/")
     ):
         display_name = model_id.replace("-", " ").title()
-    return ModelOption(model_id, display_name, levels, warning)
+    return ModelOption(
+        model_id, display_name, levels, warning, model.input_token_limit or 0
+    )
 
 
 class ModelCatalog(QObject):

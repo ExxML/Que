@@ -24,6 +24,8 @@ class Conversation:
     messages: list[dict[str, Any]] = field(default_factory=list)
     interaction_id: str | None = None
     session_id: str = ""
+    context_tokens: int = 0  # Tokens in the provider's context after the last reply
+    context_window: int = 0  # The model's context window when that reply finished
 
 
 class ChatHistory:

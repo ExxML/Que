@@ -303,6 +303,7 @@ class ClaudeBridge:
         on_status: Callable[[str], None] | None = None,
         *,
         system_prompt: str = ANSWER_INSTRUCTION,
+        on_usage: Callable[[int, int], None] | None = None,
     ) -> str | None:
         """Resume one Que chat at its last accepted assistant message.
 
@@ -319,6 +320,8 @@ class ClaudeBridge:
             folders (tuple[Path, ...]): More folders Claude may read, such as linked resume projects.
             on_status (Callable[[str], None], optional): Show what Claude is doing while it uses a tool.
             system_prompt (str): The instructions for using extracted evidence.
+            on_usage (Callable[[int, int], None], optional): Report the tokens in context after
+                the reply and the model's context window, or 0 when the CLI does not say.
 
         Returns:
             str | None: A completed assistant UUID, or None after cancellation.
@@ -342,6 +345,8 @@ class ClaudeBridge:
             assistant_id = ""
             streamed = False
             separate = False
+            model_id = ""
+            context_tokens = 0
             with closing(
                 self._events(
                     arguments,
@@ -358,7 +363,17 @@ class ClaudeBridge:
                     if event.get("parent_tool_use_id"):
                         continue
                     if kind == "stream_event":
-                        delta = event.get("event", {}).get("delta", {})
+                        stream_event = event.get("event", {})
+                        if stream_event.get("type") == "message_start":
+                            model_id = str(
+                                stream_event.get("message", {}).get("model") or ""
+                            )
+                        elif stream_event.get("type") == "message_delta":
+                            # The last API call's usage is the context the next turn resumes from
+                            context_tokens = _context_tokens(
+                                stream_event.get("usage", {})
+                            )
+                        delta = stream_event.get("delta", {})
                         if delta.get("type") == "text_delta" and delta.get("text"):
                             if separate:
                                 on_chunk("\n\n")
@@ -390,6 +405,11 @@ class ClaudeBridge:
                             launch = self._launch(arguments, directory, folders)
                             self._cache_used(launch, True)
                             self._settle_cache(self._cache_key(*launch), None)
+                        if on_usage is not None and context_tokens:
+                            window = (event.get("modelUsage") or {}).get(model_id) or {}
+                            on_usage(
+                                context_tokens, int(window.get("contextWindow") or 0)
+                            )
                         return None if stop_flag.is_set() else assistant_id
             if stop_flag.is_set():
                 return None
@@ -1217,6 +1237,26 @@ def join_system_prompt(instruction: str, background: str) -> str:
         str: The system prompt to append.
     """
     return "\n\n".join(part for part in (instruction, background) if part)
+
+
+def _context_tokens(usage: dict[str, Any]) -> int:
+    """Count the tokens one API call left in context: its whole input plus its output.
+
+    Args:
+        usage (dict[str, Any]): A message_delta event's usage.
+
+    Returns:
+        int: The context size in tokens.
+    """
+    return sum(
+        int(usage.get(key) or 0)
+        for key in (
+            "input_tokens",
+            "cache_creation_input_tokens",
+            "cache_read_input_tokens",
+            "output_tokens",
+        )
+    )
 
 
 def _prompt_tokens(command: list[str]) -> int:

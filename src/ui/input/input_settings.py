@@ -2,7 +2,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QFontMetrics, QPainter, QPainterPath, QPaintEvent, QPen
-from PyQt6.QtWidgets import QHBoxLayout, QPushButton, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
 from core.claude_bridge import describe_cache
 from core.model_catalog import ModelOption
@@ -45,6 +45,9 @@ class InputSettings(QWidget):
         self.shield_icon = _ShieldIcon()
         self.cache_icon = _CacheIcon()
         self.cache_icon.hide()  # Shown only while Claude caches the background
+        self.context_label = QLabel()
+        self.context_label.setAccessibleName("Context used")
+        self.context_label.hide()  # Shown once a reply reports its context size
         self.directory_widget = QWidget()
         self.directory_widget.hide()
         self.directory_button = QPushButton()
@@ -131,6 +134,21 @@ class InputSettings(QWidget):
         self.cache_icon.setVisible(bool(description))
         self.cache_icon.update()
 
+    def set_context_usage(self, tokens: int, window: int) -> None:
+        """Show how full the model's context window is, hidden while either count is unknown.
+
+        Args:
+            tokens (int): The tokens in context after the last reply.
+            window (int): The model's context window in tokens.
+        """
+        self.context_label.setVisible(tokens > 0 and window > 0)
+        if window <= 0:
+            return
+        self.context_label.setText(f"{tokens / window:.0%}")
+        description = f"{tokens:,} of {window:,} context tokens used"
+        self.context_label.setToolTip(description)
+        self.context_label.setAccessibleDescription(description)
+
     def show_loading(self) -> None:
         """Clear stale model and effort choices during provider discovery."""
         self.close_popups()
@@ -191,11 +209,18 @@ class InputSettings(QWidget):
             button.setFont(font)
             button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             directory_layout.addWidget(button)
+        font = self.context_label.font()
+        font.setPixelSize(12)
+        self.context_label.setFont(font)
+        self.context_label.setStyleSheet(
+            f"color: {qss(PRIMARY_COLOR, CONTROL_ALPHA)}; background: transparent;"
+        )
         self.directory_button.clicked.connect(self.directory_requested)
         self.clear_directory_button.clicked.connect(self.directory_cleared)
         layout.addWidget(self.directory_widget)
         layout.addWidget(self.record_button)
         layout.addStretch()
+        layout.addWidget(self.context_label)
         layout.addWidget(self.cache_icon)
         layout.addWidget(self.shield_icon)
         layout.addWidget(self.model_dropdown)

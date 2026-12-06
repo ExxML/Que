@@ -99,6 +99,7 @@ class MainWindow(QWidget):
         self.window_policy.before_restore.connect(self._sync_window_policy_warnings)
         self._sync_window_policy_warnings()
         self.worker.turn_started.connect(self._on_turn_started)
+        self.worker.context_used.connect(self._on_context_used)
         self.worker.turn_committed.connect(self._on_turn_committed)
         self.worker.reply_interrupted.connect(self._on_reply_interrupted)
         stop_button = self.input_field.input_settings.stop_button
@@ -739,6 +740,7 @@ class MainWindow(QWidget):
         self.chat_area.finalize_assistant_stream()
         self.ai_sender.configure(provider, api_key)
         self._show_claude_directory()
+        self._show_context_usage()
         return True
 
     def _choose_claude_directory(self) -> None:
@@ -797,6 +799,7 @@ class MainWindow(QWidget):
         self.screenshot_tray.clear()
         self.transcriber.clear()
         self.conversations = {"gemini": None, "claude": None}
+        self._show_context_usage()
         self._refresh_history()
         if self.ai_sender.models:
             self._apply_models(
@@ -965,6 +968,31 @@ class MainWindow(QWidget):
         conversation.messages.append(user_message)
         self._save_conversation(conversation)
 
+    def _on_context_used(self, provider: str, tokens: int, window: int) -> None:
+        """Record and show the context size of a reply that is about to be saved.
+
+        Args:
+            provider (str): The provider that replied.
+            tokens (int): The tokens in context after the reply.
+            window (int): The model's context window, or 0 when unknown.
+        """
+        conversation = self.conversations[provider]
+        assert conversation is not None
+        conversation.context_tokens = tokens
+        conversation.context_window = window
+        self._show_context_usage()
+
+    def _show_context_usage(self) -> None:
+        """Show how full the open conversation's context is, hiding it for a new chat."""
+        conversation = self.conversations[self.ai_sender.provider]
+        self.input_field.input_settings.set_context_usage(
+            *(
+                (conversation.context_tokens, conversation.context_window)
+                if conversation is not None
+                else (0, 0)
+            )
+        )
+
     def _on_turn_committed(
         self,
         interaction_request: InteractionRequest,
@@ -1047,6 +1075,7 @@ class MainWindow(QWidget):
         )
         self.conversations = {"gemini": None, "claude": None}
         self.conversations[conversation.provider] = conversation
+        self._show_context_usage()
         self.chat_area.load_messages(
             [
                 (

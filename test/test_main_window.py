@@ -474,6 +474,29 @@ class HistoryTests(WindowTestCase):
         )
         self.assertEqual(saved.interaction_id, "interaction-1")
 
+    def test_context_usage_is_shown_saved_and_restored(self) -> None:
+        """Show the reply's context size, keep it with the chat and hide it for a new chat."""
+        label = self.window.input_field.input_settings.context_label
+        self.start_turn()
+        worker = self.window.worker
+        worker.usage.emit(1, 10, worker.stream_id - 1)  # Stale stream: ignored
+        worker.usage.emit(84_000, 200_000, worker.stream_id)
+        worker.finished.emit("interaction-1", worker.stream_id)
+        self.assertFalse(label.isHidden())
+        self.assertEqual(label.text(), "42%")
+        self.assertEqual(label.toolTip(), "84,000 of 200,000 context tokens used")
+
+        self.window._new_chat()
+        self.assertTrue(label.isHidden())
+        [saved] = ChatHistory(self.history.path).conversations()
+        self.assertEqual(
+            (saved.context_tokens, saved.context_window), (84_000, 200_000)
+        )
+        with patch.object(self.window.chat_area, "load_messages"):
+            self.window._open_conversation(saved.conversation_id)
+        self.assertFalse(label.isHidden())
+        self.assertEqual(label.text(), "42%")
+
     def test_save_failures_do_not_lose_the_chat(self) -> None:
         """Keep the chat open when the history file cannot be written or deleted."""
         with patch.object(self.history, "save", side_effect=OSError("disk full")):

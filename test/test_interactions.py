@@ -5,6 +5,7 @@ import json
 import tempfile
 import threading
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -76,6 +77,23 @@ class InteractionsTests(unittest.TestCase):
         self.sender = AISender(settings, client=client)
         self.sender.set_models(TEST_MODELS)
         self.addCleanup(client.close)
+
+    def test_completed_turn_reports_context_usage(self) -> None:
+        """Report the interaction's input and output tokens against the model's input limit."""
+        self.events[-1]["interaction"]["usage"] = {
+            "total_input_tokens": 900,
+            "total_output_tokens": 100,
+            "total_thought_tokens": 50,
+        }
+        usage: list[tuple[int, int]] = []
+        request = replace(self.sender.prepare_request("hi"), context_window=4000)
+        self.sender.send_message(
+            request,
+            lambda _text: None,
+            threading.Event(),
+            on_usage=lambda tokens, window: usage.append((tokens, window)),
+        )
+        self.assertEqual(usage, [(1000, 4000)])
 
     def test_wire_format_and_chaining(self) -> None:
         """Isolate the captures and chain only completed answer requests."""

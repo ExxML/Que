@@ -19,7 +19,11 @@ class AIReceiver(QObject):
     status = pyqtSignal(
         str, int
     )  # What the AI is doing before its next text, such as reading a file
+    usage = pyqtSignal(int, int, int)  # context tokens, context window, stream_id
     turn_started = pyqtSignal(object)  # request
+    context_used = pyqtSignal(
+        str, int, int
+    )  # provider, context tokens, context window; sent just before turn_committed
     turn_committed = pyqtSignal(object, str, str)  # request, interaction_id, response
     reply_interrupted = pyqtSignal(
         str, str, bool
@@ -36,10 +40,12 @@ class AIReceiver(QObject):
             0  # Incremented on each new stream; used to discard stale queued signals
         )
         self.request: InteractionRequest | None = None
+        self.context_usage = (0, 0)  # The current stream's context tokens and window
 
         # Connect signals to response handlers once
         self.progress.connect(self._on_response_chunk)
         self.status.connect(self._on_response_status)
+        self.usage.connect(self._on_response_usage)
         self.finished.connect(self._on_response_ready)
         self.error.connect(self._on_response_error)
 
@@ -87,6 +93,7 @@ class AIReceiver(QObject):
             utterances=utterances,
         )
         self.request = request
+        self.context_usage = (0, 0)
 
         # Immediately add user's message to the chat area
         self.chat_area.add_message(
@@ -154,6 +161,7 @@ class AIReceiver(QObject):
                 lambda text: self._on_chunk(text, stream_id, stop_flag),
                 stop_flag,
                 lambda text: self._on_status(text, stream_id, stop_flag),
+                lambda tokens, window: self.usage.emit(tokens, window, stream_id),
             )
             # Only emit finished if we weren't stopped
             if interaction_id is not None and not stop_flag.is_set():
@@ -203,6 +211,8 @@ class AIReceiver(QObject):
         self.generating_changed.emit(False)
         if not self.ai_sender.commit_interaction(request, interaction_id):
             return
+        if self.context_usage[0]:
+            self.context_used.emit(request.provider, *self.context_usage)
         self.turn_committed.emit(request, interaction_id, self.chat_area.streaming_text)
         self.chat_area.finalize_assistant_stream()
 
@@ -234,6 +244,17 @@ class AIReceiver(QObject):
         if self.chat_area.streaming_bubble is None:
             self.chat_area.start_assistant_stream()
         self.chat_area.append_to_stream(chunk)
+
+    def _on_response_usage(self, tokens: int, window: int, stream_id: int) -> None:
+        """Keep the current stream's context size until its turn is committed.
+
+        Args:
+            tokens (int): The tokens in context after the reply.
+            window (int): The model's context window, or 0 when unknown.
+            stream_id (int): The generation ID that reported the usage.
+        """
+        if stream_id == self.stream_id:
+            self.context_usage = (tokens, window)
 
     def _on_response_status(self, status: str, stream_id: int) -> None:
         """Show what the AI is doing in the current assistant bubble until its next text.

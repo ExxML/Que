@@ -1,806 +1,834 @@
 {
-  "core/ai_receiver.py:29:routine": {
+  "core/ai_receiver.py:33:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 29,
+    "line": 33,
     "expression": "def __init__(self, ai_sender: AISender, chat_area: ChatArea) -> None:",
-    "sha256": "978eabf792a9561a5f68861ed438600bb7601a3e966cec1765e31bd3a906fc5b"
+    "sha256": "560e7d8aa98e6f5a8b73a57b085e81508a4a2a6ea4baf3c5a29188e3244bda3f"
   },
-  "core/ai_receiver.py:46:routine": {
+  "core/ai_receiver.py:52:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 46,
+    "line": 52,
     "expression": "def handle_message(self, message: str, attachments: list[str] | None=None, transcript: str='', transcript_seq: int=0, display: str='', *, utterances: tuple[CapturedUtterance, ...]=()) -> None:",
-    "sha256": "1b5f78b2bc0e6436800c3784dfd661a6950f64b1e4e28b65d73cd39d42997207"
+    "sha256": "f73d9c861b90d7bffaa75598687966da28b7babf4a7702be703c2902e6b57af1"
   },
-  "core/ai_receiver.py:107:routine": {
+  "core/ai_receiver.py:114:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 107,
+    "line": 114,
     "expression": "def cancel(self) -> None:",
     "sha256": "0da7df1cd6b880e27d5881b187666a86a754632bf269a4629a5dcf4c9c546053"
   },
-  "core/ai_receiver.py:115:routine": {
+  "core/ai_receiver.py:122:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 115,
+    "line": 122,
     "expression": "def stop(self) -> None:",
     "sha256": "ef1b6fbb312ba222dd6740dab4901304d9c2254cbac1a2a0ff9335a7e2d7787b"
   },
-  "core/ai_receiver.py:126:routine": {
+  "core/ai_receiver.py:133:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 126,
+    "line": 133,
     "expression": "def _end_interrupted_turn(self, stopped: bool=False) -> None:",
     "sha256": "a645e8ca5d0edad124bebd560461ee0c8c38472fc38d53ff9e31e468ea8e6c7b"
   },
-  "core/ai_receiver.py:138:routine": {
+  "core/ai_receiver.py:145:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 138,
+    "line": 145,
     "expression": "def _run(self, interaction_request: InteractionRequest, stream_id: int, stop_flag: threading.Event) -> None:",
-    "sha256": "ba1dd51473ee6c26eba9878149a7c11e47c6df2910e722d5450f44a072bc74a9"
+    "sha256": "424d048a01363af9c3e4bc152d4d7e8ca52ec6cbe7b6c3ab8edcd1e87a0aeeca"
   },
-  "core/ai_receiver.py:167:routine": {
+  "core/ai_receiver.py:175:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 167,
+    "line": 175,
     "expression": "def _on_chunk(self, text: str, stream_id: int, stop_flag: threading.Event) -> None:",
     "sha256": "8cdfd77f098e1a5eac37401875450cd009cd3edfd502452a52b471872336b4ec"
   },
-  "core/ai_receiver.py:178:routine": {
+  "core/ai_receiver.py:186:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 178,
+    "line": 186,
     "expression": "def _on_status(self, text: str, stream_id: int, stop_flag: threading.Event) -> None:",
     "sha256": "b3cfe5375575aa135dea7ed9096d2cfa32c1133f75ee9bcd3d2b002037ece29b"
   },
-  "core/ai_receiver.py:189:routine": {
+  "core/ai_receiver.py:197:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 189,
+    "line": 197,
     "expression": "def _on_response_ready(self, interaction_id: str, stream_id: int) -> None:",
-    "sha256": "4b823cc033b3b009fb35e435ee373e699bcd028a6f7bca77f4de227f13cb8b46"
+    "sha256": "8792ce48f5bfa2a14e6aa963e5ef0bcd35ac3bebdc6958e3803835c5f04c5b84"
   },
-  "core/ai_receiver.py:209:routine": {
+  "core/ai_receiver.py:219:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 209,
+    "line": 219,
     "expression": "def _on_response_error(self, error: str, stream_id: int) -> None:",
     "sha256": "6bd5f2c315e7453561c8aa0ab019d9d9002fcbcca1a77da15a4292a27e6f8e70"
   },
-  "core/ai_receiver.py:224:routine": {
+  "core/ai_receiver.py:234:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 224,
+    "line": 234,
     "expression": "def _on_response_chunk(self, chunk: str, stream_id: int) -> None:",
     "sha256": "068ee6ef8c70acd2f329df54edb73186b2954d197771f21e1c18e5236d79300e"
   },
-  "core/ai_receiver.py:238:routine": {
+  "core/ai_receiver.py:248:routine": {
     "category": "routine",
     "source": "core/ai_receiver.py",
-    "line": 238,
+    "line": 248,
+    "expression": "def _on_response_usage(self, tokens: int, window: int, stream_id: int) -> None:",
+    "sha256": "0d1a9d1caa54dccade2924756a812ed0a4ee987a458a11686bfd21d54af3f917"
+  },
+  "core/ai_receiver.py:259:routine": {
+    "category": "routine",
+    "source": "core/ai_receiver.py",
+    "line": 259,
     "expression": "def _on_response_status(self, status: str, stream_id: int) -> None:",
     "sha256": "57b3788b519cc76511cbbdd408690ad7f19cb90e4a1b0713216ef9816d9e64aa"
   },
-  "core/ai_receiver.py:69:branch": {
+  "core/ai_receiver.py:75:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 69,
+    "line": 75,
     "expression": "if self.chat_area.streaming_bubble is not None:",
     "sha256": "7ac55043e712418cd9565e054c0b5a2f6a266ad046991de144325bbac2c47301"
   },
-  "core/ai_receiver.py:109:branch": {
+  "core/ai_receiver.py:116:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 109,
+    "line": 116,
     "expression": "if self.request is None:",
     "sha256": "9e2112656db7922bfadcace2b2d484387bd3e7296b282a678f4ebea127b3481a"
   },
-  "core/ai_receiver.py:133:branch": {
+  "core/ai_receiver.py:140:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 133,
+    "line": 140,
     "expression": "if request is not None and (stopped or self.chat_area.streaming_text.strip()):",
     "sha256": "042ca7facd8e0bdfb6ee3ebbd53a8b592b9712db6a1477a8379d6955a164eafb"
   },
-  "core/ai_receiver.py:175:branch": {
+  "core/ai_receiver.py:183:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 175,
+    "line": 183,
     "expression": "if text and (not stop_flag.is_set()):",
     "sha256": "f06539b6ab252ceb294899246eb33e173a4187ff4c27481ee5f4daeb3d9c57d4"
   },
-  "core/ai_receiver.py:186:branch": {
+  "core/ai_receiver.py:194:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 186,
+    "line": 194,
     "expression": "if not stop_flag.is_set():",
     "sha256": "14a9db37d493ca6f02fe734e55a35198b735cc398b8c23ba12e0a239c59f2706"
-  },
-  "core/ai_receiver.py:196:branch": {
-    "category": "branch",
-    "source": "core/ai_receiver.py",
-    "line": 196,
-    "expression": "if stream_id != self.stream_id or self.stop_flag.is_set() or self.request is None:",
-    "sha256": "a74e1c199fe6f97fdd39e624edeaf87ce29c7fcf434aede3856ee2478cf94acd"
   },
   "core/ai_receiver.py:204:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
     "line": 204,
+    "expression": "if stream_id != self.stream_id or self.stop_flag.is_set() or self.request is None:",
+    "sha256": "a74e1c199fe6f97fdd39e624edeaf87ce29c7fcf434aede3856ee2478cf94acd"
+  },
+  "core/ai_receiver.py:212:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 212,
     "expression": "if not self.ai_sender.commit_interaction(request, interaction_id):",
     "sha256": "34274d80b8371d2e149f5d1a3e991c1d9d696e2591da3be2327e62b84a02fd19"
   },
-  "core/ai_receiver.py:216:branch": {
+  "core/ai_receiver.py:214:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 216,
+    "line": 214,
+    "expression": "if self.context_usage[0]:",
+    "sha256": "4de72a81959d13a4acd5aa9071efbfb03656b0ebd3308cf28e2c2e8612067d14"
+  },
+  "core/ai_receiver.py:226:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 226,
     "expression": "if stream_id != self.stream_id:",
     "sha256": "ee1f48e2b0727dfdf9a5fe0c2c17db0c0e5c5b3cc5d7f6b274f9834f6819d3b1"
   },
-  "core/ai_receiver.py:231:branch": {
+  "core/ai_receiver.py:241:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 231,
+    "line": 241,
     "expression": "if stream_id != self.stream_id:",
     "sha256": "ee1f48e2b0727dfdf9a5fe0c2c17db0c0e5c5b3cc5d7f6b274f9834f6819d3b1"
   },
-  "core/ai_receiver.py:234:branch": {
+  "core/ai_receiver.py:244:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 234,
+    "line": 244,
     "expression": "if self.chat_area.streaming_bubble is None:",
     "sha256": "a014b009779fe0a5ab8b11403acbb74d6c068834b4723991d12950b257d34d44"
   },
-  "core/ai_receiver.py:245:branch": {
+  "core/ai_receiver.py:256:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 245,
+    "line": 256,
+    "expression": "if stream_id == self.stream_id:",
+    "sha256": "adbd68125168e7fbe91eed14e0047b471d96de15504a7e29588f7af23531a400"
+  },
+  "core/ai_receiver.py:266:branch": {
+    "category": "branch",
+    "source": "core/ai_receiver.py",
+    "line": 266,
     "expression": "if stream_id != self.stream_id:",
     "sha256": "ee1f48e2b0727dfdf9a5fe0c2c17db0c0e5c5b3cc5d7f6b274f9834f6819d3b1"
   },
-  "core/ai_receiver.py:247:branch": {
+  "core/ai_receiver.py:268:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 247,
+    "line": 268,
     "expression": "if self.chat_area.streaming_bubble is None:",
     "sha256": "a014b009779fe0a5ab8b11403acbb74d6c068834b4723991d12950b257d34d44"
   },
-  "core/ai_receiver.py:101:background": {
+  "core/ai_receiver.py:108:background": {
     "category": "background",
     "source": "core/ai_receiver.py",
-    "line": 101,
+    "line": 108,
     "expression": "threading.Thread(target=self._run, args=(request, current_id, local_flag), daemon=True)",
     "sha256": "869f0a93d136a4f4d16f0ce8c5088635088264c079c4331e4e21c3b1ce48f442"
   },
-  "core/ai_receiver.py:159:branch": {
+  "core/ai_receiver.py:167:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 159,
+    "line": 167,
     "expression": "if interaction_id is not None and (not stop_flag.is_set()):",
     "sha256": "5891c70d53e0c4bbf22f846ce5502e59277faa37c8cbb031f5d2fc4307b74e44"
   },
-  "core/ai_receiver.py:162:failure": {
+  "core/ai_receiver.py:170:failure": {
     "category": "failure",
     "source": "core/ai_receiver.py",
-    "line": 162,
+    "line": 170,
     "expression": "except Exception as e:",
     "sha256": "c61682b4e83ac760d6272e3df729ce4ed1a992a6bf932f2877ab156cd0f55e58"
   },
-  "core/ai_receiver.py:164:branch": {
+  "core/ai_receiver.py:172:branch": {
     "category": "branch",
     "source": "core/ai_receiver.py",
-    "line": 164,
+    "line": 172,
     "expression": "if not stop_flag.is_set():",
     "sha256": "17fc4b07a06cb367aa8031af77e2f2195d6031fd92542cbed318835f1c379bf9"
   },
-  "core/ai_sender.py:625:routine": {
+  "core/ai_sender.py:638:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 625,
+    "line": 638,
     "expression": "def _gemini_parts(attachments: Iterable[str], prompt: str) -> list[dict[str, str]]:",
     "sha256": "cd4a090e39dbe0cfe228a858a648d0be69f448d7749261b1a815a47942bc2e2d"
   },
-  "core/ai_sender.py:661:routine": {
+  "core/ai_sender.py:674:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 661,
+    "line": 674,
     "expression": "def _gemini_extract(client: genai.Client | None, selection: ExtractionSettings, screenshots: tuple[CaptureImage, ...], prompt: str, stop_flag: threading.Event, *, system_prompt: str) -> object:",
     "sha256": "72f3bf2e368865480a20c3cf35f1a7b6b35d1bed6a2db6d8813eea015e8104fb"
   },
-  "core/ai_sender.py:712:routine": {
+  "core/ai_sender.py:725:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 712,
+    "line": 725,
     "expression": "def _read_gemini_stream(stream: Stream[interactions.InteractionSSEEvent] | interactions.Interaction, on_chunk: Callable[[str], None], stop_flag: threading.Event) -> interactions.InteractionCompletedEvent | None:",
     "sha256": "3a1e517c10b02976e4f15ca50d5a44d46b68e04a95bfa641356d7c0ccea22fe4"
   },
-  "core/ai_sender.py:755:routine": {
+  "core/ai_sender.py:768:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 755,
+    "line": 768,
     "expression": "def _background(context: str, details: tuple[tuple[str, str], ...], browse: bool, prompts: Mapping[str, str], facts_directory: Path | None, source_skipped: tuple[str, ...]) -> str:",
     "sha256": "7b49d6bb7b57d16ed5e4467225cea839334ec5e9058d67882a989519d128e944"
   },
-  "core/ai_sender.py:784:routine": {
+  "core/ai_sender.py:797:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 784,
+    "line": 797,
     "expression": "def _resume_details_context(details: tuple[tuple[str, str], ...], browse: bool, prompts: Mapping[str, str], facts_directory: Path | None=None, source_skipped: tuple[str, ...]=()) -> str:",
     "sha256": "109aededcdc8c680c24507677b5d385f351811e8e736ee0aa63d4bc2ecf0da2b"
   },
-  "core/ai_sender.py:852:routine": {
+  "core/ai_sender.py:865:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 852,
+    "line": 865,
     "expression": "def _fact_sheet_body(text: str, current: bool, browse: bool, prompts: Mapping[str, str]) -> str:",
     "sha256": "31e23da803148d8c545531ddd03a262b8bfd7c66bbf23545c69b13f08f45d78b"
   },
-  "core/ai_sender.py:875:routine": {
+  "core/ai_sender.py:888:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 875,
+    "line": 888,
     "expression": "def _read_detail(path: Path, prompts: Mapping[str, str]) -> str:",
     "sha256": "352fab8ab488e2bd81affa5eb0156591c7fe91cdcb76dba54cc8d3ff4908c6f2"
   },
-  "core/ai_sender.py:71:routine": {
+  "core/ai_sender.py:72:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 71,
+    "line": 72,
     "expression": "@property",
     "sha256": "e8e7eb90dd9ec27c2f296dd5a363c5b65dfbb3dbd0c16d3f90b6c3112a27bcf1"
   },
-  "core/ai_sender.py:75:routine": {
+  "core/ai_sender.py:76:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 75,
+    "line": 76,
     "expression": "def answer_prompt(self, evidence: CaptureEvidence) -> str:",
     "sha256": "36b198c1d51a4399e7d2cd9a92b847ff9d807ca7bdb625706f2e4cd5495e185b"
   },
-  "core/ai_sender.py:109:routine": {
+  "core/ai_sender.py:110:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 109,
+    "line": 110,
     "expression": "def background(self) -> str:",
     "sha256": "164082e5b52b0e64ec86cbb9d1800ac26bbee4746a01905db0b47ff128ce72a7"
   },
-  "core/ai_sender.py:127:routine": {
+  "core/ai_sender.py:128:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 127,
+    "line": 128,
     "expression": "@property",
     "sha256": "8e3346e34ebfd105e416a9205ba433f1bd4f1853d40305975849aee15dc570ac"
   },
-  "core/ai_sender.py:141:routine": {
+  "core/ai_sender.py:142:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 141,
+    "line": 142,
     "expression": "def __init__(self, settings_store: SettingsStore | None=None, client: genai.Client | None=None, live: bool=False) -> None:",
     "sha256": "7134902ad909dd6ec297659e2aefd653896b3285051e3ddec83a9b5461600ea9"
   },
-  "core/ai_sender.py:168:routine": {
+  "core/ai_sender.py:169:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 168,
+    "line": 169,
     "expression": "def configure(self, provider: str, api_key: str) -> None:",
     "sha256": "a30593775f0744867334bfbc534c9b80b1e04408878ef57185ed8f6456ee37b4"
   },
-  "core/ai_sender.py:187:routine": {
+  "core/ai_sender.py:188:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 187,
+    "line": 188,
     "expression": "def set_gemini_key(self, api_key: str) -> None:",
     "sha256": "2c7ffb08e672e5373e837fcaa86dde99c222cee3675eef5ecfecb8efe93cd39f"
   },
-  "core/ai_sender.py:199:routine": {
+  "core/ai_sender.py:200:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 199,
+    "line": 200,
     "expression": "def set_models(self, models: tuple[ModelOption, ...]) -> None:",
     "sha256": "3ac757abf9127a3dd009e751edf30d78b5c17c879d43a31fba2f8a687cb0b0ca"
   },
-  "core/ai_sender.py:215:routine": {
+  "core/ai_sender.py:216:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 215,
+    "line": 216,
     "expression": "def set_model(self, model_id: str) -> None:",
     "sha256": "4998812eb0129f058bfe6637f66664d73335d59488bd4b13feab3e4e2b5f5415"
   },
-  "core/ai_sender.py:227:routine": {
+  "core/ai_sender.py:228:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 227,
+    "line": 228,
     "expression": "def set_effort_level(self, effort_level: str) -> None:",
     "sha256": "418fc20671000ab006520b498ea3c30483e800b0f5e5f796090bdd5a27c1fc97"
   },
-  "core/ai_sender.py:240:routine": {
+  "core/ai_sender.py:241:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 240,
+    "line": 241,
     "expression": "def prewarm(self) -> None:",
     "sha256": "6623914c064a426546b00db3359b3b82103a3f3129552268daf40337d4551a9d"
   },
-  "core/ai_sender.py:283:routine": {
+  "core/ai_sender.py:284:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 283,
+    "line": 284,
     "expression": "def invalidate_requests(self) -> None:",
     "sha256": "4c4cb4d711f49c807a4f2de1751c03c7539ecdf9d0dcdc1c2e3f04f925baa390"
   },
-  "core/ai_sender.py:287:routine": {
+  "core/ai_sender.py:288:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 287,
+    "line": 288,
     "expression": "def reset_chat(self) -> None:",
     "sha256": "df711d7c3520666aab6336d33a398b812ebf0334c5bab5c9f31fe1f2558bdf22"
   },
-  "core/ai_sender.py:295:routine": {
+  "core/ai_sender.py:296:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 295,
+    "line": 296,
     "expression": "def restore_chat(self, interaction_id: str | None, session_id: str) -> None:",
     "sha256": "bc3caa4e08d48158c18943fb93d755c3b824a54b4c70662dcf3f7156637437ca"
   },
-  "core/ai_sender.py:308:routine": {
+  "core/ai_sender.py:309:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 308,
+    "line": 309,
     "expression": "def prepare_request(self, message: str, attachments: list[str] | None=None, transcript: str='', transcript_seq: int=0, display: str='', *, utterances: tuple[CapturedUtterance, ...]=()) -> InteractionRequest:",
-    "sha256": "d5909cdebb4c287a3b815e1e173a8b23b06aa361c13c79a981e5f7fcfb9f9187"
+    "sha256": "36c142a7f4a0cf7ffca430637e66a4988cd9701c35219ece7e5bf13d012f6f65"
   },
-  "core/ai_sender.py:373:routine": {
+  "core/ai_sender.py:376:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 373,
+    "line": 376,
     "expression": "def commit_interaction(self, interaction_request: InteractionRequest, interaction_id: str) -> bool:",
     "sha256": "d9610e02a5277fd017068f4ce21f8f96971df7aea5c602749de8dc4b28e1258e"
   },
-  "core/ai_sender.py:395:routine": {
+  "core/ai_sender.py:398:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 395,
-    "expression": "def send_message(self, interaction_request: InteractionRequest, on_chunk: Callable[[str], None], stop_flag: threading.Event, on_status: Callable[[str], None] | None=None) -> str | None:",
-    "sha256": "c82cbb2b8caaf9e87300edda2a24e388f81338b883aace103eaf345491792f66"
+    "line": 398,
+    "expression": "def send_message(self, interaction_request: InteractionRequest, on_chunk: Callable[[str], None], stop_flag: threading.Event, on_status: Callable[[str], None] | None=None, on_usage: Callable[[int, int], None] | None=None) -> str | None:",
+    "sha256": "09d8cb815c0daf65150748d7732b61d03342f9156fab4a802fb17b8b9c1a3f69"
   },
-  "core/ai_sender.py:487:routine": {
+  "core/ai_sender.py:500:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 487,
+    "line": 500,
     "expression": "def _extraction_settings(self) -> ExtractionSettings:",
     "sha256": "13e4844122ea1c4467bc701c5e3f284f7fd3b9f1dda2a90890b1ba60b59d6b04"
   },
-  "core/ai_sender.py:498:routine": {
+  "core/ai_sender.py:511:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 498,
+    "line": 511,
     "expression": "def _reply_capture(self, request: InteractionRequest, stop_flag: threading.Event, on_status: Callable[[str], None] | None) -> tuple[tuple[str, ...], CaptureEvidence] | None:",
     "sha256": "ecfcd9f173f037f9bad1263d9c640e52ca1c5da749aca508353aea421b9131b9"
   },
-  "core/ai_sender.py:526:routine": {
+  "core/ai_sender.py:539:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 526,
+    "line": 539,
     "expression": "def _extract_capture(self, request: InteractionRequest, screenshots: tuple[str, ...], stop_flag: threading.Event, on_status: Callable[[str], None] | None) -> CaptureEvidence | None:",
     "sha256": "b844e39d0647756e9e41510da99295a7f13f1eb4df4c6093219cf6e636ef3dab"
   },
-  "core/ai_sender.py:594:routine": {
+  "core/ai_sender.py:607:routine": {
     "category": "routine",
     "source": "core/ai_sender.py",
-    "line": 594,
+    "line": 607,
     "expression": "def _context(self) -> str:",
     "sha256": "5519efb1af9f29c9211dfa31ebc65d3ff152057328dadc092b62fae924fd5057"
   },
-  "core/ai_sender.py:707:branch": {
+  "core/ai_sender.py:720:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 707,
+    "line": 720,
     "expression": "if _read_gemini_stream(stream, chunks.append, stop_flag) is None:",
     "sha256": "49ea23141e8771fe8576cd82e18f935f300a0b3ea09acf3471f268e0b5385c30"
   },
-  "core/ai_sender.py:727:branch": {
+  "core/ai_sender.py:740:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 727,
+    "line": 740,
     "expression": "if isinstance(stream, interactions.Interaction):",
     "sha256": "1f057fb74e2b1143a1c02366147b0120aac29ab3f086e4c72f685a9edbb5eec8"
   },
-  "core/ai_sender.py:748:branch": {
+  "core/ai_sender.py:761:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 748,
+    "line": 761,
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/ai_sender.py:750:branch": {
+  "core/ai_sender.py:763:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 750,
+    "line": 763,
     "expression": "if completed is None:",
     "sha256": "dff084ccdadb84d394f9924e7aaadae34bb2e151855378192bda5d6a1bcfad4e"
   },
-  "core/ai_sender.py:776:branch": {
+  "core/ai_sender.py:789:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 776,
+    "line": 789,
     "expression": "if not details:",
     "sha256": "f674e3456728202f37dd8322ca68d9423e28b3d644abdc5a3d9190c4d7833cd2"
   },
-  "core/ai_sender.py:867:branch": {
+  "core/ai_sender.py:880:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 867,
+    "line": 880,
     "expression": "if not current:",
     "sha256": "b427d7d8297c8873b1ac201ad9004038cb75278935623d99ee689b62e1478e15"
   },
-  "core/ai_sender.py:869:branch": {
+  "core/ai_sender.py:882:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 869,
+    "line": 882,
     "expression": "if browse:",
     "sha256": "ea22536e239b1c31eabeb261962b0602d33cb9f039242fff0ea3eaa089001c72"
   },
-  "core/ai_sender.py:88:branch": {
+  "core/ai_sender.py:89:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 88,
+    "line": 89,
     "expression": "if not self.prompt_protection:",
     "sha256": "0f4c7329e2f110d4ce0442466447f1fe11ae92b3f4a6949819a9cd3409d596ee"
   },
-  "core/ai_sender.py:93:branch": {
+  "core/ai_sender.py:94:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 93,
+    "line": 94,
     "expression": "if transcript:",
     "sha256": "588bfd85baae167372f27c5e9d5ae849a51cb5dc9299a90d1906c3f42985bbe6"
   },
-  "core/ai_sender.py:175:branch": {
+  "core/ai_sender.py:176:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 175,
+    "line": 176,
     "expression": "if provider not in ('gemini', 'claude'):",
     "sha256": "ad6cddfb80de56cc11e0d70cde7831c0a54b532ad50a0981c3aa7d4d8d6bb4aa"
   },
-  "core/ai_sender.py:193:branch": {
+  "core/ai_sender.py:194:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 193,
+    "line": 194,
     "expression": "if self.api_key == api_key:",
     "sha256": "063a24ca6a34d2565a9fa680fbd803fe125597f9fdf4aacd1c15a7750e93a64f"
   },
-  "core/ai_sender.py:206:branch": {
+  "core/ai_sender.py:207:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 206,
+    "line": 207,
     "expression": "if not models:",
     "sha256": "70ce447a29764f0d8c23e4f8e9ae1f305f16f3585c0187ad2a0df371f9456f63"
   },
-  "core/ai_sender.py:223:branch": {
+  "core/ai_sender.py:224:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 223,
+    "line": 224,
     "expression": "if self.effort_level not in levels:",
     "sha256": "e10bc6140d0dd70724e0af102fa6d14359cdcf2240a7f979d730d311c11607f1"
   },
-  "core/ai_sender.py:233:branch": {
+  "core/ai_sender.py:234:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 233,
+    "line": 234,
     "expression": "if effort_level not in self.models[self.model].effort_levels:",
     "sha256": "04194293d6cb10d22dd268020a53ae40580dcb4f78f4080d6e1d265b75caecf3"
   },
-  "core/ai_sender.py:251:branch": {
+  "core/ai_sender.py:252:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 251,
+    "line": 252,
     "expression": "if self.provider != 'claude' or not self.model:",
     "sha256": "e5869be3e3e84ebbfc1384605af2ee9e9732d5c68d49b07e93767a71ead68f89"
   },
-  "core/ai_sender.py:331:branch": {
+  "core/ai_sender.py:332:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 331,
+    "line": 332,
     "expression": "if not self.model:",
     "sha256": "4dcee11edbb2f02f11c76d32f2aa621f1d79b87ea3dbec606c9c3fb49b01d0c0"
   },
-  "core/ai_sender.py:340:branch": {
+  "core/ai_sender.py:342:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 340,
+    "line": 342,
     "expression": "if not self.previous_interaction_id:",
     "sha256": "32c1eb3e0d7efa2bc02f27ecd928a0becbed3262bbb1e8a3ed8ad7eb4178ed26"
   },
-  "core/ai_sender.py:385:branch": {
+  "core/ai_sender.py:388:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 385,
+    "line": 388,
     "expression": "if not interaction_id or interaction_request.generation != self.generation:",
     "sha256": "cc6ceeb70291b34059f3b63d598b3c8d48525bfaf71df55041a57e7ca2f7a614"
   },
-  "core/ai_sender.py:389:branch": {
+  "core/ai_sender.py:392:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 389,
+    "line": 392,
     "expression": "if interaction_request.provider == 'claude':",
     "sha256": "95c12dd77d064e1f19a45110b3a4067785c444dfcec5bc3305810150a1b9e7de"
   },
-  "core/ai_sender.py:414:branch": {
+  "core/ai_sender.py:420:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 414,
+    "line": 420,
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/ai_sender.py:417:branch": {
+  "core/ai_sender.py:423:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 417,
+    "line": 423,
     "expression": "if capture is None or stop_flag.is_set():",
     "sha256": "ec5de115271214a3338c1486355caa0c7760fbf1b9a7febb40366fa2934ae079"
   },
-  "core/ai_sender.py:424:branch": {
+  "core/ai_sender.py:430:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 424,
+    "line": 430,
     "expression": "if request.provider == 'claude':",
-    "sha256": "5972c3bd308d659853eeaa2c0a9cc06dd027f54973fdcfd4b8275804c27b7dba"
+    "sha256": "7b2891ff4eb11790e97fb87b4c72fb00c4fa2209b5966f7e441ebed522368adc"
   },
-  "core/ai_sender.py:442:branch": {
+  "core/ai_sender.py:449:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 442,
+    "line": 449,
     "expression": "if client is None:",
     "sha256": "d09ae98a88fa7585d49be8c2123dde28f5f169d6e5230a29bb7747cbcf9d780d"
   },
-  "core/ai_sender.py:445:branch": {
+  "core/ai_sender.py:452:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 445,
+    "line": 452,
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/ai_sender.py:494:branch": {
+  "core/ai_sender.py:507:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 494,
+    "line": 507,
     "expression": "if selection.provider in ('claude', 'gemini'):",
     "sha256": "141c9a74bf00df092e5674c2aa4f1712f2f13c4cfa2b359a0106629848e31712"
   },
-  "core/ai_sender.py:514:branch": {
+  "core/ai_sender.py:527:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 514,
+    "line": 527,
     "expression": "if not request.prompt_protection:",
     "sha256": "56d01a881c9a2daefeb5aedb540f8eabc5aa8d309b82b71bdc2fabebb695d196"
-  },
-  "core/ai_sender.py:545:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 545,
-    "expression": "if not utterances and request.transcript:",
-    "sha256": "fdb9523b15dd75115cd617199e5244e5fb967ab8a86823eee331efdd18ebc975"
-  },
-  "core/ai_sender.py:547:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 547,
-    "expression": "if not screenshots and (not utterances):",
-    "sha256": "fade6c1d8d4faed7eabeb1e55462bc10e39aef22bf82bf49e56b9a9c5d091826"
-  },
-  "core/ai_sender.py:552:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 552,
-    "expression": "if selection.provider == 'gemini' and request.client is None:",
-    "sha256": "a6d28c0e5f31a61802625acdbad143773d97b3cbcd1bd4854cc74602bdd3755e"
-  },
-  "core/ai_sender.py:556:branch": {
-    "category": "branch",
-    "source": "core/ai_sender.py",
-    "line": 556,
-    "expression": "if on_status is not None:",
-    "sha256": "838493c06b618f197832b9b5a6560b15bc870629e5b96427c7e43fff30e18bfe"
   },
   "core/ai_sender.py:558:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
     "line": 558,
+    "expression": "if not utterances and request.transcript:",
+    "sha256": "fdb9523b15dd75115cd617199e5244e5fb967ab8a86823eee331efdd18ebc975"
+  },
+  "core/ai_sender.py:560:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 560,
+    "expression": "if not screenshots and (not utterances):",
+    "sha256": "fade6c1d8d4faed7eabeb1e55462bc10e39aef22bf82bf49e56b9a9c5d091826"
+  },
+  "core/ai_sender.py:565:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 565,
+    "expression": "if selection.provider == 'gemini' and request.client is None:",
+    "sha256": "a6d28c0e5f31a61802625acdbad143773d97b3cbcd1bd4854cc74602bdd3755e"
+  },
+  "core/ai_sender.py:569:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 569,
+    "expression": "if on_status is not None:",
+    "sha256": "838493c06b618f197832b9b5a6560b15bc870629e5b96427c7e43fff30e18bfe"
+  },
+  "core/ai_sender.py:571:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 571,
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/ai_sender.py:603:branch": {
+  "core/ai_sender.py:616:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 603,
+    "line": 616,
     "expression": "if instruction:",
     "sha256": "48fb0a1df0ed1abe37749cdb0c0aa015e56778f7c33b8d89ab134ce0ea3a8e3e"
   },
-  "core/ai_sender.py:606:branch": {
+  "core/ai_sender.py:619:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 606,
+    "line": 619,
     "expression": "if job_details:",
     "sha256": "aece96b1e78af92a009af1ba540cdf897f0b12fc329ea49736b9ae9fa2bdeaf9"
   },
-  "core/ai_sender.py:614:branch": {
+  "core/ai_sender.py:627:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 614,
+    "line": 627,
     "expression": "if sections:",
     "sha256": "270758b51495dd9d64152f665e36539763b16fe36d8ff7a1e3a86c4af68c8774"
   },
-  "core/ai_sender.py:639:branch": {
+  "core/ai_sender.py:652:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 639,
+    "line": 652,
     "expression": "if mime_type.startswith('text/'):",
     "sha256": "1648e026b6badd38acdaee7ac91d9bf51b929ca96f92a194f3312f7b0ec2613e"
   },
-  "core/ai_sender.py:648:branch": {
+  "core/ai_sender.py:661:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 648,
+    "line": 661,
     "expression": "if kind not in ('image', 'audio', 'video'):",
     "sha256": "ed44117e10bc7b7794050fb632e0c4e982a4b87f8f6113d82d85a1b2151a441a"
   },
-  "core/ai_sender.py:814:branch": {
+  "core/ai_sender.py:827:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 814,
+    "line": 827,
     "expression": "if not source.exists():",
     "sha256": "b12b91e0f134cfcb2bc24ba9035b2f50cd72b640f16dab3b1f20aaacff1755e9"
   },
-  "core/ai_sender.py:887:failure": {
+  "core/ai_sender.py:900:failure": {
     "category": "failure",
     "source": "core/ai_sender.py",
-    "line": 887,
+    "line": 900,
     "expression": "except ValueError as error:",
     "sha256": "deb681b87a4c53a983e11f45f4256a89c5fd018e1642cf221d25516855743d1c"
   },
-  "core/ai_sender.py:210:branch": {
+  "core/ai_sender.py:211:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 210,
+    "line": 211,
     "expression": "if self.model not in self.models:",
     "sha256": "8d2d227a80ca17ffbbf189ed5098924a34c4807cb4c175b87ffc92be2aa8055d"
   },
-  "core/ai_sender.py:425:branch": {
+  "core/ai_sender.py:431:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 425,
+    "line": 431,
     "expression": "if request.cache_background:",
     "sha256": "70b0121f3cb42316a9206306ccd729da27ed06277e863ea0cf48df790e6d082a"
   },
-  "core/ai_sender.py:465:branch": {
+  "core/ai_sender.py:472:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 465,
+    "line": 472,
     "expression": "if completed is None:",
     "sha256": "19fa5e60b83b797c32bdc2ca0eca0e5ca720f671e9bfcafeea1115d055202c93"
   },
-  "core/ai_sender.py:467:branch": {
+  "core/ai_sender.py:474:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 467,
+    "line": 474,
     "expression": "if not completed.interaction.id:",
     "sha256": "80d18703a6038af17ec6f1d47dc3be0dd0ab06c298dffe633ce4b823a7162758"
   },
-  "core/ai_sender.py:470:failure": {
+  "core/ai_sender.py:477:branch": {
+    "category": "branch",
+    "source": "core/ai_sender.py",
+    "line": 477,
+    "expression": "if usage is not None and on_usage is not None:",
+    "sha256": "776aa09ff06a7740963a4e87dd9cc389017157dcc68550530d4998ef8c972301"
+  },
+  "core/ai_sender.py:483:failure": {
     "category": "failure",
     "source": "core/ai_sender.py",
-    "line": 470,
+    "line": 483,
     "expression": "except Exception as exc:",
     "sha256": "1015f4b32daa6e953d8a021af05b0f8128edf1c80a88fcd77cda982407c994c1"
   },
-  "core/ai_sender.py:563:branch": {
+  "core/ai_sender.py:576:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 563,
+    "line": 576,
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/ai_sender.py:584:branch": {
+  "core/ai_sender.py:597:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 584,
+    "line": 597,
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/ai_sender.py:587:failure": {
+  "core/ai_sender.py:600:failure": {
     "category": "failure",
     "source": "core/ai_sender.py",
-    "line": 587,
+    "line": 600,
     "expression": "except Exception as exc:",
     "sha256": "0fbdf76a74dcf6ce12c64d8a7a5f746541a92bae05b697a59babc95a449d835a"
   },
-  "core/ai_sender.py:732:branch": {
+  "core/ai_sender.py:745:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 732,
+    "line": 745,
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/ai_sender.py:734:branch": {
+  "core/ai_sender.py:747:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 734,
+    "line": 747,
     "expression": "if isinstance(event, interactions.StepDelta):",
     "sha256": "494737f39d99b3fee4c5aec344898ff08833e2bd841953e09ba9b13ede92f6a5"
   },
-  "core/ai_sender.py:816:branch": {
+  "core/ai_sender.py:829:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 816,
+    "line": 829,
     "expression": "if plan.get(path, (0, False))[1]:",
     "sha256": "68d0c7a60186be4c218013389de825b4bd6be0b75e8c0545a9f4f980bef9b939"
   },
-  "core/ai_sender.py:471:branch": {
+  "core/ai_sender.py:484:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 471,
+    "line": 484,
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/ai_sender.py:473:branch": {
+  "core/ai_sender.py:486:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 473,
+    "line": 486,
     "expression": "if request.previous_interaction_id:",
     "sha256": "7a2fdd5054013df8421bb6eb805d31b016147a702782693be859fe17b98b1e4f"
   },
-  "core/ai_sender.py:588:branch": {
+  "core/ai_sender.py:601:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 588,
+    "line": 601,
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/ai_sender.py:735:branch": {
+  "core/ai_sender.py:748:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 735,
+    "line": 748,
     "expression": "if isinstance(event.delta, interactions.TextDelta) and event.delta.text:",
     "sha256": "3d88c75cb29e1365cdf5fc4febe48896344dee28dfea94e53a66889d42060fef"
   },
-  "core/ai_sender.py:737:branch": {
+  "core/ai_sender.py:750:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 737,
+    "line": 750,
     "expression": "if isinstance(event, interactions.ErrorEvent):",
     "sha256": "014d075fdf65d8879ad01e7b84ce3d4879b7de1939ee7366228e2d8cbe965604"
   },
-  "core/ai_sender.py:826:branch": {
+  "core/ai_sender.py:839:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 826,
+    "line": 839,
     "expression": "if sheet is not None:",
     "sha256": "774b77c46e2a8b2435696600c74795037ad01d9680f3006d4d36e294e64f902a"
   },
-  "core/ai_sender.py:742:branch": {
+  "core/ai_sender.py:755:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 742,
+    "line": 755,
     "expression": "if isinstance(event, interactions.InteractionCompletedEvent):",
     "sha256": "cdbfb2dab49cdf9c779b57c229245401588a2e0fc5e0d26b9698027bc7cde455"
   },
-  "core/ai_sender.py:828:branch": {
+  "core/ai_sender.py:841:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 828,
+    "line": 841,
     "expression": "if source.is_dir() and browse:",
     "sha256": "6d5b12688a99fd2d90429db45998dc583b2abfa3a0de4c1bb80df4472b899233"
   },
-  "core/ai_sender.py:743:branch": {
+  "core/ai_sender.py:756:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 743,
+    "line": 756,
     "expression": "if event.interaction.status != 'completed':",
     "sha256": "b921a9a8b9579e185d13856b51d6db45a0acebea4ed8fda7a60fad9253801165"
   },
-  "core/ai_sender.py:830:branch": {
+  "core/ai_sender.py:843:branch": {
     "category": "branch",
     "source": "core/ai_sender.py",
-    "line": 830,
+    "line": 843,
     "expression": "if source.is_dir():",
     "sha256": "dd1f9f5f93f8e31ac670b41e19a6b9dc0bbc0e2bc2515cdcc06e5b4fa188ab7f"
   },
@@ -867,185 +895,192 @@
     "expression": "if source_id <= screenshot_count:",
     "sha256": "72787778b36727e6c70c73ab398d87bfb297f6df79894c0afe6c4ced041f9f8f"
   },
-  "core/chat_history.py:32:routine": {
+  "core/chat_history.py:34:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 32,
+    "line": 34,
     "expression": "def __init__(self, path: Path | None=None) -> None:",
     "sha256": "3ba7aa96472be530873f460ae3ac30a31957ee42c888a2024615d42b860a6e9a"
   },
-  "core/chat_history.py:58:routine": {
+  "core/chat_history.py:60:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 58,
+    "line": 60,
     "expression": "def conversations(self) -> list[Conversation]:",
     "sha256": "bbcdbe1b4ced521aab5ecc4866c8d2e5bcae2fd8e5d9e4b1b094e68dab04efd0"
   },
-  "core/chat_history.py:66:routine": {
+  "core/chat_history.py:68:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 66,
+    "line": 68,
     "expression": "def get(self, conversation_id: str) -> Conversation | None:",
     "sha256": "e91a15dc14687c85ed5d1207808c25ad9db2152c72cafd92b914f1b35b94fa38"
   },
-  "core/chat_history.py:77:routine": {
+  "core/chat_history.py:79:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 77,
+    "line": 79,
     "expression": "def save(self, conversation: Conversation) -> None:",
     "sha256": "a18444832631cbcfec9d5621d477c4ebd9255725f06fe65ca081600d25a44cde"
   },
-  "core/chat_history.py:86:routine": {
+  "core/chat_history.py:88:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 86,
+    "line": 88,
     "expression": "def delete(self, conversation_id: str) -> None:",
     "sha256": "2f4c7f47acfec7b88b97352c78bf0849cd973bb2a20e01ee22bb9091bfa94176"
   },
-  "core/chat_history.py:103:routine": {
+  "core/chat_history.py:105:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 103,
+    "line": 105,
     "expression": "def keep_screenshots(self, paths: list[str]) -> list[str]:",
     "sha256": "b682519239a050d7e62d2f295680a66bcd498f5dc36a47628353b221738dac8b"
   },
-  "core/chat_history.py:125:routine": {
+  "core/chat_history.py:127:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 125,
+    "line": 127,
     "expression": "def screenshot_names(self, paths: Iterable[str]) -> list[str]:",
     "sha256": "f8d23c527fee84a1a4b8001e89663f022ca654fda8d85eb625ca64b5593ec432"
   },
-  "core/chat_history.py:140:routine": {
+  "core/chat_history.py:142:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 140,
+    "line": 142,
     "expression": "def screenshot_paths(self, message: dict[str, Any]) -> tuple[str, ...]:",
     "sha256": "0c12d04d112f266d148b7a9a7c28821a99eab68fa5e77ea23cb6440c9600036b"
   },
-  "core/chat_history.py:155:routine": {
+  "core/chat_history.py:157:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 155,
+    "line": 157,
     "expression": "def screenshots_size(self) -> int:",
     "sha256": "86ccd29055ca81f408ac38ecab64467555e87e58c16f0e19b5c9e4de60a3829d"
   },
-  "core/chat_history.py:169:routine": {
+  "core/chat_history.py:171:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 169,
+    "line": 171,
     "expression": "def delete_screenshots(self) -> bool:",
     "sha256": "7bddc3da7ac0396e868dae867924af5ba40954e76269d8ee0667fd34e2cff553"
   },
-  "core/chat_history.py:184:routine": {
+  "core/chat_history.py:186:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 184,
+    "line": 186,
     "expression": "def _prune_screenshots(self) -> None:",
     "sha256": "4df015e20fc33326b8464f89b64bb507c0abbedee4a4c2b8602c1547b77295c4"
   },
-  "core/chat_history.py:204:routine": {
+  "core/chat_history.py:206:routine": {
     "category": "routine",
     "source": "core/chat_history.py",
-    "line": 204,
+    "line": 206,
     "expression": "def _write(self) -> None:",
     "sha256": "d5809145f38df3ad948673ef45792a82d8443fbbef7676bef5e78289976e062c"
   },
-  "core/chat_history.py:93:branch": {
+  "core/chat_history.py:95:branch": {
     "category": "branch",
     "source": "core/chat_history.py",
-    "line": 93,
+    "line": 95,
     "expression": "if conversation is None:",
     "sha256": "64cd0c1436eea451a0fee0a69fcfb0b81fde892ca8cc030795d3c8189c065fba"
   },
-  "core/chat_history.py:40:branch": {
+  "core/chat_history.py:42:branch": {
     "category": "branch",
     "source": "core/chat_history.py",
-    "line": 40,
+    "line": 42,
     "expression": "if self.path.exists():",
     "sha256": "22daeb0df25cef46bd9ebb5ad3883af6948574c58144020d64462921993f2bdc"
   },
-  "core/chat_history.py:47:failure": {
+  "core/chat_history.py:49:failure": {
     "category": "failure",
     "source": "core/chat_history.py",
-    "line": 47,
+    "line": 49,
     "expression": "except (OSError, ValueError, TypeError, KeyError):",
     "sha256": "5b4faaad47cf12aff2b8a07ea562533ebf86983d594860e755baa041d7f06429"
   },
-  "core/chat_history.py:201:failure": {
+  "core/chat_history.py:203:failure": {
     "category": "failure",
     "source": "core/chat_history.py",
-    "line": 201,
+    "line": 203,
     "expression": "except OSError as e:",
     "sha256": "94f7bd7997fde1e5f7ab014825c732b36eab8f6113164b6a4a6b148351d933b0"
   },
-  "core/chat_history.py:118:failure": {
+  "core/chat_history.py:120:failure": {
     "category": "failure",
     "source": "core/chat_history.py",
-    "line": 118,
+    "line": 120,
     "expression": "except OSError as e:",
     "sha256": "d32fa44c7bfaaa5827d8409b2a84c49b46730bb4ebfacd23cac6c7b594c88ba9"
   },
-  "core/chat_history.py:165:failure": {
+  "core/chat_history.py:167:failure": {
     "category": "failure",
     "source": "core/chat_history.py",
-    "line": 165,
+    "line": 167,
     "expression": "except OSError:",
     "sha256": "7f0320ddfb262a364a6457b76c793cbf9204c146b5641c34e39bc845314bf469"
   },
-  "core/chat_history.py:179:failure": {
+  "core/chat_history.py:181:failure": {
     "category": "failure",
     "source": "core/chat_history.py",
-    "line": 179,
+    "line": 181,
     "expression": "except OSError as e:",
     "sha256": "4017e876ed733075222bdd718aee1e4b9730b4a7e5c2d81efe9c3da5502ff30e"
   },
-  "core/chat_history.py:195:branch": {
+  "core/chat_history.py:197:branch": {
     "category": "branch",
     "source": "core/chat_history.py",
-    "line": 195,
+    "line": 197,
     "expression": "if SCREENSHOT_NAME.fullmatch(file.name) and file.name not in referenced and (now - file.stat().st_mtime > ORPHAN_SECONDS):",
     "sha256": "65db9bb1a59b77d47c81b1d96786e865a9f95b1a20084c47d2051959fec6cfe7"
   },
-  "core/chat_history.py:52:failure": {
+  "core/chat_history.py:54:failure": {
     "category": "failure",
     "source": "core/chat_history.py",
-    "line": 52,
+    "line": 54,
     "expression": "except OSError:",
     "sha256": "7f0320ddfb262a364a6457b76c793cbf9204c146b5641c34e39bc845314bf469"
   },
-  "core/chat_history.py:100:failure": {
+  "core/chat_history.py:102:failure": {
     "category": "failure",
     "source": "core/chat_history.py",
-    "line": 100,
+    "line": 102,
     "expression": "except OSError as e:",
     "sha256": "b548135a3bdca51b2c75d8341ea60b712c5082e473d3c360c43c93d22d218fc3"
   },
-  "core/claude_bridge.py:1190:routine": {
+  "core/claude_bridge.py:1210:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1190,
+    "line": 1210,
     "expression": "def describe_cache(state: str, tokens: int) -> str:",
     "sha256": "66266241e0c2145933318a178a88e7c9fb8deb71218efbebe35268b943f7333b"
   },
-  "core/claude_bridge.py:1209:routine": {
+  "core/claude_bridge.py:1229:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1209,
+    "line": 1229,
     "expression": "def join_system_prompt(instruction: str, background: str) -> str:",
     "sha256": "8fbfbed8d2fb575d4e45e6a12062c72ec75c35e6a1f5c8b2e5b6011470d58cb8"
   },
-  "core/claude_bridge.py:1222:routine": {
+  "core/claude_bridge.py:1242:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1222,
+    "line": 1242,
+    "expression": "def _context_tokens(usage: dict[str, Any]) -> int:",
+    "sha256": "0a3690d5d398e6c9a384b68cf5716961da3cf4efcbc9901df73e48c074f16c49"
+  },
+  "core/claude_bridge.py:1262:routine": {
+    "category": "routine",
+    "source": "core/claude_bridge.py",
+    "line": 1262,
     "expression": "def _prompt_tokens(command: list[str]) -> int:",
     "sha256": "604a34d10dffc41ddc3570aec3d145d8e125438b41364e1c320e66d5fb223509"
   },
-  "core/claude_bridge.py:1257:routine": {
+  "core/claude_bridge.py:1297:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1257,
+    "line": 1297,
     "expression": "def _tool_status(block: dict[str, Any]) -> str:",
     "sha256": "760542301a1e16274134bed6cb509344bede498093ebf2353f58a4a6f772915b"
   },
@@ -1102,223 +1137,223 @@
     "category": "routine",
     "source": "core/claude_bridge.py",
     "line": 291,
-    "expression": "def send_message(self, message: str, attachments: tuple[str, ...], model: str, effort: str, session_id: str, checkpoint: str | None, directory: Path | None, on_chunk: Callable[[str], None], stop_flag: threading.Event, folders: tuple[Path, ...]=(), on_status: Callable[[str], None] | None=None, *, system_prompt: str=ANSWER_INSTRUCTION) -> str | None:",
-    "sha256": "75de0fc1524f4e248c8c7b0489533d09ae5d450174450a974c5b9b164bdfae1d"
+    "expression": "def send_message(self, message: str, attachments: tuple[str, ...], model: str, effort: str, session_id: str, checkpoint: str | None, directory: Path | None, on_chunk: Callable[[str], None], stop_flag: threading.Event, folders: tuple[Path, ...]=(), on_status: Callable[[str], None] | None=None, *, system_prompt: str=ANSWER_INSTRUCTION, on_usage: Callable[[int, int], None] | None=None) -> str | None:",
+    "sha256": "aa489b025631d05aad05e1e803fa1fa723e667134f08c1fe7253ab45c81e0b68"
   },
-  "core/claude_bridge.py:402:routine": {
+  "core/claude_bridge.py:422:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 402,
+    "line": 422,
     "expression": "def extract_evidence(self, message: str, screenshots: tuple[CaptureImage, ...], model: str, stop_flag: threading.Event, *, effort: str='default', system_prompt: str=EXTRACTION_INSTRUCTION) -> object:",
     "sha256": "40da5f7a1184c3dadbbb2a69d2d5208a5b29f9aeb3c503368483bfc2bd153755"
   },
-  "core/claude_bridge.py:465:routine": {
+  "core/claude_bridge.py:485:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 465,
+    "line": 485,
     "expression": "@staticmethod",
     "sha256": "6d4cd80374d56146ae36688540a7653835e14a7e3bcca0e506d8e5ff91d0379a"
   },
-  "core/claude_bridge.py:487:routine": {
+  "core/claude_bridge.py:507:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 487,
+    "line": 507,
     "expression": "@staticmethod",
     "sha256": "16461eebf972bcc744517fc0dfdc0a1305475b10893cd6b03e96fffe41e5d339"
   },
-  "core/claude_bridge.py:522:routine": {
+  "core/claude_bridge.py:542:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 522,
+    "line": 542,
     "expression": "def _command(self) -> list[str]:",
     "sha256": "bf02f1e23386334acd8ef9529fdb23d60ce39c0c9d4625e03e81067dbeb95163"
   },
-  "core/claude_bridge.py:549:routine": {
+  "core/claude_bridge.py:569:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 549,
+    "line": 569,
     "expression": "def _environment(self) -> dict[str, str]:",
     "sha256": "9eee018cc6f81dda0583934e8a4eabe0f4a2f74309b0b50510906720fd97a9ff"
   },
-  "core/claude_bridge.py:567:routine": {
+  "core/claude_bridge.py:587:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 567,
+    "line": 587,
     "expression": "def _content(self, message: str, attachments: tuple[str, ...]) -> list[dict[str, Any]]:",
     "sha256": "f806c1853b75c303515351b8b5ea31731852542c7a624c4980984488bce57383"
   },
-  "core/claude_bridge.py:614:routine": {
+  "core/claude_bridge.py:634:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 614,
+    "line": 634,
     "expression": "def _events(self, arguments: list[str], payload: dict[str, Any], stop_flag: threading.Event, timeout: float, directory: Path | None, folders: tuple[Path, ...]=(), warm_slot: _WarmProcess | None=None) -> Generator[dict[str, Any], None, None]:",
     "sha256": "fd7cba4812d4ce0cd78cc54f75f09682a9e67213d0ab2740058619c7d101f87e"
   },
-  "core/claude_bridge.py:704:routine": {
+  "core/claude_bridge.py:724:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 704,
+    "line": 724,
     "expression": "def _launch(self, arguments: list[str], directory: Path | None, folders: tuple[Path, ...]) -> tuple[list[str], Path]:",
     "sha256": "48743796f550d60cb655d019c860deb25445fa0d275e9f063fe498cd816c3e12"
   },
-  "core/claude_bridge.py:741:routine": {
+  "core/claude_bridge.py:761:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 741,
+    "line": 761,
     "expression": "def _spawn(self, command: list[str], cwd: Path) -> subprocess.Popen[str]:",
     "sha256": "b6c2050428ec3a593377941643bbab4d2d3542ea19e873fd50afc55e25d847f2"
   },
-  "core/claude_bridge.py:768:routine": {
+  "core/claude_bridge.py:788:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 768,
+    "line": 788,
     "expression": "def _prompt_command(self, command: list[str], cleanup: ExitStack) -> list[str]:",
     "sha256": "91c2df0a3b70eb3ce54df8116f8059c6a03d23b91eaf08922b5bcd148344352f"
   },
-  "core/claude_bridge.py:801:routine": {
+  "core/claude_bridge.py:821:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 801,
+    "line": 821,
     "expression": "def _schedule_warm(self, slot: _WarmProcess, turn: ClaudeTurn | _ClaudeExtraction | None) -> None:",
     "sha256": "9a96f027aa38c9aa3818674055a141fc52abafcd4b4be8eac0df95723e63ba7f"
   },
-  "core/claude_bridge.py:824:routine": {
+  "core/claude_bridge.py:844:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 824,
+    "line": 844,
     "expression": "def _start_warm(self, slot: _WarmProcess, turn: ClaudeTurn | _ClaudeExtraction) -> None:",
     "sha256": "2fd7485e8db4a8e259ea6df95b858262b71a5a9cc98d94df949878a4f8d033eb"
   },
-  "core/claude_bridge.py:883:routine": {
+  "core/claude_bridge.py:903:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 883,
+    "line": 903,
     "expression": "def _warm_cache(self, command: list[str], cwd: Path) -> None:",
     "sha256": "f595aa87c6a78ba8f37b16b077d2384c456687b3959d1a9902a191bce0b40346"
   },
-  "core/claude_bridge.py:916:routine": {
+  "core/claude_bridge.py:936:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 916,
+    "line": 936,
     "expression": "def _drain(self, command: list[str], cwd: Path, payload: dict[str, Any]) -> None:",
     "sha256": "86e2e20d09abaf2110e8476ccb5effc0c09086366ca595b13c8e667d4a342bd0"
-  },
-  "core/claude_bridge.py:959:routine": {
-    "category": "routine",
-    "source": "core/claude_bridge.py",
-    "line": 959,
-    "expression": "def _settle_cache(self, key: tuple[str, ...], tokens: int | None) -> None:",
-    "sha256": "1edee479522081a255be66f850d65aeef19ca159984b75ceda9c5cf13383a3c6"
   },
   "core/claude_bridge.py:979:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
     "line": 979,
+    "expression": "def _settle_cache(self, key: tuple[str, ...], tokens: int | None) -> None:",
+    "sha256": "1edee479522081a255be66f850d65aeef19ca159984b75ceda9c5cf13383a3c6"
+  },
+  "core/claude_bridge.py:999:routine": {
+    "category": "routine",
+    "source": "core/claude_bridge.py",
+    "line": 999,
     "expression": "def _report_cache(self) -> None:",
     "sha256": "4b1fbfac03daea051a8f6ed93444a551a6fde69f02e030b6974d1b6ae7e72087"
   },
-  "core/claude_bridge.py:993:routine": {
+  "core/claude_bridge.py:1013:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 993,
+    "line": 1013,
     "expression": "@staticmethod",
     "sha256": "57b15add8281b366a6e47226c75c619120c37740d6996528cd0f4919b4a03e6f"
   },
-  "core/claude_bridge.py:1014:routine": {
+  "core/claude_bridge.py:1034:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1014,
+    "line": 1034,
     "expression": "def _cache_used(self, launch: tuple[list[str], Path], used: bool) -> bool:",
     "sha256": "4af2b29d4ee0300bd97ede963227be54ce85de3a4c54d2f893714809d49d33fb"
   },
-  "core/claude_bridge.py:1039:routine": {
+  "core/claude_bridge.py:1059:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1039,
+    "line": 1059,
     "expression": "def _refresh_cache(self) -> None:",
     "sha256": "c1f5d0d25002fc66920265b564e291536f424879cdd7bc6b532b802ee160e56b"
   },
-  "core/claude_bridge.py:1054:routine": {
+  "core/claude_bridge.py:1074:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1054,
+    "line": 1074,
     "expression": "def _take_warm(self, slot: _WarmProcess, command: list[str], cwd: Path) -> subprocess.Popen[str] | None:",
     "sha256": "3842ffc7f537582971fd36f364f23e382712ca79917a0d76b753eb33dfb239d3"
   },
-  "core/claude_bridge.py:1080:routine": {
+  "core/claude_bridge.py:1100:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1080,
+    "line": 1100,
     "expression": "def _expire_warm(self, slot: _WarmProcess, process: subprocess.Popen[str]) -> None:",
     "sha256": "7bbbf22dd27689e241f3df2c2464c8fe89b142bb74e04af10b0ae061f3323438"
   },
-  "core/claude_bridge.py:1092:routine": {
+  "core/claude_bridge.py:1112:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1092,
+    "line": 1112,
     "expression": "def _discard_warm(self, slot: _WarmProcess) -> None:",
     "sha256": "3f350c62fc3b7623c0908392594435a9eceb4a77444432c1b6e10d832ba0411f"
   },
-  "core/claude_bridge.py:1105:routine": {
+  "core/claude_bridge.py:1125:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1105,
+    "line": 1125,
     "expression": "def _reap(self, process: subprocess.Popen[str]) -> None:",
     "sha256": "5cdf906050258e0bab5724b5b05278fda07c9a953a01c02c29f11e11b35e264f"
   },
-  "core/claude_bridge.py:1117:routine": {
+  "core/claude_bridge.py:1137:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1117,
+    "line": 1137,
     "expression": "def _release(self, process: subprocess.Popen[str]) -> None:",
     "sha256": "6b7255692852e42d74354eb5a844255791dc7ac796c5f0472e25cd9a774f3c5a"
   },
-  "core/claude_bridge.py:1130:routine": {
+  "core/claude_bridge.py:1150:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1130,
+    "line": 1150,
     "expression": "def _finish_process(self, process: subprocess.Popen[str]) -> None:",
     "sha256": "cb7272733f48c49250fa43b5a368d40a40d75cdef14595243e850a249e5c4930"
   },
-  "core/claude_bridge.py:1145:routine": {
+  "core/claude_bridge.py:1165:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1145,
+    "line": 1165,
     "expression": "@staticmethod",
     "sha256": "e98723ab597b2f77c72a91d8379c05679db7f60df2940a8e770c62030979b32b"
   },
-  "core/claude_bridge.py:1159:routine": {
+  "core/claude_bridge.py:1179:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1159,
+    "line": 1179,
     "expression": "@staticmethod",
     "sha256": "d93fe2c7b0ef2aab7d50ddba0d4df41381230a1329f2a325c4c05efaee010a49"
   },
-  "core/claude_bridge.py:1177:routine": {
+  "core/claude_bridge.py:1197:routine": {
     "category": "routine",
     "source": "core/claude_bridge.py",
-    "line": 1177,
+    "line": 1197,
     "expression": "@staticmethod",
     "sha256": "5e98307050be766203711e67cc541474a664970f178270fa16d19f3839f2b88a"
   },
-  "core/claude_bridge.py:1269:branch": {
+  "core/claude_bridge.py:1309:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1269,
+    "line": 1309,
     "expression": "if tool == 'Read' and values.get('file_path'):",
     "sha256": "72b5b3343e6ada2ce5ac28af348bf1bfc761f888768beaf63b955ca03709de7f"
   },
-  "core/claude_bridge.py:1271:branch": {
+  "core/claude_bridge.py:1311:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1271,
+    "line": 1311,
     "expression": "if tool == 'Grep' and values.get('pattern'):",
     "sha256": "2317c67932136c89566be7e57e7e4498c8dbfb192f2f348802aa0610ca6f7a62"
   },
-  "core/claude_bridge.py:1273:branch": {
+  "core/claude_bridge.py:1313:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1273,
+    "line": 1313,
     "expression": "if tool == 'Glob' and values.get('pattern'):",
     "sha256": "cea18c369883051119b2792be429f3aaac7c07c440818c5ff18ebc9d19632530"
   },
@@ -1357,143 +1392,143 @@
     "expression": "if effort != 'default':",
     "sha256": "25ee48b351aae56031a48540001f13f98ff461959a43bfe3bfb1698282f546e0"
   },
-  "core/claude_bridge.py:460:branch": {
+  "core/claude_bridge.py:480:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 460,
+    "line": 480,
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/claude_bridge.py:482:branch": {
+  "core/claude_bridge.py:502:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 482,
+    "line": 502,
     "expression": "if effort != 'default':",
     "sha256": "25ee48b351aae56031a48540001f13f98ff461959a43bfe3bfb1698282f546e0"
   },
-  "core/claude_bridge.py:510:branch": {
+  "core/claude_bridge.py:530:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 510,
+    "line": 530,
     "expression": "if system_prompt:",
     "sha256": "d224c06324bf287c77787dc198b8349efecc1450639e37563e641424b46f54cb"
-  },
-  "core/claude_bridge.py:512:branch": {
-    "category": "branch",
-    "source": "core/claude_bridge.py",
-    "line": 512,
-    "expression": "if effort != 'default':",
-    "sha256": "25ee48b351aae56031a48540001f13f98ff461959a43bfe3bfb1698282f546e0"
-  },
-  "core/claude_bridge.py:514:branch": {
-    "category": "branch",
-    "source": "core/claude_bridge.py",
-    "line": 514,
-    "expression": "if checkpoint:",
-    "sha256": "f2767a4a5d9e77e683bf5dd840d657f341389e5c629ec232da757cbb4c3f9b60"
-  },
-  "core/claude_bridge.py:529:branch": {
-    "category": "branch",
-    "source": "core/claude_bridge.py",
-    "line": 529,
-    "expression": "if executable and Path(executable).suffix.lower() == '.exe':",
-    "sha256": "983f2b2523670308f9ae76986dd1a12c19258583470592596b0a807044eef7e5"
   },
   "core/claude_bridge.py:532:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
     "line": 532,
-    "expression": "if native.is_file():",
-    "sha256": "e74e3b71b72a51d98b468a80d2823464ed3228d06fccbe4767a2aec5ba218eb4"
+    "expression": "if effort != 'default':",
+    "sha256": "25ee48b351aae56031a48540001f13f98ff461959a43bfe3bfb1698282f546e0"
   },
   "core/claude_bridge.py:534:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
     "line": 534,
+    "expression": "if checkpoint:",
+    "sha256": "f2767a4a5d9e77e683bf5dd840d657f341389e5c629ec232da757cbb4c3f9b60"
+  },
+  "core/claude_bridge.py:549:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 549,
+    "expression": "if executable and Path(executable).suffix.lower() == '.exe':",
+    "sha256": "983f2b2523670308f9ae76986dd1a12c19258583470592596b0a807044eef7e5"
+  },
+  "core/claude_bridge.py:552:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 552,
+    "expression": "if native.is_file():",
+    "sha256": "e74e3b71b72a51d98b468a80d2823464ed3228d06fccbe4767a2aec5ba218eb4"
+  },
+  "core/claude_bridge.py:554:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 554,
     "expression": "if executable:",
     "sha256": "1793ce87cc6d50625b6ab5a3f07438f4b1ee7001f36ce07b34a195661368da00"
   },
-  "core/claude_bridge.py:718:branch": {
+  "core/claude_bridge.py:738:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 718,
+    "line": 738,
     "expression": "if directory is not None and (not directory.is_dir()):",
     "sha256": "cd2d2f9766cb8bc9c2095973adbf34c0f3e950049236815eb5270fabc21673fe"
   },
-  "core/claude_bridge.py:810:branch": {
+  "core/claude_bridge.py:830:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 810,
+    "line": 830,
     "expression": "if not self.live:",
     "sha256": "dc0e136d78bc90152f3701d9507a054fa7e629ad2fc172798fb2f6e05cd24943"
   },
-  "core/claude_bridge.py:873:branch": {
+  "core/claude_bridge.py:893:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 873,
+    "line": 893,
     "expression": "if background:",
     "sha256": "6793b1a26a3e5c7de8fa5529988604643b26934e06fbdff5bd3d5b7d484c1918"
   },
-  "core/claude_bridge.py:897:branch": {
+  "core/claude_bridge.py:917:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 897,
+    "line": 917,
     "expression": "if not self._cache_used((warm, cwd), False):",
     "sha256": "4322f3e3790cb5eb10532cf6209fe34d44e6d0ee9eb8d5b28cc2080bd5a22964"
   },
-  "core/claude_bridge.py:982:branch": {
+  "core/claude_bridge.py:1002:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 982,
+    "line": 1002,
     "expression": "if self.cache_turn is not None:",
     "sha256": "56bf496c794990b28bf215de6ce47fea82c79767ba5798dfd1283dae09fc3e8f"
   },
-  "core/claude_bridge.py:987:branch": {
+  "core/claude_bridge.py:1007:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 987,
+    "line": 1007,
     "expression": "if state != self.cache_reported:",
     "sha256": "0e8ce620627566d3b429dbcf64343f9e63bcf60d90ac4932ff15cc47a79168a6"
   },
-  "core/claude_bridge.py:1051:branch": {
+  "core/claude_bridge.py:1071:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1051,
+    "line": 1071,
     "expression": "if launch is not None and (not idle) and (not self.closed.is_set()):",
     "sha256": "54916c19008fb2a80dde4ab458ebd9872ee31393c81f3dd70b16707091cff5c5"
   },
-  "core/claude_bridge.py:1073:branch": {
+  "core/claude_bridge.py:1093:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1073,
+    "line": 1093,
     "expression": "if warm is None:",
     "sha256": "55f5c18396752107b9a53f6aa99f243a4bc718b8961404fc5aa105e04edbf2e0"
   },
-  "core/claude_bridge.py:1075:branch": {
+  "core/claude_bridge.py:1095:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1075,
+    "line": 1095,
     "expression": "if warm[0] == command and warm[1] == cwd and (warm[2].poll() is None):",
     "sha256": "13d1eb1c736d2f8f2b2b7c81036567399d9919a97af9dce3113933dfa3989106"
   },
-  "core/claude_bridge.py:1098:branch": {
+  "core/claude_bridge.py:1118:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1098,
+    "line": 1118,
     "expression": "if slot.timer is not None:",
     "sha256": "e8c9cd16bd577b0dc219291103b7f3911d4103991eaabc0e485340c2f82eb11d"
   },
-  "core/claude_bridge.py:1101:branch": {
+  "core/claude_bridge.py:1121:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1101,
+    "line": 1121,
     "expression": "if slot.waiting is not None:",
     "sha256": "1d293c75ce6ff7593b75c093084c9984d5a4ca8a4556cc810997ef6d71b003b2"
   },
-  "core/claude_bridge.py:1140:branch": {
+  "core/claude_bridge.py:1160:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1140,
+    "line": 1160,
     "expression": "if prompt_files is not None:",
     "sha256": "b721dfd43b826b2e44d5814aa67c2a97ea46756ecd1ccbf51e24f0c21e2bf810"
   },
@@ -1546,13 +1581,6 @@
     "expression": "if row.get('supportsEffort') is False:",
     "sha256": "eafeb6873b0c232d59638109ffe6b47f897258b35b315c7ee322a1fa2f4547f9"
   },
-  "core/claude_bridge.py:327:branch": {
-    "category": "branch",
-    "source": "core/claude_bridge.py",
-    "line": 327,
-    "expression": "if stop_flag.is_set():",
-    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
-  },
   "core/claude_bridge.py:330:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
@@ -1560,192 +1588,199 @@
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/claude_bridge.py:394:branch": {
+  "core/claude_bridge.py:333:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 394,
+    "line": 333,
     "expression": "if stop_flag.is_set():",
     "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
   },
-  "core/claude_bridge.py:543:branch": {
+  "core/claude_bridge.py:414:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 543,
+    "line": 414,
+    "expression": "if stop_flag.is_set():",
+    "sha256": "dede007e21ad8b9523d0ebc556e7286580210c7b920d2d3687be4ee090919e12"
+  },
+  "core/claude_bridge.py:563:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 563,
     "expression": "if node and entry.is_file():",
     "sha256": "916f8dad11f63eaf417395c8be62d502f797f582d0256d64a429f0a6d22bc258"
   },
-  "core/claude_bridge.py:583:branch": {
+  "core/claude_bridge.py:603:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 583,
+    "line": 603,
     "expression": "if mime in ('image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf'):",
     "sha256": "51901e16f61cf56c32a2dbcddc9af91dd78f6e6f3f5646bbf5fc61e9f16cd1e1"
   },
-  "core/claude_bridge.py:643:branch": {
+  "core/claude_bridge.py:663:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 643,
+    "line": 663,
     "expression": "if self.closed.is_set() or stop_flag.is_set():",
     "sha256": "b275fb8324202a627c82b8132f43f2b191762120e79ca6525d7916608dec6b82"
   },
-  "core/claude_bridge.py:647:branch": {
+  "core/claude_bridge.py:667:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 647,
+    "line": 667,
     "expression": "if process is None:",
     "sha256": "7a8d62dc8947470788051513c4a4a1d7e3ed27508963f54a3cc88a07160c32a9"
   },
-  "core/claude_bridge.py:651:background": {
+  "core/claude_bridge.py:671:background": {
     "category": "background",
     "source": "core/claude_bridge.py",
-    "line": 651,
+    "line": 671,
     "expression": "threading.Thread(target=self._read_stdout, args=(process, messages), daemon=True)",
     "sha256": "5ceb561288feab672829c814456e35399f0acce7ef8b97e07bdca5fb957e3669"
   },
-  "core/claude_bridge.py:654:background": {
+  "core/claude_bridge.py:674:background": {
     "category": "background",
     "source": "core/claude_bridge.py",
-    "line": 654,
+    "line": 674,
     "expression": "threading.Thread(target=self._read_stderr, args=(process, errors), daemon=True)",
     "sha256": "8f0b9dcabc81a2e9d8abb6731142a459a8af0c9000b850dcc79265c56e225d6a"
   },
-  "core/claude_bridge.py:688:branch": {
+  "core/claude_bridge.py:708:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 688,
+    "line": 708,
     "expression": "if process.stdin is not None:",
     "sha256": "c388f608cae52b3c61e6ba2f56b56de7caa16549991185996d061a4f5b3dc7dc"
   },
-  "core/claude_bridge.py:780:branch": {
+  "core/claude_bridge.py:800:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 780,
+    "line": 800,
     "expression": "if flag not in SYSTEM_PROMPT_DEFAULTS or prompt == SYSTEM_PROMPT_DEFAULTS[flag]:",
     "sha256": "522d76c729470e3f483fcbafa7d4da0d19244924df1732b56fa48d6e27660788"
   },
-  "core/claude_bridge.py:813:branch": {
+  "core/claude_bridge.py:833:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 813,
+    "line": 833,
     "expression": "if turn == slot.turn:",
     "sha256": "ea64922c4cfb9d7d06a047e22fefee84f3f30ff39d3b909bcb9dc63351916818"
   },
-  "core/claude_bridge.py:817:branch": {
+  "core/claude_bridge.py:837:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 817,
+    "line": 837,
     "expression": "if turn is None or self.closed.is_set():",
     "sha256": "a002339913d29d9fa07ba58fb9e6a27935cbb8492365ae08678f579033349e9a"
   },
-  "core/claude_bridge.py:835:branch": {
+  "core/claude_bridge.py:855:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 835,
+    "line": 855,
     "expression": "if isinstance(turn, ClaudeTurn):",
     "sha256": "726023e208a9abb8f124ae9eb115e50cc0916cc6500a03b4590a83b8bcebfd47"
   },
-  "core/claude_bridge.py:856:failure": {
+  "core/claude_bridge.py:876:failure": {
     "category": "failure",
     "source": "core/claude_bridge.py",
-    "line": 856,
+    "line": 876,
     "expression": "except (OSError, RuntimeError):",
     "sha256": "f865c2559872d0ce93c2f8076b3c55b7b5021c3101af543c118f138795842e13"
   },
-  "core/claude_bridge.py:859:branch": {
+  "core/claude_bridge.py:879:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 859,
+    "line": 879,
     "expression": "if slot.turn != turn or slot.waiting is not None:",
     "sha256": "31a8b065400d465ead83ef07945e3e64404b5fbf6c1b0d4f5bb039446ddb2b4a"
   },
-  "core/claude_bridge.py:878:branch": {
+  "core/claude_bridge.py:898:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 878,
+    "line": 898,
     "expression": "if isinstance(turn, ClaudeTurn):",
     "sha256": "6ee3f1b336d746b26ecc9e4fc47e2d3c0e059002f8cd6022020d392364f45494"
   },
-  "core/claude_bridge.py:926:branch": {
+  "core/claude_bridge.py:946:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 926,
+    "line": 946,
     "expression": "if self.closed.is_set():",
     "sha256": "0421d49b95644b68ff823744bb48687ab5215f44422ead3c9ddeceef50a80b0b"
   },
-  "core/claude_bridge.py:950:failure": {
+  "core/claude_bridge.py:970:failure": {
     "category": "failure",
     "source": "core/claude_bridge.py",
-    "line": 950,
+    "line": 970,
     "expression": "except (OSError, ValueError, subprocess.TimeoutExpired):",
     "sha256": "19ea92fb4baa60084ae7f3270c22a612064c858b921e07625e95829582f75f30"
   },
-  "core/claude_bridge.py:970:branch": {
+  "core/claude_bridge.py:990:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 970,
+    "line": 990,
     "expression": "if tokens is None:",
     "sha256": "9a98cb2c2f1dbf18a0efad225d326a2cc5a01020cdff56eabfe691d3eed5dad2"
   },
-  "core/claude_bridge.py:989:branch": {
+  "core/claude_bridge.py:1009:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 989,
+    "line": 1009,
     "expression": "if self.on_cache is not None:",
     "sha256": "5e0781a6b185cc9c4ea2cdd065edc0383c1ecce1fd68c29e6c4304bc8280348f"
   },
-  "core/claude_bridge.py:1027:branch": {
+  "core/claude_bridge.py:1047:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1027,
+    "line": 1047,
     "expression": "if used:",
     "sha256": "a23695da064641f4235adf9fc38eab002de33795d640a2ad9dece873d35b7fd8"
   },
-  "core/claude_bridge.py:1032:branch": {
+  "core/claude_bridge.py:1052:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1032,
+    "line": 1052,
     "expression": "if self.cache_timer is not None:",
     "sha256": "bf6b1db483f186a916e213e2799a8ec430bedda71877d0cbb64277b6dca06b76"
   },
-  "core/claude_bridge.py:1044:branch": {
+  "core/claude_bridge.py:1064:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1044,
+    "line": 1064,
     "expression": "if launch is not None and idle:",
     "sha256": "9e35ee8626fac747bb3c7e27937db908713e0b30576e411fffe1ed2dc062ddf4"
   },
-  "core/claude_bridge.py:1070:branch": {
+  "core/claude_bridge.py:1090:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1070,
+    "line": 1090,
     "expression": "if slot.timer is not None:",
     "sha256": "e8c9cd16bd577b0dc219291103b7f3911d4103991eaabc0e485340c2f82eb11d"
   },
-  "core/claude_bridge.py:1088:branch": {
+  "core/claude_bridge.py:1108:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1088,
+    "line": 1108,
     "expression": "if slot.waiting is not None and slot.waiting[2] is process:",
     "sha256": "8aa434ea5da3169176734bc751fdc528b687315abb9868efa097324a8fd21fc7"
   },
-  "core/claude_bridge.py:1113:failure": {
+  "core/claude_bridge.py:1133:failure": {
     "category": "failure",
     "source": "core/claude_bridge.py",
-    "line": 1113,
+    "line": 1133,
     "expression": "except OSError:",
     "sha256": "7f0320ddfb262a364a6457b76c793cbf9204c146b5641c34e39bc845314bf469"
   },
-  "core/claude_bridge.py:1125:failure": {
+  "core/claude_bridge.py:1145:failure": {
     "category": "failure",
     "source": "core/claude_bridge.py",
-    "line": 1125,
+    "line": 1145,
     "expression": "except subprocess.TimeoutExpired:",
     "sha256": "a5a38459cf7f84463622fa79ac80c9af46b6286c1a5d3e75d3b4c52b31e6bec5"
   },
-  "core/claude_bridge.py:1152:branch": {
+  "core/claude_bridge.py:1172:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1152,
+    "line": 1172,
     "expression": "if pipe is not None:",
     "sha256": "994eee5206cb4b32cd7f35d8b8ed01ac9763728c8ba784e9545dda19c3f1d278"
   },
@@ -1798,192 +1833,192 @@
     "expression": "if event.get('is_error') or event.get('subtype') != 'success':",
     "sha256": "db1cfb5144de006b0d0f3d3d2317f87632dab7c0cf5639cada934c8db0eab51b"
   },
-  "core/claude_bridge.py:455:branch": {
+  "core/claude_bridge.py:475:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 455,
+    "line": 475,
     "expression": "if event.get('type') != 'result':",
     "sha256": "16f88508c433848fe862af59863db61927b4cfcec877f336847575b2447672e9"
   },
-  "core/claude_bridge.py:457:branch": {
+  "core/claude_bridge.py:477:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 457,
+    "line": 477,
     "expression": "if event.get('is_error') or event.get('subtype') != 'success':",
     "sha256": "6d0c5dcddc01eb75413c24fdfb9f39a257671f5500b95ed15ae8442f097c9ff8"
   },
-  "core/claude_bridge.py:600:branch": {
+  "core/claude_bridge.py:620:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 600,
+    "line": 620,
     "expression": "if mime.startswith('text/'):",
     "sha256": "ada0da66d8cf761f0851b9b923636b3f919525b52903d804b08fa5290508c44c"
   },
-  "core/claude_bridge.py:644:branch": {
+  "core/claude_bridge.py:664:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 644,
+    "line": 664,
     "expression": "if process is not None:",
     "sha256": "85aaed81b08e304eb17f1b6e42b7a8cb5390ddf33e8251a6254a80d164597548"
-  },
-  "core/claude_bridge.py:665:branch": {
-    "category": "branch",
-    "source": "core/claude_bridge.py",
-    "line": 665,
-    "expression": "if time.monotonic() >= deadline:",
-    "sha256": "6c39486530abbe6861c794cbd1782e6beea57461e40df3c908ddbef9cb890e55"
-  },
-  "core/claude_bridge.py:673:branch": {
-    "category": "branch",
-    "source": "core/claude_bridge.py",
-    "line": 673,
-    "expression": "if line is None:",
-    "sha256": "eb83d059764a719147950d3489748a91822380b2dbf4d300e25786c7b514f2a6"
   },
   "core/claude_bridge.py:685:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
     "line": 685,
+    "expression": "if time.monotonic() >= deadline:",
+    "sha256": "6c39486530abbe6861c794cbd1782e6beea57461e40df3c908ddbef9cb890e55"
+  },
+  "core/claude_bridge.py:693:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 693,
+    "expression": "if line is None:",
+    "sha256": "eb83d059764a719147950d3489748a91822380b2dbf4d300e25786c7b514f2a6"
+  },
+  "core/claude_bridge.py:705:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 705,
     "expression": "if isinstance(event, dict):",
     "sha256": "da15b31f512270ddc759df0c8576b6c9999caf89b157e2cac5e115276b6b0fb8"
   },
-  "core/claude_bridge.py:694:branch": {
+  "core/claude_bridge.py:714:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 694,
+    "line": 714,
     "expression": "if stop_flag.is_set() and process.poll() is None:",
     "sha256": "3d89abd99c53599aa8adf978f3eec19e19ea4d421f69770cba977d175766c61d"
   },
-  "core/claude_bridge.py:697:failure": {
+  "core/claude_bridge.py:717:failure": {
     "category": "failure",
     "source": "core/claude_bridge.py",
-    "line": 697,
+    "line": 717,
     "expression": "except subprocess.TimeoutExpired:",
     "sha256": "a5a38459cf7f84463622fa79ac80c9af46b6286c1a5d3e75d3b4c52b31e6bec5"
   },
-  "core/claude_bridge.py:752:background": {
+  "core/claude_bridge.py:772:background": {
     "category": "background",
     "source": "core/claude_bridge.py",
-    "line": 752,
+    "line": 772,
     "expression": "subprocess.Popen(self._prompt_command(command, prompt_files), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='replace', cwd=cwd, env=self._environment(), creationflags=subprocess.CREATE_NO_WINDOW)",
     "sha256": "655b2259f6545b278ef4f52a7064decde2a440867b9fbc168325a732e51d4481"
   },
-  "core/claude_bridge.py:862:branch": {
+  "core/claude_bridge.py:882:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 862,
+    "line": 882,
     "expression": "if self.closed.is_set():",
     "sha256": "0421d49b95644b68ff823744bb48687ab5215f44422ead3c9ddeceef50a80b0b"
   },
-  "core/claude_bridge.py:930:failure": {
+  "core/claude_bridge.py:950:failure": {
     "category": "failure",
     "source": "core/claude_bridge.py",
-    "line": 930,
+    "line": 950,
     "expression": "except OSError:",
     "sha256": "166b209bf83e4e6f21b2e2b689b5ae58763e81b1f138c9307470b162f24bee1f"
   },
-  "core/claude_bridge.py:973:branch": {
+  "core/claude_bridge.py:993:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 973,
+    "line": 993,
     "expression": "if tokens:",
     "sha256": "fcecdbeffb97ddc4790b7f58db8279f1b1f6b70590c2741457533eb946f0c04d"
   },
-  "core/claude_bridge.py:1029:branch": {
+  "core/claude_bridge.py:1049:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1029,
+    "line": 1049,
     "expression": "if now - self.cache_used.get(key, -CACHE_FRESH) < CACHE_FRESH:",
     "sha256": "e6677bdae7f4b3a3ed2bd2ce10ac16c32ee1ab63c2199861302b972d0dc1a494"
   },
-  "core/claude_bridge.py:1171:branch": {
+  "core/claude_bridge.py:1191:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 1171,
+    "line": 1191,
     "expression": "if line.strip():",
     "sha256": "5926d98c498a48941bf4a526291871f9c58c5b92ab74acfdec512e470e83e31c"
   },
-  "core/claude_bridge.py:358:branch": {
+  "core/claude_bridge.py:363:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 358,
+    "line": 363,
     "expression": "if event.get('parent_tool_use_id'):",
     "sha256": "de8f83d2cde4597db84d4f8a62c8ced757da7f3116d0f91d7484d0a443ff226d"
   },
-  "core/claude_bridge.py:360:branch": {
+  "core/claude_bridge.py:365:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 360,
+    "line": 365,
     "expression": "if kind == 'stream_event':",
-    "sha256": "191957543036c7caed18285c637c43bac0c5e12435ae3a646575befdfc572fc9"
-  },
-  "core/claude_bridge.py:671:failure": {
-    "category": "failure",
-    "source": "core/claude_bridge.py",
-    "line": 671,
-    "expression": "except queue.Empty:",
-    "sha256": "87318395553ca94230d39bc312a76b7a7c230f2f3047e46e651552e698d1d096"
-  },
-  "core/claude_bridge.py:674:branch": {
-    "category": "branch",
-    "source": "core/claude_bridge.py",
-    "line": 674,
-    "expression": "if process.wait(timeout=5) != 0:",
-    "sha256": "84d9b6d5253c954eae622ef3ac73c3e80b78139dea10f546ef7fd6af43557ae7"
-  },
-  "core/claude_bridge.py:681:failure": {
-    "category": "failure",
-    "source": "core/claude_bridge.py",
-    "line": 681,
-    "expression": "except ValueError as exc:",
-    "sha256": "857b6347c364c82b0e6d95cf2de6c190941c7a229f43c9013926047c4e506faa"
+    "sha256": "c3ae65f2291b281ef67749095d0a28f838b0f7b20adc96497311fec36f88019a"
   },
   "core/claude_bridge.py:691:failure": {
     "category": "failure",
     "source": "core/claude_bridge.py",
     "line": 691,
+    "expression": "except queue.Empty:",
+    "sha256": "87318395553ca94230d39bc312a76b7a7c230f2f3047e46e651552e698d1d096"
+  },
+  "core/claude_bridge.py:694:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 694,
+    "expression": "if process.wait(timeout=5) != 0:",
+    "sha256": "84d9b6d5253c954eae622ef3ac73c3e80b78139dea10f546ef7fd6af43557ae7"
+  },
+  "core/claude_bridge.py:701:failure": {
+    "category": "failure",
+    "source": "core/claude_bridge.py",
+    "line": 701,
+    "expression": "except ValueError as exc:",
+    "sha256": "857b6347c364c82b0e6d95cf2de6c190941c7a229f43c9013926047c4e506faa"
+  },
+  "core/claude_bridge.py:711:failure": {
+    "category": "failure",
+    "source": "core/claude_bridge.py",
+    "line": 711,
     "expression": "except OSError:",
     "sha256": "7f0320ddfb262a364a6457b76c793cbf9204c146b5641c34e39bc845314bf469"
   },
-  "core/claude_bridge.py:866:failure": {
+  "core/claude_bridge.py:886:failure": {
     "category": "failure",
     "source": "core/claude_bridge.py",
-    "line": 866,
+    "line": 886,
     "expression": "except OSError:",
     "sha256": "d52ef3e20e47c3b78b2ad5b33e32b0785f5a09b588d06846e6d698abf8090db3"
   },
-  "core/claude_bridge.py:912:background": {
+  "core/claude_bridge.py:932:background": {
     "category": "background",
     "source": "core/claude_bridge.py",
-    "line": 912,
+    "line": 932,
     "expression": "threading.Thread(target=self._drain, args=(warm, cwd, payload), daemon=True)",
     "sha256": "0be0694161dfcdb3f333f75708cae609a3037be6423c25c62600a0ff5d08bc9b"
   },
-  "core/claude_bridge.py:933:background": {
+  "core/claude_bridge.py:953:background": {
     "category": "background",
     "source": "core/claude_bridge.py",
-    "line": 933,
+    "line": 953,
     "expression": "threading.Thread(target=self._read_stderr, args=(process, []), daemon=True)",
     "sha256": "abc0c590bf702b4f753b7687ec3dc45cf840d077f3f31e4ce6099550453114d9"
   },
-  "core/claude_bridge.py:945:branch": {
+  "core/claude_bridge.py:965:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 945,
+    "line": 965,
     "expression": "if isinstance(usage, dict) and event.get('type') == 'result':",
     "sha256": "687ad7178df12230f649ca570bd24bf8dd6d75dd8d847cfbc0efe58a98ef91f8"
   },
-  "core/claude_bridge.py:1115:background": {
+  "core/claude_bridge.py:1135:background": {
     "category": "background",
     "source": "core/claude_bridge.py",
-    "line": 1115,
+    "line": 1135,
     "expression": "threading.Thread(target=self._release, args=(process,), daemon=True)",
     "sha256": "43f8c19fcae44859d50758affcec922a6e01024ec136a8fc3da38670e10b065f"
   },
-  "core/claude_bridge.py:1155:failure": {
+  "core/claude_bridge.py:1175:failure": {
     "category": "failure",
     "source": "core/claude_bridge.py",
-    "line": 1155,
+    "line": 1175,
     "expression": "except OSError:",
     "sha256": "7f0320ddfb262a364a6457b76c793cbf9204c146b5641c34e39bc845314bf469"
   },
@@ -1994,66 +2029,87 @@
     "expression": "except OSError:",
     "sha256": "7f0320ddfb262a364a6457b76c793cbf9204c146b5641c34e39bc845314bf469"
   },
-  "core/claude_bridge.py:362:branch": {
+  "core/claude_bridge.py:367:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 362,
-    "expression": "if delta.get('type') == 'text_delta' and delta.get('text'):",
-    "sha256": "c2a7773a3d4539850da68d9d1e9b02c656922a743dbbf1b41098484d6f59cae9"
-  },
-  "core/claude_bridge.py:368:branch": {
-    "category": "branch",
-    "source": "core/claude_bridge.py",
-    "line": 368,
-    "expression": "if kind == 'assistant':",
-    "sha256": "e91274d13eb06843de1f75f2080e443b2a77eb22f6202cbcab73042dc501cb08"
-  },
-  "core/claude_bridge.py:363:branch": {
-    "category": "branch",
-    "source": "core/claude_bridge.py",
-    "line": 363,
-    "expression": "if separate:",
-    "sha256": "192822745b63f02e19eb9318f080b27b07e0c841c6089682198cf3aea6385866"
+    "line": 367,
+    "expression": "if stream_event.get('type') == 'message_start':",
+    "sha256": "5f9076711fe8e2905eba3c9825ff0f3909772d8208bb57371b4b2cdd9de51b4b"
   },
   "core/claude_bridge.py:377:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
     "line": 377,
-    "expression": "if kind == 'result':",
-    "sha256": "0314f340d5c79850e3612b6331519b5d8c716bff47d0d955ea994b8faff7faf0"
+    "expression": "if delta.get('type') == 'text_delta' and delta.get('text'):",
+    "sha256": "c2a7773a3d4539850da68d9d1e9b02c656922a743dbbf1b41098484d6f59cae9"
   },
-  "core/claude_bridge.py:373:branch": {
+  "core/claude_bridge.py:383:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 373,
-    "expression": "if block.get('type') == 'text' and (not streamed):",
-    "sha256": "43c1eb73bcf68f88ddf9536096ae01d6ad1212493d8be3d64ca10a90868ea796"
+    "line": 383,
+    "expression": "if kind == 'assistant':",
+    "sha256": "134f15d6230163bf212b2509ee7d865d247ec8a72ae5046836fa158921f6cf45"
+  },
+  "core/claude_bridge.py:371:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 371,
+    "expression": "if stream_event.get('type') == 'message_delta':",
+    "sha256": "51b701694b77074a256fcc59aa2acf76af7dac1bf0ebd5d930ad005af5e3fb5d"
   },
   "core/claude_bridge.py:378:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
     "line": 378,
+    "expression": "if separate:",
+    "sha256": "192822745b63f02e19eb9318f080b27b07e0c841c6089682198cf3aea6385866"
+  },
+  "core/claude_bridge.py:392:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 392,
+    "expression": "if kind == 'result':",
+    "sha256": "01165ab5e1d1e8b6d6be9fa2d834c1458b617d5e990cd75c2bb52b004a7fde05"
+  },
+  "core/claude_bridge.py:388:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 388,
+    "expression": "if block.get('type') == 'text' and (not streamed):",
+    "sha256": "43c1eb73bcf68f88ddf9536096ae01d6ad1212493d8be3d64ca10a90868ea796"
+  },
+  "core/claude_bridge.py:393:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 393,
     "expression": "if event.get('is_error') or event.get('subtype') != 'success':",
     "sha256": "db1cfb5144de006b0d0f3d3d2317f87632dab7c0cf5639cada934c8db0eab51b"
   },
-  "core/claude_bridge.py:385:branch": {
+  "core/claude_bridge.py:400:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 385,
+    "line": 400,
     "expression": "if event.get('session_id') != session_id or not assistant_id:",
     "sha256": "f6e4cfacde775d83519ad93172020f4f04ee0fb8d34515e948366bea8601b38e"
   },
-  "core/claude_bridge.py:389:branch": {
+  "core/claude_bridge.py:404:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 389,
+    "line": 404,
     "expression": "if self.cache_turn is not None:",
     "sha256": "0803d08c3cb0b39d9df41aab903ac99465a008ac2369b54e9f64832fd82d6033"
   },
-  "core/claude_bridge.py:375:branch": {
+  "core/claude_bridge.py:408:branch": {
     "category": "branch",
     "source": "core/claude_bridge.py",
-    "line": 375,
+    "line": 408,
+    "expression": "if on_usage is not None and context_tokens:",
+    "sha256": "372c045cb34b9a710c0d606af7c2f4dde6c555d6cbcadc0389e811618f296a90"
+  },
+  "core/claude_bridge.py:390:branch": {
+    "category": "branch",
+    "source": "core/claude_bridge.py",
+    "line": 390,
     "expression": "if block.get('type') == 'tool_use' and on_status:",
     "sha256": "7c48b3f442f67a05c8bee2422efbdd55c72bf14c2b438b634dd95f327126f96d"
   },
@@ -3744,108 +3800,108 @@
     "expression": "if message == WM_CLOSE:",
     "sha256": "a018268bea72d80b658195e19bc7451a41ece10fb98d7e9f1e7693b5dd3ba86f"
   },
-  "core/model_catalog.py:30:routine": {
+  "core/model_catalog.py:31:routine": {
     "category": "routine",
     "source": "core/model_catalog.py",
-    "line": 30,
+    "line": 31,
     "expression": "def compatible_model(model: types.Model, efforts: dict[str, tuple[str, ...]] | None=None) -> ModelOption | None:",
-    "sha256": "6192be9dcebe16fac12ec50f7b39ddab5ab3e0fa8dd469242197b98c3c710168"
+    "sha256": "108d66556f041ebacc2e8900ed50eeac3db816a08165098d13388b15830f02f6"
   },
-  "core/model_catalog.py:53:branch": {
+  "core/model_catalog.py:54:branch": {
     "category": "branch",
     "source": "core/model_catalog.py",
-    "line": 53,
+    "line": 54,
     "expression": "if match is None or not {'generateContent', 'createInteraction'}.intersection(model.supported_actions or []):",
     "sha256": "44051b38974c863f0f9c7497b73fff8858b9fc51ea752585b646be428a0a91e1"
   },
-  "core/model_catalog.py:58:branch": {
+  "core/model_catalog.py:59:branch": {
     "category": "branch",
     "source": "core/model_catalog.py",
-    "line": 58,
+    "line": 59,
     "expression": "if version < (2, 5):",
     "sha256": "eb95c12d4d0210368f097bc7049de7ffecf427f42328aca9a4177d22e292ba55"
   },
-  "core/model_catalog.py:62:branch": {
+  "core/model_catalog.py:63:branch": {
     "category": "branch",
     "source": "core/model_catalog.py",
-    "line": 62,
+    "line": 63,
     "expression": "if model.thinking and (not efforts):",
     "sha256": "6017b33325ce66660a8f9f417643132fd52bcd054d59f0919c584268e9dd18ce"
   },
-  "core/model_catalog.py:74:branch": {
+  "core/model_catalog.py:75:branch": {
     "category": "branch",
     "source": "core/model_catalog.py",
-    "line": 74,
+    "line": 75,
     "expression": "if not display_name or display_name == model_id or display_name.startswith('models/'):",
     "sha256": "f0ce3ded7a3b10a6bfb0eb6b660185aeff15b8239ee52846d77eb4e0d4f6f72b"
   },
-  "core/model_catalog.py:89:routine": {
+  "core/model_catalog.py:92:routine": {
     "category": "routine",
     "source": "core/model_catalog.py",
-    "line": 89,
+    "line": 92,
     "expression": "def __init__(self, client: genai.Client) -> None:",
     "sha256": "4aa6e9fca097953d82faf452ffa03d2fa92ace71eb88cdfdf24a5eaab96267be"
   },
-  "core/model_catalog.py:94:routine": {
+  "core/model_catalog.py:97:routine": {
     "category": "routine",
     "source": "core/model_catalog.py",
-    "line": 94,
+    "line": 97,
     "expression": "def refresh(self) -> None:",
     "sha256": "decb999311de396105ba13b54afaec9622853d12510a24ef7b94ac922e7f67f5"
   },
-  "core/model_catalog.py:101:routine": {
+  "core/model_catalog.py:104:routine": {
     "category": "routine",
     "source": "core/model_catalog.py",
-    "line": 101,
+    "line": 104,
     "expression": "def _load(self) -> None:",
     "sha256": "3ea9ba8a4c5920c8c2254d04a20546530633b261fe4874ef6207d645b866246e"
   },
-  "core/model_catalog.py:65:branch": {
+  "core/model_catalog.py:66:branch": {
     "category": "branch",
     "source": "core/model_catalog.py",
-    "line": 65,
+    "line": 66,
     "expression": "if model.thinking is not False:",
     "sha256": "94bea308649e4fa8db594426f572340eb2a2ace9da5b5cc1f0b4d64cd08592e7"
   },
-  "core/model_catalog.py:96:branch": {
+  "core/model_catalog.py:99:branch": {
     "category": "branch",
     "source": "core/model_catalog.py",
-    "line": 96,
+    "line": 99,
     "expression": "if self.worker_thread is not None and self.worker_thread.is_alive():",
     "sha256": "5ad3fccc0fcb5b6a5110728f1c4a2dff842c91f6526c608e0d179ff7e87792bb"
   },
-  "core/model_catalog.py:67:branch": {
+  "core/model_catalog.py:68:branch": {
     "category": "branch",
     "source": "core/model_catalog.py",
-    "line": 67,
+    "line": 68,
     "expression": "if not published:",
     "sha256": "d2e3d120f374c348846204fe195a55557b98cb2e3dc690877fb705e6d1a8b90e"
   },
-  "core/model_catalog.py:98:background": {
+  "core/model_catalog.py:101:background": {
     "category": "background",
     "source": "core/model_catalog.py",
-    "line": 98,
+    "line": 101,
     "expression": "threading.Thread(target=self._load, daemon=True)",
     "sha256": "7acd3cc8a986af21e0f98c6cdf59ced5836bdde362108775ca37a885bb560052"
   },
-  "core/model_catalog.py:114:branch": {
+  "core/model_catalog.py:117:branch": {
     "category": "branch",
     "source": "core/model_catalog.py",
-    "line": 114,
+    "line": 117,
     "expression": "if not models:",
     "sha256": "bedbba661219ec3c6a0499e7d722f1ce3a6ce277e8f6ca99e1850a1734a88555"
   },
-  "core/model_catalog.py:121:failure": {
+  "core/model_catalog.py:124:failure": {
     "category": "failure",
     "source": "core/model_catalog.py",
-    "line": 121,
+    "line": 124,
     "expression": "except Exception as exc:",
     "sha256": "dbd6964556a52aa1edc5ad52ab7c87baa311bc13f6b3dc107f5645b769b43b2e"
   },
-  "core/model_catalog.py:112:branch": {
+  "core/model_catalog.py:115:branch": {
     "category": "branch",
     "source": "core/model_catalog.py",
-    "line": 112,
+    "line": 115,
     "expression": "if option is not None:",
     "sha256": "27e9d494812bee5cd374c54a9e30750806cf42bdcc7b3ae2732d5d28ff38c0ac"
   },
@@ -12793,166 +12849,180 @@
     "source": "ui/input/input_settings.py",
     "line": 32,
     "expression": "def __init__(self, parent: QWidget) -> None:",
-    "sha256": "ebea1a50f3f1b4415eea31d71392a494a0e2184f14fcbe2214407d41432fb2c4"
+    "sha256": "20a2ef5b84f5d673722d1ffeb41de3f811883830d3b0b199be635c032efbd73f"
   },
-  "ui/input/input_settings.py:59:routine": {
+  "ui/input/input_settings.py:62:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 59,
+    "line": 62,
     "expression": "def set_models(self, models: tuple[ModelOption, ...], model_id: str='', effort: str='') -> None:",
     "sha256": "1d330586d84c7e61a4127847869f3d0d1cd566b1c002ac7cd01edf275a33c9e9"
   },
-  "ui/input/input_settings.py:83:routine": {
+  "ui/input/input_settings.py:86:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 83,
+    "line": 86,
     "expression": "def set_directory(self, directory: str) -> None:",
     "sha256": "bdae3de63cd2a9d2047781741c86e8c666bd5258cd1b502b7f3c1196c49e43ff"
   },
-  "ui/input/input_settings.py:106:routine": {
+  "ui/input/input_settings.py:109:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 106,
+    "line": 109,
     "expression": "def set_recording(self, recording: bool) -> None:",
     "sha256": "e676863037f78a5d832044c2ab93555553eb2f6159ea61c2c1e8a1469ced4e8b"
   },
-  "ui/input/input_settings.py:120:routine": {
+  "ui/input/input_settings.py:123:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 120,
+    "line": 123,
     "expression": "def set_cache_status(self, state: str, tokens: int) -> None:",
     "sha256": "945d4438f942369342b01833867e8ea853ce62f28682cba0740dd29553e7c9d5"
   },
-  "ui/input/input_settings.py:134:routine": {
+  "ui/input/input_settings.py:137:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 134,
+    "line": 137,
+    "expression": "def set_context_usage(self, tokens: int, window: int) -> None:",
+    "sha256": "ec4e63979ce17785a58876169d093bd11ef16a397a341a10b89975ece9842d48"
+  },
+  "ui/input/input_settings.py:152:routine": {
+    "category": "routine",
+    "source": "ui/input/input_settings.py",
+    "line": 152,
     "expression": "def show_loading(self) -> None:",
     "sha256": "ee69c9b9e901000213988ba78d551e84c8946ef646ff773664fb9b8989c5075f"
-  },
-  "ui/input/input_settings.py:145:routine": {
-    "category": "routine",
-    "source": "ui/input/input_settings.py",
-    "line": 145,
-    "expression": "def show_model_error(self, error: str) -> None:",
-    "sha256": "f208fc00fc6c90fd0d67198a8750694777a54c627e4b363eb8fb21c5bf34e71c"
-  },
-  "ui/input/input_settings.py:158:routine": {
-    "category": "routine",
-    "source": "ui/input/input_settings.py",
-    "line": 158,
-    "expression": "def close_popups(self) -> None:",
-    "sha256": "3878f0cb782eee6d295b3ed0de33c425defa41018aa3a35e24b9e928188c60e2"
   },
   "ui/input/input_settings.py:163:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
     "line": 163,
+    "expression": "def show_model_error(self, error: str) -> None:",
+    "sha256": "f208fc00fc6c90fd0d67198a8750694777a54c627e4b363eb8fb21c5bf34e71c"
+  },
+  "ui/input/input_settings.py:176:routine": {
+    "category": "routine",
+    "source": "ui/input/input_settings.py",
+    "line": 176,
+    "expression": "def close_popups(self) -> None:",
+    "sha256": "3878f0cb782eee6d295b3ed0de33c425defa41018aa3a35e24b9e928188c60e2"
+  },
+  "ui/input/input_settings.py:181:routine": {
+    "category": "routine",
+    "source": "ui/input/input_settings.py",
+    "line": 181,
     "expression": "def reposition_popups(self, delta: int) -> None:",
     "sha256": "a824c533a6daceb47d813d367ea84d70d7a52bd6bbede44f94d0ca870ea4505e"
   },
-  "ui/input/input_settings.py:172:routine": {
+  "ui/input/input_settings.py:190:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 172,
+    "line": 190,
     "expression": "def _init_UI(self) -> None:",
-    "sha256": "8da3655af1c33bb4044f00fc6a701d45c9cb148e6b6f658c590411e59bc82841"
+    "sha256": "e1b5257566d6ee86688d937d7804aea452bd29d959f7e9f3fa35487954fbb4aa"
   },
-  "ui/input/input_settings.py:205:routine": {
+  "ui/input/input_settings.py:230:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 205,
+    "line": 230,
     "expression": "def _on_model_changed(self, model_id: str) -> None:",
     "sha256": "3d3b89d13c4a9cb075f93a7580ef7d21bd1f14f6e3a3fe0344573513847b2473"
   },
-  "ui/input/input_settings.py:232:routine": {
+  "ui/input/input_settings.py:257:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 232,
+    "line": 257,
     "expression": "def __init__(self) -> None:",
     "sha256": "b21900a5c5a0c19b2273ec11b946de62e32ceded05860ff726e63482f06a0f2e"
   },
-  "ui/input/input_settings.py:240:routine": {
+  "ui/input/input_settings.py:265:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 240,
+    "line": 265,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "441f96dd3dbe681efed36d78d050d25abf1ba5cb9df6cafcdfc31f5f3c44fa5b"
   },
-  "ui/input/input_settings.py:267:routine": {
+  "ui/input/input_settings.py:292:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 267,
+    "line": 292,
     "expression": "def __init__(self) -> None:",
     "sha256": "c080c2cb97d2ba807f1a19f26466ed160d9fcd44603146282af9c42d75e166b9"
   },
-  "ui/input/input_settings.py:278:routine": {
+  "ui/input/input_settings.py:303:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 278,
+    "line": 303,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "98380ac411461d4b77fa64c0f4cfdca3ceac6d8be26f13d77e6ac079d930d5dd"
   },
-  "ui/input/input_settings.py:298:routine": {
+  "ui/input/input_settings.py:323:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 298,
+    "line": 323,
     "expression": "def __init__(self) -> None:",
     "sha256": "91f2dd158801ceaeb0b0cc565e5bb70c8d260b717e857cfeaffe1f954f977843"
   },
-  "ui/input/input_settings.py:305:routine": {
+  "ui/input/input_settings.py:330:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 305,
+    "line": 330,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "7c408279911b26552cbd63a5db5ad18fe60beb83ffd740c3ee280dd452eb6823"
   },
-  "ui/input/input_settings.py:326:routine": {
+  "ui/input/input_settings.py:351:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 326,
+    "line": 351,
     "expression": "def __init__(self) -> None:",
     "sha256": "7686c9ae96fbd1f2fde2b5710027bac1a17bc498e4fadd931ff6495dff0b7692"
   },
-  "ui/input/input_settings.py:334:routine": {
+  "ui/input/input_settings.py:359:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 334,
+    "line": 359,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "aede5ee5b543473834990c4f614f0bd43b5d02a8948c2512ed1595d833e0503c"
   },
-  "ui/input/input_settings.py:75:branch": {
+  "ui/input/input_settings.py:78:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
-    "line": 75,
+    "line": 78,
     "expression": "if model_id:",
     "sha256": "8f721dfe8ca8299060b837e34c1c65e9838dccda3f10991bc1c6f953f437411f"
   },
-  "ui/input/input_settings.py:79:branch": {
+  "ui/input/input_settings.py:82:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
-    "line": 79,
+    "line": 82,
     "expression": "if effort:",
     "sha256": "d014207e91d616ae476bea60038b8007986043f4a8c90dd33c7d8765117af165"
   },
-  "ui/input/input_settings.py:211:branch": {
+  "ui/input/input_settings.py:145:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
-    "line": 211,
+    "line": 145,
+    "expression": "if window <= 0:",
+    "sha256": "bce79539e49242faa6266f6635288227ebf4424a26dc4d3c58b7fad6337caafe"
+  },
+  "ui/input/input_settings.py:236:branch": {
+    "category": "branch",
+    "source": "ui/input/input_settings.py",
+    "line": 236,
     "expression": "if not model_id:",
     "sha256": "8b34346d8f56a1866d670c1443086589e196a095cbaa9c727d34c5feae27e177"
   },
-  "ui/input/input_settings.py:244:branch": {
+  "ui/input/input_settings.py:269:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
-    "line": 244,
+    "line": 269,
     "expression": "if self.isChecked():",
     "sha256": "2cf1daa1f51d6b686b4812f99347d57c7668ca07305cd0c0b0c0b05bdf97ccb4"
   },
-  "ui/input/input_settings.py:254:branch": {
+  "ui/input/input_settings.py:279:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
-    "line": 254,
+    "line": 279,
     "expression": "if self.isChecked():",
     "sha256": "bf7b26e6e9ea467406c730bc251c6e22dfc31e87de8bb3d8b68d6890d75b7e3c"
   },
@@ -13815,796 +13885,810 @@
     "source": "ui/window/main_window.py",
     "line": 65,
     "expression": "def __init__(self, ai_sender: AISender, screenshot_manager: ScreenshotManager, transcriber: Transcriber | None=None, speaker: Speaker | None=None) -> None:",
-    "sha256": "bf7a29c637f9f76570eb66cff247df985250352d785c9e173184f8d1d4060021"
+    "sha256": "e49c0f92a36579fa2383d8693268fc2fe900d6520f527c630c1da74705b22158"
   },
-  "ui/window/main_window.py:175:routine": {
+  "ui/window/main_window.py:176:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 175,
+    "line": 176,
     "expression": "def toggle_window_visibility(self) -> None:",
     "sha256": "8e3c08580cc26b21bd3dabfefe87ec4510b287ec36c78d315373195789590cbf"
   },
-  "ui/window/main_window.py:183:routine": {
+  "ui/window/main_window.py:184:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 183,
+    "line": 184,
     "expression": "def hide(self) -> None:",
     "sha256": "b6e116864480cbebd383a0376e3f2192c5849e67ecff545c771c32626db01944"
   },
-  "ui/window/main_window.py:202:routine": {
+  "ui/window/main_window.py:203:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 202,
+    "line": 203,
     "expression": "def set_capture_hidden(self, hidden: bool) -> None:",
     "sha256": "dacb7c4f3586a5efbd6c9b67776b66a0378d907d2f3f7cd3ab83c1d759c32611"
   },
-  "ui/window/main_window.py:213:routine": {
+  "ui/window/main_window.py:214:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 213,
+    "line": 214,
     "expression": "def set_click_through(self, enabled: bool) -> None:",
     "sha256": "c51c273ef896e45e5bb0b108449bf8ca9bb57abe23c77b6257284d5fa48fa60a"
   },
-  "ui/window/main_window.py:223:routine": {
+  "ui/window/main_window.py:224:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 223,
+    "line": 224,
     "expression": "def set_prompt_protection(self, enabled: bool) -> None:",
     "sha256": "d59f03bbb63a3de0f8c484a745a51e4eded6e12e94e4385ea746cb5611abf002"
   },
-  "ui/window/main_window.py:232:routine": {
+  "ui/window/main_window.py:233:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 232,
+    "line": 233,
     "expression": "def speak_latest(self) -> None:",
     "sha256": "5063e79ba2c48e9e89e2ce7466828462df2caf5b7a16d619d5075974d1a31853"
   },
-  "ui/window/main_window.py:238:routine": {
+  "ui/window/main_window.py:239:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 238,
+    "line": 239,
     "expression": "def speak_from(self, chat_bubble: ChatBubble, global_position: QPoint) -> None:",
     "sha256": "4076e8812005cf4a7b4b504c498083879ebe697a4d72487f1a71ed833ef8cfff"
   },
-  "ui/window/main_window.py:251:routine": {
+  "ui/window/main_window.py:252:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 251,
+    "line": 252,
     "expression": "def send_message(self, message: str, display: str='') -> None:",
     "sha256": "b3c78f3738181529c36934023982c291115b9cec9d2fa30b5494a652bce6df80"
   },
-  "ui/window/main_window.py:279:routine": {
+  "ui/window/main_window.py:280:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 279,
+    "line": 280,
     "expression": "def send_prompt(self, label: str, prompt: str) -> None:",
     "sha256": "0dd3c83f5319e9745efd8abb9da98d45aece6b9485a144eb0bf104642f620341"
   },
-  "ui/window/main_window.py:299:routine": {
+  "ui/window/main_window.py:300:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 299,
+    "line": 300,
     "expression": "def apply_preset(self, slot: int) -> None:",
     "sha256": "9d28089bc7c992c37146a16073e5818a5fd554f2802434db57edfbe4fe6d3dbf"
   },
-  "ui/window/main_window.py:329:routine": {
+  "ui/window/main_window.py:330:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 329,
+    "line": 330,
     "expression": "def toggle_history(self) -> None:",
     "sha256": "7435360b78312586da0c0857d5214916776da91060d512082676ef02fd18b5c0"
   },
-  "ui/window/main_window.py:338:routine": {
+  "ui/window/main_window.py:339:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 338,
+    "line": 339,
     "expression": "def show_settings(self) -> None:",
     "sha256": "bfbf96f1732685db079cf064d4ec15a46d1293b321867e118b39068dfcc3da5c"
   },
-  "ui/window/main_window.py:353:routine": {
+  "ui/window/main_window.py:354:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 353,
+    "line": 354,
     "expression": "def show_chat(self) -> None:",
     "sha256": "72cc1eff1707f49b2aed52701c2dcae4e26e4e1bad28c38f1b65f275f0b11c31"
   },
-  "ui/window/main_window.py:360:routine": {
+  "ui/window/main_window.py:361:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 360,
+    "line": 361,
     "expression": "def shortcut_scroll(self, amount: int) -> None:",
     "sha256": "29f2d8fb752b76fd85b30c8f0baef408146b4169c37a3922075971bcded1fd4d"
   },
-  "ui/window/main_window.py:371:routine": {
+  "ui/window/main_window.py:372:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 371,
+    "line": 372,
     "expression": "def quit_app(self) -> None:",
     "sha256": "d7f3d6899d6d01f05e11038eea3cac21ecda31c46a65ec1d24e40c57048c109d"
   },
-  "ui/window/main_window.py:375:routine": {
+  "ui/window/main_window.py:376:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 375,
+    "line": 376,
     "expression": "def finish_quit(self) -> None:",
     "sha256": "54b8ddd460a05cde8f1756f369aa26f34b2e4e9f8a0ee4ef2692b85ac13d6084"
   },
-  "ui/window/main_window.py:390:routine": {
+  "ui/window/main_window.py:391:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 390,
+    "line": 391,
     "expression": "def resizeEvent(self, event: QResizeEvent | None) -> None:",
     "sha256": "d035847ca959dedf7f732d428863b4382d9c7749520f9ce8a551376599ca6df8"
   },
-  "ui/window/main_window.py:403:routine": {
+  "ui/window/main_window.py:404:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 403,
+    "line": 404,
     "expression": "def mousePressEvent(self, event: QMouseEvent | None) -> None:",
     "sha256": "c56d07065a3d731e0aeae40e6640be343e39b7370319e2dbddc9966226fe9c28"
   },
-  "ui/window/main_window.py:414:routine": {
+  "ui/window/main_window.py:415:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 414,
+    "line": 415,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "33c05fbf2f4dcb6723f83c224dd59fb693569ce42d3952f483726ba6ae930a4b"
   },
-  "ui/window/main_window.py:419:routine": {
+  "ui/window/main_window.py:420:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 419,
+    "line": 420,
     "expression": "def _init_UI(self) -> None:",
     "sha256": "ca5a4796522b7b033a97563f51c9bdea9f692934ec6cfbb580c052854ad3b281"
   },
-  "ui/window/main_window.py:610:routine": {
+  "ui/window/main_window.py:611:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 610,
+    "line": 611,
     "expression": "def _show_voice_notice(self, message: str) -> None:",
     "sha256": "e4c675867032af05b361ad914f9826fdafca2b12aa6786f69c39d631f80153e4"
   },
-  "ui/window/main_window.py:622:routine": {
+  "ui/window/main_window.py:623:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 622,
+    "line": 623,
     "expression": "def _clear_voice_notice(self) -> None:",
     "sha256": "9613a7304e0993cc548bf60c3b40e21020330ef07149a42a3592af422901f807"
   },
-  "ui/window/main_window.py:628:routine": {
+  "ui/window/main_window.py:629:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 628,
+    "line": 629,
     "expression": "def _on_voice_download_finished(self, error: str) -> None:",
     "sha256": "ea5ef85adaa8a49d6aae967314bf876664864b1d895043764f14af65625523a7"
   },
-  "ui/window/main_window.py:637:routine": {
+  "ui/window/main_window.py:638:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 637,
+    "line": 638,
     "expression": "def _on_speech_failed(self, message: str) -> None:",
     "sha256": "bcc41c46643cf67fb2476007887570241f55629817aafd9fd9a0d66335660d0d"
   },
-  "ui/window/main_window.py:645:routine": {
+  "ui/window/main_window.py:646:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 645,
+    "line": 646,
     "expression": "def _on_models_loaded(self, revision: int, result: ProviderResult) -> None:",
     "sha256": "b588f37b6d3a1a967c96564c3ab41d1f04e946e072333110d2170439020e5f16"
   },
-  "ui/window/main_window.py:659:routine": {
+  "ui/window/main_window.py:660:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 659,
+    "line": 660,
     "expression": "def _on_models_failed(self, revision: int, error: str) -> None:",
     "sha256": "f7e057c1aac1e0aa63769262e2ef8bae8b23e2738d0e83b64b84b2facfd17ec4"
   },
-  "ui/window/main_window.py:669:routine": {
+  "ui/window/main_window.py:670:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 669,
+    "line": 670,
     "expression": "def _refresh_models(self) -> None:",
     "sha256": "8c8e23b9a9b3ade8aac9182ebb06ab178a6c8bcb8a9eed523daa14bbe9b55b15"
   },
-  "ui/window/main_window.py:676:routine": {
+  "ui/window/main_window.py:677:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 676,
+    "line": 677,
     "expression": "def _apply_models(self, result: ProviderResult, use_defaults: bool=True) -> None:",
     "sha256": "3bffba4fb0bc7aaa7b769346ea447a2250bb1f06216d3016d194af53be393da2"
   },
-  "ui/window/main_window.py:699:routine": {
+  "ui/window/main_window.py:700:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 699,
+    "line": 700,
     "expression": "def _on_settings_saved(self, result: ProviderResult) -> None:",
     "sha256": "42629737ff3d94dd1ec66f724c88aca7aa1bbc509946fc27055287248d5a0ce4"
   },
-  "ui/window/main_window.py:709:routine": {
+  "ui/window/main_window.py:710:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 709,
+    "line": 710,
     "expression": "def _on_config_ai_saved(self, selected: set[str]) -> None:",
     "sha256": "31ad11aa94d8eab78464a81e37f215b3d49f7d03565664f42ce0c1822b322db2"
   },
-  "ui/window/main_window.py:733:routine": {
+  "ui/window/main_window.py:734:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 733,
+    "line": 734,
     "expression": "def _apply_saved_connection(self, provider: str) -> bool:",
-    "sha256": "c84acd75198147e0b718aff16841bde38f05bae6318a04b47c858e986a9b6ee2"
+    "sha256": "8834a18015fbc38ac5041b05222bcc5278d0fe152838bc842c75fd3dd0e6fb80"
   },
-  "ui/window/main_window.py:744:routine": {
+  "ui/window/main_window.py:746:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 744,
+    "line": 746,
     "expression": "def _choose_claude_directory(self) -> None:",
     "sha256": "85c5eb9cc136f7461d19b1d9df8e65e690fec037b19a9e6fef7b6838bf27aca2"
   },
-  "ui/window/main_window.py:753:routine": {
+  "ui/window/main_window.py:755:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 753,
+    "line": 755,
     "expression": "def _set_claude_directory(self, directory: str) -> None:",
     "sha256": "5ee305c5234278a6cbb75735491743093fe8aa9049168388a09faf73d8aeb2d8"
   },
-  "ui/window/main_window.py:763:routine": {
+  "ui/window/main_window.py:765:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 763,
+    "line": 765,
     "expression": "def _show_claude_directory(self) -> None:",
     "sha256": "50395a3da63f045beae5df958c88f9dd3b1fbe53a933666588d56bf4d2642aa8"
   },
-  "ui/window/main_window.py:770:routine": {
+  "ui/window/main_window.py:772:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 770,
+    "line": 772,
     "expression": "def _close_settings(self) -> None:",
     "sha256": "f82c3ad8ca472fb769fc6cfffaeb786e58835e62d3f8a1821f87025be661dda0"
   },
-  "ui/window/main_window.py:784:routine": {
+  "ui/window/main_window.py:786:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 784,
+    "line": 786,
     "expression": "def _new_chat(self) -> None:",
     "sha256": "9b0aece907d6aaad7da88aa242bb4454a8e03235cf0344d7ca401d676ccb4710"
   },
-  "ui/window/main_window.py:790:routine": {
+  "ui/window/main_window.py:792:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 790,
+    "line": 792,
     "expression": "def _clear_all_chat(self) -> None:",
-    "sha256": "8581d240f99d71bff5253919ac73423a48e18d4145a08d53d485b1e5fe0ee84c"
+    "sha256": "7211255871af404ebb9e3cac78c03c42042cb747e7eeae865e391698bc5bbc34"
   },
-  "ui/window/main_window.py:808:routine": {
+  "ui/window/main_window.py:811:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 808,
+    "line": 811,
     "expression": "def _position_screenshot_tray(self) -> None:",
     "sha256": "41b4559fdbfafe6fb64b217dbaa248deead0795009edd2bd9df965554eb61781"
   },
-  "ui/window/main_window.py:826:routine": {
+  "ui/window/main_window.py:829:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 826,
+    "line": 829,
     "expression": "def _sync_transcript_panel(self) -> None:",
     "sha256": "6192e40adac546e359be2d1a7ed22a9ed7b767282836d0f0a8fa126340374da5"
   },
-  "ui/window/main_window.py:841:routine": {
+  "ui/window/main_window.py:844:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 841,
+    "line": 844,
     "expression": "def _sync_status_banner(self) -> None:",
     "sha256": "1183e6d1f592a2eb49e61a396b8e939fcd589c8b4d643afbacf8a55c1aab8ff6"
   },
-  "ui/window/main_window.py:852:routine": {
+  "ui/window/main_window.py:855:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 852,
+    "line": 855,
     "expression": "def _sync_window_policy_warnings(self) -> None:",
     "sha256": "937c92b9ef909d957ac31adb2b31a9bdc6b750cc37e46e8bbe1f87c7978f1f6c"
   },
-  "ui/window/main_window.py:869:routine": {
+  "ui/window/main_window.py:872:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 869,
+    "line": 872,
     "expression": "def _paint_frame(self, painter: QPainter) -> None:",
     "sha256": "e82fb00b3d82736cd6f008b8145b7ae1348e3d84ad798724da1ccb8dfde897b6"
   },
-  "ui/window/main_window.py:904:routine": {
+  "ui/window/main_window.py:907:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 904,
+    "line": 907,
     "expression": "def _position_history_sidebar(self) -> None:",
     "sha256": "ae27d84deba1256801a6bbfc1e45988ca243970a6b0ba8401bfad058a487648f"
   },
-  "ui/window/main_window.py:911:routine": {
+  "ui/window/main_window.py:914:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 911,
+    "line": 914,
     "expression": "def _position_screenshot_viewer(self) -> None:",
     "sha256": "e49ef48fce149c59ff31d7a7d3e80866f8a6167501aaec63b6729b3735602f91"
   },
-  "ui/window/main_window.py:916:routine": {
+  "ui/window/main_window.py:919:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 916,
+    "line": 919,
     "expression": "def _open_screenshots(self, paths: list[str], index: int) -> None:",
     "sha256": "4a10c2b71ae65c93a3855f63e2300accb9820cc9c14b14b1dc7e875cf987dd67"
   },
-  "ui/window/main_window.py:928:routine": {
+  "ui/window/main_window.py:931:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 928,
+    "line": 931,
     "expression": "def _refresh_history(self) -> None:",
     "sha256": "9ae2bf0e955cd71bd49abe607608993f0931596f6ee19bfd15612e8bf7c12a3d"
   },
-  "ui/window/main_window.py:936:routine": {
+  "ui/window/main_window.py:939:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 936,
+    "line": 939,
     "expression": "def _on_history_closed(self) -> None:",
     "sha256": "57e9739a390e748e9c6a6156c500d7966c999096169106fa0ac52b8d0d595ca1"
   },
-  "ui/window/main_window.py:941:routine": {
+  "ui/window/main_window.py:944:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 941,
+    "line": 944,
     "expression": "def _on_turn_started(self, interaction_request: InteractionRequest) -> None:",
     "sha256": "cd1ede9bfe31c56ec3c327e92a733fa88e49af83bfa0ea255d39a1b93e603cef"
   },
-  "ui/window/main_window.py:968:routine": {
+  "ui/window/main_window.py:971:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 968,
+    "line": 971,
+    "expression": "def _on_context_used(self, provider: str, tokens: int, window: int) -> None:",
+    "sha256": "85ad274c74f11a6862daf075523801524e96c29175887878c4532962d68069d4"
+  },
+  "ui/window/main_window.py:985:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 985,
+    "expression": "def _show_context_usage(self) -> None:",
+    "sha256": "a8487e58ba96bb7913cefd23a9efa4f3f73d031be29b0ee443dcdd8f1f9b4cf7"
+  },
+  "ui/window/main_window.py:996:routine": {
+    "category": "routine",
+    "source": "ui/window/main_window.py",
+    "line": 996,
     "expression": "def _on_turn_committed(self, interaction_request: InteractionRequest, interaction_id: str, response: str) -> None:",
     "sha256": "247f308d95c998b08c395b81e5b1231916fb89edd10c3aba179ec5f85e9191e7"
   },
-  "ui/window/main_window.py:992:routine": {
+  "ui/window/main_window.py:1020:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 992,
+    "line": 1020,
     "expression": "def _on_reply_interrupted(self, provider: str, response: str, stopped: bool) -> None:",
     "sha256": "b4940f81f38684162ee837e9f7c71b68023b92d57efc15fcac6143509f59cbcb"
   },
-  "ui/window/main_window.py:1010:routine": {
+  "ui/window/main_window.py:1038:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 1010,
+    "line": 1038,
     "expression": "def _save_conversation(self, conversation: Conversation) -> None:",
     "sha256": "f4175deefebfeb8d4c54c91db65747de9b47f838576c842600bd2e9d2ee3e2c7"
   },
-  "ui/window/main_window.py:1024:routine": {
+  "ui/window/main_window.py:1052:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 1024,
+    "line": 1052,
     "expression": "def _open_conversation(self, conversation_id: str) -> None:",
-    "sha256": "81bbeb4d8751eeb46faf8e342939d09ee1fe2ddc0ee6b819f7d9f35e7775b3dc"
+    "sha256": "21973bb873d0587fde81a0cd86a0ec81c9e7505f3d432ddc5ba71728c6ddec53"
   },
-  "ui/window/main_window.py:1063:routine": {
+  "ui/window/main_window.py:1092:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 1063,
+    "line": 1092,
     "expression": "def _delete_conversation(self, conversation_id: str) -> None:",
     "sha256": "0d6bbd33128db7ca266543e6a0cd37da661c5794e0feb04948bd1f3e5d448c2a"
   },
-  "ui/window/main_window.py:1081:routine": {
+  "ui/window/main_window.py:1110:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 1081,
+    "line": 1110,
     "expression": "def _unset_cursor_recursive(self, widget: QWidget) -> None:",
     "sha256": "3334937ac5c41d9a46c08373e42bc6764d44f8cc4d01e9dca79aa93a4efd4bde"
   },
-  "ui/window/main_window.py:1093:routine": {
+  "ui/window/main_window.py:1122:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 1093,
+    "line": 1122,
     "expression": "def _on_input_height_changed(self, delta_height: int) -> None:",
     "sha256": "e2da17bbd9d5c9bf44f09448040a19662d3f52217d0387b0d781f58596e16acf"
   },
-  "ui/window/main_window.py:1101:routine": {
+  "ui/window/main_window.py:1130:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 1101,
+    "line": 1130,
     "expression": "def _ensure_window_visible(self) -> None:",
     "sha256": "1ad972d39dba160dcbb990101d55752a551f1e0289b69e3d59d57ecfd213de2f"
   },
-  "ui/window/main_window.py:1106:routine": {
+  "ui/window/main_window.py:1135:routine": {
     "category": "routine",
     "source": "ui/window/main_window.py",
-    "line": 1106,
+    "line": 1135,
     "expression": "def _is_topmost_window(self) -> bool | None:",
     "sha256": "eacbb9d05e3185dbe7941fd816c9b5ddac33019a01c209130ea6505c8a78af03"
   },
-  "ui/window/main_window.py:169:branch": {
+  "ui/window/main_window.py:170:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 169,
+    "line": 170,
     "expression": "if self.ai_sender.provider == 'gemini' and (not self.ai_sender.api_key):",
     "sha256": "26ea57b6ffe73b30950907082eb3710bfa71dfe3ccacf7c3dbc53de06c6e4155"
   },
-  "ui/window/main_window.py:177:branch": {
+  "ui/window/main_window.py:178:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 177,
+    "line": 178,
     "expression": "if self.isVisible():",
     "sha256": "e230e188853e1a358fa27300ab798ea13415a42e54fafdfb164e3f08c363a1b7"
   },
-  "ui/window/main_window.py:185:branch": {
+  "ui/window/main_window.py:186:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 185,
+    "line": 186,
     "expression": "if hasattr(self, 'input_field'):",
     "sha256": "df882663d7ba3fee24eccfbbca2ee7eba942684a841bfe660e52c793e4be1586"
   },
-  "ui/window/main_window.py:235:branch": {
+  "ui/window/main_window.py:236:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 235,
+    "line": 236,
     "expression": "if reply is not None:",
     "sha256": "f88c3d403bdd232e82b4692a4734f3c12ffe765897c257d9911871a8c8220e49"
   },
-  "ui/window/main_window.py:246:branch": {
+  "ui/window/main_window.py:247:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 246,
+    "line": 247,
     "expression": "if line is None:",
     "sha256": "53040b49a264fcfa697f49ecdf88f9176bbdb6e9fc30b57dcf2daee83a5f2cc8"
   },
-  "ui/window/main_window.py:258:branch": {
+  "ui/window/main_window.py:259:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 258,
+    "line": 259,
     "expression": "if not self.ai_sender.model:",
     "sha256": "c3e9dfa8544b946e3b09bdbe4791fabaafba55c1c0b259d534c4ad2fbd4bec40"
   },
-  "ui/window/main_window.py:287:branch": {
+  "ui/window/main_window.py:288:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 287,
+    "line": 288,
     "expression": "if note:",
     "sha256": "b6ff27427bf80d479d6222869da46aa5ed1ddf15607e0ea9437775f6dfb63ac1"
   },
-  "ui/window/main_window.py:311:branch": {
+  "ui/window/main_window.py:312:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 311,
+    "line": 312,
     "expression": "if not model:",
     "sha256": "03a2b8f5f0977154cacf76fdee0d2d689ce44741337d8252cc932042aa6d43db"
   },
-  "ui/window/main_window.py:331:branch": {
+  "ui/window/main_window.py:332:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 331,
+    "line": 332,
     "expression": "if not self.history_sidebar.opened:",
     "sha256": "041a3ec5b3d997f272d7455186a92f0c5610cefe9b3cd884c6516b73832ba14c"
   },
-  "ui/window/main_window.py:342:branch": {
+  "ui/window/main_window.py:343:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 342,
+    "line": 343,
     "expression": "if self.pages.currentIndex() == 1:",
     "sha256": "cdea1636adb6ae449a715f5e1b0badee6d53399f51b8771b6f5ae007dd629085"
   },
-  "ui/window/main_window.py:357:branch": {
+  "ui/window/main_window.py:358:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 357,
+    "line": 358,
     "expression": "if self.pages.currentIndex() == 1:",
     "sha256": "f258fa6029b5f42f8a042a4415e9a1df9ec85ad53068b06ccb4dd4c28d71a947"
   },
-  "ui/window/main_window.py:366:branch": {
+  "ui/window/main_window.py:367:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 366,
+    "line": 367,
     "expression": "if self.pages.currentIndex() == 1:",
     "sha256": "7d24eefbeb3f16cf139e33f4d4c8da6c3e2a9c1d80cb487035a937f14dd6208f"
   },
-  "ui/window/main_window.py:378:branch": {
+  "ui/window/main_window.py:379:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 378,
+    "line": 379,
     "expression": "if self.worker is not None:",
     "sha256": "a5ad60410db08e8577740de63f7d5afb94704de0a5349511ecbe2af4bab085f9"
   },
-  "ui/window/main_window.py:387:branch": {
+  "ui/window/main_window.py:388:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 387,
+    "line": 388,
     "expression": "if app is not None:",
     "sha256": "9f8f15521dd304c43199add447899cb356397a0a7942367a456baf257187166e"
   },
-  "ui/window/main_window.py:409:branch": {
+  "ui/window/main_window.py:410:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 409,
+    "line": 410,
     "expression": "if self.pages.currentIndex() == 0:",
     "sha256": "64b1abf58a1d023576367eea5930dc44ed2c36603dde5fa4590768e8f3651fee"
   },
-  "ui/window/main_window.py:616:branch": {
+  "ui/window/main_window.py:617:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 616,
+    "line": 617,
     "expression": "if message != self.voice_notice:",
     "sha256": "39e3fb94d11d2b5958a86e9c3795ca99510339566a36f0a02c97576a5f0ad545"
   },
-  "ui/window/main_window.py:634:branch": {
+  "ui/window/main_window.py:635:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 634,
+    "line": 635,
     "expression": "if not error:",
     "sha256": "cc4d800d3c4658d4f4974029778d4885898d3d5e1702d4d8398a7ce8f7c0a6d2"
   },
-  "ui/window/main_window.py:652:branch": {
+  "ui/window/main_window.py:653:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 652,
+    "line": 653,
     "expression": "if revision != self.catalog_revision or result.provider != self.ai_sender.provider:",
     "sha256": "e11ce1c44a19036e28da446d97c30b7ea4e7565cea9cbe98080c6f57e44ac27d"
   },
-  "ui/window/main_window.py:666:branch": {
+  "ui/window/main_window.py:667:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 666,
+    "line": 667,
     "expression": "if revision == self.catalog_revision:",
     "sha256": "8ea20290a4e8352283adafe00e4f117d075c9e0fc29ce6457a09e19957062a1c"
   },
-  "ui/window/main_window.py:685:branch": {
+  "ui/window/main_window.py:686:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 685,
+    "line": 686,
     "expression": "if use_defaults and model in self.ai_sender.models:",
     "sha256": "c06c9251832857458da1b3a5f356c03d30941f3b7ce021044d3da921f0c81a43"
   },
-  "ui/window/main_window.py:687:branch": {
+  "ui/window/main_window.py:688:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 687,
+    "line": 688,
     "expression": "if use_defaults and effort in self.ai_sender.models[self.ai_sender.model].effort_levels:",
     "sha256": "7f6706e342ef900280d33be491ed972fe3b0507987591cfc511905776e993ce3"
   },
-  "ui/window/main_window.py:724:branch": {
+  "ui/window/main_window.py:725:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 724,
+    "line": 725,
     "expression": "if connection_changed and self._apply_saved_connection(provider):",
     "sha256": "41b01f1734cb1449877e276ce1d58168208132b90898ff45786bffed00c5f647"
   },
-  "ui/window/main_window.py:730:branch": {
+  "ui/window/main_window.py:731:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 730,
+    "line": 731,
     "expression": "if 'gemini_key' in selected and provider == 'claude':",
     "sha256": "5677022cd13cbd628d47042a8d0a295fe6e1a969a316419960cc34d6a4e25107"
   },
-  "ui/window/main_window.py:736:branch": {
+  "ui/window/main_window.py:737:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 736,
+    "line": 737,
     "expression": "if provider == self.ai_sender.provider and api_key == self.ai_sender.api_key:",
     "sha256": "c8acd497ce9935ad1e05849be4ad530e3736c200d1a46474d164c615ef6fc398"
   },
-  "ui/window/main_window.py:750:branch": {
+  "ui/window/main_window.py:752:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 750,
+    "line": 752,
     "expression": "if directory:",
     "sha256": "ac6a8cd6712f048b467c75deab991ea59bae302cd013e2600738f315ce88c193"
   },
-  "ui/window/main_window.py:801:branch": {
+  "ui/window/main_window.py:804:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 801,
+    "line": 804,
     "expression": "if self.ai_sender.models:",
     "sha256": "c009c5af6fd810267a261a15399f11fc2f7d91e9e1d04e0c8d1baa5fce960107"
   },
-  "ui/window/main_window.py:811:branch": {
+  "ui/window/main_window.py:814:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 811,
+    "line": 814,
     "expression": "if self.pages.currentIndex() == 1:",
     "sha256": "01bcc443aded5001f6fdb21783d5b32c40d034824b958093457c4cd0c0294e06"
   },
-  "ui/window/main_window.py:837:branch": {
+  "ui/window/main_window.py:840:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 837,
+    "line": 840,
     "expression": "if delta:",
     "sha256": "512e83f59cb1b012db347e896ab603113111890a4cc3d59fbedacc57ec830cf7"
   },
-  "ui/window/main_window.py:849:branch": {
+  "ui/window/main_window.py:852:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 849,
+    "line": 852,
     "expression": "if delta:",
     "sha256": "512e83f59cb1b012db347e896ab603113111890a4cc3d59fbedacc57ec830cf7"
   },
-  "ui/window/main_window.py:859:branch": {
+  "ui/window/main_window.py:862:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 859,
+    "line": 862,
     "expression": "if self.window_policy.is_suppressed(self) and self.window_policy.capture_override is not self:",
     "sha256": "68a4abd702e975408ec38e6a89ca7fcf18bc7bc217d30e6850efa5e4f1ecec35"
   },
-  "ui/window/main_window.py:898:branch": {
+  "ui/window/main_window.py:901:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 898,
+    "line": 901,
     "expression": "if self.click_through:",
     "sha256": "482b2f9692b86dbdad31fcc38b522bf20c2eda96a6473ef79b53544b247ba9cc"
   },
-  "ui/window/main_window.py:938:branch": {
+  "ui/window/main_window.py:941:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 938,
+    "line": 941,
     "expression": "if self.pages.currentIndex() == 0:",
     "sha256": "64b1abf58a1d023576367eea5930dc44ed2c36603dde5fa4590768e8f3651fee"
   },
-  "ui/window/main_window.py:950:branch": {
+  "ui/window/main_window.py:953:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 950,
+    "line": 953,
     "expression": "if conversation is None:",
     "sha256": "ec3ffcf5221a8bf7998eb3a65aa5334c08a2d9009f8671cd4bd802956dcc02b5"
   },
-  "ui/window/main_window.py:958:branch": {
+  "ui/window/main_window.py:961:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 958,
+    "line": 961,
     "expression": "if interaction_request.transcript:",
     "sha256": "f64a785b9ccb0450d63a750d4b0a8ebd20c04366c5ad673f0a16b69be7826639"
   },
-  "ui/window/main_window.py:963:branch": {
+  "ui/window/main_window.py:966:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 963,
+    "line": 966,
     "expression": "if screenshots:",
     "sha256": "61dc2a67cbafb8ae9d922369468e00e709d2e5c48cb77e44e967776d6a404ce6"
   },
-  "ui/window/main_window.py:1005:branch": {
+  "ui/window/main_window.py:1033:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1005,
+    "line": 1033,
     "expression": "if stopped:",
     "sha256": "e4d5110b0d0ccaf356de641478f3fa8dc28752296420217df17f36e88cd1287a"
   },
-  "ui/window/main_window.py:1021:branch": {
+  "ui/window/main_window.py:1049:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1021,
+    "line": 1049,
     "expression": "if self.history_sidebar.opened:",
     "sha256": "5b6a050f0f61404a87d503aad068f63c8cae061fc82b1d48ce25b431ade95b93"
   },
-  "ui/window/main_window.py:1032:branch": {
+  "ui/window/main_window.py:1060:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1032,
+    "line": 1060,
     "expression": "if self.pages.currentIndex() == 1:",
     "sha256": "f258fa6029b5f42f8a042a4415e9a1df9ec85ad53068b06ccb4dd4c28d71a947"
   },
-  "ui/window/main_window.py:1035:branch": {
+  "ui/window/main_window.py:1063:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1035,
+    "line": 1063,
     "expression": "if conversation is None or conversation in self.conversations.values():",
     "sha256": "5ecdc42960833a4163735c112c83421921118528f2b7aa778e930f1b57b2eb8e"
   },
-  "ui/window/main_window.py:1038:branch": {
+  "ui/window/main_window.py:1066:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1038,
+    "line": 1066,
     "expression": "if conversation.provider != self.ai_sender.provider:",
     "sha256": "5ff95ea1e1c23402e10678f4fec35c8ea557a43f3cfa123830029ed119d72974"
   },
-  "ui/window/main_window.py:1069:branch": {
+  "ui/window/main_window.py:1098:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1069,
+    "line": 1098,
     "expression": "if any((conversation is not None and conversation.conversation_id == conversation_id for conversation in self.conversations.values())):",
     "sha256": "9c1376e446ad620ec023a0cff99174a7e1f1739358b0c71ecaa6601031da5c2d"
   },
-  "ui/window/main_window.py:1103:branch": {
+  "ui/window/main_window.py:1132:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1103,
+    "line": 1132,
     "expression": "if self.isVisible() and self._is_topmost_window() is False:",
     "sha256": "97b41d318fa96104f2130bb647d73698403da50fd5bedd23ef42d421bdf6419f"
   },
-  "ui/window/main_window.py:160:background": {
+  "ui/window/main_window.py:161:background": {
     "category": "background",
     "source": "ui/window/main_window.py",
-    "line": 160,
+    "line": 161,
     "expression": "QTimer(self)",
     "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
   },
-  "ui/window/main_window.py:196:branch": {
+  "ui/window/main_window.py:197:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 196,
+    "line": 197,
     "expression": "if hasattr(self, 'screenshot_viewer'):",
     "sha256": "8bb5803ae76239fac9d80f0c264e12a6cbd0438e367af2f99219fcdb9ee38eb6"
   },
-  "ui/window/main_window.py:295:branch": {
+  "ui/window/main_window.py:296:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 295,
+    "line": 296,
     "expression": "if self.ai_sender.model:",
     "sha256": "a9414a46d72f3b2a510c7c18e96f34639c7696f8f555231885b168ce9d3a79c3"
   },
-  "ui/window/main_window.py:313:branch": {
+  "ui/window/main_window.py:314:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 313,
+    "line": 314,
     "expression": "if not input_settings.models:",
     "sha256": "d4d045d1009f33ae735b3fd29e4663c82a39d2544e2b65441949503568db361f"
   },
-  "ui/window/main_window.py:605:background": {
+  "ui/window/main_window.py:606:background": {
     "category": "background",
     "source": "ui/window/main_window.py",
-    "line": 605,
+    "line": 606,
     "expression": "QTimer(self)",
     "sha256": "c88b70e2626d0b1025868dcde29e0b9798ecc102e26697ef166d983b6d354478"
   },
-  "ui/window/main_window.py:726:branch": {
+  "ui/window/main_window.py:727:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 726,
+    "line": 727,
     "expression": "if provider in selected and self.ai_sender.models:",
     "sha256": "41224e52616996ba685843fc76bb7eb2dd1c2e743e6437125db202160b11387c"
   },
-  "ui/window/main_window.py:1019:failure": {
+  "ui/window/main_window.py:1047:failure": {
     "category": "failure",
     "source": "ui/window/main_window.py",
-    "line": 1019,
+    "line": 1047,
     "expression": "except OSError as e:",
     "sha256": "2cf5ff96cca80cc7475630380bad3e7ba58a4e980c21a8478068002f1c7b35a6"
   },
-  "ui/window/main_window.py:1076:failure": {
+  "ui/window/main_window.py:1105:failure": {
     "category": "failure",
     "source": "ui/window/main_window.py",
-    "line": 1076,
+    "line": 1105,
     "expression": "except OSError as e:",
     "sha256": "2cf5ff96cca80cc7475630380bad3e7ba58a4e980c21a8478068002f1c7b35a6"
   },
-  "ui/window/main_window.py:1146:branch": {
+  "ui/window/main_window.py:1175:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1146,
+    "line": 1175,
     "expression": "if self.topmost_error:",
     "sha256": "cec17613e08b9a68efd3a7543505cb517bdde9d0178449634633a86afd286c75"
   },
-  "ui/window/main_window.py:1150:failure": {
+  "ui/window/main_window.py:1179:failure": {
     "category": "failure",
     "source": "ui/window/main_window.py",
-    "line": 1150,
+    "line": 1179,
     "expression": "except Exception as error:",
     "sha256": "7c1cb994403c8fe9a01c509f316adfa89fc1b57b3f8bb9b07a5b6ece6f7b2af7"
   },
-  "ui/window/main_window.py:317:branch": {
+  "ui/window/main_window.py:318:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 317,
+    "line": 318,
     "expression": "if model not in input_settings.models or effort not in input_settings.models[model].effort_levels:",
     "sha256": "b145aca4824786356bcbe1a1cb14c7982eb334120496442f3bbc5793c66b470a"
   },
-  "ui/window/main_window.py:1140:branch": {
+  "ui/window/main_window.py:1169:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1140,
+    "line": 1169,
     "expression": "if hwnd_at_pt:",
     "sha256": "7d4be610f1bc308cbcbe67b1c6aa413e8fbdc27b888d739303f0da8543227209"
   },
-  "ui/window/main_window.py:1152:branch": {
+  "ui/window/main_window.py:1181:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1152,
+    "line": 1181,
     "expression": "if self.topmost_error != message:",
     "sha256": "b2a4db73a801078743996a1c171fe80240d060b8f1c6bbbb10fa89f1414aeb6f"
   },
-  "ui/window/main_window.py:1144:branch": {
+  "ui/window/main_window.py:1173:branch": {
     "category": "branch",
     "source": "ui/window/main_window.py",
-    "line": 1144,
+    "line": 1173,
     "expression": "if int(target_root) in windows_above:",
     "sha256": "d832c73f021c7bb5a45f769988c89d599b8ff5d6cd65acf6398ef858d7dc7baf"
   },
