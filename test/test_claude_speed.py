@@ -149,12 +149,19 @@ class PrewarmTests(unittest.TestCase):
         )
 
     def warm_process(self) -> subprocess.Popen[str]:
-        """Wait for the pre-started CLI and return it.
+        """Wait for the pre-started CLI and the cache warm-up check that follows it, and return it.
 
         Returns:
             subprocess.Popen[str]: The waiting process.
         """
         self.assertTrue(wait_until(lambda: self.bridge.answer_warm.waiting is not None))
+        # The start-up thread publishes the CLI before checking the cache, so a later aged cache would look stale to it
+        for thread in threading.enumerate():
+            if (
+                isinstance(thread, threading.Timer)
+                and thread.function == self.bridge._start_warm
+            ):
+                thread.join(5)
         assert self.bridge.answer_warm.waiting is not None
         return self.bridge.answer_warm.waiting[2]
 
@@ -586,6 +593,7 @@ class SenderPrewarmTests(unittest.TestCase):
         (project / "app.py").write_text("print(1)", encoding="utf-8")
         self.store.save_instruction("Be brief")
         self.store.save_resume_details([("Que", str(project))])
+        self.store.save_cache_background(True)
         self.sender.configure("claude", "")
         self.sender.set_models(CLAUDE)
         turn = self.prewarm.call_args.args[0]

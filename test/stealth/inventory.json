@@ -90,7 +90,6 @@
     "ui/window/settings_page.py:SettingsPage._init_capture_settings/_SettingsComboBox/31c981dd76/3": "_SettingsComboBox()",
     "ui/window/settings_page.py:SettingsPage._init_capture_settings/QCheckBox/edc2f5ef71/1": "QCheckBox('Prompt injection protection')",
     "ui/window/settings_page.py:SettingsPage._init_UI/QCheckBox/83ddc29f4e/1": "QCheckBox('Cache background across chats')",
-    "ui/window/settings_page.py:SettingsPage._init_UI/_SettingsComboBox/31c981dd76/6": "_SettingsComboBox()",
     "ui/window/settings_page.py:SettingsPage._show_resume_details/QCheckBox/69dbaed536/2": "QCheckBox()"
   },
   "connections": [
@@ -324,6 +323,8 @@
     "ui/window/settings_page.py:SettingsPage._init_capture_settings/self.prompt_protection_checkbox.toggled.connect(self._save_prompt_protection)",
     "ui/window/main_window.py:MainWindow.__init__/self.settings_page.cache_background_saved.connect(lambda _enabled: self.ai_sender.prewarm())",
     "ui/window/settings_page.py:SettingsPage._init_UI/self.cache_background_checkbox.toggled.connect(lambda enabled: self._save_toggle(self.settings_store.save_cache_background, self.cache_background_saved, 'background caching', enabled))",
-    "ui/window/settings_page.py:SettingsPage._show_resume_details/source_mark.toggled.connect(self._save_source_skipped)"
+    "ui/window/settings_page.py:SettingsPage._show_resume_details/source_mark.toggled.connect(self._save_source_skipped)",
+    "core/ai_receiver.py:AIReceiver.__init__/self.usage.connect(self._on_response_usage)",
+    "ui/window/main_window.py:MainWindow.__init__/self.worker.context_used.connect(self._on_context_used)"
   ]
 }

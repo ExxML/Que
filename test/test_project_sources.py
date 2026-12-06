@@ -50,6 +50,8 @@ class SourceFilesTests(unittest.TestCase):
 
     def test_only_text_sources_are_read_in_name_order(self) -> None:
         """Send text files depth first by name, skipping dependencies, secrets, ignored and binary files."""
+        # Binary despite a text extension
+        (self.project / "nul.txt").write_bytes(b"ab\0cd")
         files = source_files(self.project)
         self.assertEqual(
             [path for path, _text in files],

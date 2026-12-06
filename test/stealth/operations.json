@@ -4834,7 +4834,7 @@
     "source": "core/settings.py",
     "line": 157,
     "expression": "def cache_background(self) -> bool:",
-    "sha256": "20bb65574665c8b2b446c31c54aff5a57c20a7dddb1bf46da24ffe03c27dec96"
+    "sha256": "4f66bb1567eaee7dcacb96fe7cb51a5fc6a38990f345b5180fa52392427f73c8"
   },
   "core/settings.py:165:routine": {
     "category": "routine",
@@ -12975,7 +12975,7 @@
     "source": "ui/input/input_settings.py",
     "line": 330,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
-    "sha256": "7c408279911b26552cbd63a5db5ad18fe60beb83ffd740c3ee280dd452eb6823"
+    "sha256": "2253ff8b49876024e3a6a0bc9a5808d3cb1fb046009fffacda4a761f3df1c819"
   },
   "ui/input/input_settings.py:354:routine": {
     "category": "routine",

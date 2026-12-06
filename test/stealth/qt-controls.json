@@ -196,13 +196,6 @@
     "parent_class": "QFrame"
   },
   {
-    "accessible": "",
-    "class": "QListView",
-    "enabled": true,
-    "name": "",
-    "parent_class": "QFrame"
-  },
-  {
     "class": "QListView",
     "name": "",
     "accessible": "",

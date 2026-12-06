@@ -58,6 +58,7 @@ class ChatHistoryTests(unittest.TestCase):
         settings = MagicMock()
         settings.gemini_key.return_value = ""
         settings.provider.return_value = "claude"
+        settings.cache_background.return_value = False
         sender = AISender(settings, MagicMock())
         sender.set_models((ModelOption("opus", "Opus", ("default",)),))
         sender.restore_chat("assistant-uuid", "session-uuid")

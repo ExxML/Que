@@ -309,6 +309,7 @@ class ResumeDetailsTests(unittest.TestCase):
         """Keep Claude's background out of messages and send it with each turn's instructions."""
         self.store.save_instruction("Be brief")
         self.store.save_resume_details([("Que", str(self.project))])
+        self.store.save_cache_background(True)
         self.sender.provider = "claude"
         first = self.sender.prepare_request("Hi")
         self.assertEqual(first.prompt, "Hi")
@@ -479,11 +480,13 @@ class SettingsDocumentsTests(unittest.TestCase):
             for box in self.page.findChildren(QCheckBox)
             if box.text() == "Cache background across chats"
         )
-        self.assertTrue(checkbox.isChecked())
+        self.assertFalse(checkbox.isChecked())
         saved: list[bool] = []
         self.page.cache_background_saved.connect(saved.append)
+        checkbox.setChecked(True)
+        self.assertEqual((self.store.cache_background(), saved), (True, [True]))
         checkbox.setChecked(False)
-        self.assertEqual((self.store.cache_background(), saved), (False, [False]))
+        self.assertEqual((self.store.cache_background(), saved), (False, [True, False]))
 
     def test_folder_link_removal_confirms_inline_and_can_be_cancelled(self) -> None:
         """Keep confirmation in Settings and remove only the confirmed row."""
