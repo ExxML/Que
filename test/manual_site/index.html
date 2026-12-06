@@ -643,6 +643,7 @@ const SHORTCUTS = [
   ['answer', 'Answer interview question', '[[Caps Lock]]+[[C]]', 'Screenshot + AI answer (needs an API key). Wait for the first streamed text.', 25],
   ['answer_without_screenshot', 'Answer without screenshot', '[[Caps Lock]]+[[V]]', 'AI answer with no new screenshot (needs an API key). Wait for the first streamed text.', 25],
   ['toggle_prompt_protection', 'Toggle prompt protection', '[[Caps Lock]]+[[T]]', 'Press once and confirm the prompt protection state changes in Que.', 12],
+  ['toggle_cache_background', 'Toggle background caching', '[[Caps Lock]]+[[Alt]]+[[B]]', 'Press once and confirm Settings → AI → Cache background across chats changes in Que.', 12],
   ['stop_generation', 'Stop generating', '[[Caps Lock]]+[[Esc]]', 'Press while a reply is streaming; the reply stops and shows "Stopped."', 25],
   ['dismiss_warnings', 'Dismiss warnings', '[[Caps Lock]]+[[A]]', 'Show a synthetic warning in Que before measuring. Press once and confirm the warning closes.', 12],
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(slot => [`preset_${slot}`, `Model preset ${slot}`, `[[Caps Lock]]+[[${slot % 10}]]`, 'Press once; the model and effort below the input switch to the preset (set it in Settings → AI first), or a hint says it is not set.', 12]),

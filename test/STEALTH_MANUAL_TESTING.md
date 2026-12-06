@@ -76,6 +76,7 @@ For a self-judging, click-through version of most of these tests, run `python te
   | Caps Lock+C | Screenshot and answer the interview question (any kind, including follow-ups) | no |
   | Caps Lock+V | Answer the interview question without a new screenshot | no |
   | Caps Lock+T | Toggle prompt injection protection | no |
+  | Caps Lock+Alt+B | Toggle caching the background across chats | no |
 
 - Avoid browser-bound keys in pass-through tests (for example Ctrl+G opens Edge's find bar, Ctrl+Shift+R reloads the page).
 - For audio tests: speakers on, a working microphone, and the Parakeet transcription model downloaded in Que (Settings → Voice) before the attempt.

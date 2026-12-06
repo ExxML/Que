@@ -418,7 +418,7 @@ class SettingsPage(QWidget):
         self._add_toggle(
             layout,
             self.cache_background_checkbox,
-            "Claude only. Your instruction, job details, documents, and resume details go in Claude's system prompt on every turn, so new chats reuse Anthropic's prompt cache and start replying sooner. Que also sends a tiny request to fill the cache when they change and about once an hour while you use Claude, which counts toward your plan's usage. Filling the cache takes about 3 seconds after Que starts or the instructions/context change.",
+            "Claude only. Caps Lock+Alt+B toggles it. Your instruction, job details, documents, and resume details go in Claude's system prompt on every turn, so new chats reuse Anthropic's prompt cache and start replying sooner. Que also sends a tiny request to fill the cache when they change and about once an hour while you use Claude, which counts toward your plan's usage. Filling the cache takes about 3 seconds after Que starts or the instructions/context change.",
         )
         # The cached size, including Claude Code's own instructions; the disks beside the model picker show it too
         self.cache_status = QLabel()

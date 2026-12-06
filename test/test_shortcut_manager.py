@@ -95,6 +95,7 @@ class ActionTests(ShortcutTestCase):
             "toggle_recording": window.transcriber.toggle,
             "toggle_click_through": window.settings_page.click_through_checkbox.toggle,
             "toggle_prompt_protection": window.settings_page.prompt_protection_checkbox.toggle,
+            "toggle_cache_background": window.settings_page.cache_background_checkbox.toggle,
             "dismiss_warnings": window.status_banner.dismiss_all,
             "remove_screenshot": window.screenshot_tray.remove_latest,
             "speak_latest": window.speak_latest,

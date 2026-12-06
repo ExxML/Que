@@ -317,6 +317,7 @@
     "ui/window/settings_page.py:SettingsPage._init_capture_settings/self.capture_provider_combo.currentIndexChanged.connect(self._on_capture_provider_changed)",
     "ui/window/settings_page.py:SettingsPage._init_capture_settings/self.capture_refresh_button.clicked.connect(self._refresh_capture_models)",
     "core/shortcut_manager.py:ShortcutManager.__init__/self.toggle_prompt_protection_signal.connect(self.main_window.settings_page.prompt_protection_checkbox.toggle)",
+    "core/shortcut_manager.py:ShortcutManager.__init__/self.toggle_cache_background_signal.connect(self.main_window.settings_page.cache_background_checkbox.toggle)",
     "ui/window/main_window.py:MainWindow.__init__/self.settings_page.prompt_protection_saved.connect(self.set_prompt_protection)",
     "ui/window/main_window.py:MainWindow.__init__/self.cache_status_changed.connect(self.input_field.input_settings.set_cache_status)",
     "ui/window/main_window.py:MainWindow.__init__/self.cache_status_changed.connect(self.settings_page.set_cache_status)",

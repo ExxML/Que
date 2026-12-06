@@ -37,6 +37,7 @@ class ShortcutManager(QObject):
     toggle_recording_signal = pyqtSignal()
     toggle_click_through_signal = pyqtSignal()
     toggle_prompt_protection_signal = pyqtSignal()
+    toggle_cache_background_signal = pyqtSignal()
     hook_failed = pyqtSignal(str)
     move_direction = pyqtSignal(int, int)
     # Handled by InputRouter, which owns typing focus
@@ -85,6 +86,9 @@ class ShortcutManager(QObject):
         )
         self.toggle_prompt_protection_signal.connect(
             self.main_window.settings_page.prompt_protection_checkbox.toggle
+        )
+        self.toggle_cache_background_signal.connect(
+            self.main_window.settings_page.cache_background_checkbox.toggle
         )
         self.hook_client.action.connect(self._run_action)
         self.hook_client.quit_ready.connect(self.quit_signal)
@@ -381,6 +385,10 @@ class ShortcutManager(QObject):
     def _toggle_prompt_protection(self) -> None:
         """Toggle prompt injection protection for the next message."""
         self.toggle_prompt_protection_signal.emit()
+
+    def _toggle_cache_background(self) -> None:
+        """Toggle caching the chat background across chats for the next message."""
+        self.toggle_cache_background_signal.emit()
 
     def _answer(self) -> None:
         """Take a screenshot then answer the interview question, whatever kind it is."""

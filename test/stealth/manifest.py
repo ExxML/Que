@@ -34,6 +34,7 @@ HOTKEYS = [
     (8, 67, "answer", False, False),
     (8, 86, "answer_without_screenshot", False, False),
     (8, 84, "toggle_prompt_protection", False, False),
+    (10, 66, "toggle_cache_background", False, False),
     (8, 27, "stop_generation", False, False),
     (8, 65, "dismiss_warnings", False, False),
     *((8, 48 + slot % 10, f"preset_{slot}", False, False) for slot in range(1, 11)),

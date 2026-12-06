@@ -230,6 +230,15 @@
     "evidence": "Did the shortcut work in Que (toggle prompt protection)?"
   },
   {
+    "id": "kbd.sc.toggle_cache_background",
+    "tab": "keyboard",
+    "title": "Toggle background caching",
+    "steps": [
+      "Press once and confirm Settings → AI → Cache background across chats changes in Que."
+    ],
+    "evidence": "Did the shortcut work in Que (toggle background caching)?"
+  },
+  {
     "id": "kbd.sc.stop_generation",
     "tab": "keyboard",
     "title": "Stop generating",
