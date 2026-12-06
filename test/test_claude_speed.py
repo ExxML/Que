@@ -20,7 +20,14 @@ from qt_application import application
 from core.ai_receiver import AIReceiver
 from core.ai_sender import AISender
 from core.capture_evidence import ExtractionSettings
-from core.claude_bridge import ClaudeBridge, ClaudeTurn, _tool_status
+from core.claude_bridge import (
+    CACHE_FRESH,
+    CACHE_IDLE,
+    ClaudeBridge,
+    ClaudeTurn,
+    _tool_status,
+    describe_cache,
+)
 from core.model_catalog import ModelOption
 from core.settings import SettingsStore
 from ui.chat.chat_area import RENDER_INTERVAL, ChatArea
@@ -37,7 +44,8 @@ events=[
  {'type':'assistant','uuid':'a1','message':{'content':[{'type':'tool_use','name':'Read','input':{'file_path':'C:/x/pkg/app.py'}}]}},
  {'type':'stream_event','event':{'delta':{'type':'text_delta','text':'Done.'}}},
  {'type':'assistant','uuid':'a2','message':{'content':[{'type':'text','text':'Done.'}]}},
- {'type':'result','subtype':'success','is_error':False,'session_id':p['session_id'],'result':'Sheet text'}]
+ {'type':'result','subtype':'success','is_error':False,'session_id':p['session_id'],'result':'Sheet text',
+  'usage':{'cache_creation_input_tokens':1200,'cache_read_input_tokens':300}}]
 for e in events: print(json.dumps(e),flush=True)
 """
 CLAUDE = (ModelOption("sonnet", "Claude Sonnet", ("default", "high")),)
@@ -287,6 +295,113 @@ class PrewarmTests(unittest.TestCase):
         offline.prewarm(self.turn())
         self.assertIsNone(offline.answer_warm.turn)
 
+    def test_background_turn_fills_the_cache_once_and_renews_it(self) -> None:
+        """Send one hidden session-less warm-up per background, renew it only while Que is in use."""
+        turn = replace(
+            self.turn(), background_parts=("Docs",), background=lambda: "Docs"
+        )
+        self.bridge.prewarm(turn)
+        process = self.warm_process()
+        self.assertTrue(wait_until(lambda: self.spawned.call_count == 2))
+        self.assertTrue(wait_until(lambda: self.bridge.processes == {process}))
+        warm, cache = (call.args[0] for call in self.spawned.call_args_list)
+        self.assertTrue(any(argument.startswith("--resume=") for argument in warm))
+        self.assertIn("--append-system-prompt-file", "".join(warm))
+        self.assertIn("--no-session-persistence", cache)
+        self.assertFalse(any(argument.startswith("--resume") for argument in cache))
+        self.assertTrue(
+            all(
+                call.kwargs["creationflags"] == subprocess.CREATE_NO_WINDOW
+                for call in self.spawned.call_args_list
+            )
+        )
+        # A changed turn with the same background finds the prompt still cached
+        self.bridge.prewarm(replace(turn, effort="default"))
+        self.assertTrue(wait_until(lambda: self.spawned.call_count == 3))
+        process = self.warm_process()
+        self.assertEqual(
+            self.send(
+                "default",
+                system_prompt=f"{turn.system_prompt}\n\nDocs",
+            ),
+            "a2",
+        )
+        self.assertEqual(self.spawned.call_count, 3)
+        self.bridge._refresh_cache()  # Renewed by the turn, so nothing to send
+        self.assertEqual(self.spawned.call_count, 3)
+
+        def age() -> None:
+            """Make every cached prompt as old as the cache's renewal interval."""
+            for key in self.bridge.cache_used:
+                self.bridge.cache_used[key] -= CACHE_FRESH
+
+        age()
+        self.bridge._refresh_cache()
+        self.assertTrue(wait_until(lambda: self.spawned.call_count == 4))
+        self.assertTrue(wait_until(lambda: not self.bridge.processes))
+        age()
+        self.bridge.last_activity -= CACHE_IDLE  # Idle for hours: let the cache expire
+        self.bridge._refresh_cache()
+        self.bridge.last_activity += CACHE_IDLE
+        self.bridge.prewarm(None)  # No Claude turn expected: stop renewing
+        self.bridge._refresh_cache()
+        self.assertEqual(self.spawned.call_count, 4)
+        self.assertIsNone(self.bridge.cache_turn)
+        timer = self.bridge.cache_timer
+        assert timer is not None
+        self.bridge.close()
+        self.assertFalse(timer.is_alive() and not timer.finished.is_set())
+        self.bridge._drain(cache, self.folder, {})  # Que closed: never starts
+
+    def test_background_cache_status_is_reported(self) -> None:
+        """Report filling, the measured size, expiry, renewal by a turn and off, each change once."""
+        states: list[tuple[str, int]] = []
+        self.bridge.on_cache = lambda state, tokens: states.append((state, tokens))
+        background = "Docs " * 400
+        turn = replace(
+            self.turn(), background_parts=("Docs",), background=lambda: background
+        )
+        self.bridge.prewarm(turn)
+        self.assertTrue(wait_until(lambda: ("cached", 1500) in states))
+        self.assertEqual(states[0][0], "filling")
+        self.assertGreater(states[0][1], 500)  # Estimated from the system prompt
+        self.bridge.prewarm(
+            replace(turn, effort="default")
+        )  # Same prompt, still cached
+        self.warm_process()
+        self.assertTrue(wait_until(lambda: self.spawned.call_count == 3))
+        for key in self.bridge.cache_used:
+            self.bridge.cache_used[key] -= CACHE_FRESH
+        self.bridge.last_activity -= CACHE_IDLE
+        self.bridge._refresh_cache()
+        self.assertEqual(states[-1], ("expired", 1500))
+        self.assertEqual(
+            self.send("default", system_prompt=f"{turn.system_prompt}\n\n{background}"),
+            "a2",
+        )
+        self.assertEqual(states[-1], ("cached", 1500))
+        self.bridge.prewarm(None)
+        self.assertEqual(states[-1], ("off", 0))
+        self.assertEqual(len(states), 4 + 1)
+        self.assertIn("expired", describe_cache("expired", 1500))
+        self.assertIn("Could not cache", describe_cache("failed", 10))
+        self.assertEqual(describe_cache("off", 0), "")
+
+    def test_warm_up_failures_stay_silent(self) -> None:
+        """Ignore a warm-up that cannot start or whose pipe breaks, and release it."""
+        with patch.object(self.bridge, "_spawn", side_effect=OSError("denied")):
+            self.bridge._drain(["claude"], self.folder, {})
+        self.assertEqual(
+            self.bridge.cache_states[("claude", str(self.folder))], ("failed", 0)
+        )
+        process = MagicMock()
+        process.stdin.write.side_effect = OSError("broken pipe")
+        process.stderr.__iter__.return_value = iter(())
+        with patch.object(self.bridge, "_spawn", return_value=process):
+            self.bridge._drain(["claude"], self.folder, {})
+        process.kill.assert_called_once()
+        self.assertFalse(self.bridge.processes)
+
     def test_start_skips_stale_missing_and_failed_turns(self) -> None:
         """Stay silent when the turn changed, its directory is gone, Que closed, or the start fails."""
         self.bridge._start_warm(
@@ -418,6 +533,7 @@ class SenderPrewarmTests(unittest.TestCase):
 
     def test_turn_follows_provider_chat_and_checkpoint(self) -> None:
         """Pre-start a new chat's CLI with the session it will use, then resume at each checkpoint."""
+        self.store.save_cache_background(False)
         self.sender.set_models((ModelOption("g", "G", ("default",)),))
         self.prewarm.assert_called_with(None)
         project = self.root / "Que"
@@ -450,6 +566,26 @@ class SenderPrewarmTests(unittest.TestCase):
         self.assertIsNone(self.prewarm.call_args.args[0].checkpoint)
         self.sender.set_models(())
         self.prewarm.assert_called_with(None)
+
+    def test_cached_background_matches_the_request(self) -> None:
+        """Describe the background so the pre-started CLI gets the system prompt the turn sends."""
+        project = self.root / "Que"
+        project.mkdir()
+        (project / "app.py").write_text("print(1)", encoding="utf-8")
+        self.store.save_instruction("Be brief")
+        self.store.save_resume_details([("Que", str(project))])
+        self.sender.configure("claude", "")
+        self.sender.set_models(CLAUDE)
+        turn = self.prewarm.call_args.args[0]
+        assert turn.background is not None
+        self.sender.prewarm()
+        self.assertEqual(self.prewarm.call_args.args[0], turn)
+        request = self.sender.prepare_request("Hi")
+        self.assertEqual(turn.background(), request.background())
+        self.assertIn('<file path="app.py">', request.background())
+        self.store.save_cache_background(False)
+        self.sender.prewarm()
+        self.assertIsNone(self.prewarm.call_args.args[0].background)
 
     def test_extractor_is_released_when_protection_is_disabled(self) -> None:
         """Keep preparing Claude replies while capture extraction is off."""

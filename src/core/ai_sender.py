@@ -4,6 +4,7 @@ import mimetypes
 import threading
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
+from functools import partial
 from html import escape
 from pathlib import Path
 from typing import TypedDict, cast
@@ -24,9 +25,10 @@ from core.capture_evidence import (
     parse_evidence,
     unique_screenshots,
 )
-from core.claude_bridge import ClaudeBridge, ClaudeTurn
+from core.claude_bridge import ClaudeBridge, ClaudeTurn, join_system_prompt
 from core.document_text import extract_text
 from core.model_catalog import ModelOption
+from core.project_sources import format_sources, plan_sources, source_files
 from core.prompts import DEFAULT_PROMPTS, fill
 from core.resume_facts import load_sheet
 from core.settings import CONTEXT_DOCUMENTS, SettingsStore, facts_directory
@@ -59,6 +61,11 @@ class InteractionRequest:
     utterances: tuple[CapturedUtterance, ...] = ()
     extraction: ExtractionSettings | None = None
     prompt_protection: bool = True
+    source_skipped: tuple[
+        str, ...
+    ] = ()  # Linked folders whose source files are never sent
+    # Claude gets the background in its cached system prompt on every turn instead of the first message
+    cache_background: bool = False
 
     @property
     def prompt(self) -> str:
@@ -90,17 +97,30 @@ class InteractionRequest:
                 message=prompt,
             )
         # Documents lead so new conversations share a prefix the provider can cache
-        context = self.context
-        if self.previous_interaction_id is None and self.resume_details:
-            details = _resume_details_context(
-                self.resume_details,
-                self.provider == "claude",
-                self.prompts,
-                self.facts_directory,
-            )
-            context = f"{context}\n\n{details}" if context else details
+        context = (
+            self.background()
+            if self.previous_interaction_id is None and not self.cache_background
+            else ""
+        )
         return "\n\n".join(
             part for part in (context, evidence.screenshots, prompt) if part
+        )
+
+    def background(self) -> str:
+        """Render the instruction, documents and linked resume details that start a chat.
+
+        Reads each linked resume detail from disk, so call this off the Qt thread.
+
+        Returns:
+            str: The background, or an empty string when there is none.
+        """
+        return _background(
+            self.context,
+            self.resume_details,
+            self.provider == "claude",
+            self.prompts,
+            self.facts_directory,
+            self.source_skipped,
         )
 
     @property
@@ -232,6 +252,20 @@ class AISender:
             self.claude_bridge.prewarm(None)
             return
         checkpoint = self.previous_interaction_id
+        details = tuple(self.settings_store.resume_details())
+        # The parts of the cached background; it is read from disk when the CLI starts, off the Qt thread
+        parts = (
+            (
+                self._context(),
+                details,
+                True,
+                prompts,
+                self.facts_directory,
+                tuple(self.settings_store.source_skipped()),
+            )
+            if self.settings_store.cache_background()
+            else None
+        )
         self.claude_bridge.prewarm(
             ClaudeTurn(
                 self.model,
@@ -239,12 +273,10 @@ class AISender:
                 self.claude_session_id if checkpoint else self.next_session_id,
                 checkpoint,
                 self.claude_directory,
-                tuple(
-                    Path(path)
-                    for _name, path in self.settings_store.resume_details()
-                    if Path(path).is_dir()
-                ),
+                tuple(Path(path) for _name, path in details if Path(path).is_dir()),
                 prompts["capture_answer"] if protected else "",
+                parts,
+                None if parts is None else partial(_background, *parts),
             )
         )
 
@@ -301,6 +333,9 @@ class AISender:
                 "Models are not loaded. Open Settings to connect your AI provider."
             )
         self.invalidate_requests()
+        cache_background = (
+            self.provider == "claude" and self.settings_store.cache_background()
+        )
         session_id = self.claude_session_id
         if not self.previous_interaction_id:
             # A retried first turn never resumes the session of an uncommitted one
@@ -319,7 +354,10 @@ class AISender:
             transcript,
             transcript_seq,
             # Providers keep earlier turns, so the instruction and documents are sent once per conversation
-            "" if self.previous_interaction_id else self._context(),
+            # unless they go in Claude's system prompt, which is sent every turn
+            ""
+            if self.previous_interaction_id and not cache_background
+            else self._context(),
             # Snapshotted every turn because Claude needs folder access after the first
             tuple(self.settings_store.resume_details()),
             display,
@@ -328,6 +366,8 @@ class AISender:
             utterances,
             self._extraction_settings(),
             self.settings_store.prompt_protection(),
+            tuple(self.settings_store.source_skipped()),
+            cache_background,
         )
 
     def commit_interaction(
@@ -382,6 +422,8 @@ class AISender:
             request.prompts["capture_answer"] if request.prompt_protection else ""
         )
         if request.provider == "claude":
+            if request.cache_background:
+                system_prompt = join_system_prompt(system_prompt, request.background())
             return self.claude_bridge.send_message(
                 prompt,
                 attachments,
@@ -710,24 +752,58 @@ def _read_gemini_stream(
     return completed
 
 
+def _background(
+    context: str,
+    details: tuple[tuple[str, str], ...],
+    browse: bool,
+    prompts: Mapping[str, str],
+    facts_directory: Path | None,
+    source_skipped: tuple[str, ...],
+) -> str:
+    """Join the instruction and documents with the linked resume details read fresh from disk.
+
+    Args:
+        context (str): The wrapped instruction, job details and documents.
+        details (tuple[tuple[str, str], ...]): The item name and file or folder path of each link.
+        browse (bool): Whether the provider can open linked folders with file tools.
+        prompts (Mapping[str, str]): The current text of every prompt.
+        facts_directory (Path | None): The cache of fact sheets about linked folders, if any.
+        source_skipped (tuple[str, ...]): Linked folders whose source files are never sent.
+
+    Returns:
+        str: The background, or an empty string when there is none.
+    """
+    if not details:
+        return context
+    resume_details = _resume_details_context(
+        details, browse, prompts, facts_directory, source_skipped
+    )
+    return f"{context}\n\n{resume_details}" if context else resume_details
+
+
 def _resume_details_context(
     details: tuple[tuple[str, str], ...],
     browse: bool,
     prompts: Mapping[str, str],
     facts_directory: Path | None = None,
+    source_skipped: tuple[str, ...] = (),
 ) -> str:
     """Read each linked resume detail fresh so edits to its notes apply to the next new chat.
+
+    Folders not in source_skipped send every text file they hold.
 
     Args:
         details (tuple[tuple[str, str], ...]): The item name and file or folder path of each link.
         browse (bool): Whether the provider can open linked folders with file tools.
         prompts (Mapping[str, str]): The current text of every prompt.
         facts_directory (Path | None): The cache of fact sheets about linked folders, if any.
+        source_skipped (tuple[str, ...]): Linked folders whose source files are never sent.
 
     Returns:
         str: The details wrapped as background for a new conversation.
     """
     sections = []
+    plan = plan_sources([path for _name, path in details], source_skipped)
     for name, path in details:
         source = Path(path)
         sheet = (
@@ -737,6 +813,16 @@ def _resume_details_context(
         )
         if not source.exists():
             body = prompts["missing_detail"]
+        elif plan.get(path, (0, False))[1]:
+            files = fill(
+                prompts["source_detail"], files=format_sources(source_files(source))
+            )
+            # The sheet still gives the overview; the files replace the file tools
+            body = (
+                f"{_fact_sheet_body(*sheet, False, prompts)}\n\n{files}"
+                if sheet
+                else files
+            )
         elif sheet is not None:
             body = _fact_sheet_body(*sheet, browse, prompts)
         elif source.is_dir() and browse:

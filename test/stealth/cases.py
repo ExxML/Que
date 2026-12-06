@@ -209,7 +209,12 @@ def expand_cases(items: list[Scenario]) -> list[Scenario]:
                 )
             stages += (
                 "switch prompt protection off and on while keeping the reply context",
+                "change the per-folder source checkboxes in Settings Context, then start a new chat",
             )
+            if item.id.endswith("claude"):
+                stages += (
+                    "toggle Cache background across chats and let the hidden session-less cache warm-up CLI exit",
+                )
         elif item.id.startswith("control."):
             stages = (
                 "activate with click-through off",

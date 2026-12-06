@@ -88,7 +88,10 @@
     "ui/window/settings_page.py:SettingsPage._init_capture_settings/_SettingsComboBox/31c981dd76/1": "_SettingsComboBox()",
     "ui/window/settings_page.py:SettingsPage._init_capture_settings/_SettingsComboBox/31c981dd76/2": "_SettingsComboBox()",
     "ui/window/settings_page.py:SettingsPage._init_capture_settings/_SettingsComboBox/31c981dd76/3": "_SettingsComboBox()",
-    "ui/window/settings_page.py:SettingsPage._init_capture_settings/QCheckBox/edc2f5ef71/1": "QCheckBox('Prompt injection protection')"
+    "ui/window/settings_page.py:SettingsPage._init_capture_settings/QCheckBox/edc2f5ef71/1": "QCheckBox('Prompt injection protection')",
+    "ui/window/settings_page.py:SettingsPage._init_UI/QCheckBox/83ddc29f4e/1": "QCheckBox('Cache background across chats')",
+    "ui/window/settings_page.py:SettingsPage._init_UI/_SettingsComboBox/31c981dd76/6": "_SettingsComboBox()",
+    "ui/window/settings_page.py:SettingsPage._show_resume_details/QCheckBox/69dbaed536/2": "QCheckBox()"
   },
   "connections": [
     "core/ai_receiver.py:AIReceiver.__init__/self.error.connect(self._on_response_error)",
@@ -315,6 +318,11 @@
     "ui/window/settings_page.py:SettingsPage._init_capture_settings/self.capture_refresh_button.clicked.connect(self._refresh_capture_models)",
     "core/shortcut_manager.py:ShortcutManager.__init__/self.toggle_prompt_protection_signal.connect(self.main_window.settings_page.prompt_protection_checkbox.toggle)",
     "ui/window/main_window.py:MainWindow.__init__/self.settings_page.prompt_protection_saved.connect(self.set_prompt_protection)",
-    "ui/window/settings_page.py:SettingsPage._init_capture_settings/self.prompt_protection_checkbox.toggled.connect(self._save_prompt_protection)"
+    "ui/window/main_window.py:MainWindow.__init__/self.cache_status_changed.connect(self.input_field.input_settings.set_cache_status)",
+    "ui/window/main_window.py:MainWindow.__init__/self.cache_status_changed.connect(self.settings_page.set_cache_status)",
+    "ui/window/settings_page.py:SettingsPage._init_capture_settings/self.prompt_protection_checkbox.toggled.connect(self._save_prompt_protection)",
+    "ui/window/main_window.py:MainWindow.__init__/self.settings_page.cache_background_saved.connect(lambda _enabled: self.ai_sender.prewarm())",
+    "ui/window/settings_page.py:SettingsPage._init_UI/self.cache_background_checkbox.toggled.connect(lambda enabled: self._save_toggle(self.settings_store.save_cache_background, self.cache_background_saved, 'background caching', enabled))",
+    "ui/window/settings_page.py:SettingsPage._show_resume_details/source_mark.toggled.connect(self._save_source_skipped)"
   ]
 }

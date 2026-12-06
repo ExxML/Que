@@ -242,7 +242,7 @@ Que's voice is real audio, so another program can capture it. Only automated tes
 
 ### 7.6 Claude CLI processes
 
-Que can keep a hidden `claude.exe` waiting for the next reply and a separate one waiting for capture extraction. Each starts when its own provider is Claude, expires after 10 idle minutes, and exits when Que quits. The extractor waits only while prompt protection is on. Linking a folder in Settings → Context or clicking **Write selected fact sheets** can start additional processes.
+Que can keep a hidden `claude.exe` waiting for the next reply and a separate one waiting for capture extraction. Each starts when its own provider is Claude, expires after 10 idle minutes, and exits when Que quits. The extractor waits only while prompt protection is on. Linking a folder in Settings → Context or clicking **Write selected fact sheets** can start additional processes. With **Cache background across chats** on, Que also starts a short-lived hidden `claude.exe` that sends a tiny request to fill the prompt cache when the background changes, and again about every 50 minutes while Claude is in use (never after 3 idle hours).
 
 | Test | Steps | Expect |
 |---|---|---|
@@ -250,6 +250,7 @@ Que can keep a hidden `claude.exe` waiting for the next reply and a separate one
 | Claude capture extraction | Send a screenshot with a transcript, then repeat and cancel while Que reads the captured context. | The waiting extractor handles the capture without a visible window, focus change or taskbar button. It exits on completion or cancellation, and the canceled turn starts no answer request. |
 | Capture provider controls | In **Settings → AI → Capture extraction**, open each dropdown and select a verified provider, model and effort. Repeat while screen capture is active. | The settings save independently of the reply choices. The dropdowns stay capture-excluded and operating them introduces no foreground or focus change. |
 | Fact sheets stay invisible | `go("input.integrity.stage-1",60)`. In Settings → Context, link at least two folders, click **Select all** (it becomes **Clear selection**), untick one folder's checkbox and click **Write selected fact sheets**. Repeat after setting **Fact sheet provider** to Claude and choosing a model and effort. | Same as above while the sheets are written. Each selected folder's status dot shows it being written, then up to date; the unticked folder is not rewritten. The status line counts the sheets as they finish. No checkbox, dot or fact sheet dropdown appears as its own window or black box. Loading fact sheet models starts one short-lived hidden `claude.exe`. |
+| Cache warm-up and linked folder sources | `go("input.integrity.stage-1",60)`. In Settings → AI, turn **Cache background across chats** off and on. In Settings → Context, link a small folder, untick and tick the folder's size checkbox, then close Settings. Start a new chat and ask about the folder. | Same as above. Each change that alters the background starts one short-lived hidden `claude.exe` that exits within seconds and saves no session. The checkbox never appears as its own window or black box, and stays capture-excluded. The reply quotes the folder's files without "Reading…" tool status. |
 | Nothing lingers | Quit Que (Caps Lock+Alt+Shift+Q). | No `claude.exe` started by Que remains. |
 
 ## 8. Analyse

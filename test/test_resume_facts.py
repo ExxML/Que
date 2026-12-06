@@ -269,6 +269,8 @@ class FactSheetPromptTests(unittest.TestCase):
 
     def test_current_and_stale_sheets_by_provider(self) -> None:
         """Send the sheet to both providers, tell Claude when to open files, and flag stale sheets."""
+        self.store.save_source_skipped([str(self.project)])
+        self.store.save_cache_background(False)
         gemini = self.sender.prepare_request("Hi").prompt
         self.assertIn("A fact sheet about this folder:\nHooks run in C.", gemini)
         self.assertNotIn("Que readme", gemini)

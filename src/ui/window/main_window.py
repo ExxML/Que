@@ -60,6 +60,7 @@ class MainWindow(QWidget):
     BG_COLOR = qcolor(BG_COLOR, WINDOW_ALPHA)
     quit_requested = pyqtSignal()
     mouse_routing_changed = pyqtSignal(bool)
+    cache_status_changed = pyqtSignal(str, int)  # Background cache state, token count
 
     def __init__(
         self,
@@ -112,7 +113,17 @@ class MainWindow(QWidget):
         self.input_field.input_settings.reload_requested.connect(self._refresh_models)
         self.settings_page.saved.connect(self._on_settings_saved)
         self.settings_page.extraction_saved.connect(self.ai_sender.prewarm)
+        self.settings_page.cache_background_saved.connect(
+            lambda _enabled: self.ai_sender.prewarm()
+        )
         self.settings_page.prompt_protection_saved.connect(self.set_prompt_protection)
+        # The bridge reports from its worker threads, so the signal queues to the Qt thread
+        self.cache_status_changed.connect(
+            self.input_field.input_settings.set_cache_status
+        )
+        self.cache_status_changed.connect(self.settings_page.set_cache_status)
+        self.ai_sender.claude_bridge.on_cache = self.cache_status_changed.emit
+        self.cache_status_changed.emit(*self.ai_sender.claude_bridge.cache_reported)
         self.settings_page.config_ai_saved.connect(self._on_config_ai_saved)
         self.settings_page.directory_saved.connect(self._set_claude_directory)
         self.settings_page.capture_hidden_saved.connect(self.set_capture_hidden)
@@ -763,6 +774,7 @@ class MainWindow(QWidget):
             self.settings_page.key_input.EchoMode.Password
         )
         self.settings_page.show_key.setChecked(False)
+        self.ai_sender.prewarm()  # Edited background or sources change the next new chat's CLI
         self.input_field.show()
         self.settings_button.setText("Settings")
         self.screenshot_tray.setVisible(bool(self.screenshot_manager.pending_paths))

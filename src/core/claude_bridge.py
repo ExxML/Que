@@ -11,7 +11,7 @@ import threading
 import time
 from collections.abc import Callable, Generator
 from contextlib import ExitStack, closing, suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
@@ -24,10 +24,14 @@ from core.capture_evidence import (
     ExtractionSettings,
 )
 from core.model_catalog import ModelOption
+from core.project_sources import estimate_tokens
 from core.prompts import ANSWER_INSTRUCTION, EXTRACTION_INSTRUCTION
 
 WARM_DELAY = 0.3  # Seconds a turn's settings must stay unchanged before its CLI starts
 WARM_IDLE = 600.0  # Seconds an unused pre-started CLI waits before it is closed
+CACHE_FRESH = 3000.0  # Seconds a cached system prompt is treated as still cached; the cache keeps it 1 hour
+CACHE_IDLE = 10800.0  # Seconds without a Claude turn or setting change after which the cache is left to expire
+SESSION_FLAGS = ("--session-id=", "--resume=", "--resume-session-at=")
 SYSTEM_PROMPT_DEFAULTS = {
     "--system-prompt": EXTRACTION_INSTRUCTION,
     "--append-system-prompt": ANSWER_INSTRUCTION,
@@ -45,6 +49,10 @@ class ClaudeTurn:
     directory: Path | None
     folders: tuple[Path, ...]
     system_prompt: str = ANSWER_INSTRUCTION
+    # What the chat's background is made of; equal parts mean the same background
+    background_parts: tuple[object, ...] | None = None
+    # Reads the background to append to the system prompt and cache, off the Qt thread
+    background: Callable[[], str] | None = field(default=None, compare=False)
 
 
 class ClaudeBridge:
@@ -65,10 +73,27 @@ class ClaudeBridge:
         self.warm_lock = threading.Lock()
         self.answer_warm = _WarmProcess()
         self.extractor_warm = _WarmProcess()
+        self.cache_lock = threading.Lock()
+        self.cache_used: dict[
+            tuple[str, ...], float
+        ] = {}  # When each system prompt was last cached
+        self.cache_turn: tuple[list[str], Path] | None = (
+            None  # The command whose cache is kept warm
+        )
+        self.cache_timer: threading.Timer | None = None
+        self.last_activity = time.monotonic()
+        # Each system prompt's cache state and token count: filling, cached, expired or failed
+        self.cache_states: dict[tuple[str, ...], tuple[str, int]] = {}
+        self.cache_reported: tuple[str, int] = ("off", 0)
+        # Called with the kept background's cache state and token count, from any thread
+        self.on_cache: Callable[[str, int], None] | None = None
 
     def close(self) -> None:
         """Terminate owned CLI processes when Que exits without waiting on the UI thread."""
         self.closed.set()
+        with self.cache_lock:
+            if self.cache_timer is not None:
+                self.cache_timer.cancel()
         with self.warm_lock:
             for slot in (self.answer_warm, self.extractor_warm):
                 slot.turn = None
@@ -192,6 +217,10 @@ class ClaudeBridge:
         Args:
             turn (ClaudeTurn | None): The next turn's settings, or None when no Claude turn is expected.
         """
+        if turn is None or turn.background is None:
+            with self.cache_lock:
+                self.cache_turn = None  # Stop renewing a cache no turn will use
+                self._report_cache()
         self._schedule_warm(self.answer_warm, turn)
 
     def prewarm_extractor(
@@ -357,6 +386,10 @@ class ClaudeBridge:
                             raise RuntimeError(
                                 "Claude returned an incomplete conversation checkpoint."
                             )
+                        if self.cache_turn is not None:
+                            launch = self._launch(arguments, directory, folders)
+                            self._cache_used(launch, True)
+                            self._settle_cache(self._cache_key(*launch), None)
                         return None if stop_flag.is_set() else assistant_id
             if stop_flag.is_set():
                 return None
@@ -797,15 +830,17 @@ class ClaudeBridge:
             slot (_WarmProcess): The answer or extraction slot.
             turn (ClaudeTurn | _ClaudeExtraction): The expected next turn's settings.
         """
+        background = ""
         try:
             if isinstance(turn, ClaudeTurn):
+                background = turn.background() if turn.background else ""
                 command, cwd = self._launch(
                     self._arguments(
                         turn.model,
                         turn.effort,
                         turn.session_id,
                         turn.checkpoint,
-                        turn.system_prompt,
+                        join_system_prompt(turn.system_prompt, background),
                     ),
                     turn.directory,
                     turn.folders,
@@ -835,6 +870,186 @@ class ClaudeBridge:
             slot.timer = threading.Timer(WARM_IDLE, self._expire_warm, (slot, process))
             slot.timer.daemon = True
             slot.timer.start()
+        if background:
+            with self.cache_lock:
+                self.cache_turn = (command, cwd)
+                self.last_activity = time.monotonic()
+            self._warm_cache(command, cwd)
+        elif isinstance(turn, ClaudeTurn):
+            with self.cache_lock:
+                self.cache_turn = None  # An empty background leaves nothing to cache
+                self._report_cache()
+
+    def _warm_cache(self, command: list[str], cwd: Path) -> None:
+        """Send a tiny request so a new chat finds its long system prompt already cached.
+
+        Skipped while the prompt was cached recently, since every use renews the cache.
+
+        Args:
+            command (list[str]): The command line of the turn whose prompt to cache.
+            cwd (Path): Its working directory.
+        """
+        warm = [
+            argument for argument in command if not argument.startswith(SESSION_FLAGS)
+        ]
+        warm.append("--no-session-persistence")
+        key = self._cache_key(warm, cwd)
+        if not self._cache_used((warm, cwd), False):
+            with self.cache_lock:
+                self._report_cache()  # Still cached, or still filling from an earlier warm-up
+            return
+        with self.cache_lock:
+            self.cache_states[key] = ("filling", _prompt_tokens(command))
+            self._report_cache()
+        payload = {
+            "type": "user",
+            "session_id": "",
+            "message": {
+                "role": "user",
+                "content": [{"type": "text", "text": "Reply with only: OK"}],
+            },
+        }
+        threading.Thread(
+            target=self._drain, args=(warm, cwd, payload), daemon=True
+        ).start()
+
+    def _drain(self, command: list[str], cwd: Path, payload: dict[str, Any]) -> None:
+        """Run one cache warm-up request to completion, recording how many tokens it cached.
+
+        Args:
+            command (list[str]): The full command line.
+            cwd (Path): The working directory.
+            payload (dict[str, Any]): The input message.
+        """
+        cached = 0
+        with self.process_lock:
+            if self.closed.is_set():
+                return
+            try:
+                process = self._spawn(command, cwd)
+            except OSError:
+                self._settle_cache(self._cache_key(command, cwd), 0)
+                return
+        threading.Thread(
+            target=self._read_stderr, args=(process, []), daemon=True
+        ).start()
+        try:
+            assert process.stdin is not None and process.stdout is not None
+            process.stdin.write(json.dumps(payload) + "\n")
+            process.stdin.close()
+            for line in process.stdout:
+                # Only the result is read: the cache it leaves behind is the point, not its reply
+                with suppress(ValueError):
+                    event = json.loads(line)
+                    usage = event.get("usage") if isinstance(event, dict) else None
+                    if isinstance(usage, dict) and event.get("type") == "result":
+                        cached = int(
+                            usage.get("cache_creation_input_tokens") or 0
+                        ) + int(usage.get("cache_read_input_tokens") or 0)
+            process.wait(timeout=60)
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            with suppress(OSError):
+                process.kill()
+        finally:
+            with suppress(subprocess.TimeoutExpired):
+                process.wait(timeout=5)
+            self._finish_process(process)
+            self._settle_cache(self._cache_key(command, cwd), cached)
+
+    def _settle_cache(self, key: tuple[str, ...], tokens: int | None) -> None:
+        """Record that a system prompt finished caching, or failed to.
+
+        Args:
+            key (tuple[str, ...]): The cached prompt's key.
+            tokens (int | None): The tokens a warm-up cached, 0 when it failed, or None after a real turn.
+        """
+        with self.cache_lock:
+            _state, estimate = self.cache_states.get(
+                key, ("", _prompt_tokens(list(key)))
+            )
+            if tokens is None:
+                # A real turn renews the cache without measuring the prompt alone
+                self.cache_states[key] = ("cached", estimate)
+            elif tokens:
+                self.cache_states[key] = ("cached", tokens)
+            else:
+                self.cache_states[key] = ("failed", estimate)
+            self._report_cache()
+
+    def _report_cache(self) -> None:
+        """Tell on_cache the kept system prompt's cache state when it changes; call with the cache lock held."""
+        state = ("off", 0)
+        if self.cache_turn is not None:
+            command, _cwd = self.cache_turn
+            state = self.cache_states.get(
+                self._cache_key(*self.cache_turn), ("filling", _prompt_tokens(command))
+            )
+        if state != self.cache_reported:
+            self.cache_reported = state
+            if self.on_cache is not None:
+                self.on_cache(*state)  # Under the lock, so states arrive in order
+
+    @staticmethod
+    def _cache_key(command: list[str], cwd: Path) -> tuple[str, ...]:
+        """Identify a system prompt's cache by the command flags that change what is cached.
+
+        Args:
+            command (list[str]): The command line.
+            cwd (Path): The working directory.
+
+        Returns:
+            tuple[str, ...]: The command without session and effort flags, then the working directory.
+        """
+        # Session and effort flags leave the cached tools and system prompt unchanged
+        return (
+            *(
+                argument
+                for argument in command
+                if not argument.startswith((*SESSION_FLAGS, "--effort="))
+                and argument != "--no-session-persistence"
+            ),
+            str(cwd),
+        )
+
+    def _cache_used(self, launch: tuple[list[str], Path], used: bool) -> bool:
+        """Record that a system prompt is cached now, and keep it cached while Que is in use.
+
+        Args:
+            launch (tuple[list[str], Path]): The command line and working directory.
+            used (bool): Whether a real turn used the prompt, which always renews the cache.
+
+        Returns:
+            bool: Whether the prompt was not cached recently, so a warm-up is worth sending.
+        """
+        key = self._cache_key(*launch)
+        now = time.monotonic()
+        with self.cache_lock:
+            if used:
+                self.last_activity = now
+            elif now - self.cache_used.get(key, -CACHE_FRESH) < CACHE_FRESH:
+                return False
+            self.cache_used[key] = now
+            if self.cache_timer is not None:
+                self.cache_timer.cancel()
+            self.cache_timer = threading.Timer(CACHE_FRESH, self._refresh_cache)
+            self.cache_timer.daemon = True
+            self.cache_timer.start()
+        return True
+
+    def _refresh_cache(self) -> None:
+        """Renew the kept system prompt's cache before it expires, unless Que has been idle for hours."""
+        with self.cache_lock:
+            launch = self.cache_turn
+            idle = time.monotonic() - self.last_activity > CACHE_IDLE
+            if launch is not None and idle:
+                key = self._cache_key(*launch)
+                _state, tokens = self.cache_states.get(
+                    key, ("", _prompt_tokens(list(key)))
+                )
+                self.cache_states[key] = ("expired", tokens)
+                self._report_cache()
+        if launch is not None and not idle and not self.closed.is_set():
+            self._warm_cache(*launch)
 
     def _take_warm(
         self, slot: _WarmProcess, command: list[str], cwd: Path
@@ -970,6 +1185,55 @@ class ClaudeBridge:
         for line in process.stderr:
             errors.append(line)
             del errors[:-20]
+
+
+def describe_cache(state: str, tokens: int) -> str:
+    """Describe the background cache's state for the settings page and the input field.
+
+    Args:
+        state (str): off, filling, cached, expired or failed.
+        tokens (int): The cached or estimated token count.
+
+    Returns:
+        str: One sentence, or an empty string when caching is off.
+    """
+    size = f"{tokens / 1000:.0f}K" if tokens >= 1000 else str(tokens)
+    return {
+        "filling": f"Caching about {size} tokens of background…",
+        "cached": f"Background cache is up to date: {size} tokens.",
+        "expired": f"Background cache of {size} tokens expired while Claude was unused. Your next Claude reply refills it.",
+        "failed": f"Could not cache {size} tokens of background. Your next Claude reply fills the cache instead.",
+    }.get(state, "")
+
+
+def join_system_prompt(instruction: str, background: str) -> str:
+    """Put the chat's background after the reply instructions in Claude's system prompt.
+
+    Args:
+        instruction (str): The instructions for using capture evidence, or an empty string.
+        background (str): The chat's background, or an empty string.
+
+    Returns:
+        str: The system prompt to append.
+    """
+    return "\n\n".join(part for part in (instruction, background) if part)
+
+
+def _prompt_tokens(command: list[str]) -> int:
+    """Estimate the tokens of the system prompt a command appends, before Anthropic measures it.
+
+    Args:
+        command (list[str]): The command line.
+
+    Returns:
+        int: The approximate token count, or 0 without an appended system prompt.
+    """
+    flag = "--append-system-prompt="
+    return sum(
+        estimate_tokens(argument.removeprefix(flag))
+        for argument in command
+        if argument.startswith(flag)
+    )
 
 
 @dataclass

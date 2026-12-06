@@ -1,6 +1,7 @@
 """Verify document text extraction, storage, and once-per-conversation prompt context."""
 
 import tempfile
+import threading
 import unittest
 import zipfile
 from pathlib import Path
@@ -9,7 +10,7 @@ from unittest.mock import MagicMock, patch
 from pypdf import PdfWriter
 from PyQt6.QtCore import QEvent, QPoint, Qt
 from PyQt6.QtGui import QFocusEvent
-from PyQt6.QtWidgets import QLineEdit, QPushButton, QWidget
+from PyQt6.QtWidgets import QCheckBox, QLineEdit, QPushButton, QWidget
 from qt_application import application
 
 from core.ai_sender import AISender, InteractionRequest
@@ -18,6 +19,7 @@ from core.chat_history import ChatHistory
 from core.claude_bridge import ClaudeBridge
 from core.document_text import MAX_CHARACTERS, extract_text
 from core.model_catalog import ModelOption
+from core.prompts import ANSWER_INSTRUCTION
 from core.settings import SettingsStore
 from ui.window.settings_page import SettingsPage
 
@@ -264,6 +266,8 @@ class ResumeDetailsTests(unittest.TestCase):
 
     def test_folders_by_provider(self) -> None:
         """Let Claude browse folders on every turn and give Gemini only the README."""
+        self.store.save_source_skipped([str(self.project)])
+        self.store.save_cache_background(False)
         self.store.save_resume_details([("Que", str(self.project))])
         gemini = self.sender.prepare_request("Hi").prompt
         self.assertIn("The README of this folder:\nQue readme", gemini)
@@ -276,6 +280,58 @@ class ResumeDetailsTests(unittest.TestCase):
         self.assertTrue(self.sender.commit_interaction(first, "first-id"))
         later = self.sender.prepare_request("Next")
         self.assertEqual((later.prompt, later.folders), ("Next", (self.project,)))
+
+    def test_checked_folders_send_their_sources(self) -> None:
+        """Send the files of checked folders, and the README for unchecked ones."""
+        self.store.save_cache_background(False)
+        other = self.root / "Other"
+        other.mkdir()
+        (other / "big.py").write_text("x" * 400, encoding="utf-8")
+        self.store.save_resume_details(
+            [("Que", str(self.project)), ("Other", str(other))]
+        )
+        prompt = self.sender.prepare_request("Hi").prompt
+        self.assertIn(
+            "open the folder with file tools only for a file left out here.\n"
+            '<file path="README.md">\nQue readme\n</file>',
+            prompt,
+        )
+        self.assertIn('<file path="big.py">', prompt)
+        self.store.save_source_skipped([str(self.project)])
+        prompt = self.sender.prepare_request("Hi").prompt
+        self.assertIn("The README of this folder:\nQue readme", prompt)
+        self.assertIn('<file path="big.py">', prompt)
+        self.store.save_source_skipped([str(self.project), str(other)])
+        self.sender.provider = "claude"
+        self.assertNotIn("<file path=", self.sender.prepare_request("Hi").prompt)
+
+    def test_claude_background_goes_in_the_system_prompt_every_turn(self) -> None:
+        """Keep Claude's background out of messages and send it with each turn's instructions."""
+        self.store.save_instruction("Be brief")
+        self.store.save_resume_details([("Que", str(self.project))])
+        self.sender.provider = "claude"
+        first = self.sender.prepare_request("Hi")
+        self.assertEqual(first.prompt, "Hi")
+        background = first.background()
+        self.assertIn("Be brief", background)
+        self.assertIn('<file path="README.md">', background)
+        with patch.object(
+            self.sender.claude_bridge, "send_message", return_value="a1"
+        ) as send:
+            self.assertEqual(
+                self.sender.send_message(first, lambda _text: None, threading.Event()),
+                "a1",
+            )
+        self.assertEqual(
+            send.call_args.kwargs["system_prompt"],
+            f"{ANSWER_INSTRUCTION}\n\n{background}",
+        )
+        self.assertTrue(self.sender.commit_interaction(first, "a1"))
+        later = self.sender.prepare_request("Next")
+        self.assertEqual((later.prompt, later.background()), ("Next", background))
+        self.sender.provider = "gemini"
+        self.sender.reset_chat()
+        self.assertIn("Be brief", self.sender.prepare_request("Hi").prompt)
 
 
 class SettingsDocumentsTests(unittest.TestCase):
@@ -335,6 +391,17 @@ class SettingsDocumentsTests(unittest.TestCase):
             self.page._link_resume_detail(True)
         # The picker opens beside the previous link
         self.assertEqual(choose.call_args.args[1], self.directory.name)
+        # New folders start unsent, so their files are not cached until checked
+        self.assertEqual(self.store.source_skipped(), [str(project)])
+        self.assertFalse(self.page.source_marks[str(project)].isChecked())
+        other = Path(self.directory.name) / "Other"
+        other.mkdir()
+        with (
+            patch("ui.window.settings_page.choose_directory", return_value=str(other)),
+            patch.object(self.store, "save_source_skipped", side_effect=OSError),
+        ):
+            self.page._link_resume_detail(True)
+        self.assertIn("could not be saved", self.page.save_status.text())
         with patch("ui.window.settings_page.choose_file", return_value=str(bad)):
             self.page._link_resume_detail(False)
         self.assertIn("Choose a PDF", self.page.save_status.text())
@@ -377,6 +444,46 @@ class SettingsDocumentsTests(unittest.TestCase):
         self.assertEqual(self.store.resume_details(), [("Que", str(project))])
         self.assertEqual(len(self.page.detail_rows), 1)
         self.assertEqual(notes.read_text(encoding="utf-8"), "Details")
+
+    def test_folder_source_checkboxes(self) -> None:
+        """Show each folder's size, save skipped folders, and report what is sent."""
+        project = Path(self.directory.name) / "Que"
+        project.mkdir()
+        (project / "app.py").write_text("x" * 4000, encoding="utf-8")
+        notes = Path(self.directory.name) / "notes.md"
+        notes.write_text("n", encoding="utf-8")
+        self.store.save_resume_details([("Notes", str(notes)), ("Que", str(project))])
+        self.page.open_settings()
+        mark = self.page.source_marks[str(project)]
+        self.assertEqual(list(self.page.source_marks), [str(project)])
+        self.assertEqual((mark.text(), mark.isChecked()), ("1K tok", True))
+        self.assertEqual(mark.toolTip(), "Sent with each new chat")
+        self.assertEqual(
+            self.page.sources_status.text(),
+            "Source files: 1 of 1 linked folders sent, 1K tokens.",
+        )
+        mark.setChecked(False)
+        self.assertEqual(self.store.source_skipped(), [str(project)])
+        self.assertEqual(mark.toolTip(), "Not sent; uses its fact sheet")
+        self.assertEqual(
+            self.page.sources_status.text(),
+            "Source files: 0 of 1 linked folders sent, 0 tokens.",
+        )
+        mark.setChecked(True)
+        self.assertEqual(self.store.source_skipped(), [])
+        with patch.object(self.store, "save_source_skipped", side_effect=OSError):
+            mark.setChecked(False)
+        self.assertIn("could not be saved", self.page.save_status.text())
+        checkbox = next(
+            box
+            for box in self.page.findChildren(QCheckBox)
+            if box.text() == "Cache background across chats"
+        )
+        self.assertTrue(checkbox.isChecked())
+        saved: list[bool] = []
+        self.page.cache_background_saved.connect(saved.append)
+        checkbox.setChecked(False)
+        self.assertEqual((self.store.cache_background(), saved), (False, [False]))
 
     def test_folder_link_removal_confirms_inline_and_can_be_cancelled(self) -> None:
         """Keep confirmation in Settings and remove only the confirmed row."""

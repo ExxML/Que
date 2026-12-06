@@ -139,6 +139,7 @@ FACT_SHEET_DETAIL = "A fact sheet about this folder:\n{sheet}"
 STALE_FACT_SHEET = "This fact sheet was written before the folder last changed, so some details may be out of date."
 FACT_SHEET_FIRST = "Answer from this fact sheet. Open the folder with your read-only file tools only when you need a specific detail the sheet lacks."
 FACT_SHEET_FIRST_STALE = "Answer from this fact sheet. Open the folder with your read-only file tools only when you need a specific detail the sheet lacks or one that may have changed."
+SOURCE_DETAIL = "This folder's source files, as they are now, without lockfiles, generated code, temporary copies and large data files. Answer from these files and point to the exact code; open the folder with file tools only for a file left out here.\n{files}"
 
 # 4. Capture extraction
 
@@ -174,16 +175,20 @@ FACT_SHEET_REQUEST = """Build a factual reference for this item on my resume:
 {item}
 </resume_item>
 
-Its files are in the current directory. Use your read-only tools to read the README and the files that explain the project: entry points, core modules, configuration and tests. Skip dependency, build and generated folders.
+Its files are in the current directory. Use your read-only tools to read the README and every file that explains the project: entry points, core modules, data models and schemas, configuration and tests. Skip dependency, build and generated folders, lockfiles and large data files.
 
-Then write a dense fact sheet, at most about 900 words, that lets me answer detailed questions about this project without opening the files again. Cover:
+Then write a detailed fact sheet, at most about 2,000 words, that lets me answer an interviewer's follow-up questions about this project without opening the files again. Cover:
 - What it does, who it is for and why it exists.
-- Architecture and data flow, naming the key components and their file paths.
-- Languages, frameworks, libraries and services used, and what each is used for.
-- Notable algorithms, design decisions and trade-offs.
+- Architecture: each key component with its file path, what it is responsible for and how the components talk to each other.
+- How the main features work end to end, tracing one typical user action or request through the functions and files it passes through.
+- Data models, schemas and storage, and the external APIs and services used, with what each is used for.
+- Languages, frameworks and libraries, and what each is used for.
+- Notable algorithms, design decisions and trade-offs, including alternatives the code or docs mention.
+- The two or three most interesting pieces of code, each with its file path, function name and an excerpt of at most 15 lines.
 - Concrete numbers found in the files, such as sizes, counts, timings and test coverage, and whether they support the claims in the resume item.
-- Hard problems and how they were solved.
-- Testing, build and deployment.
+- Hard problems, bugs and edge cases, and how the code handles them.
+- Testing, build and deployment, including how to run it.
+- Known limitations and unfinished parts.
 
 Use only facts from the files and say when something is not in them. Reply with only the fact sheet in Markdown, without a preamble."""
 
@@ -331,6 +336,13 @@ PROMPTS: dict[str, Prompt] = {
         "Out-of-date fact sheet guidance (Claude)",
         "Follows an out-of-date fact sheet when Claude can open its folder.",
         FACT_SHEET_FIRST_STALE,
+    ),
+    "source_detail": Prompt(
+        DETAILS,
+        "Folder source files",
+        "Sent for a linked folder whose files are ticked to send in Settings → Context.",
+        SOURCE_DETAIL,
+        (("files", "the folder's files"),),
     ),
     "capture_extraction": Prompt(
         "Capture extraction",

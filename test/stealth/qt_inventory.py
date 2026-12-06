@@ -95,7 +95,9 @@ def inspect_controls(source: Path, output: Path) -> None:
             cls = type(widget).__name__
             if (
                 cls == "QCheckBox"
-                and widget.accessibleName().startswith(("Import ", "Select "))
+                and widget.accessibleName().startswith(
+                    ("Import ", "Select ", "Send the files in ")
+                )
             ) or any(
                 token in cls.lower()
                 for token in (

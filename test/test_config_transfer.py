@@ -111,6 +111,8 @@ class ConfigTransferTests(unittest.TestCase):
         self.store.save_speech_speed(125)
         self.store.save_claude_directory(str(self.backup.parent))
         self.store.save_click_through(True)
+        self.store.save_source_skipped([str(self.backup.parent)])
+        self.store.save_cache_background(False)
         self.history.save(
             Conversation(
                 "gemini",
@@ -137,6 +139,8 @@ class ConfigTransferTests(unittest.TestCase):
         self.assertEqual(values["speech_volume"], 65)
         self.assertEqual(values["speech_speed"], 125)
         self.assertEqual(values["fact_sheets"], [])
+        self.assertEqual(values["source_skipped"], [str(self.backup.parent)])
+        self.assertFalse(values["cache_background"])
 
         restored = SettingsStore(self.store.path.with_name("restored.json"))
         restored.import_config(values)
@@ -218,6 +222,8 @@ class ConfigTransferTests(unittest.TestCase):
                 "capture_hidden": False,
                 "click_through": True,
                 "elevate_helper": True,
+                "source_skipped": [str(self.backup.parent)],
+                "cache_background": False,
                 "transcript": "Unknown values are ignored",
             }
         )
@@ -273,6 +279,8 @@ class ConfigTransferTests(unittest.TestCase):
         self.assertFalse(self.page.tray_checkbox.isChecked())
         self.assertTrue(self.page.click_through_checkbox.isChecked())
         self.assertTrue(self.page.elevation_checkbox.isChecked())
+        self.assertEqual(self.store.source_skipped(), [str(self.backup.parent)])
+        self.assertFalse(self.page.cache_background_checkbox.isChecked())
         self.assertIn("next time Que starts", self.panel.status.text())
         self.assertEqual(self.history.path.read_bytes(), original_history)
 
@@ -399,6 +407,15 @@ class ConfigTransferTests(unittest.TestCase):
         self.assertIn(
             "invalid value for Click through window", self.panel.status.text()
         )
+        for setting, invalid in (
+            ("source_skipped", "C:/x"),
+            ("source_skipped", [1]),
+            ("cache_background", "yes"),
+        ):
+            with self.subTest(setting=setting, invalid=invalid):
+                self.write_backup({setting: invalid})
+                self.open_backup()
+                self.assertIn("invalid value", self.panel.status.text())
         for value in (-1, 101, 50.5, True, "50"):
             with self.subTest(speech_volume=value):
                 self.write_backup({"speech_volume": value})

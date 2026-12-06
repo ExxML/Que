@@ -4,13 +4,16 @@ from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QFontMetrics, QPainter, QPainterPath, QPaintEvent, QPen
 from PyQt6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
+from core.claude_bridge import describe_cache
 from core.model_catalog import ModelOption
 from ui.input.selection_dropdown import SelectionDropdown
 from ui.theme import (
     CONTROL_ALPHA,
     DANGER_COLOR,
     PRIMARY_COLOR,
+    SUCCESS_COLOR,
     TEXT_ALPHA,
+    WARNING_COLOR,
     qcolor,
     qss,
 )
@@ -40,6 +43,8 @@ class InputSettings(QWidget):
         self.stop_button = _StopButton()
         self.stop_button.hide()  # Shown only while a reply is generating
         self.shield_icon = _ShieldIcon()
+        self.cache_icon = _CacheIcon()
+        self.cache_icon.hide()  # Shown only while Claude caches the background
         self.directory_widget = QWidget()
         self.directory_widget.hide()
         self.directory_button = QPushButton()
@@ -112,6 +117,20 @@ class InputSettings(QWidget):
         )
         self.record_button.update()
 
+    def set_cache_status(self, state: str, tokens: int) -> None:
+        """Show whether the background cache is up to date, hidden while caching is off.
+
+        Args:
+            state (str): off, filling, cached, expired or failed.
+            tokens (int): The cached or estimated token count.
+        """
+        self.cache_icon.state = state
+        description = describe_cache(state, tokens)
+        self.cache_icon.setToolTip(description)
+        self.cache_icon.setAccessibleDescription(description)
+        self.cache_icon.setVisible(bool(description))
+        self.cache_icon.update()
+
     def show_loading(self) -> None:
         """Clear stale model and effort choices during provider discovery."""
         self.close_popups()
@@ -177,6 +196,7 @@ class InputSettings(QWidget):
         layout.addWidget(self.directory_widget)
         layout.addWidget(self.record_button)
         layout.addStretch()
+        layout.addWidget(self.cache_icon)
         layout.addWidget(self.shield_icon)
         layout.addWidget(self.model_dropdown)
         layout.addWidget(self.effort_dropdown)
@@ -270,6 +290,34 @@ class _ShieldIcon(QWidget):
         shield.lineTo(1.5, 6.5)
         shield.closeSubpath()
         painter.drawPath(shield)
+
+
+class _CacheIcon(QWidget):
+    """Draw a stack of disks coloured by whether the background cache is up to date."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        # As wide as the glyph, so the row's spacing alone separates it from its neighbours
+        self.setFixedSize(12, 24)
+        self.setAccessibleName("Background cache")
+        self.state = "off"
+
+    def paintEvent(self, _event: QPaintEvent | None) -> None:
+        """Paint the disks green when cached, amber while filling or expired, and red on failure."""
+        color = {"cached": SUCCESS_COLOR, "failed": DANGER_COLOR}.get(
+            self.state, WARNING_COLOR
+        )
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(qcolor(color, CONTROL_ALPHA), 1.4))
+        painter.drawEllipse(QRectF(1, 5, 10, 4))
+        sides = QPainterPath(QPointF(1, 7))
+        sides.lineTo(1, 17)
+        sides.arcTo(QRectF(1, 15, 10, 4), 180, 180)
+        sides.lineTo(11, 7)
+        sides.moveTo(1, 12)
+        sides.arcTo(QRectF(1, 10, 10, 4), 180, 180)
+        painter.drawPath(sides)
 
 
 class _StopButton(QPushButton):

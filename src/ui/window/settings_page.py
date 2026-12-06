@@ -26,10 +26,11 @@ from PyQt6.QtWidgets import (
 
 from core.capture_evidence import ExtractionSettings
 from core.chat_history import ChatHistory
-from core.claude_bridge import ClaudeBridge
+from core.claude_bridge import ClaudeBridge, describe_cache
 from core.document_text import extract_text
 from core.hook_engine import PRESET_COUNT
 from core.model_catalog import ModelOption
+from core.project_sources import plan_sources
 from core.prompts import CAPTURE_PROMPTS, PROMPTS, missing_markers
 from core.provider_catalog import ProviderCatalog, ProviderResult
 from core.resume_facts import ResumeFacts
@@ -67,6 +68,7 @@ class SettingsPage(QWidget):
     saved = pyqtSignal(object)
     extraction_saved = pyqtSignal()
     prompt_protection_saved = pyqtSignal(bool)
+    cache_background_saved = pyqtSignal(bool)
     config_ai_saved = pyqtSignal(object)
     directory_saved = pyqtSignal(str)
     system_tray_saved = pyqtSignal(bool)
@@ -136,6 +138,12 @@ class SettingsPage(QWidget):
         self.detail_layout: list[tuple[str, bool, bool]] = []  # Path, is folder, exists
         self.armed_detail_remove: QPushButton | None = None
         self.fact_marks: dict[str, tuple[QCheckBox, QLabel]] = {}
+        self.source_marks: dict[
+            str, QCheckBox
+        ] = {}  # Whether each linked folder sends its files
+        self.source_column: list[
+            QCheckBox
+        ] = []  # Every row's source mark, hidden ones included
         self.audio_devices: dict[str, list[str]] = {}
         self._init_UI()
         self._show_resume_details()  # Built at startup so the first open need not wait for it
@@ -174,8 +182,23 @@ class SettingsPage(QWidget):
             self.prompt_protection_checkbox.setChecked(
                 self.settings_store.prompt_protection()
             )
+        with QSignalBlocker(self.cache_background_checkbox):
+            self.cache_background_checkbox.setChecked(
+                self.settings_store.cache_background()
+            )
         self._on_settings_tab_changed(self.tab_bar.currentIndex())
         self._load_ai_settings()
+
+    def set_cache_status(self, state: str, tokens: int) -> None:
+        """Show how many tokens of background Claude caches, hidden while caching is off.
+
+        Args:
+            state (str): off, filling, cached, expired or failed.
+            tokens (int): The cached or estimated token count.
+        """
+        text = describe_cache(state, tokens)
+        self.cache_status.setText(text)
+        self.cache_status.setVisible(bool(text))
 
     def shortcut_scroll(self, amount: int) -> None:
         """Scroll the open settings tab by a specified amount.
@@ -380,6 +403,30 @@ class SettingsPage(QWidget):
         )
         context_hint.setWordWrap(True)
         layout.addWidget(context_hint)
+        self.cache_background_checkbox = QCheckBox("Cache background across chats")
+        self.cache_background_checkbox.setChecked(
+            self.settings_store.cache_background()
+        )
+        self.cache_background_checkbox.toggled.connect(
+            lambda enabled: self._save_toggle(
+                self.settings_store.save_cache_background,
+                self.cache_background_saved,
+                "background caching",
+                enabled,
+            )
+        )
+        self._add_toggle(
+            layout,
+            self.cache_background_checkbox,
+            "Claude only. Your instruction, job details, documents, and resume details go in Claude's system prompt on every turn, so new chats reuse Anthropic's prompt cache and start replying sooner. Que also sends a tiny request to fill the cache when they change and about once an hour while you use Claude, which counts toward your plan's usage. Filling the cache takes about 3 seconds after Que starts or the instructions/context change.",
+        )
+        # The cached size, including Claude Code's own instructions; the disks beside the model picker show it too
+        self.cache_status = QLabel()
+        self.cache_status.setTextFormat(Qt.TextFormat.PlainText)
+        self.cache_status.setWordWrap(True)
+        self.cache_status.setAccessibleName("Background cache status")
+        self.cache_status.hide()
+        layout.addWidget(self.cache_status)
         self._init_capture_settings(layout)
         presets_label = QLabel("Presets")
         presets_description = QLabel(
@@ -542,6 +589,14 @@ class SettingsPage(QWidget):
         link_row.addStretch(1)
         self.fact_sheets_status = QLabel()
         self.fact_sheets_status.setWordWrap(True)
+        self.sources_status = QLabel()
+        self.sources_status.setTextFormat(Qt.TextFormat.PlainText)
+        self.sources_status.setWordWrap(True)
+        self.sources_status.setAccessibleName("Linked folder source status")
+        sources_hint = QLabel(
+            "The checkbox beside each linked folder chooses whether its source files are sent with each new chat, so answers can quote your code without waiting on file reads. Lockfiles, generated code, temporary copies and large data files are left out. The number is the folder's approximate size in tokens. Checked folders send their files along with their fact sheet; unchecked folders send only the fact sheet. Every token sent uses more of your plan's usage on each turn and slows the first reply, so we recommend 50K–100K tokens in total, with only the one or two projects most relevant to the role checked."
+        )
+        sources_hint.setWordWrap(True)
         details_hint = QLabel(
             "Files (PDF, Word, or text) are read again at the start of each new chat, so edits apply to your next new chat. When you link a folder, Claude reads it once and writes a fact sheet that new chats start from, so answers rarely wait on file reads. The dot beside each folder shows whether its fact sheet is up to date; select folders to write their fact sheets again. Claude can still open linked folders, and Gemini uses the fact sheet or, without one, the folder's README."
         )
@@ -553,6 +608,8 @@ class SettingsPage(QWidget):
         details_group.addWidget(details_list)
         details_group.addLayout(link_row)
         details_group.addWidget(self.fact_sheets_status)
+        details_group.addWidget(self.sources_status)
+        details_group.addWidget(sources_hint)
         self._init_fact_sheet_settings(details_group)
         details_group.addWidget(details_hint)
         documents_layout.addLayout(details_group)
@@ -751,6 +808,8 @@ class SettingsPage(QWidget):
             self._show_documents()
         if "resume_details" in selected:
             self._show_resume_details()
+        if "source_skipped" in selected:
+            self._show_sources()
         if selected & {"resume_details", "fact_sheets"}:
             self._show_fact_sheets()
         if "fact_sheet_writer" in selected:
@@ -814,6 +873,12 @@ class SettingsPage(QWidget):
                 self.prompt_protection_checkbox,
                 store.prompt_protection(),
                 self.prompt_protection_saved,
+            ),
+            (
+                "cache_background",
+                self.cache_background_checkbox,
+                store.cache_background(),
+                self.cache_background_saved,
             ),
         ):
             if key in selected:
@@ -1930,6 +1995,16 @@ class SettingsPage(QWidget):
             return
         source = Path(path)
         name = source.name if folder else source.stem
+        skipped = self.settings_store.source_skipped()
+        if folder and path not in skipped:
+            # New folders start unsent so linking one never grows every chat's background unasked
+            try:
+                self.settings_store.save_source_skipped([*skipped, path])
+            except OSError:
+                self.save_status.setText(
+                    "The linked folder setting could not be saved. Check that Que's data folder is writable."
+                )
+                return
         if not self._save_resume_details([*details, (name, path)]):
             return
         if folder:
@@ -2090,6 +2165,7 @@ class SettingsPage(QWidget):
             for checkbox, _dot in self.fact_marks.values():
                 with QSignalBlocker(checkbox):
                     checkbox.setChecked(False)
+            self._show_sources()
             return
         self._clear_resume_detail_removal()
         self.detail_layout = layout
@@ -2099,6 +2175,8 @@ class SettingsPage(QWidget):
                 widget.deleteLater()
         self.detail_rows = []
         self.fact_marks = {}
+        self.source_marks = {}
+        self.source_column = []
         for index, ((name, path), (_path, is_dir, exists)) in enumerate(
             zip(details, layout, strict=True)
         ):
@@ -2110,7 +2188,10 @@ class SettingsPage(QWidget):
             dot = QLabel()
             dot.setTextFormat(Qt.TextFormat.RichText)
             dot.setAccessibleName(f"Fact sheet for {source.name}")
-            for mark in (checkbox, dot):
+            source_mark = QCheckBox()
+            source_mark.setAccessibleName(f"Send the files in {source.name}")
+            source_mark.toggled.connect(self._save_source_skipped)
+            for mark in (checkbox, dot, source_mark):
                 # Files have no fact sheet; their hidden marks keep the name fields aligned
                 policy = mark.sizePolicy()
                 policy.setRetainSizeWhenHidden(True)
@@ -2118,8 +2199,10 @@ class SettingsPage(QWidget):
                 if kind != "folder":
                     # Only hide: showing a widget before it joins the row opens it as its own window
                     mark.hide()
+            self.source_column.append(source_mark)
             if kind == "folder":
                 self.fact_marks[path] = (checkbox, dot)
+                self.source_marks[path] = source_mark
             name_input = _ResumeDetailNameEdit(name)
             name_input.setPlaceholderText("Resume item, e.g., Que overlay")
             name_input.setAccessibleName(f"Resume item linked to {source.name}")
@@ -2150,8 +2233,60 @@ class SettingsPage(QWidget):
             row_layout.addWidget(name_input, 2)
             row_layout.addWidget(path_input, 3)
             row_layout.addWidget(remove_button)
+            row_layout.addWidget(source_mark)
             self.details_list.addWidget(row)
             self.detail_rows.append((name_input, path))
+        self._show_sources()
+
+    def _show_sources(self) -> None:
+        """Show each linked folder's source size, whether it is sent and the total sent."""
+        skipped = self.settings_store.source_skipped()
+        plan = plan_sources(list(self.source_marks), skipped)
+        for path, mark in self.source_marks.items():
+            tokens, fits = plan.get(path, (0, False))
+            with QSignalBlocker(mark):
+                mark.setChecked(path not in skipped)
+            mark.setText(f"{_format_tokens(tokens)} tok")
+            if path in skipped:
+                description = "Not sent; uses its fact sheet"
+            elif fits:
+                description = "Sent with each new chat"
+            else:
+                description = "No text files to send"
+            mark.setToolTip(description)
+            mark.setAccessibleDescription(description)
+        # One width for every row's mark so the fields and Remove buttons line up
+        width = max(
+            (mark.sizeHint().width() for mark in self.source_marks.values()), default=0
+        )
+        for mark in self.source_column:
+            mark.setFixedWidth(width)
+        sent = [tokens for tokens, fits in plan.values() if fits]
+        text = (
+            f"Source files: {len(sent)} of {len(self.source_marks)} linked folders sent, {_format_tokens(sum(sent))} tokens."
+            if self.source_marks
+            else ""
+        )
+        self.sources_status.setText(text)
+        self.sources_status.setVisible(bool(text))
+
+    def _save_source_skipped(self) -> None:
+        """Save which linked folders send their files, from their checkboxes."""
+        linked = set(self.source_marks)
+        skipped = [
+            path for path in self.settings_store.source_skipped() if path not in linked
+        ] + [path for path, mark in self.source_marks.items() if not mark.isChecked()]
+        try:
+            self.settings_store.save_source_skipped(skipped)
+        except OSError:
+            self.save_status.setText(
+                "The linked folder setting could not be saved. Check that Que's data folder is writable."
+            )
+        else:
+            self.save_status.setText(
+                "Changes saved automatically. They apply to new chats."
+            )
+        self._show_sources()
 
     def _confirm_resume_detail_removal(self, button: QPushButton, index: int) -> None:
         """Ask for confirmation on the first click and remove the link on the second.
@@ -2765,6 +2900,18 @@ class _SettingsSlider(QSlider):
         """
         if event is not None:
             event.ignore()
+
+
+def _format_tokens(tokens: int) -> str:
+    """Describe a token count briefly, such as "36K".
+
+    Args:
+        tokens (int): The token count.
+
+    Returns:
+        str: The count, rounded to thousands from 1,000 up.
+    """
+    return f"{tokens / 1000:.0f}K" if tokens >= 1000 else str(tokens)
 
 
 def _format_size(size: int) -> str:

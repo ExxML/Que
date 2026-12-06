@@ -231,6 +231,13 @@
     "parent_class": "QFrame"
   },
   {
+    "accessible": "",
+    "class": "QListView",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QFrame"
+  },
+  {
     "class": "QMenu",
     "name": "",
     "accessible": "",
@@ -721,6 +728,13 @@
     "enabled": true
   },
   {
+    "accessible": "Folder source files prompt",
+    "class": "QPlainTextEdit",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
     "class": "QPlainTextEdit",
     "name": "",
     "accessible": "Folder without a README (Gemini) prompt",
@@ -987,6 +1001,13 @@
     "enabled": false
   },
   {
+    "accessible": "Reset the Folder source files prompt to its default",
+    "class": "QPushButton",
+    "enabled": false,
+    "name": "",
+    "parent_class": "QWidget"
+  },
+  {
     "class": "QPushButton",
     "name": "",
     "accessible": "Reset the Folder without a README (Gemini) prompt to its default",
@@ -1146,6 +1167,13 @@
     "accessible": "Select linked folders for fact sheets",
     "parent_class": "QWidget",
     "enabled": true
+  },
+  {
+    "accessible": "Send the files in audit-project",
+    "class": "QCheckBox",
+    "enabled": true,
+    "name": "",
+    "parent_class": "QWidget"
   },
   {
     "class": "QTabBar",

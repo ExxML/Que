@@ -14,6 +14,7 @@ from PyQt6.QtGui import QWheelEvent
 from test_main_window import FLASH, WindowTestCase
 
 from core.capture_evidence import ExtractionSettings
+from core.claude_bridge import describe_cache
 from core.provider_catalog import ProviderResult
 from core.settings import WHISPER_MODELS, SettingsStore
 from ui.window.settings_page import _SettingsComboBox
@@ -224,6 +225,30 @@ class ToggleTests(SettingsTestCase):
         self.page._apply_imported_config({"prompt_protection"})
         self.assertTrue(checkbox.isChecked())
         self.assertFalse(shield.isHidden())
+
+    def test_background_cache_status_reaches_the_input_and_settings(self) -> None:
+        """Show the cached token count in Settings and colour the input's cache icon by state."""
+        icon = self.window.input_field.input_settings.cache_icon
+        label = self.page.cache_status
+        self.assertTrue(icon.isHidden())
+        self.assertTrue(label.isHidden())
+        report = self.window.ai_sender.claude_bridge.on_cache
+        assert report is not None
+        report("filling", 42_000)  # From the Qt thread here, so it applies at once
+        self.assertFalse(icon.isHidden())
+        self.assertIn("42K tokens", icon.toolTip())
+        self.assertFalse(label.isHidden())
+        self.assertIn("Caching about 42K", label.text())
+        self.assertFalse(icon.grab().isNull())
+        for state in ("cached", "expired", "failed"):
+            self.window.cache_status_changed.emit(state, 900)
+            self.assertEqual(icon.state, state)
+            self.assertIn("900 tokens", label.text())
+            self.assertFalse(icon.grab().isNull())
+        self.assertIn("up to date", describe_cache("cached", 1))
+        self.window.cache_status_changed.emit("off", 0)
+        self.assertTrue(icon.isHidden())
+        self.assertTrue(label.isHidden())
 
     def test_prompt_protection_write_failure_rolls_back_the_checkbox(self) -> None:
         """Keep the input indicator and checkbox consistent with the persisted setting."""

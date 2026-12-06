@@ -29,6 +29,7 @@ CONFIG_GROUPS: dict[str, dict[str, str]] = {
         "claude": "Claude default model and effort",
         "capture_extraction": "Capture extraction provider, model and effort",
         "prompt_protection": "Prompt injection protection",
+        "cache_background": "Cache background across chats",
         "gemini_key": "Gemini API key",
         "claude_directory": "Default Claude directory",
         **{
@@ -47,6 +48,7 @@ CONFIG_GROUPS: dict[str, dict[str, str]] = {
         "resume_details": "Resume detail links",
         "fact_sheets": "Resume fact sheets",
         "fact_sheet_writer": "Fact sheet provider, model and effort",
+        "source_skipped": "Linked folders sent without source",
     },
     "Voice": {
         "whisper_model": "Transcription model",
@@ -151,6 +153,25 @@ class SettingsStore:
             bool: True unless protection has been explicitly turned off.
         """
         return self.data.get("prompt_protection") is not False
+
+    def cache_background(self) -> bool:
+        """Return whether Claude gets each chat's background in a cached system prompt, defaulting to off.
+
+        Returns:
+            bool: True only when caching has been explicitly turned on.
+        """
+        return self.data.get("cache_background") is True
+
+    def source_skipped(self) -> list[str]:
+        """Return the linked folders whose source files are never sent.
+
+        Returns:
+            list[str]: The folder paths.
+        """
+        skipped = self.data.get("source_skipped")
+        if not isinstance(skipped, list):
+            return []
+        return [path for path in skipped if isinstance(path, str)]
 
     def presets(self, provider: str) -> list[tuple[str, str]]:
         """Return a provider's model presets, one per number key shortcut.
@@ -415,6 +436,22 @@ class SettingsStore:
         """
         self._write({**self.data, "prompt_protection": enabled})
 
+    def save_cache_background(self, enabled: bool) -> None:
+        """Atomically save whether Claude gets each chat's background in a cached system prompt.
+
+        Args:
+            enabled (bool): Whether caching is on.
+        """
+        self._write({**self.data, "cache_background": enabled})
+
+    def save_source_skipped(self, skipped: list[str]) -> None:
+        """Atomically save the linked folders whose source files are never sent.
+
+        Args:
+            skipped (list[str]): The folder paths.
+        """
+        self._write({**self.data, "source_skipped": skipped})
+
     def save_claude_directory(self, directory: str) -> None:
         """Atomically save the default Claude working directory.
 
@@ -581,6 +618,7 @@ class SettingsStore:
             "provider": self.provider(),
             "capture_extraction": asdict(self.capture_extraction()),
             "prompt_protection": self.prompt_protection(),
+            "cache_background": self.cache_background(),
             **{
                 provider: _model_settings(*self.defaults(provider))
                 for provider in ("gemini", "claude")
@@ -611,6 +649,7 @@ class SettingsStore:
                 if (record := sheet_record(facts_directory(self), Path(path)))
             ],
             "fact_sheet_writer": asdict(self.fact_sheet_writer()),
+            "source_skipped": self.source_skipped(),
             "whisper_model": self.whisper_model(),
             "speech_volume": self.speech_volume(),
             "speech_speed": self.speech_speed(),
@@ -779,8 +818,11 @@ def _valid_config_value(key: str, value: Any) -> bool:
         "speech_autoscroll",
         "speech_highlight",
         "prompt_protection",
+        "cache_background",
     ):
         return isinstance(value, bool)
+    if key == "source_skipped":
+        return isinstance(value, list) and all(isinstance(path, str) for path in value)
     if key in ("gemini", "claude") or key.startswith("presets."):
         return _has_string_fields(value, "model", "effort")
     if key in ("capture_extraction", "fact_sheet_writer"):
