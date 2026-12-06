@@ -340,9 +340,12 @@ class _CacheIcon(QWidget):
         sides.lineTo(1, 17)
         sides.arcTo(QRectF(1, 15, 10, 4), 180, 180)
         sides.lineTo(11, 7)
-        sides.moveTo(1, 12)
-        sides.arcTo(QRectF(1, 10, 10, 4), 180, 180)
         painter.drawPath(sides)
+        # Clipped to between the side strokes, so its ends cannot thicken them where they meet
+        middle = QPainterPath(QPointF(1, 12))
+        middle.arcTo(QRectF(1, 10, 10, 4), 180, 180)
+        painter.setClipRect(QRectF(1.7, 0, 8.6, 24))
+        painter.drawPath(middle)
 
 
 class _StopButton(QPushButton):
