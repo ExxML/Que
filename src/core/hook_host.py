@@ -23,7 +23,14 @@ from multiprocessing.connection import Client, Connection, PipeConnection
 from pathlib import Path
 from typing import Any
 
-from core.hook_engine import QUE_KEY, TICK_MASK, HookEngine, InputMonitor, key_identity
+from core.hook_engine import (
+    QUE_KEY,
+    TICK_MASK,
+    HookEngine,
+    InputMonitor,
+    key_identity,
+    timed_key_identity,
+)
 from core.native_hook import (
     LIBRARY_PATH,
     STATUS_KEYBOARD,
@@ -360,13 +367,15 @@ class HookHost:
             if keyboard.VKey == 0xFF or keyboard.Flags & RI_KEY_E1:
                 return  # Prefix bytes and fake shifts never reach the hook as keys
             down = not keyboard.Flags & RI_KEY_BREAK
+            event_tick = int(native.GetMessageTime())
             monitor.record_raw(
                 key_identity(
                     keyboard.VKey,
                     keyboard.MakeCode,
                     bool(keyboard.Flags & RI_KEY_E0),
                     down,
-                ),
+                )
+                | {timed_key_identity(keyboard.VKey, down, event_tick)},
                 tick,
                 f"{_key_name(keyboard.MakeCode, bool(keyboard.Flags & RI_KEY_E0))} "
                 f"{'press' if down else 'release'}",

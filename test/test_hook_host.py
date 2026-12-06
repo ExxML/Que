@@ -41,6 +41,7 @@ from core.hook_host import (
     run_hook_host,
 )
 from core.native_hook import STATUS_KEYBOARD, NativeHookEngine
+from core.win32_hook import KBDLLHOOKSTRUCT, LLKHF_INJECTED, WM_KEYDOWN, WM_KEYUP
 
 LEFT_DOWN, LEFT_UP, WHEEL = 0x0001, 0x0002, 0x0400
 MIDDLE_DOWN, MIDDLE_UP = 0x0010, 0x0020
@@ -311,6 +312,37 @@ class RawInputLeakTests(HookHostTestCase):
             ],
         )
 
+    def test_windows_injected_keys_are_not_leaks(self) -> None:
+        """Match keys Windows injects through a virtual keyboard (gestures, clipboard paste) by time."""
+        for engine in (self.host.fallback, NativeHookEngine(self.host.outbox.put)):
+            if isinstance(engine, NativeHookEngine):
+                self.addCleanup(engine.close)
+            with self.subTest(engine=type(engine).__name__):
+                self.host.engine = engine
+                engine.monitor = InputMonitor()
+                # A wrapped tick from a long uptime; Raw Input names Ctrl side-neutrally
+                self.user32.message_time = -0x7FFFFFFF
+                self.raw(keyboard_record(0x11, 0))
+                self.assertEqual(self.injected_key(0xA2, True), 0)
+                self.user32.message_time += 31
+                self.assertEqual(self.injected_key(0xA2, False), 0)
+                self.raw(keyboard_record(0x11, 0, RI_KEY_BREAK))
+                self.tick += 1000
+                self.host._on_timer()
+                self.assertEqual(engine.monitor.raw_events, 2)
+                self.assertEqual(engine.monitor.missed_events, 0)
+                self.assertFalse(self.events())
+
+    def test_unrelated_injected_key_does_not_mask_missed_key(self) -> None:
+        """Report a missed key even after an injected callback for the same key."""
+        self.user32.message_time = 1234
+        self.assertEqual(self.injected_key(0x41, True), 0)
+        self.user32.message_time += 16
+        self.raw(keyboard_record(0x41, 0x1E))
+        self.tick += 1000
+        self.host._on_timer()
+        self.assertEqual(self.events()[-1]["events"], ["key 0x1E press"])
+
     def test_without_raw_input_nothing_is_recorded(self) -> None:
         """Skip Raw Input when leak detection is unavailable."""
         self.host.engine.monitor = None
@@ -336,6 +368,26 @@ class RawInputLeakTests(HookHostTestCase):
         self.hooks.CallNextHookEx.return_value = 0
         with patch.object(hook_engine, "user32", self.hooks):
             return engine._mouse_proc(0, message, ctypes.addressof(event))
+
+    def injected_key(self, vk: int, down: bool) -> int:
+        """Deliver an injected keyboard callback stamped with the current message time.
+
+        Args:
+            vk (int): The virtual key code.
+            down (bool): Whether the key is pressed.
+
+        Returns:
+            int: One if the hook consumes the event, zero if it passes through.
+        """
+        tick = self.user32.message_time & TICK_MASK
+        message = WM_KEYDOWN if down else WM_KEYUP
+        engine = self.host.engine
+        if isinstance(engine, NativeHookEngine):
+            return engine.process_key(0, message, vk, 0, LLKHF_INJECTED, tick)
+        event = KBDLLHOOKSTRUCT(vkCode=vk, flags=LLKHF_INJECTED, time=tick)
+        self.hooks.CallNextHookEx.return_value = 0
+        with patch.object(hook_engine, "user32", self.hooks):
+            return engine._low_level_keyboard_proc(0, message, ctypes.addressof(event))
 
 
 class TimerAndWindowTests(HookHostTestCase):

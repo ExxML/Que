@@ -65,6 +65,7 @@ enum {
     EVENT_OBSERVE_KEY = 7,
     EVENT_OBSERVE_BUTTON = 8,
     EVENT_OBSERVE_WHEEL = 9,
+    EVENT_OBSERVE_INJECTED_KEY = 10,
 };
 
 enum {
@@ -415,16 +416,21 @@ static void set_flag(uint8_t *set, int *count, int vk, int value) {
 }
 
 static int process_key(QueEngine *e, int code, WPARAM message, int vk, int scan, int flags,
-                       uint32_t tick) {
+                       uint32_t event_time, uint32_t tick) {
     if (code < 0 || (message != WM_KEYDOWN && message != WM_SYSKEYDOWN && message != WM_KEYUP &&
                      message != WM_SYSKEYUP)) {
         return PASS;
     }
-    if (flags & LLKHF_INJECTED) {
-        return PASS;
-    }
     vk &= 0xFF;
     int down = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
+    if (flags & LLKHF_INJECTED) {
+        /* Windows injects gesture and shell keys through virtual keyboards Raw Input reports */
+        if (e->observe) {
+            push_event(e, EVENT_OBSERVE_INJECTED_KEY, vk, (int32_t)event_time, 0, (uint32_t)down,
+                       0, 0, tick);
+        }
+        return PASS;
+    }
     if (e->observe) {
         push_event(e, EVENT_OBSERVE_KEY, vk, scan, (flags & LLKHF_EXTENDED) ? 1 : 0,
                    (uint32_t)down, 0, 0, tick);
@@ -693,9 +699,10 @@ static void deliver_replays(QueEngine *e) {
 }
 
 /* Decide one keyboard event; the live callback and the tests share this path. */
-static int handle_key(QueEngine *e, int code, WPARAM message, int vk, int scan, int flags) {
+static int handle_key(QueEngine *e, int code, WPARAM message, int vk, int scan, int flags,
+                      uint32_t event_time) {
     apply_commands(e);
-    int result = process_key(e, code, message, vk, scan, flags, GetTickCount());
+    int result = process_key(e, code, message, vk, scan, flags, event_time, GetTickCount());
     deliver_replays(e);
     publish_state(e);
     return result;
@@ -718,7 +725,8 @@ static LRESULT CALLBACK keyboard_proc(int code, WPARAM message, LPARAM address) 
     const KBDLLHOOKSTRUCT *kb = (const KBDLLHOOKSTRUCT *)address;
     note_lateness(e, kb->time);
     int result =
-        handle_key(e, code, message, (int)kb->vkCode, (int)kb->scanCode, (int)kb->flags);
+        handle_key(e, code, message, (int)kb->vkCode, (int)kb->scanCode, (int)kb->flags,
+                   kb->time);
     return result == CONSUME ? 1 : CallNextHookEx(NULL, code, message, address);
 }
 
@@ -1012,8 +1020,9 @@ QUE_API void que_stats(QueEngine *e, QueStats *out) {
 }
 
 /* Test entry points: decide one event on the caller's thread through the live path. */
-QUE_API int que_test_key(QueEngine *e, int code, int message, int vk, int scan, int flags) {
-    return handle_key(e, code, (WPARAM)message, vk, scan, flags);
+QUE_API int que_test_key(QueEngine *e, int code, int message, int vk, int scan, int flags,
+                         uint32_t event_time) {
+    return handle_key(e, code, (WPARAM)message, vk, scan, flags, event_time);
 }
 
 QUE_API int que_test_pointer(QueEngine *e, int code, int message, int x, int y, uint32_t data,

@@ -25,6 +25,7 @@ from core.hook_engine import (
     WINDOWS_KEYS,
     InputMonitor,
     key_identity,
+    timed_key_identity,
 )
 
 LIBRARY_PATH = Path(__file__).resolve().parents[1] / "assets" / "que_hook.dll"
@@ -51,6 +52,7 @@ EVENT_QUIT_READY = 6
 EVENT_OBSERVE_KEY = 7
 EVENT_OBSERVE_BUTTON = 8
 EVENT_OBSERVE_WHEEL = 9
+EVENT_OBSERVE_INJECTED_KEY = 10
 COMMAND_RETRY_S = 2.0
 
 
@@ -193,7 +195,13 @@ class NativeHookEngine:
             self.dropped = dropped
 
     def process_key(
-        self, code: int, message: int, vk: int, scan: int, flags: int
+        self,
+        code: int,
+        message: int,
+        vk: int,
+        scan: int,
+        flags: int,
+        event_tick: int = 0,
     ) -> int:
         """Decide one keyboard event on this thread (only before `start`).
 
@@ -203,12 +211,15 @@ class NativeHookEngine:
             vk (int): The virtual key code.
             scan (int): The hardware scan code.
             flags (int): The low-level hook flags.
+            event_tick (int): The timestamp Windows put on the hook event.
 
         Returns:
             int: One for consumed input, otherwise zero.
         """
         result = int(
-            self.library.que_test_key(self.handle, code, message, vk, scan, flags)
+            self.library.que_test_key(
+                self.handle, code, message, vk, scan, flags, event_tick
+            )
         )
         self.drain()
         return result
@@ -388,6 +399,11 @@ class NativeHookEngine:
                     key_identity(event.a, event.b, bool(event.c), bool(event.d)),
                     event.tick,
                 )
+            elif event.type == EVENT_OBSERVE_INJECTED_KEY:
+                self._monitor.record_hook(
+                    frozenset({timed_key_identity(event.a, bool(event.d), event.b)}),
+                    event.tick,
+                )
             else:
                 key = (
                     ("button", event.a, bool(event.d))
@@ -426,7 +442,7 @@ def _declare(library: ctypes.CDLL) -> None:
         "que_next_event": (ctypes.c_int, [handle, ctypes.POINTER(_Event)]),
         "que_drained": (ctypes.c_int, [handle]),
         "que_stats": (None, [handle, ctypes.POINTER(_Stats)]),
-        "que_test_key": (ctypes.c_int, [handle, *[ctypes.c_int] * 5]),
+        "que_test_key": (ctypes.c_int, [handle, *[ctypes.c_int] * 5, ctypes.c_uint32]),
         "que_test_pointer": (
             ctypes.c_int,
             [

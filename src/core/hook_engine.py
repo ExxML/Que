@@ -286,10 +286,13 @@ class HookEngine:
         ):
             return self._next_keyboard(code, message, address)
         kb = ctypes.cast(address, ctypes.POINTER(KBDLLHOOKSTRUCT)).contents
-        if kb.flags & LLKHF_INJECTED:
-            return self._next_keyboard(code, message, address)
         vk = int(kb.vkCode)
         down = message in (WM_KEYDOWN, WM_SYSKEYDOWN)
+        if kb.flags & LLKHF_INJECTED:
+            # Windows injects gesture and shell keys through virtual keyboards Raw Input reports
+            if self.monitor is not None:
+                self._observe(frozenset({timed_key_identity(vk, down, int(kb.time))}))
+            return self._next_keyboard(code, message, address)
         if self.monitor is not None:
             self._observe(
                 key_identity(
@@ -632,6 +635,24 @@ def key_identity(
     if scan & 0xFF:
         identities.add(("scan", scan & 0xFF, extended, down))
     return frozenset(identities)
+
+
+def timed_key_identity(vk: int, down: bool, event_tick: int) -> tuple[Any, ...]:
+    """Describe a key event by side-neutral virtual key and the exact time Windows gave it.
+
+    Windows injects keys for touchpad gestures and its own panels (such as clipboard
+    history) through virtual keyboards that Raw Input reports like devices, while the
+    hook marks them as injected and lets them pass. Only the event time links the two.
+
+    Args:
+        vk (int): The virtual key code.
+        down (bool): Whether the key is pressed.
+        event_tick (int): The timestamp Windows put on the event.
+
+    Returns:
+        tuple[Any, ...]: The event's timed identity.
+    """
+    return ("vk", SIDE_NEUTRAL.get(vk, vk), down, event_tick & TICK_MASK)
 
 
 class InputMonitor:
