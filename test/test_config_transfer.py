@@ -218,10 +218,10 @@ class ConfigTransferTests(unittest.TestCase):
                 "whisper_model": MODEL,
                 "speech_volume": 0,
                 "speech_speed": 200,
-                "system_tray": False,
+                "system_tray": True,
                 "capture_hidden": False,
                 "click_through": True,
-                "elevate_helper": True,
+                "elevate_helper": False,
                 "source_skipped": [str(self.backup.parent)],
                 "cache_background": False,
                 "transcript": "Unknown values are ignored",
@@ -276,9 +276,9 @@ class ConfigTransferTests(unittest.TestCase):
         self.page.open_settings()  # Reopening keeps showing the imported choice
         self.assertEqual(self.page.whisper_combo.currentData(), MODEL)
         self.assertTrue(self.page.capture_checkbox.isChecked())
-        self.assertFalse(self.page.tray_checkbox.isChecked())
+        self.assertTrue(self.page.tray_checkbox.isChecked())
         self.assertTrue(self.page.click_through_checkbox.isChecked())
-        self.assertTrue(self.page.elevation_checkbox.isChecked())
+        self.assertFalse(self.page.elevation_checkbox.isChecked())
         self.assertEqual(self.store.source_skipped(), [str(self.backup.parent)])
         self.assertFalse(self.page.cache_background_checkbox.isChecked())
         self.assertIn("next time Que starts", self.panel.status.text())
@@ -470,7 +470,7 @@ class ConfigTransferTests(unittest.TestCase):
     def test_context_save_failure_does_not_export_or_apply_stale_data(self) -> None:
         """Let the user retry after a Context edit could not be saved."""
         self.page.instruction_input.setPlainText("Pending")
-        self.write_backup({"system_tray": False})
+        self.write_backup({"system_tray": True})
         with (
             patch(PICKER, return_value=str(self.backup)),
             patch.object(self.store, "save_instruction", side_effect=OSError),
@@ -484,7 +484,7 @@ class ConfigTransferTests(unittest.TestCase):
         self.panel.select_button.click()
         with patch.object(self.store, "save_instruction", side_effect=OSError):
             self.panel.apply_button.click()
-        self.assertTrue(self.store.system_tray())
+        self.assertFalse(self.store.system_tray())
 
     def test_file_pickers_use_the_suggested_name_and_handle_cancel(self) -> None:
         """Check the real dialogs' configuration and handle export and import results."""

@@ -4827,7 +4827,7 @@
     "source": "core/settings.py",
     "line": 149,
     "expression": "def prompt_protection(self) -> bool:",
-    "sha256": "64183e2a6756fd2d764c390d1dde7380095e99b27a57415179be94058757c42d"
+    "sha256": "675a3e1dbd277d50aa03b1923baff65cc2997f97b2d95fa0871c5090e79f20d2"
   },
   "core/settings.py:157:routine": {
     "category": "routine",
@@ -4904,7 +4904,7 @@
     "source": "core/settings.py",
     "line": 255,
     "expression": "def system_tray(self) -> bool:",
-    "sha256": "cbfbdb30e8b158d4251110f4dbebdead8818535d0f34d29e3c4c9a9b6e65b80b"
+    "sha256": "356e38f12f106163df3490232b3ae1744175c7c5d65370ea9682dac701ff4985"
   },
   "core/settings.py:263:routine": {
     "category": "routine",
@@ -4925,7 +4925,7 @@
     "source": "core/settings.py",
     "line": 279,
     "expression": "def elevate_helper(self) -> bool:",
-    "sha256": "b270ddca732d941310f8c8ab47201343d5994239c461a313fa110ac34f990ef6"
+    "sha256": "7c058ec3cea9b0b0b4adf8b44d2c9d7ac2b4bd5a75c16fa30253ed6190bad70e"
   },
   "core/settings.py:287:routine": {
     "category": "routine",

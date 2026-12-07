@@ -92,6 +92,7 @@ def stage(repository: Path, directory: Path, target: str) -> dict[str, Any]:
         "claude_directory": str(fixtures.resolve()),
         "context_documents": {},
         "capture_hidden": True,
+        "elevate_helper": False,  # Audits must never stop at a UAC prompt
     }
     atomic_json(data / "config.json", config)
     revision = subprocess.run(

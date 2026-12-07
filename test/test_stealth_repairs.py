@@ -553,17 +553,17 @@ class HelperWatchdogTests(unittest.TestCase):
 
 
 class ElevationSettingTests(unittest.TestCase):
-    """Ask for administrator permission only when the user opted in."""
+    """Ask for administrator permission unless the user opted out."""
 
-    def test_elevation_is_off_until_saved_on(self) -> None:
-        """Default to no UAC prompt and remember the user's choice across launches."""
+    def test_elevation_is_on_until_saved_off(self) -> None:
+        """Default to the UAC prompt and remember the user's choice across launches."""
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "config.json"
-            self.assertFalse(SettingsStore(path).elevate_helper())
-            SettingsStore(path).save_elevate_helper(True)
             self.assertTrue(SettingsStore(path).elevate_helper())
             SettingsStore(path).save_elevate_helper(False)
             self.assertFalse(SettingsStore(path).elevate_helper())
+            SettingsStore(path).save_elevate_helper(True)
+            self.assertTrue(SettingsStore(path).elevate_helper())
 
 
 class DragCoalescingTests(unittest.TestCase):

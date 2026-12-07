@@ -199,9 +199,12 @@ class ToggleTests(SettingsTestCase):
         """Apply the checkbox to the next send and restore it through configuration."""
         checkbox = self.page.prompt_protection_checkbox
         field = self.window.input_field
-        self.assertTrue(checkbox.isChecked())
-        self.assertTrue(self.store.prompt_protection())
         shield = field.input_settings.shield_icon
+        self.assertFalse(checkbox.isChecked())
+        self.assertFalse(self.store.prompt_protection())
+        self.assertTrue(shield.isHidden())
+        checkbox.toggle()
+        self.assertTrue(self.store.prompt_protection())
         self.assertFalse(shield.isHidden())
         self.assertIn("Caps Lock+T", shield.toolTip())
         self.assertFalse(shield.grab().isNull())
@@ -256,8 +259,8 @@ class ToggleTests(SettingsTestCase):
         field = self.window.input_field
         with patch.object(self.store, "save_prompt_protection", side_effect=OSError):
             checkbox.toggle()
-        self.assertTrue(checkbox.isChecked())
-        self.assertFalse(field.input_settings.shield_icon.isHidden())
+        self.assertFalse(checkbox.isChecked())
+        self.assertTrue(field.input_settings.shield_icon.isHidden())
         self.assertIn("could not be saved", self.status())
 
 

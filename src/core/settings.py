@@ -150,9 +150,9 @@ class SettingsStore:
         """Return whether captured inputs use prompt injection protection.
 
         Returns:
-            bool: True unless protection has been explicitly turned off.
+            bool: True only when protection has been explicitly turned on.
         """
-        return self.data.get("prompt_protection") is not False
+        return self.data.get("prompt_protection") is True
 
     def cache_background(self) -> bool:
         """Return whether Claude gets each chat's background in a cached system prompt, defaulting to off.
@@ -253,12 +253,12 @@ class SettingsStore:
         return name if isinstance(name, str) else ""
 
     def system_tray(self) -> bool:
-        """Return whether to show the system tray icon, defaulting to shown.
+        """Return whether to show the system tray icon, defaulting to hidden.
 
         Returns:
             bool: True when the tray icon should be visible.
         """
-        return self.data.get("system_tray") is not False
+        return self.data.get("system_tray") is True
 
     def capture_hidden(self) -> bool:
         """Return whether to hide the window from screen capture, defaulting to hidden.
@@ -277,12 +277,12 @@ class SettingsStore:
         return self.data.get("click_through") is True
 
     def elevate_helper(self) -> bool:
-        """Return whether to start the input helper as administrator, defaulting to off.
+        """Return whether to start the input helper as administrator, defaulting to on.
 
         Returns:
             bool: True when Que should ask for administrator permission at startup.
         """
-        return self.data.get("elevate_helper") is True
+        return self.data.get("elevate_helper") is not False
 
     def instruction(self) -> str:
         """Return the saved instruction that starts every new conversation.
