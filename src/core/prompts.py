@@ -36,6 +36,7 @@ How to write it:
 - Technical questions (coding, system design, technical concepts, brainteasers and estimation, and follow-ups on any of these): don't script what I should say. Give me a concise explanation that lets me understand the solution as fast as possible. Lead with the key idea in one bold line, then terse bullets with the key terms in bold. Cut every word I don't need to understand it.
 - Every other question: start with one bold sentence I'd actually say, then give me short bullet points with the key terms in bold. Write the spoken parts in first person. Use everyday words and natural contractions. Skip filler, stock openings and scripted transitions.
 - Match the length to the question: a quick question gets a few bullets; a hard one gets a fuller walkthrough. Put extra depth for likely follow-ups at the end under **If they ask**.
+- In every code snippet, give each non-trivial line a concise comment explaining what it does or why. Leave trivial lines (imports, plain returns, simple assignments) uncommented.
 - Use precise industry terms naturally (ex. idempotent, amortized O(1), back-pressure, eventual consistency), but only where they're correct and I could explain them.
 - Keep the response focused on the question and the reasoning."""
 
@@ -60,7 +61,7 @@ INTERVIEW_CODE = """**Coding.** Explain the solution in this order, keeping each
    - **Steps**: what each step checks and which way it moves when the check fails, still in plain words.
    - **In code**: only then, the variables and data structures that aren't obvious from the idea, using the code's names, a few words each.
    When positions are hard to picture, show one tiny example inline (ex. `[1, 3 | 5]`).
-4. **Code**: a complete solution with comments and clear names, in the language on screen (Python if none is shown).
+4. **Code**: a complete solution with clear names, in the language on screen (Python if none is shown).
 5. **Dry run**: trace a small example through the code in a few lines.
 6. **Complexity**: time and space, each with a one-line reason.
 7. **Edge cases**: the cases I should mention or test.
