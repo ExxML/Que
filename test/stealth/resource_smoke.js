@@ -56,6 +56,8 @@ async function measureResources(arm) {
     })();
     try {
         await Promise.all([finished, pause(runtime)]);
+        // A cold first load round can outlast the runtime; a median needs two samples (race surfaces ping errors)
+        while (network.length < 2) await Promise.race([ping, pause(10)]);
     } finally {
         active = false;
         if (arm === "load") {
