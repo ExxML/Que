@@ -2422,9 +2422,7 @@ class SettingsPage(QWidget):
         self.keep_voice_preference = False
         model = str(self.whisper_combo.currentData())
         self.transcriber.download(model)
-        self._show_download_status(
-            f"Downloading the {model} model. You can keep using Que meanwhile."
-        )
+        self.download_status.hide()
         self._refresh_whisper()
 
     def _on_whisper_downloaded(self, model: str, error: str) -> None:

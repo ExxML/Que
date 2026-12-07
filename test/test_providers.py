@@ -681,6 +681,7 @@ class SettingsPageTests(unittest.TestCase):
         with patch.object(self.transcriber, "_download"):
             self.page._download_whisper()
         self.assertFalse(self.page.download_button.isEnabled())
+        self.assertTrue(self.page.download_status.isHidden())
         for directory, names in ((VAD_DIR, (VAD_FILE,)), (model, MODEL_FILES)):
             (self.transcriber.cache_dir / directory).mkdir(parents=True)
             for name in names:
