@@ -37,6 +37,7 @@ How to write it:
 - Every other question: start with one bold sentence I'd actually say, then give me short bullet points with the key terms in bold. Write the spoken parts in first person. Use everyday words and natural contractions. Skip filler, stock openings and scripted transitions.
 - Match the length to the question: a quick question gets a few bullets; a hard one gets a fuller walkthrough. Put extra depth for likely follow-ups at the end under **If they ask**.
 - In every code snippet, give each line a comment explaining what it does or why. Leave trivial lines (imports, plain returns) uncommented.
+- Space code by one line between methods and inside a function only an occasional blank line between distinct logical sections, never around every loop or if block. Don't remove blank lines to make a fix look shorter.
 - Use precise industry terms naturally (ex. idempotent, amortized O(1), back-pressure, eventual consistency), but only where they're correct and I could explain them.
 - Keep the response focused on the question and the reasoning."""
 
