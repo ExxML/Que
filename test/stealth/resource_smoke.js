@@ -2,6 +2,7 @@
 const fs = require("node:fs");
 // Headless harness self-test only. These clicks operate the observer's own probes, never Que or physical keys.
 const socket = new WebSocket(process.argv[2]), pending = new Map();
+const [origin, token] = [process.argv[5], process.argv[6]];
 let sequence = 0;
 socket.onmessage = event => {
     const value = JSON.parse(event.data), callback = pending.get(value.id);
@@ -16,6 +17,8 @@ function evaluate(expression, userGesture = false) {
 }
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function measureResources(arm) {
+    // Node signals every arm once its work ends, so only the action arm differs and the page sends no action traffic
+    const finished = new Promise(resolve => { window.resourceArmDone = resolve; });
     const context = window.resourceComparisonAudio;
     const audioStart = context.currentTime;
     const marker = evidence.at(-1).seq, runtime = 550, time = performance.now();
@@ -37,13 +40,6 @@ async function measureResources(arm) {
         requestAnimationFrame(frame);
     }
     const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-    const action = arm === "action" ? (async () => {
-        for (let index = 0; index < 3; index++) {
-            const response = await api("/api/resource-action");
-            if (!response.receipt?.startsWith("receipt:")) throw new Error("Missing staged attachment receipt");
-            await pause(110);
-        }
-    })() : Promise.resolve();
     if (arm === "load") {
         worker.postMessage({load: true});
         $("storage-load").click(); $("memory-load").click();
@@ -59,7 +55,7 @@ async function measureResources(arm) {
         }
     })();
     try {
-        await Promise.all([action, pause(runtime)]);
+        await Promise.all([finished, pause(runtime)]);
     } finally {
         active = false;
         if (arm === "load") {
@@ -81,6 +77,15 @@ async function measureResources(arm) {
         memory: center(samples("memory-sample", "duration")),
         storage: center(samples("storage-sample", "duration")),
         audio: context.state === "running" ? elapsed - (context.currentTime - audioStart) * 1000 : null};
+}
+async function runActions() {
+    // Outside the browser, like Que itself: the page under measurement makes no request for the action
+    for (let index = 0; index < 3; index++) {
+        const response = await fetch(`${origin}/api/resource-action`, {headers: {"X-Audit-Token": token}, cache: "no-store"});
+        if (!response.ok) throw new Error(`Resource action HTTP ${response.status}`);
+        if (!(await response.json()).receipt?.startsWith("receipt:")) throw new Error("Missing staged attachment receipt");
+        await sleep(110);
+    }
 }
 async function verifySharedAudioRecorder() {
     return evaluate(`(async () => {
@@ -146,7 +151,10 @@ async function main() {
             if (order === "AB") ordered.unshift("baseline"); else ordered.push("baseline");
             const trial = {order};
             for (const arm of ordered) {
-                trial[arm] = await evaluate(`(${measureResources})(${JSON.stringify(arm)})`);
+                const measured = evaluate(`(${measureResources})(${JSON.stringify(arm)})`);
+                if (arm === "action") await runActions();
+                await evaluate("window.resourceArmDone(), true");
+                trial[arm] = await measured;
                 await sleep(70);
             }
             batch.push(trial);

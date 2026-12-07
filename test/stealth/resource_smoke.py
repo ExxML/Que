@@ -95,6 +95,8 @@ def main() -> int:
                     target["webSocketDebuggerUrl"],
                     str(directory / "schedule.json"),
                     str(directory / "resource-samples.json"),
+                    server.origin,
+                    server.token,
                 ],
                 capture_output=True,
                 text=True,

@@ -568,7 +568,13 @@ class SenderPrewarmTests(unittest.TestCase):
         self.assertEqual(
             turn,
             ClaudeTurn(
-                "sonnet", "high", self.sender.next_session_id, None, None, (project,)
+                "sonnet",
+                "high",
+                self.sender.next_session_id,
+                None,
+                None,
+                (project,),
+                system_prompt="",  # Prompt injection protection is off by default
             ),
         )
         first = self.sender.prepare_request("Hi")
