@@ -51,7 +51,7 @@ INTERVIEW_FOLLOW_UP = """**Follow-up.** Use our conversation so far, the latest 
 - Stick to what's new. Mark changes to code or design, give the corrected answer, or explain the next step as needed.
 - For a hint, explain how it changes my approach.
 - For pushback, either defend my answer with reasoning or concede gracefully and correct it, whichever is right.
-- For a fix, give the corrected code and explain each change in one line."""
+- For a fix, change as few lines as possible: keep my code, names and structure, show only the changed lines with a little context, and explain each change in one line."""
 
 INTERVIEW_CODE = """**Coding.** Explain the solution in this order, keeping each step short.
 1. **Clarify**: restate the problem in one line, then 2 or 3 clarifying questions about input size, edge cases and constraints, each with the answer you're assuming.
@@ -65,7 +65,7 @@ INTERVIEW_CODE = """**Coding.** Explain the solution in this order, keeping each
 5. **Dry run**: trace a small example through the code in a few lines.
 6. **Complexity**: time and space, each with a one-line reason.
 7. **Edge cases**: the cases I should mention or test.
-Scale this to the problem: an easy problem, a bug fix or an output question can skip steps 1 and 2 and keep everything brief. If my code is already on screen, build on it and point out its bugs instead of rewriting it."""
+Scale this to the problem: an easy problem, a bug fix or an output question can skip steps 1 and 2 and keep everything brief. If my code is already on screen, build on it: point out its bugs and fix each with the fewest changed lines instead of rewriting it."""
 
 INTERVIEW_SYSTEM_DESIGN = """**System design.** Walk through the design in this order, keeping each part short:
 1. **Requirements**: the 3 or 4 core functional requirements, the non-functional ones (scale, latency, availability vs consistency, durability), and 2 or 3 questions to ask.
