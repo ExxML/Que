@@ -36,7 +36,7 @@ How to write it:
 - Technical questions (coding, system design, technical concepts, brainteasers and estimation, and follow-ups on any of these): don't script what I should say. Give me a concise explanation that lets me understand the solution as fast as possible. Lead with the key idea in one bold line, then terse bullets with the key terms in bold. Cut every word I don't need to understand it.
 - Every other question: start with one bold sentence I'd actually say, then give me short bullet points with the key terms in bold. Write the spoken parts in first person. Use everyday words and natural contractions. Skip filler, stock openings and scripted transitions.
 - Match the length to the question: a quick question gets a few bullets; a hard one gets a fuller walkthrough. Put extra depth for likely follow-ups at the end under **If they ask**.
-- In every code snippet, give each non-trivial line a concise comment explaining what it does or why. Leave trivial lines (imports, plain returns, simple assignments) uncommented.
+- In every code snippet, give each line a comment explaining what it does or why. Leave trivial lines (imports, plain returns) uncommented.
 - Use precise industry terms naturally (ex. idempotent, amortized O(1), back-pressure, eventual consistency), but only where they're correct and I could explain them.
 - Keep the response focused on the question and the reasoning."""
 

@@ -4339,24 +4339,24 @@
     "expression": "if lowered not in SKIPPED_FOLDERS:",
     "sha256": "6ee89fe225ef66ed7b7dddc1fb6358f9c4b072224dc01477978e4ee1c16ffcab"
   },
-  "core/prompts.py:373:routine": {
+  "core/prompts.py:374:routine": {
     "category": "routine",
     "source": "core/prompts.py",
-    "line": 373,
+    "line": 374,
     "expression": "def interview_prompt(prompts: Mapping[str, str]) -> str:",
     "sha256": "89c1d331e784db511d7814bbe6c326cde1ec6b1d8aa17520b7e29fabe44b02e1"
   },
-  "core/prompts.py:388:routine": {
+  "core/prompts.py:389:routine": {
     "category": "routine",
     "source": "core/prompts.py",
-    "line": 388,
+    "line": 389,
     "expression": "def fill(template: str, **values: str) -> str:",
     "sha256": "86265efbc4cfe973f02502fc968d51b441f50ae1fb3e762cc4cacd599733d568"
   },
-  "core/prompts.py:401:routine": {
+  "core/prompts.py:402:routine": {
     "category": "routine",
     "source": "core/prompts.py",
-    "line": 401,
+    "line": 402,
     "expression": "def missing_markers(key: str, text: str) -> list[str]:",
     "sha256": "4c829b24c6d9fad23f27894f9d04f10c343252e2d628fb5aa635f462168c72cc"
   },
@@ -10856,906 +10856,906 @@
     "expression": "if word.span() is None:",
     "sha256": "470a942029331f838bc5811576714f1211db6ba9e8679e861b14c06d975cd627"
   },
-  "ui/chat/speech_text.py:232:routine": {
+  "ui/chat/speech_text.py:233:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 232,
+    "line": 233,
     "expression": "def speech_units(markdown: str, complete: bool, start: int=0, *, first_only: bool=False) -> list[SpeechUnit]:",
     "sha256": "74954a048d29e95d3085840ea385e193bde0c2404b621e4f35ab50e761b20007"
   },
-  "ui/chat/speech_text.py:395:routine": {
+  "ui/chat/speech_text.py:396:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 395,
+    "line": 396,
     "expression": "def stable_end(markdown: str) -> int:",
     "sha256": "330dced88e4ca85b065f0670e9064a329cdcf6ebaa8bafd4891b9268497d9d77"
   },
-  "ui/chat/speech_text.py:439:routine": {
+  "ui/chat/speech_text.py:440:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 439,
+    "line": 440,
     "expression": "def source_offset(markdown: str, rendered: str, rendered_offset: int) -> int:",
     "sha256": "e8512567a2491193a3c25cd8b3b8b3b7ee8c3cd891cf90167b23c71d042d6e49"
   },
-  "ui/chat/speech_text.py:479:routine": {
+  "ui/chat/speech_text.py:480:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 479,
+    "line": 480,
     "expression": "def speak_code(code: str) -> str:",
     "sha256": "d57553e110eabe3c1f036a0e94b38f0cd0e1aaeddc959c47a0dffa7650ff1c37"
   },
-  "ui/chat/speech_text.py:573:routine": {
+  "ui/chat/speech_text.py:574:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 573,
+    "line": 574,
     "expression": "def speak_tex(tex: str) -> str:",
     "sha256": "8f684b731f4bc47ac731f913aa989900540f0801d842982e7332d461ef8151b2"
   },
-  "ui/chat/speech_text.py:737:routine": {
+  "ui/chat/speech_text.py:738:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 737,
+    "line": 738,
     "expression": "def _sentences(text: str, start: int, end: int) -> list[tuple[int, int]]:",
     "sha256": "cb370aee3e2132598f717ec15016a485b736a5dcd2291893435ed67c7ea3fc60"
   },
-  "ui/chat/speech_text.py:778:routine": {
+  "ui/chat/speech_text.py:779:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 778,
+    "line": 779,
     "expression": "def _protected_start(text: str, start: int, end: int, offset: int) -> int:",
     "sha256": "c6ceaa8bb6cea43321b4e3a4ce6dea2be644a3e4018bf491cadf8db8012394da"
   },
-  "ui/chat/speech_text.py:800:routine": {
+  "ui/chat/speech_text.py:801:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 800,
+    "line": 801,
     "expression": "def _unfinished_markup(line: str) -> int:",
     "sha256": "1ea8bb50ca259303b86c036d87de1007df1d9407e1ff7a53445d7039e69b0a4d"
   },
-  "ui/chat/speech_text.py:835:routine": {
+  "ui/chat/speech_text.py:836:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 835,
+    "line": 836,
     "expression": "def _speak_inline(text: str) -> str:",
     "sha256": "dc1596e7946fed8588753a2b069aef124f45622eb010c841d93fc90c694aa4b6"
   },
-  "ui/chat/speech_text.py:840:routine": {
+  "ui/chat/speech_text.py:841:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 840,
+    "line": 841,
     "expression": "def _speak_inline_text(text: SourceText) -> SourceText:",
     "sha256": "672e38b7d8635cc04357b4a2a22de7aab6f5cf145ab5c9e049a3fcb5c521a60e"
   },
-  "ui/chat/speech_text.py:889:routine": {
+  "ui/chat/speech_text.py:890:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 889,
+    "line": 890,
     "expression": "def _speech_unit(spoken: SourceText, start: int, end: int, pause: float, growing: bool) -> SpeechUnit:",
     "sha256": "4067500f27ec537c142bc135971f094d1bba5b5a41405ac313c29e4534b268cd"
   },
-  "ui/chat/speech_text.py:904:routine": {
+  "ui/chat/speech_text.py:905:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 904,
+    "line": 905,
     "expression": "def _speak_word(token: str) -> str:",
     "sha256": "b85b5d757fead8b0a0dba1a3f304855fe251ca72cebe5952fb180d2afdf9ac8e"
   },
-  "ui/chat/speech_text.py:947:routine": {
+  "ui/chat/speech_text.py:948:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 947,
+    "line": 948,
     "expression": "def _looks_like_code(word: str) -> bool:",
     "sha256": "2403c4ebb26d96d62e71f05466b2acb80a183c096e8eb7d5b490536818a8fd02"
   },
-  "ui/chat/speech_text.py:972:routine": {
+  "ui/chat/speech_text.py:973:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 972,
+    "line": 973,
     "expression": "def _split_identifier(name: str) -> str:",
     "sha256": "adef42b61a31bb0b415ca28c704f79fac78c5dc0805ed41101259aa4382eb6e8"
   },
-  "ui/chat/speech_text.py:1001:routine": {
+  "ui/chat/speech_text.py:1002:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 1001,
+    "line": 1002,
     "expression": "def _speak_number(number: str) -> str:",
     "sha256": "b1bcbbd10f74c6d0a7dd8f411ffe946438608e757e51c7608ecc0810f2273fa5"
   },
-  "ui/chat/speech_text.py:1021:routine": {
+  "ui/chat/speech_text.py:1022:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 1021,
+    "line": 1022,
     "expression": "def _speak_url(url: str) -> str:",
     "sha256": "e9db4c3c4686a2497770218d560dc8ad83a67839bfc5b5e5a91aa7d4cb4bdabf"
   },
-  "ui/chat/speech_text.py:1034:routine": {
+  "ui/chat/speech_text.py:1035:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 1034,
+    "line": 1035,
     "expression": "def _finish(spoken: str) -> str:",
     "sha256": "19b3c036cbbfba06c0c84edd9d509d5b46b32c1b91d1d4c121a3ce7d7ac3435c"
   },
-  "ui/chat/speech_text.py:1047:routine": {
+  "ui/chat/speech_text.py:1048:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 1047,
+    "line": 1048,
     "expression": "def _tidy(spoken: str) -> str:",
     "sha256": "1d69b7dc245a875d35023e6770284f49993b78718bc70c91af0eb8d41ba79949"
   },
-  "ui/chat/speech_text.py:1059:routine": {
+  "ui/chat/speech_text.py:1060:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 1059,
+    "line": 1060,
     "expression": "def _tidy_text(spoken: SourceText) -> SourceText:",
     "sha256": "e636a88b23743381b5574d0e2511d32ee76a2dfd9933fe5863fa0499b68a5384"
   },
-  "ui/chat/speech_text.py:413:branch": {
+  "ui/chat/speech_text.py:414:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 413,
+    "line": 414,
     "expression": "if stripped.startswith(('`', '~', '$$', '\\\\[', '|')) or (stripped and set(stripped.strip()) <= set('|-: ')):",
     "sha256": "49d561a24fa1c1f7e2193f47aaa7374acb6d4bbeaa9765d7276ccae1c3d907fe"
   },
-  "ui/chat/speech_text.py:420:branch": {
+  "ui/chat/speech_text.py:421:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 420,
+    "line": 421,
     "expression": "if end == line_start and line_start and (set(written) <= set('|-: ')):",
     "sha256": "69450e00c1149581f5fd70be2922d06c19e6350d6ada430118b43463129ef12d"
   },
-  "ui/chat/speech_text.py:474:branch": {
+  "ui/chat/speech_text.py:475:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 474,
+    "line": 475,
     "expression": "if not rendered:",
     "sha256": "3eccfe9aff9b3bfa55363ee1f227815e4a733bbe9634fe561c5ffdb9d5f3a060"
   },
-  "ui/chat/speech_text.py:489:branch": {
+  "ui/chat/speech_text.py:490:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 489,
+    "line": 490,
     "expression": "if PATH_RE.match(code) and re.search('[\\\\\\\\/]', code) and (not re.search('\\\\s', code)):",
     "sha256": "70448977bc5299eae7abe8549019bb3d1d8fa05d43df1a3c6a686dcadc7f24f5"
   },
-  "ui/chat/speech_text.py:589:routine": {
+  "ui/chat/speech_text.py:590:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 589,
+    "line": 590,
     "expression": "def __init__(self, tex: str) -> None:",
     "sha256": "ff8f9f0d5d40df01cf025651429f9286b2ecf72d58be4f50415f9a16dc51c433"
   },
-  "ui/chat/speech_text.py:593:routine": {
+  "ui/chat/speech_text.py:594:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 593,
+    "line": 594,
     "expression": "def read(self, until: str) -> str:",
     "sha256": "4ebb7cd38e0c5839d5b1f4fc47bd120bfe19bbd8d31af34137ac83c433064a01"
   },
-  "ui/chat/speech_text.py:611:routine": {
+  "ui/chat/speech_text.py:612:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 611,
+    "line": 612,
     "expression": "def _argument(self) -> str:",
     "sha256": "50a5539b59e7fc99140921ffc6ab5cdc213294ddaf34cbdac2cf3d848f252df3"
   },
-  "ui/chat/speech_text.py:625:routine": {
+  "ui/chat/speech_text.py:626:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 625,
+    "line": 626,
     "expression": "def _peek(self, token: str) -> bool:",
     "sha256": "a00c9fbf32c0cc2ff9a79ee2f61db6400e2c51d5e4cc598f20d4dd94f8f0685b"
   },
-  "ui/chat/speech_text.py:639:routine": {
+  "ui/chat/speech_text.py:640:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 639,
+    "line": 640,
     "expression": "def _token(self, token: str) -> str:",
     "sha256": "67f38b9dfbf40038d269ab301498de894d957e90e61b9d2936269c7a70fc7095"
   },
-  "ui/chat/speech_text.py:767:branch": {
+  "ui/chat/speech_text.py:768:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 767,
+    "line": 768,
     "expression": "if line[begin:].strip():",
     "sha256": "777cfceda3a5c3571ac99b18e196f2110b7f6f28692492f666674423e40d0274"
   },
-  "ui/chat/speech_text.py:790:branch": {
+  "ui/chat/speech_text.py:791:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 790,
+    "line": 791,
     "expression": "if offset <= start:",
     "sha256": "a6fc92d9c4b908dd33b4fe8d5b065afbc1103f0ca46b6bf3d57f7dd5002330ac"
   },
-  "ui/chat/speech_text.py:844:routine": {
+  "ui/chat/speech_text.py:845:routine": {
     "category": "routine",
     "source": "ui/chat/speech_text.py",
-    "line": 844,
+    "line": 845,
     "expression": "def keep(match: re.Match[str], words: str) -> SourceText:",
     "sha256": "21cbc98bbe809250583051807599ded60f483ce7dd188db76929237f9651dd74"
   },
-  "ui/chat/speech_text.py:913:branch": {
+  "ui/chat/speech_text.py:914:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 913,
+    "line": 914,
     "expression": "if PLACEHOLDER_RE.fullmatch(token):",
     "sha256": "4998e67d64df0ed4ffa10a5229397b333f6e9b2f33431a74dc6d115a6ee23905"
   },
-  "ui/chat/speech_text.py:917:branch": {
+  "ui/chat/speech_text.py:918:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 917,
+    "line": 918,
     "expression": "if stripped in ABBREVIATIONS:",
     "sha256": "91b0dce54c84962db4a1708ca5465caffa7c2efe91194fc6049b761a52aadbbc"
   },
-  "ui/chat/speech_text.py:919:branch": {
+  "ui/chat/speech_text.py:920:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 919,
+    "line": 920,
     "expression": "if token in PROSE_OPERATORS:",
     "sha256": "2048aed9392b299d6035bd5511793a63bf469db94f89349ef49ab1d094276499"
   },
-  "ui/chat/speech_text.py:926:branch": {
+  "ui/chat/speech_text.py:927:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 926,
+    "line": 927,
     "expression": "if not core:",
     "sha256": "04f34bc62b1fcfbc11085ba0638db6e706b2d1ae9f3d4b22d98dd91125a8765a"
   },
-  "ui/chat/speech_text.py:928:branch": {
+  "ui/chat/speech_text.py:929:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 928,
+    "line": 929,
     "expression": "if core.lower() in ABBREVIATIONS:",
     "sha256": "45451d00b6ac603ff2d6bfbd1a82f9b9103783fdf777f672efa929848387af91"
   },
-  "ui/chat/speech_text.py:930:branch": {
+  "ui/chat/speech_text.py:931:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 930,
+    "line": 931,
     "expression": "if (unit := NUMBER_UNIT_RE.match(core)):",
     "sha256": "d6b33ef059d9d2ae7439c1071d5e8cbd00faefbb81986d2da6ef8dc614afef70"
   },
-  "ui/chat/speech_text.py:933:branch": {
+  "ui/chat/speech_text.py:934:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 933,
+    "line": 934,
     "expression": "if (span := RANGE_RE.match(core)):",
     "sha256": "05c3d59424f94bbc41f3c38dbc8f5274cd3ef351ba63d81b66de9972d1c0e460"
   },
-  "ui/chat/speech_text.py:935:branch": {
+  "ui/chat/speech_text.py:936:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 935,
+    "line": 936,
     "expression": "if core.startswith('#') and core[1:].isdigit():",
     "sha256": "0099309cfe7db7dcdfc400402b5617b59400c911e7b4eb30a10d09907650f33e"
   },
-  "ui/chat/speech_text.py:937:branch": {
+  "ui/chat/speech_text.py:938:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 937,
+    "line": 938,
     "expression": "if core.startswith('#') and core[1:].isalnum():",
     "sha256": "408689db5b835b70b5bfba42bb0319c1bfcc68218bb94a72966e192b7cc3c978"
   },
-  "ui/chat/speech_text.py:939:branch": {
+  "ui/chat/speech_text.py:940:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 939,
+    "line": 940,
     "expression": "if _looks_like_code(core):",
     "sha256": "481cdee50f0fd97624a8b6163f9816a15f858c43136d19550989312432cb6c7f"
   },
-  "ui/chat/speech_text.py:941:branch": {
+  "ui/chat/speech_text.py:942:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 941,
+    "line": 942,
     "expression": "if '/' in core and (not core.startswith('/')):",
     "sha256": "62cb50b89903dce11a38a03536d577f994b654f56f0e0e5732835b92a15a9575"
   },
-  "ui/chat/speech_text.py:956:branch": {
+  "ui/chat/speech_text.py:957:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 956,
+    "line": 957,
     "expression": "if word.lower() in NO_SPLIT or re.fullmatch('(?:[A-Za-z]\\\\.)+[A-Za-z]?', word):",
     "sha256": "288afbdb127283104e486715e71b3397437d5448b81137ae0957dd7afe5ffc8b"
   },
-  "ui/chat/speech_text.py:981:branch": {
+  "ui/chat/speech_text.py:982:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 981,
+    "line": 982,
     "expression": "if name.lower() in ALIASES:",
     "sha256": "0cc55fa14ccb9343e2ca60badcb4d7f875d51696761f0599ef8ef1098d7c3721"
   },
-  "ui/chat/speech_text.py:983:branch": {
+  "ui/chat/speech_text.py:984:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 983,
+    "line": 984,
     "expression": "if '_' in name.strip('_') and name.isupper():",
     "sha256": "318c03bc1bd90a2fe4c820b234c8c6b65260d866b14e7037e770c711fc613056"
   },
-  "ui/chat/speech_text.py:1011:branch": {
+  "ui/chat/speech_text.py:1012:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 1011,
+    "line": 1012,
     "expression": "if number[:2].lower() == '0x':",
     "sha256": "f5cc5932873d305c8f7918f842e31670bbd0d401c006a31f4b3a3511561ccc93"
   },
-  "ui/chat/speech_text.py:1013:branch": {
+  "ui/chat/speech_text.py:1014:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 1013,
+    "line": 1014,
     "expression": "if (scientific := re.fullmatch('(\\\\d+(?:\\\\.\\\\d+)?)[eE]([+-]?\\\\d+)', number)):",
     "sha256": "8d3a88c1d93ddfe31481d7dd5ade778eade24adffb5d996743dae183f286b7f4"
   },
-  "ui/chat/speech_text.py:263:branch": {
+  "ui/chat/speech_text.py:264:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 263,
+    "line": 264,
     "expression": "if not line.strip():",
     "sha256": "03be8a949d07dc3e1122c20733a6de8c3748b1c33803316c7fe21125142fc113"
   },
-  "ui/chat/speech_text.py:324:branch": {
+  "ui/chat/speech_text.py:325:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 324,
+    "line": 325,
     "expression": "if piece_end <= start:",
     "sha256": "b1bef0154798b7f7f2163bd735ad41408431fbeb611d2314cac80f841c428a95"
   },
-  "ui/chat/speech_text.py:329:branch": {
+  "ui/chat/speech_text.py:330:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 329,
+    "line": 330,
     "expression": "if kind == 'row' and growing:",
     "sha256": "aa5dfdadd129346cd6ce10bb0f9e819f8144f9ea26982a0be0f94ffd4534579e"
   },
-  "ui/chat/speech_text.py:331:branch": {
+  "ui/chat/speech_text.py:332:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 331,
+    "line": 332,
     "expression": "if kind == 'row':",
     "sha256": "bb135eda3e1e5e1f24151e2415cb113a72d44b47524be6fc4710538daaca1c42"
   },
-  "ui/chat/speech_text.py:348:branch": {
+  "ui/chat/speech_text.py:349:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 348,
+    "line": 349,
     "expression": "if kind == 'math':",
     "sha256": "64449ef2a2d4081c1b4cad2e7ee589eb4180887af4195ceab13f35d57c7adbbb"
   },
-  "ui/chat/speech_text.py:417:branch": {
+  "ui/chat/speech_text.py:418:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 417,
+    "line": 418,
     "expression": "if (cut := _unfinished_markup(partial)):",
     "sha256": "44bf8c9cd3cf78bffe5b61d6173112520cb690af928acbc3a0153f3cbb83c745"
   },
-  "ui/chat/speech_text.py:430:branch": {
+  "ui/chat/speech_text.py:431:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 430,
+    "line": 431,
     "expression": "if '|' in previous and '|' not in before and (not TABLE_SEPARATOR_RE.match(previous)):",
     "sha256": "7a034b06e15cd71eb21fa40cedd6810661cbe838a2be255f28359f636977af1a"
   },
-  "ui/chat/speech_text.py:470:branch": {
+  "ui/chat/speech_text.py:471:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 470,
+    "line": 471,
     "expression": "if len(found) > seen:",
     "sha256": "099a0ec0503fc699e8eea6388c1ae3525eff0bd7a757b93d4eb2553a70d2a688"
   },
-  "ui/chat/speech_text.py:472:branch": {
+  "ui/chat/speech_text.py:473:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 472,
+    "line": 473,
     "expression": "if found and length == 1:",
     "sha256": "bf6f7747e04de80e59917319dc1a52c70b1be7db00ca2f939238e475cae0f2b9"
   },
-  "ui/chat/speech_text.py:504:branch": {
+  "ui/chat/speech_text.py:505:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 504,
+    "line": 505,
     "expression": "if kind == 'space':",
     "sha256": "e6cbb48d36951dca8967ff218f3d3f438bb3508b9768f1772113a3c32d4a5001"
   },
-  "ui/chat/speech_text.py:507:branch": {
+  "ui/chat/speech_text.py:508:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 507,
+    "line": 508,
     "expression": "if kind == 'number':",
     "sha256": "a2ed682df3b5c447c1733baf9bea63c65425fd5ed15ebe1dd5355b2fef4c7724"
   },
-  "ui/chat/speech_text.py:617:branch": {
+  "ui/chat/speech_text.py:618:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 617,
+    "line": 618,
     "expression": "if self.position >= len(self.tokens):",
     "sha256": "5e096483a6558eb01de085531c9707cf608a8e76b5322e043bf694944813925e"
   },
-  "ui/chat/speech_text.py:621:branch": {
+  "ui/chat/speech_text.py:622:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 621,
+    "line": 622,
     "expression": "if token == '{':",
     "sha256": "0dbf816a677226e9020ddeea009429891e87b459c5378f776bc37dd82c0303e7"
   },
-  "ui/chat/speech_text.py:634:branch": {
+  "ui/chat/speech_text.py:635:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 634,
+    "line": 635,
     "expression": "if self.position < len(self.tokens) and self.tokens[self.position] == token:",
     "sha256": "03a3e67b931d416e103162048fe29637163922eec88cd3c766004b8a99869095"
   },
-  "ui/chat/speech_text.py:648:branch": {
+  "ui/chat/speech_text.py:649:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 648,
+    "line": 649,
     "expression": "if token == '{':",
     "sha256": "0dbf816a677226e9020ddeea009429891e87b459c5378f776bc37dd82c0303e7"
   },
-  "ui/chat/speech_text.py:650:branch": {
+  "ui/chat/speech_text.py:651:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 650,
+    "line": 651,
     "expression": "if token in ('}', '$'):",
     "sha256": "090849884a3fbaea54b16387ebc7cb845d64cd460bf76f6bebda195a720bc778"
   },
-  "ui/chat/speech_text.py:652:branch": {
+  "ui/chat/speech_text.py:653:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 652,
+    "line": 653,
     "expression": "if token == '^':",
     "sha256": "2357b54ea33839458cdbff354c96d388c5f83990da9bcea527f3fb9dd01a2fbe"
   },
-  "ui/chat/speech_text.py:657:branch": {
+  "ui/chat/speech_text.py:658:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 657,
+    "line": 658,
     "expression": "if token == '_':",
     "sha256": "a232d131eb6e8311426583813729683376313d9b795a94dfe5fe26848db78364"
   },
-  "ui/chat/speech_text.py:659:branch": {
+  "ui/chat/speech_text.py:660:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 659,
+    "line": 660,
     "expression": "if token.isdigit() or token == '.':",
     "sha256": "8eacfd5a87cc592557d84596caa1dff387cd989cf1c07e996883caa8e38e701c"
-  },
-  "ui/chat/speech_text.py:669:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 669,
-    "expression": "if not token.startswith('\\\\'):",
-    "sha256": "9eb309f24a165935315aef8d9a1cdd7b1e56205ccfa3954402d18ab4cbae693a"
-  },
-  "ui/chat/speech_text.py:674:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 674,
-    "expression": "if name in ('frac', 'dfrac', 'tfrac', 'cfrac'):",
-    "sha256": "d9fb16a44f69209965cff03b8617cc2970d9aee0af531a833a1b8f0e23f93349"
-  },
-  "ui/chat/speech_text.py:677:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 677,
-    "expression": "if name in ('binom', 'dbinom', 'tbinom'):",
-    "sha256": "ac436ef6b22220f05ca68ea577573fa8cf001bf047439740227c0858ae4a2f8c"
-  },
-  "ui/chat/speech_text.py:680:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 680,
-    "expression": "if name == 'sqrt':",
-    "sha256": "bc1b5e1b63c6d4e24d366f14efa659a1498529f1b1e8e3bd0b4a0bc9ad432542"
-  },
-  "ui/chat/speech_text.py:685:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 685,
-    "expression": "if name in TEX_TEXT:",
-    "sha256": "8fab30dc47efe9d60ee589331b78f6c4cfbd55c21b7cc79a3e05cdef4fbd5727"
-  },
-  "ui/chat/speech_text.py:697:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 697,
-    "expression": "if name in ('log', 'lg') and self._peek('_'):",
-    "sha256": "c966f5ee7f8c0a87cf7540d47e7287b81dee3d29fa803dfcfa6e0d9b94d83c70"
-  },
-  "ui/chat/speech_text.py:699:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 699,
-    "expression": "if name in TEX_BIG:",
-    "sha256": "0a67890de039bb1989c0d493332420ff2ddefdb56df22182ac81fb71ac382494"
-  },
-  "ui/chat/speech_text.py:707:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 707,
-    "expression": "if name in ('pmod',):",
-    "sha256": "f12dde6eef4c3032b387a2fd76d2b2b9669e93e0220c3ff3560103ad6e59cad5"
-  },
-  "ui/chat/speech_text.py:709:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 709,
-    "expression": "if name in TEX_SKIP:",
-    "sha256": "dc56f057ae4f8e2cb24c2f47b9cbffa52a9ce98ef6dbd8b0dd3caa1d8f0403f6"
-  },
-  "ui/chat/speech_text.py:713:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 713,
-    "expression": "if name in TEX_WORDS:",
-    "sha256": "f51f071b8816628af9d1ba1390ca7e0e786bc2dbdacfe4a5e5d95a26e8dd6920"
-  },
-  "ui/chat/speech_text.py:715:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 715,
-    "expression": "if name in GREEK:",
-    "sha256": "e7fc61385b71df582d2893196268e6a9ee6c0ae25c92233a5ecbbf3050a2c8cd"
-  },
-  "ui/chat/speech_text.py:717:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 717,
-    "expression": "if name in (',', ';', ':', '!', ' ', '\\\\', '{', '}', '|', '%', '$', '#', '&', '_'):",
-    "sha256": "6a01ceb0852ef548ecfa1793b3af764a93e1cf7287b04d868d92c2d6741fc467"
-  },
-  "ui/chat/speech_text.py:758:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 758,
-    "expression": "if cut > len(line) or any((left < cut <= right for left, right in protected)):",
-    "sha256": "c5fc339170db4804c9c483a716d00f12e4aab89e7227428497126f4d11aa975c"
-  },
-  "ui/chat/speech_text.py:762:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 762,
-    "expression": "if word in NO_SPLIT or re.fullmatch('(?:[a-z]\\\\.)+', word):",
-    "sha256": "ec715ddb6ebad4f17ed746bb6cc30c698ed97f7c5cb7d74c5c0ed5af25e35b8b"
-  },
-  "ui/chat/speech_text.py:764:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 764,
-    "expression": "if line[begin:cut].strip():",
-    "sha256": "e6e20cc5cecf525575c7dc7b6e1987d2db206efe4f92be199331417a154340c0"
-  },
-  "ui/chat/speech_text.py:812:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 812,
-    "expression": "if char == '`' and (not any((left <= index < right for left, right in spans))):",
-    "sha256": "4b6661e50a05aef936533b98731e88871b22f87aca7b2b282b3ce8d41e8c7ad4"
-  },
-  "ui/chat/speech_text.py:818:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 818,
-    "expression": "if not any((left <= match.start() < right for left, right in maths)):",
-    "sha256": "68ced51d081ed9a4d56d56f247caad1fbebb5567827bb708e77b52def9a80404"
-  },
-  "ui/chat/speech_text.py:829:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 829,
-    "expression": "if waiting and (not any((left <= match.start() < right for left, right in links))):",
-    "sha256": "6a060d3b0e0b70355605ce1f6287660357d4158d065d63c3e93b73349c47431e"
-  },
-  "ui/chat/speech_text.py:876:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 876,
-    "expression": "if pronounced:",
-    "sha256": "7c3e1f6f3e319758555bcec19e076c29f0ebdd6411ee6d7a562b8dbf31424f8e"
-  },
-  "ui/chat/speech_text.py:897:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 897,
-    "expression": "if (source := token.span()) is not None and any((char.isalnum() for char in token.text)):",
-    "sha256": "c1f7d6a175dbb2dfc594788d929911a67cbbe53ce0928d9ee6a91944b16c0add"
-  },
-  "ui/chat/speech_text.py:990:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 990,
-    "expression": "if lower in ALIASES:",
-    "sha256": "8903d7c3db5eaacdc392a9b5d32a6354648a4082bb4e882009992b10d3e6b1c4"
-  },
-  "ui/chat/speech_text.py:265:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 265,
-    "expression": "if (fence := FENCE_RE.match(line)):",
-    "sha256": "d7beef4f8f08b8299cb075ddfc33a1c5ff9f79d6d5f982cebeda87659ffcc3c2"
-  },
-  "ui/chat/speech_text.py:343:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 343,
-    "expression": "if spoken.text:",
-    "sha256": "c940c418e038d8b16cc8ea205d9f6e17ec5681b7a63fe103b48b6d955de0bc38"
-  },
-  "ui/chat/speech_text.py:352:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 352,
-    "expression": "if spoken_math:",
-    "sha256": "134ffd730d832ab38df9f1e9340f4b40aa8941087715c538645aa8a9091f71fe"
-  },
-  "ui/chat/speech_text.py:364:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 364,
-    "expression": "if sentence_end <= start:",
-    "sha256": "40aa150bb41f2e7e3079cbdeaa373d3512e777ba5c9c5481eb801e8df11720f2"
-  },
-  "ui/chat/speech_text.py:374:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 374,
-    "expression": "if not spoken.text:",
-    "sha256": "c9a2b8a693318d18ff88539210f7390c3776125ec877e49e5def2074a42de29d"
-  },
-  "ui/chat/speech_text.py:390:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 390,
-    "expression": "if first_only:",
-    "sha256": "00b7832359db2b700924e4e5e75c506c9909f1041c0cada6ab7cb4564d976dfc"
-  },
-  "ui/chat/speech_text.py:509:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 509,
-    "expression": "if kind == 'name':",
-    "sha256": "43c54d013450da0024b062ff3af60a11deb0b574dfc743c758b830b4049d7d6e"
-  },
-  "ui/chat/speech_text.py:606:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 606,
-    "expression": "if token == until:",
-    "sha256": "c47a21e7bc67d5a90079e1d416fb0a713e97a1ed8c7a55cc646756ccf6352c74"
-  },
-  "ui/chat/speech_text.py:654:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 654,
-    "expression": "if exponent in ('2', '3'):",
-    "sha256": "bc97d1fe5a4facbf33dd115832bfb10c0d774f1e3221fdceae47ca027cee6202"
   },
   "ui/chat/speech_text.py:670:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
     "line": 670,
-    "expression": "if token.isalpha():",
-    "sha256": "1b9eee5aa864aa697ee3542441d3ee350edf707f8b9e02523b05d538f0ddc7f9"
+    "expression": "if not token.startswith('\\\\'):",
+    "sha256": "9eb309f24a165935315aef8d9a1cdd7b1e56205ccfa3954402d18ab4cbae693a"
+  },
+  "ui/chat/speech_text.py:675:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 675,
+    "expression": "if name in ('frac', 'dfrac', 'tfrac', 'cfrac'):",
+    "sha256": "d9fb16a44f69209965cff03b8617cc2970d9aee0af531a833a1b8f0e23f93349"
+  },
+  "ui/chat/speech_text.py:678:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 678,
+    "expression": "if name in ('binom', 'dbinom', 'tbinom'):",
+    "sha256": "ac436ef6b22220f05ca68ea577573fa8cf001bf047439740227c0858ae4a2f8c"
   },
   "ui/chat/speech_text.py:681:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
     "line": 681,
-    "expression": "if self._peek('['):",
-    "sha256": "110fc5fd1cb821b3aa59b2783d640581056d4e8f54af8f634bd97c440ea06344"
+    "expression": "if name == 'sqrt':",
+    "sha256": "bc1b5e1b63c6d4e24d366f14efa659a1498529f1b1e8e3bd0b4a0bc9ad432542"
   },
-  "ui/chat/speech_text.py:687:branch": {
+  "ui/chat/speech_text.py:686:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 687,
-    "expression": "if self._peek('{'):",
-    "sha256": "c4e19af1851b39ab77253f78555f0b06975837dab7ac3b670ab0902bd3fa8baa"
+    "line": 686,
+    "expression": "if name in TEX_TEXT:",
+    "sha256": "8fab30dc47efe9d60ee589331b78f6c4cfbd55c21b7cc79a3e05cdef4fbd5727"
   },
-  "ui/chat/speech_text.py:702:branch": {
+  "ui/chat/speech_text.py:698:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 702,
-    "expression": "if name == 'lim':",
-    "sha256": "dea4b657ae47cde5045c409e7d8381bb86d3b7b4ca610895622fcdd16c701e4b"
+    "line": 698,
+    "expression": "if name in ('log', 'lg') and self._peek('_'):",
+    "sha256": "c966f5ee7f8c0a87cf7540d47e7287b81dee3d29fa803dfcfa6e0d9b94d83c70"
+  },
+  "ui/chat/speech_text.py:700:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 700,
+    "expression": "if name in TEX_BIG:",
+    "sha256": "0a67890de039bb1989c0d493332420ff2ddefdb56df22182ac81fb71ac382494"
+  },
+  "ui/chat/speech_text.py:708:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 708,
+    "expression": "if name in ('pmod',):",
+    "sha256": "f12dde6eef4c3032b387a2fd76d2b2b9669e93e0220c3ff3560103ad6e59cad5"
   },
   "ui/chat/speech_text.py:710:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
     "line": 710,
+    "expression": "if name in TEX_SKIP:",
+    "sha256": "dc56f057ae4f8e2cb24c2f47b9cbffa52a9ce98ef6dbd8b0dd3caa1d8f0403f6"
+  },
+  "ui/chat/speech_text.py:714:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 714,
+    "expression": "if name in TEX_WORDS:",
+    "sha256": "f51f071b8816628af9d1ba1390ca7e0e786bc2dbdacfe4a5e5d95a26e8dd6920"
+  },
+  "ui/chat/speech_text.py:716:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 716,
+    "expression": "if name in GREEK:",
+    "sha256": "e7fc61385b71df582d2893196268e6a9ee6c0ae25c92233a5ecbbf3050a2c8cd"
+  },
+  "ui/chat/speech_text.py:718:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 718,
+    "expression": "if name in (',', ';', ':', '!', ' ', '\\\\', '{', '}', '|', '%', '$', '#', '&', '_'):",
+    "sha256": "6a01ceb0852ef548ecfa1793b3af764a93e1cf7287b04d868d92c2d6741fc467"
+  },
+  "ui/chat/speech_text.py:759:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 759,
+    "expression": "if cut > len(line) or any((left < cut <= right for left, right in protected)):",
+    "sha256": "c5fc339170db4804c9c483a716d00f12e4aab89e7227428497126f4d11aa975c"
+  },
+  "ui/chat/speech_text.py:763:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 763,
+    "expression": "if word in NO_SPLIT or re.fullmatch('(?:[a-z]\\\\.)+', word):",
+    "sha256": "ec715ddb6ebad4f17ed746bb6cc30c698ed97f7c5cb7d74c5c0ed5af25e35b8b"
+  },
+  "ui/chat/speech_text.py:765:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 765,
+    "expression": "if line[begin:cut].strip():",
+    "sha256": "e6e20cc5cecf525575c7dc7b6e1987d2db206efe4f92be199331417a154340c0"
+  },
+  "ui/chat/speech_text.py:813:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 813,
+    "expression": "if char == '`' and (not any((left <= index < right for left, right in spans))):",
+    "sha256": "4b6661e50a05aef936533b98731e88871b22f87aca7b2b282b3ce8d41e8c7ad4"
+  },
+  "ui/chat/speech_text.py:819:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 819,
+    "expression": "if not any((left <= match.start() < right for left, right in maths)):",
+    "sha256": "68ced51d081ed9a4d56d56f247caad1fbebb5567827bb708e77b52def9a80404"
+  },
+  "ui/chat/speech_text.py:830:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 830,
+    "expression": "if waiting and (not any((left <= match.start() < right for left, right in links))):",
+    "sha256": "6a060d3b0e0b70355605ce1f6287660357d4158d065d63c3e93b73349c47431e"
+  },
+  "ui/chat/speech_text.py:877:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 877,
+    "expression": "if pronounced:",
+    "sha256": "7c3e1f6f3e319758555bcec19e076c29f0ebdd6411ee6d7a562b8dbf31424f8e"
+  },
+  "ui/chat/speech_text.py:898:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 898,
+    "expression": "if (source := token.span()) is not None and any((char.isalnum() for char in token.text)):",
+    "sha256": "c1f7d6a175dbb2dfc594788d929911a67cbbe53ce0928d9ee6a91944b16c0add"
+  },
+  "ui/chat/speech_text.py:991:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 991,
+    "expression": "if lower in ALIASES:",
+    "sha256": "8903d7c3db5eaacdc392a9b5d32a6354648a4082bb4e882009992b10d3e6b1c4"
+  },
+  "ui/chat/speech_text.py:266:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 266,
+    "expression": "if (fence := FENCE_RE.match(line)):",
+    "sha256": "d7beef4f8f08b8299cb075ddfc33a1c5ff9f79d6d5f982cebeda87659ffcc3c2"
+  },
+  "ui/chat/speech_text.py:344:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 344,
+    "expression": "if spoken.text:",
+    "sha256": "c940c418e038d8b16cc8ea205d9f6e17ec5681b7a63fe103b48b6d955de0bc38"
+  },
+  "ui/chat/speech_text.py:353:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 353,
+    "expression": "if spoken_math:",
+    "sha256": "134ffd730d832ab38df9f1e9340f4b40aa8941087715c538645aa8a9091f71fe"
+  },
+  "ui/chat/speech_text.py:365:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 365,
+    "expression": "if sentence_end <= start:",
+    "sha256": "40aa150bb41f2e7e3079cbdeaa373d3512e777ba5c9c5481eb801e8df11720f2"
+  },
+  "ui/chat/speech_text.py:375:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 375,
+    "expression": "if not spoken.text:",
+    "sha256": "c9a2b8a693318d18ff88539210f7390c3776125ec877e49e5def2074a42de29d"
+  },
+  "ui/chat/speech_text.py:391:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 391,
+    "expression": "if first_only:",
+    "sha256": "00b7832359db2b700924e4e5e75c506c9909f1041c0cada6ab7cb4564d976dfc"
+  },
+  "ui/chat/speech_text.py:510:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 510,
+    "expression": "if kind == 'name':",
+    "sha256": "43c54d013450da0024b062ff3af60a11deb0b574dfc743c758b830b4049d7d6e"
+  },
+  "ui/chat/speech_text.py:607:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 607,
+    "expression": "if token == until:",
+    "sha256": "c47a21e7bc67d5a90079e1d416fb0a713e97a1ed8c7a55cc646756ccf6352c74"
+  },
+  "ui/chat/speech_text.py:655:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 655,
+    "expression": "if exponent in ('2', '3'):",
+    "sha256": "bc97d1fe5a4facbf33dd115832bfb10c0d774f1e3221fdceae47ca027cee6202"
+  },
+  "ui/chat/speech_text.py:671:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 671,
+    "expression": "if token.isalpha():",
+    "sha256": "1b9eee5aa864aa697ee3542441d3ee350edf707f8b9e02523b05d538f0ddc7f9"
+  },
+  "ui/chat/speech_text.py:682:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 682,
+    "expression": "if self._peek('['):",
+    "sha256": "110fc5fd1cb821b3aa59b2783d640581056d4e8f54af8f634bd97c440ea06344"
+  },
+  "ui/chat/speech_text.py:688:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 688,
+    "expression": "if self._peek('{'):",
+    "sha256": "c4e19af1851b39ab77253f78555f0b06975837dab7ac3b670ab0902bd3fa8baa"
+  },
+  "ui/chat/speech_text.py:703:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 703,
+    "expression": "if name == 'lim':",
+    "sha256": "dea4b657ae47cde5045c409e7d8381bb86d3b7b4ca610895622fcdd16c701e4b"
+  },
+  "ui/chat/speech_text.py:711:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 711,
     "expression": "if name in ('begin', 'end'):",
     "sha256": "da96082f4a7c0c3b6097317207268816072311a66e6f83dda96945d09e1d009d"
   },
-  "ui/chat/speech_text.py:795:branch": {
+  "ui/chat/speech_text.py:796:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 795,
+    "line": 796,
     "expression": "if start + match.start() < offset < start + match.end():",
     "sha256": "a514ee6a35834b0220a838d8f5b7ab5836d59472a3266976fb1acf66156f3261"
   },
-  "ui/chat/speech_text.py:992:branch": {
+  "ui/chat/speech_text.py:993:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 992,
+    "line": 993,
     "expression": "if len(part) == 1 and part.isalpha():",
     "sha256": "6b8146c2d9683118b1242ba8ad02b45b2c896f6c8a4a25560316a088ea26da61"
   },
-  "ui/chat/speech_text.py:274:branch": {
+  "ui/chat/speech_text.py:275:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 274,
+    "line": 275,
     "expression": "if (math := display_math(line)):",
     "sha256": "463ef84ecb2a0747188dbb8f5d32c3d77c11e16ffc275fee4460ff099a545a09"
   },
-  "ui/chat/speech_text.py:345:branch": {
+  "ui/chat/speech_text.py:346:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 345,
+    "line": 346,
     "expression": "if first_only:",
     "sha256": "00b7832359db2b700924e4e5e75c506c9909f1041c0cada6ab7cb4564d976dfc"
   },
-  "ui/chat/speech_text.py:359:branch": {
+  "ui/chat/speech_text.py:360:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 359,
+    "line": 360,
     "expression": "if first_only:",
     "sha256": "00b7832359db2b700924e4e5e75c506c9909f1041c0cada6ab7cb4564d976dfc"
   },
-  "ui/chat/speech_text.py:511:branch": {
+  "ui/chat/speech_text.py:512:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 511,
+    "line": 512,
     "expression": "if kind == 'string':",
     "sha256": "6581fdbb803490c9535b7cded1f88c00830590ea15ccecbf1f4b4a1c44e58b7e"
   },
-  "ui/chat/speech_text.py:994:branch": {
+  "ui/chat/speech_text.py:995:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 994,
+    "line": 995,
     "expression": "if part.isupper() and len(part) > 1:",
     "sha256": "6bb5cbd4f3bc3c5096f1d6ee6c36b14e50ce5e7b9e56f5d32bb774d419b09d6f"
   },
-  "ui/chat/speech_text.py:281:branch": {
+  "ui/chat/speech_text.py:282:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 281,
+    "line": 282,
     "expression": "if closer not in tail and (not complete):",
     "sha256": "d0c4a9b70993d4745def84878be5de900ad9609a976e907a13eb31adff48f31f"
   },
-  "ui/chat/speech_text.py:287:branch": {
+  "ui/chat/speech_text.py:288:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 287,
+    "line": 288,
     "expression": "if (heading := HEADING_RE.match(line)):",
     "sha256": "fa0334f00099a0068b97a72a2d046fcc07f648c8598c6ca2fe9070fb283f83a4"
-  },
-  "ui/chat/speech_text.py:513:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 513,
-    "expression": "if kind == 'open':",
-    "sha256": "cb8f85887a14c0a8c8fb29d42a6c6bd961b0c7c4bfd147ef7eda6e1eec981148"
-  },
-  "ui/chat/speech_text.py:292:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 292,
-    "expression": "if RULE_RE.match(line):",
-    "sha256": "fd7c255f2cc312801424069e78f77c0270db7d22b63d24e04bf5dd58ddf0a4b5"
   },
   "ui/chat/speech_text.py:514:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
     "line": 514,
+    "expression": "if kind == 'open':",
+    "sha256": "cb8f85887a14c0a8c8fb29d42a6c6bd961b0c7c4bfd147ef7eda6e1eec981148"
+  },
+  "ui/chat/speech_text.py:293:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 293,
+    "expression": "if RULE_RE.match(line):",
+    "sha256": "fd7c255f2cc312801424069e78f77c0270db7d22b63d24e04bf5dd58ddf0a4b5"
+  },
+  "ui/chat/speech_text.py:515:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 515,
     "expression": "if following[1] == {'(': ')', '[': ']', '{': '}'}[value]:",
     "sha256": "dd8fae62946aead5e482696e4af1d05f8265133bc629ea2fde1cb734c5f8605f"
   },
-  "ui/chat/speech_text.py:518:branch": {
+  "ui/chat/speech_text.py:519:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 518,
+    "line": 519,
     "expression": "if kind == 'op':",
     "sha256": "b1987f83635469d29fc76e54aa5bd7e6690351d33af7cb3c571cea8c4598f8dc"
   },
-  "ui/chat/speech_text.py:294:branch": {
+  "ui/chat/speech_text.py:295:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 294,
+    "line": 295,
     "expression": "if is_table_start(texts, i):",
     "sha256": "fd45382ba87eb48a12c598439f25b471f82718ede873837e965cf743cc2d5219"
   },
-  "ui/chat/speech_text.py:516:branch": {
+  "ui/chat/speech_text.py:517:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 516,
+    "line": 517,
     "expression": "if value in '([' and previous in ('name', 'close'):",
     "sha256": "b536f73e1177616a1581b1ab59672e7a7c9bac96fa6526f6f36eb4dc3ed629ad"
   },
-  "ui/chat/speech_text.py:520:branch": {
+  "ui/chat/speech_text.py:521:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 520,
+    "line": 521,
     "expression": "if value == '.' and previous in ('name', 'close') and (following[0] == 'name'):",
     "sha256": "0dfb5b8615192d18160cc6842590f04a89804a9ce7b85ba74ef7c7708b4be4b5"
   },
-  "ui/chat/speech_text.py:566:branch": {
+  "ui/chat/speech_text.py:567:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 566,
+    "line": 567,
     "expression": "if kind == 'other':",
     "sha256": "d212321db308d0ff33435e848946bceaf6720607dda4fc9c92e5d2bfe1839446"
   },
-  "ui/chat/speech_text.py:306:branch": {
+  "ui/chat/speech_text.py:307:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 306,
+    "line": 307,
     "expression": "if (item := LIST_RE.match(rest)):",
     "sha256": "e16202e98375efbf69c6807607aef60aed2dc9e77ac358ea55564518192b9705"
   },
-  "ui/chat/speech_text.py:527:branch": {
+  "ui/chat/speech_text.py:528:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 527,
+    "line": 528,
     "expression": "if extension in EXTENSIONS and (not any((k in ('name', 'open') for k, _v in rest))):",
     "sha256": "59934f4af5a25349317d1d81a0857998722e84384cf32a31fd99b01583c8b2c7"
   },
-  "ui/chat/speech_text.py:532:branch": {
+  "ui/chat/speech_text.py:533:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 532,
+    "line": 533,
     "expression": "if value == '.' and following[0] == 'name':",
     "sha256": "5e87bd7740077781ce548654cc08ea38c598e972209ce511738357facd9962a3"
   },
-  "ui/chat/speech_text.py:309:branch": {
+  "ui/chat/speech_text.py:310:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 309,
+    "line": 310,
     "expression": "if (task := TASK_RE.match(rest)):",
     "sha256": "4cf7491a726c8b243363a0a24a2cf6a981ef9c9ad8b56a3ccf724489be9bc5d7"
   },
-  "ui/chat/speech_text.py:534:branch": {
+  "ui/chat/speech_text.py:535:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 534,
+    "line": 535,
     "expression": "if value == '<' and previous == 'name' and (not spaced) and ('>' in code[code.find('<'):]):",
     "sha256": "a9612ee6662b54fb4451885a3446feb964ff4a3c51d26f8ada5214e0a3649732"
   },
-  "ui/chat/speech_text.py:542:branch": {
+  "ui/chat/speech_text.py:543:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 542,
+    "line": 543,
     "expression": "if value == '>' and generics:",
     "sha256": "3df0a6e384f0dae5e7c0bd2be01f48f093aae7e9a6d324aa72c4e13150b96f19"
   },
-  "ui/chat/speech_text.py:544:branch": {
+  "ui/chat/speech_text.py:545:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 544,
+    "line": 545,
     "expression": "if value == '^' and (not spaced) and (following[0] in ('number', 'name')) or (value == '**' and (not unary)):",
     "sha256": "2c6b24ae2625cbe104a76f26593303eb36b614406b4199ead1f770e29ba507fd"
   },
-  "ui/chat/speech_text.py:551:branch": {
+  "ui/chat/speech_text.py:552:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 551,
+    "line": 552,
     "expression": "if following[1] in ('2', '3'):",
     "sha256": "a67ef58fe80512e9c81cc534ee60de51392a287d22ce4ec070f53abdb71ce919"
   },
-  "ui/chat/speech_text.py:556:branch": {
+  "ui/chat/speech_text.py:557:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
-    "line": 556,
+    "line": 557,
     "expression": "if unary and value in UNARY_OPERATORS:",
     "sha256": "841a99f7bf8b99580cc759843a9ae646209e5ce2399d2d7d3c59e5fc752622b5"
-  },
-  "ui/chat/speech_text.py:558:branch": {
-    "category": "branch",
-    "source": "ui/chat/speech_text.py",
-    "line": 558,
-    "expression": "if value in (',', ':', ';'):",
-    "sha256": "50e2b86521a36bd67df61ed63f72490baa0a8af5ddedb841e3f5dad2e20c62b3"
   },
   "ui/chat/speech_text.py:559:branch": {
     "category": "branch",
     "source": "ui/chat/speech_text.py",
     "line": 559,
+    "expression": "if value in (',', ':', ';'):",
+    "sha256": "50e2b86521a36bd67df61ed63f72490baa0a8af5ddedb841e3f5dad2e20c62b3"
+  },
+  "ui/chat/speech_text.py:560:branch": {
+    "category": "branch",
+    "source": "ui/chat/speech_text.py",
+    "line": 560,
     "expression": "if words:",
     "sha256": "b1fe93668038fb55b68ceef20954a9fd3dde5f28cd9b65b1012bac9338c8f8d9"
   },
