@@ -209,6 +209,13 @@ class ProseTests(unittest.TestCase):
             ["Pi is 3.14.", "Use A B now!", "See U.S. law, for example here.", "Done?"],
         )
 
+    def test_sentences_split_after_closing_emphasis(self) -> None:
+        """End a sentence whose full stop sits inside bold, italics or strikethrough."""
+        self.assertEqual(
+            spoken("**I see no question yet.** Send one. *Really?* Yes. ~~Old.~~ New."),
+            ["I see no question yet.", "Send one.", "Really?", "Yes.", "Old.", "New."],
+        )
+
 
 class BlockTests(unittest.TestCase):
     """Read the blocks of a reply, never its code blocks."""

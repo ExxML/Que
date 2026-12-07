@@ -44,7 +44,8 @@ CALL_RE = re.compile(
 )
 PLACEHOLDER_RE = re.compile(r"\x00(\d+)\x00")
 WORD_RE = re.compile(r"[A-Za-z0-9]+")
-SENTENCE_END_RE = re.compile(r"[.!?]+[\"')\]]*(?=\s)")
+# Closing emphasis after the stop, as in **Done.**, still ends the sentence
+SENTENCE_END_RE = re.compile(r"[.!?]+[\"')\]*_~]*(?=\s)")
 TERMINAL_RE = re.compile(r"[.!?:;,][\"')\]]*$")
 EMOJI_RE = re.compile("[\U0001f000-\U0001faff☀-⛿✀-➿⬀-⯿️‍⃣]")
 STRAY_MARKS_RE = re.compile(r"(?<![\w*])\*+|\*+(?![\w*])|(?<!\w)_+|_+(?!\w)|~~|`+|\\")
