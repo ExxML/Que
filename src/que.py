@@ -52,6 +52,7 @@ if __name__ == "__main__":
 # nuitka-project: --include-package-data=kokoro_onnx
 # nuitka-project: --include-package=phonemizer
 # nuitka-project: --include-package-data=espeakng_loader
+# nuitka-project: --user-package-configuration-file={MAIN_DIRECTORY}/que.nuitka-package.config.yml
 # Hugging Face loads download helpers lazily. Its lock helpers also load SoftFileLock on Windows,
 # which filelock imports lazily from subpackages of filelock._soft, so include the whole package.
 # nuitka-project: --include-package=huggingface_hub.utils

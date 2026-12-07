@@ -759,5 +759,19 @@ class VoiceTests(SpeakerTestCase):
         self.assertEqual(self.downloads, [])
 
 
+class BuildTests(unittest.TestCase):
+    """Check that the Nuitka build ships what the voice needs."""
+
+    def test_build_uses_package_configuration(self) -> None:
+        """Pass the package configuration that ships espeak-ng.dll, which Nuitka never loads by itself."""
+        source = Path(__file__).resolve().parent.parent / "src"
+        config = "que.nuitka-package.config.yml"
+        self.assertIn(
+            f"# nuitka-project: --user-package-configuration-file={{MAIN_DIRECTORY}}/{config}\n",
+            (source / "que.py").read_text(encoding="utf-8"),
+        )
+        self.assertIn("espeak-ng", (source / config).read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
