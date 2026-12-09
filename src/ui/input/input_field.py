@@ -16,6 +16,7 @@ from PyQt6.QtGui import (
     QPaintEvent,
     QPen,
     QPolygonF,
+    QTextCursor,
 )
 from PyQt6.QtWidgets import (
     QHBoxLayout,
@@ -199,6 +200,7 @@ class InputField(QWidget):
         if message and self.input_settings.models:
             self.input_settings.close_popups()
             self.message_sent.emit(message)
+            self.input_field.remember(message)
             self.input_field.clear()
             self.input_field.setFocus()
         elif not message and answer_if_empty:
@@ -270,7 +272,12 @@ class _SendButton(QPushButton):
 
 
 class _AutoResizeTextEdit(QTextEdit):
-    """Resize a text edit automatically to fit its content."""
+    """Resize a text edit automatically to fit its content and recall sent prompts.
+
+    Up on the first line and Down on the last line step through the prompts sent
+    this session, like a shell. The unsent draft is kept and comes back after the
+    newest prompt.
+    """
 
     height_changed = pyqtSignal(int)
     send_requested = pyqtSignal()
@@ -280,6 +287,10 @@ class _AutoResizeTextEdit(QTextEdit):
     def __init__(self) -> None:
         super().__init__()
         self._prev_height: int = 0
+        # Sent prompts, oldest first; kept in memory only so nothing is written to disk.
+        self.history: list[str] = []
+        self.history_index = 0  # len(history) means the draft is showing
+        self.draft = ""
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         doc = self.document()
@@ -287,18 +298,35 @@ class _AutoResizeTextEdit(QTextEdit):
         doc.contentsChanged.connect(self._adjust_height)
         QTimer.singleShot(0, self._adjust_height)
 
+    def remember(self, prompt: str) -> None:
+        """Add a sent prompt to the history and stop browsing it.
+
+        Args:
+            prompt (str): The prompt that was sent.
+        """
+        if not self.history or self.history[-1] != prompt:
+            self.history.append(prompt)
+        self.history_index = len(self.history)
+        self.draft = ""
+
     def keyPressEvent(self, event: QKeyEvent | None) -> None:
-        """Send the message on Enter and insert a newline on Shift+Enter.
+        """Send on Enter, insert a newline on Shift+Enter and browse history on Up and Down.
 
         Args:
             event (QKeyEvent): The key event being handled.
         """
+        if event is None:
+            return
         if (
-            event is not None
-            and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+            event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
             and not event.modifiers() & Qt.KeyboardModifier.ShiftModifier
         ):
             self.send_requested.emit()
+            event.accept()
+            return
+        if event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down) and self._browse_history(
+            event
+        ):
             event.accept()
             return
         super().keyPressEvent(event)
@@ -311,6 +339,40 @@ class _AutoResizeTextEdit(QTextEdit):
         """
         if source is not None and source.hasText():
             self.insertPlainText(source.text())
+
+    def _browse_history(self, event: QKeyEvent) -> bool:
+        """Load an older or newer prompt when Up or Down is pressed on the edge line.
+
+        Args:
+            event (QKeyEvent): The Up or Down key event.
+
+        Returns:
+            bool: Whether the key loaded a prompt instead of moving the cursor.
+        """
+        if event.modifiers() & (
+            Qt.KeyboardModifier.ShiftModifier
+            | Qt.KeyboardModifier.ControlModifier
+            | Qt.KeyboardModifier.AltModifier
+        ):
+            return False
+        up = event.key() == Qt.Key.Key_Up
+        step = -1 if up else 1
+        target = self.history_index + step
+        if not 0 <= target <= len(self.history):
+            return False
+        cursor = self.textCursor()
+        if cursor.movePosition(  # Moved means the cursor is not on the first or last visual line
+            QTextCursor.MoveOperation.Up if up else QTextCursor.MoveOperation.Down
+        ):
+            return False
+        if self.history_index == len(self.history):
+            self.draft = self.toPlainText()
+        self.history_index = target
+        self.setPlainText(
+            self.draft if target == len(self.history) else self.history[target]
+        )
+        self.moveCursor(QTextCursor.MoveOperation.End)
+        return True
 
     def _adjust_height(self) -> None:
         """Adjust height based on document content, capped at MAX_LINES."""
