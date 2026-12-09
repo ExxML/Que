@@ -341,6 +341,12 @@ class ChatBubble(QWidget):
         def on_toggle() -> None:
             """Show or hide the transcript."""
             transcript_label.setVisible(not transcript_label.isVisible())
+            # Qt relays out the parents at once on show but only on a later pass on hide, so until then
+            # the message stretched into the transcript's old space and painted as a tall empty bubble
+            widget: QWidget | None = self
+            while widget is not None and (layout := widget.layout()) is not None:
+                layout.activate()
+                widget = widget.parentWidget()
             toggle.setText(
                 f"Audio transcript {'▴' if transcript_label.isVisible() else '▾'}"
             )

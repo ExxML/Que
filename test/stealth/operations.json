@@ -9447,7 +9447,7 @@
     "source": "ui/chat/chat_bubble.py",
     "line": 313,
     "expression": "def _add_transcript(self, column: QVBoxLayout, max_width: int) -> None:",
-    "sha256": "e123d6434fd81caf527ef07a6e17e4b87499a2c00782cf05c2a2868370e323f2"
+    "sha256": "6968607aaa15d67cfa48daa9d21e4665c54fe44b1983e1863e3934b724f4be34"
   },
   "ui/chat/chat_bubble.py:860:routine": {
     "category": "routine",
@@ -16484,12 +16484,12 @@
     "expression": "if self.transcript:",
     "sha256": "72acb4a19c42d18136f09bafa45017b74eaa8e0723f1bd8803a35bdb9e7bd5f7"
   },
-  "ui/chat/chat_bubble.py:342:routine": {
+  "ui/chat/chat_bubble.py:341:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 342,
+    "line": 341,
     "expression": "def on_toggle() -> None:",
-    "sha256": "5836c92a567fd00573f5f45146aa7ba31c9d8cbb98718be5fd5881657a073365"
+    "sha256": "56fe4c2a84578ada774ac727a47ae1031a029fb839db28e909d9f73017f0b8bd"
   },
   "ui/chat/chat_bubble.py:357:routine": {
     "category": "routine",

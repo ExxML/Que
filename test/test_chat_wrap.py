@@ -118,6 +118,31 @@ class ChatWrapTests(unittest.TestCase):
                     transcript.height(), transcript.heightForWidth(transcript.width())
                 )
 
+    def test_collapsing_transcript_shrinks_bubble_before_painting(self) -> None:
+        """Lay out the chat as the transcript collapses so no frame paints a stretched message."""
+        window = QWidget()
+        layout = QVBoxLayout(window)
+        layout.setContentsMargins(0, 0, 0, 0)
+        chat = ChatArea(window)
+        layout.addWidget(chat)
+        chat.load_messages(
+            [("Question", True, "[Them] Tell me more.\n" * 8, (), False)]
+        )
+        window.resize(500, 500)
+        window.show()
+        self.addCleanup(window.close)
+        self.app.processEvents()
+        bubble = chat.chat_container.findChildren(ChatBubble)[0]
+        collapsed = (bubble.height(), bubble.message_label.height())
+        toggle = bubble.findChildren(QPushButton)[0]
+        toggle.click()
+        self.app.processEvents()
+        self.assertGreater(bubble.height(), collapsed[0])
+
+        # Checked before any event runs: a paint may come before Qt's deferred relayout
+        toggle.click()
+        self.assertEqual((bubble.height(), bubble.message_label.height()), collapsed)
+
     def test_long_words_wrap_instead_of_widening_replies(self) -> None:
         """Break words wider than a narrow reply so no line, in a list or not, runs past the window."""
         window = QWidget()
