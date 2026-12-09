@@ -69,6 +69,7 @@ class SettingsPage(QWidget):
     extraction_saved = pyqtSignal()
     prompt_protection_saved = pyqtSignal(bool)
     cache_background_saved = pyqtSignal(bool)
+    blank_slate_saved = pyqtSignal(bool)
     config_ai_saved = pyqtSignal(object)
     directory_saved = pyqtSignal(str)
     system_tray_saved = pyqtSignal(bool)
@@ -186,6 +187,8 @@ class SettingsPage(QWidget):
             self.cache_background_checkbox.setChecked(
                 self.settings_store.cache_background()
             )
+        with QSignalBlocker(self.blank_slate_checkbox):
+            self.blank_slate_checkbox.setChecked(self.settings_store.blank_slate())
         self._on_settings_tab_changed(self.tab_bar.currentIndex())
         self._load_ai_settings()
 
@@ -613,6 +616,21 @@ class SettingsPage(QWidget):
         self._init_fact_sheet_settings(details_group)
         details_group.addWidget(details_hint)
         documents_layout.addLayout(details_group)
+        self.blank_slate_checkbox = QCheckBox("Blank-slate chats")
+        self.blank_slate_checkbox.setChecked(self.settings_store.blank_slate())
+        self.blank_slate_checkbox.toggled.connect(
+            lambda enabled: self._save_toggle(
+                self.settings_store.save_blank_slate,
+                self.blank_slate_saved,
+                "blank-slate chats",
+                enabled,
+            )
+        )
+        self._add_toggle(
+            documents_layout,
+            self.blank_slate_checkbox,
+            "Send no context so Que answers like a plain chatbot. Your instruction, job details, documents, and resume details, including fact sheets, READMEs, and source files are not sent. Shortcuts, screenshots, and transcripts still work. The chat input's outline turns amber while this is on. We recommend only enabling this for testing purposes to save tokens.",
+        )
         documents_layout.addStretch(1)
         self._init_prompts_tab()
         voice_layout = self._add_tab("Voice")
@@ -879,6 +897,12 @@ class SettingsPage(QWidget):
                 self.cache_background_checkbox,
                 store.cache_background(),
                 self.cache_background_saved,
+            ),
+            (
+                "blank_slate",
+                self.blank_slate_checkbox,
+                store.blank_slate(),
+                self.blank_slate_saved,
             ),
         ):
             if key in selected:

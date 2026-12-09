@@ -118,6 +118,7 @@ class MainWindow(QWidget):
             lambda _enabled: self.ai_sender.prewarm()
         )
         self.settings_page.prompt_protection_saved.connect(self.set_prompt_protection)
+        self.settings_page.blank_slate_saved.connect(self.set_blank_slate)
         # The bridge reports from its worker threads, so the signal queues to the Qt thread
         self.cache_status_changed.connect(
             self.input_field.input_settings.set_cache_status
@@ -137,6 +138,7 @@ class MainWindow(QWidget):
         )
         settings_store = ai_sender.settings_store
         self.input_field.set_prompt_protection(settings_store.prompt_protection())
+        self.input_field.set_blank_slate(settings_store.blank_slate())
         self.chat_area.set_speech_autoscroll(settings_store.speech_autoscroll())
         self.chat_area.set_speech_highlight(settings_store.speech_highlight())
         self.input_field.input_settings.directory_requested.connect(
@@ -228,6 +230,15 @@ class MainWindow(QWidget):
             enabled (bool): Whether to protect the next captured message.
         """
         self.input_field.set_prompt_protection(enabled)
+        self.ai_sender.prewarm()
+
+    def set_blank_slate(self, enabled: bool) -> None:
+        """Show the saved blank-slate state and prepare the next turn.
+
+        Args:
+            enabled (bool): Whether chats start without any instruction or context.
+        """
+        self.input_field.set_blank_slate(enabled)
         self.ai_sender.prewarm()
 
     def speak_latest(self) -> None:

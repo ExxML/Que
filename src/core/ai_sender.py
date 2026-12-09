@@ -253,7 +253,8 @@ class AISender:
             self.claude_bridge.prewarm(None)
             return
         checkpoint = self.previous_interaction_id
-        details = tuple(self.settings_store.resume_details())
+        blank_slate = self.settings_store.blank_slate()
+        details = () if blank_slate else tuple(self.settings_store.resume_details())
         # The parts of the cached background; it is read from disk when the CLI starts, off the Qt thread
         parts = (
             (
@@ -264,7 +265,7 @@ class AISender:
                 self.facts_directory,
                 tuple(self.settings_store.source_skipped()),
             )
-            if self.settings_store.cache_background()
+            if self.settings_store.cache_background() and not blank_slate
             else None
         )
         self.claude_bridge.prewarm(
@@ -334,8 +335,12 @@ class AISender:
                 "Models are not loaded. Open Settings to connect your AI provider."
             )
         self.invalidate_requests()
+        # Blank-slate chats send no instruction, documents or linked resume details
+        blank_slate = self.settings_store.blank_slate()
         cache_background = (
-            self.provider == "claude" and self.settings_store.cache_background()
+            self.provider == "claude"
+            and self.settings_store.cache_background()
+            and not blank_slate
         )
         session_id = self.claude_session_id
         option = self.models.get(self.model)
@@ -358,10 +363,10 @@ class AISender:
             # Providers keep earlier turns, so the instruction and documents are sent once per conversation
             # unless they go in Claude's system prompt, which is sent every turn
             ""
-            if self.previous_interaction_id and not cache_background
+            if blank_slate or (self.previous_interaction_id and not cache_background)
             else self._context(),
             # Snapshotted every turn because Claude needs folder access after the first
-            tuple(self.settings_store.resume_details()),
+            () if blank_slate else tuple(self.settings_store.resume_details()),
             display,
             self.facts_directory,
             self.settings_store.prompts(),

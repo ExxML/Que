@@ -141,6 +141,7 @@ class ConfigTransferTests(unittest.TestCase):
         self.assertEqual(values["fact_sheets"], [])
         self.assertEqual(values["source_skipped"], [str(self.backup.parent)])
         self.assertFalse(values["cache_background"])
+        self.assertFalse(values["blank_slate"])
 
         restored = SettingsStore(self.store.path.with_name("restored.json"))
         restored.import_config(values)
@@ -411,6 +412,7 @@ class ConfigTransferTests(unittest.TestCase):
             ("source_skipped", "C:/x"),
             ("source_skipped", [1]),
             ("cache_background", "yes"),
+            ("blank_slate", "yes"),
         ):
             with self.subTest(setting=setting, invalid=invalid):
                 self.write_backup({setting: invalid})

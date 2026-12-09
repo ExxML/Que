@@ -34,6 +34,7 @@ from ui.theme import (
     LINE_ALPHA,
     PRIMARY_COLOR,
     TEXT_ALPHA,
+    WARNING_COLOR,
     qcolor,
     qss,
 )
@@ -67,6 +68,21 @@ class InputField(QWidget):
             f"Prompt injection protection is {state}. Press Caps Lock+T to toggle it."
         )
 
+    def set_blank_slate(self, enabled: bool) -> None:
+        """Outline the input in amber while chats start without any instruction or context.
+
+        Args:
+            enabled (bool): Whether blank-slate chats are on.
+        """
+        color = qss(WARNING_COLOR) if enabled else qss(PRIMARY_COLOR, LINE_ALPHA)
+        self.input_container.setStyleSheet(f"""
+            QWidget#inputContainer {{
+                background-color: transparent;
+                border: 1px solid {color};
+                border-radius: {INPUT_CORNER_RADIUS}px;
+            }}
+        """)
+
     def _init_UI(self) -> None:
         """Initialize the input field UI layout and resizable text field."""
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -80,13 +96,7 @@ class InputField(QWidget):
         self.input_container = QWidget()
         self.input_container.setObjectName("inputContainer")
         self.input_container.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.input_container.setStyleSheet(f"""
-            QWidget#inputContainer {{
-                background-color: transparent;
-                border: 1px solid {qss(PRIMARY_COLOR, LINE_ALPHA)};
-                border-radius: {INPUT_CORNER_RADIUS}px;
-            }}
-        """)
+        self.set_blank_slate(False)
 
         input_container_layout = QVBoxLayout(self.input_container)
         input_container_layout.setContentsMargins(

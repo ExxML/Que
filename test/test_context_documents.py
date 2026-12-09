@@ -334,6 +334,29 @@ class ResumeDetailsTests(unittest.TestCase):
         self.sender.reset_chat()
         self.assertIn("Be brief", self.sender.prepare_request("Hi").prompt)
 
+    def test_blank_slate_sends_no_background(self) -> None:
+        """Send only the message, with no context, folders or cached background, while kept saved."""
+        self.store.save_instruction("Be brief")
+        self.store.save_job_details("Role")
+        self.store.save_context_document("resume", "cv.txt", "Resume text")
+        self.store.save_resume_details([("Que", str(self.project))])
+        self.store.save_cache_background(True)
+        self.store.save_blank_slate(True)
+        for provider in ("gemini", "claude"):
+            with self.subTest(provider=provider):
+                self.sender.provider = provider
+                request = self.sender.prepare_request("Hi", transcript="[Them] Q")
+                self.assertEqual((request.background(), request.folders), ("", ()))
+                self.assertFalse(request.cache_background)
+                self.assertNotIn("Be brief", request.prompt)
+                self.assertIn("[Them] Q", request.prompt)
+        with patch.object(self.sender.claude_bridge, "prewarm") as prewarm:
+            self.sender.prewarm()
+        turn = prewarm.call_args.args[0]
+        self.assertEqual((turn.folders, turn.background), ((), None))
+        self.store.save_blank_slate(False)
+        self.assertIn("Be brief", self.sender.prepare_request("Hi").background())
+
 
 class SettingsDocumentsTests(unittest.TestCase):
     """Upload and remove documents from the settings page."""

@@ -210,6 +210,7 @@ def expand_cases(items: list[Scenario]) -> list[Scenario]:
             stages += (
                 "switch prompt protection off and on while keeping the reply context",
                 "change the per-folder source checkboxes in Settings Context, then start a new chat",
+                "toggle Blank-slate chats in Settings Context, then start a new chat",
             )
             if item.id.endswith("claude"):
                 stages += (

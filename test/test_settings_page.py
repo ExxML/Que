@@ -17,6 +17,7 @@ from core.capture_evidence import ExtractionSettings
 from core.claude_bridge import describe_cache
 from core.provider_catalog import ProviderResult
 from core.settings import WHISPER_MODELS, SettingsStore
+from ui.theme import WARNING_COLOR, qss
 from ui.window.settings_page import _SettingsComboBox
 
 UNWRITABLE = "Check that Que's data folder is writable."
@@ -194,6 +195,19 @@ class ToggleTests(SettingsTestCase):
         self.page.click_through_checkbox.setChecked(True)
         self.assertEqual(applied, [True])
         self.assertTrue(self.store.click_through())
+
+    def test_blank_slate_outlines_the_input_amber_and_is_saved(self) -> None:
+        """Save the Context tab's toggle and show it as an amber input outline."""
+        checkbox = self.page.blank_slate_checkbox
+        field = self.window.input_field
+        self.assertFalse(checkbox.isChecked())
+        self.assertNotIn(qss(WARNING_COLOR), field.input_container.styleSheet())
+        checkbox.toggle()
+        self.assertTrue(SettingsStore(self.store.path).blank_slate())
+        self.assertIn(qss(WARNING_COLOR), field.input_container.styleSheet())
+        checkbox.toggle()
+        self.assertFalse(self.store.blank_slate())
+        self.assertNotIn(qss(WARNING_COLOR), field.input_container.styleSheet())
 
     def test_prompt_protection_updates_the_shield_and_saved_setting(self) -> None:
         """Apply the checkbox to the next send and restore it through configuration."""

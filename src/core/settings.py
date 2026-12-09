@@ -49,6 +49,7 @@ CONFIG_GROUPS: dict[str, dict[str, str]] = {
         "fact_sheets": "Resume fact sheets",
         "fact_sheet_writer": "Fact sheet provider, model and effort",
         "source_skipped": "Linked folders sent without source",
+        "blank_slate": "Blank-slate chats",
     },
     "Voice": {
         "whisper_model": "Transcription model",
@@ -161,6 +162,14 @@ class SettingsStore:
             bool: True only when caching has been explicitly turned on.
         """
         return self.data.get("cache_background") is True
+
+    def blank_slate(self) -> bool:
+        """Return whether chats start without any instruction or context, defaulting to off.
+
+        Returns:
+            bool: True only when blank-slate chats have been explicitly turned on.
+        """
+        return self.data.get("blank_slate") is True
 
     def source_skipped(self) -> list[str]:
         """Return the linked folders whose source files are never sent.
@@ -444,6 +453,14 @@ class SettingsStore:
         """
         self._write({**self.data, "cache_background": enabled})
 
+    def save_blank_slate(self, enabled: bool) -> None:
+        """Atomically save whether chats start without any instruction or context.
+
+        Args:
+            enabled (bool): Whether blank-slate chats are on.
+        """
+        self._write({**self.data, "blank_slate": enabled})
+
     def save_source_skipped(self, skipped: list[str]) -> None:
         """Atomically save the linked folders whose source files are never sent.
 
@@ -650,6 +667,7 @@ class SettingsStore:
             ],
             "fact_sheet_writer": asdict(self.fact_sheet_writer()),
             "source_skipped": self.source_skipped(),
+            "blank_slate": self.blank_slate(),
             "whisper_model": self.whisper_model(),
             "speech_volume": self.speech_volume(),
             "speech_speed": self.speech_speed(),
@@ -819,6 +837,7 @@ def _valid_config_value(key: str, value: Any) -> bool:
         "speech_highlight",
         "prompt_protection",
         "cache_background",
+        "blank_slate",
     ):
         return isinstance(value, bool)
     if key == "source_skipped":
