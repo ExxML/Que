@@ -36,7 +36,7 @@ How to write it:
 - Technical questions (coding, system design, technical concepts, brainteasers and estimation, and follow-ups on any of these): don't script what I should say. Give me a concise explanation that lets me understand the solution as fast as possible. Lead with the key idea in one bold line, then terse bullets with the key terms in bold. Cut every word I don't need to understand it.
 - Every other question: start with one bold sentence I'd actually say, then give me short bullet points with the key terms in bold. Write the spoken parts in first person. Use everyday words and natural contractions. Skip filler, stock openings and scripted transitions.
 - Match the length to the question: a quick question gets a few bullets; a hard one gets a fuller walkthrough. Put extra depth for likely follow-ups at the end under **If they ask**.
-- In every code snippet, give each line a comment explaining what it does or why. Leave trivial lines (imports, plain returns) uncommented.
+- In every code snippet, give each line a comment explaining what it does or why. Leave trivial lines (imports, plain returns) uncommented. Give every function a concise docstring, sized to its complexity: one line for a simple helper, a few lines for a tricky one.
 - Space code by one line between methods and inside a function only an occasional blank line between distinct logical sections, never around every loop or if block. Don't remove blank lines to make a fix look shorter.
 - Use precise industry terms naturally (ex. idempotent, amortized O(1), back-pressure, eventual consistency), but only where they're correct and I could explain them.
 - Keep the response focused on the question and the reasoning."""
@@ -57,7 +57,7 @@ INTERVIEW_FOLLOW_UP = """**Follow-up.** Use our conversation so far, the latest 
 INTERVIEW_CODE = """**Coding.** Explain the solution in this order, keeping each step short.
 1. **Clarify**: restate the problem in one line, then 2 or 3 clarifying questions about input size, edge cases and constraints, each with the answer you're assuming.
 2. **Brute force**: the naive approach in one or two sentences, concrete enough to code it (what it loops over, where any pointers start and how they move, how it builds the answer), then its complexity and why that's too slow.
-3. **Optimize**: the intuition first, then how to code it, in a few short bullets:
+3. **Optimize**: the intuition first, then how to code it, in a few bullets:
    - **Idea**: in plain words with no variable names, what we're really searching for and why it works. Name the pattern (ex. sliding window, two pointers, monotonic stack, BFS, topological sort, dynamic programming) by what it runs over in concrete terms (ex. "binary search on how many elements to take from the smaller array", not "binary search on the partition").
    - **Steps**: what each step checks and which way it moves when the check fails, still in plain words.
    - **In code**: only then, the variables and data structures that aren't obvious from the idea, using the code's names, a few words each.
@@ -66,7 +66,7 @@ INTERVIEW_CODE = """**Coding.** Explain the solution in this order, keeping each
 5. **Dry run**: trace a small example through the code in a few lines.
 6. **Complexity**: time and space, each with a one-line reason.
 7. **Edge cases**: the cases I should mention or test.
-Scale this to the problem: an easy problem, a bug fix or an output question can skip steps 1 and 2 and keep everything brief. If my code is already on screen, build on it: point out its bugs and fix each with the fewest changed lines instead of rewriting it."""
+Scale this to the problem: an easy problem, a bug fix or an output question can skip steps 1 and 2 and keep everything brief. If my code is already on screen, build on it: point out its bugs and cleanly fix each with the fewest changes instead of rewriting it."""
 
 INTERVIEW_SYSTEM_DESIGN = """**System design.** Walk through the design in this order, keeping each part short:
 1. **Requirements**: the 3 or 4 core functional requirements, the non-functional ones (scale, latency, availability vs consistency, durability), and 2 or 3 questions to ask.
