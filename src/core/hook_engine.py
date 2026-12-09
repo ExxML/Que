@@ -37,6 +37,7 @@ CHORD_BITS: dict[int, int] = {**VK_TO_MOD_BIT, QUE_KEY: MOD_QUE}
 PRESET_COUNT = 10  # One per number key, 1 to 9 then 0
 VK_ESCAPE = 0x1B
 VK_SPACE = 0x20
+VK_OEM_3 = 0xC0  # ` and ~ on US layouts
 
 # (modifier mask, virtual key, action name, repeats while held, active while hidden)
 HOTKEYS: tuple[tuple[int, int, str, bool, bool], ...] = (
@@ -67,7 +68,7 @@ HOTKEYS: tuple[tuple[int, int, str, bool, bool], ...] = (
     (MOD_QUE, ord("V"), "answer_without_screenshot", False, False),
     (MOD_QUE, ord("T"), "toggle_prompt_protection", False, False),
     (MOD_QUE | MOD_ALT, ord("B"), "toggle_cache_background", False, False),
-    (MOD_QUE, VK_ESCAPE, "stop_generation", False, False),
+    (MOD_QUE, VK_OEM_3, "stop_generation", False, False),
     (MOD_QUE, ord("A"), "dismiss_warnings", False, False),
     *(
         (MOD_QUE, ord(str(slot % 10)), f"preset_{slot}", False, False)

@@ -72,7 +72,7 @@ Every shortcut starts with **Caps Lock**, which never toggles while Que runs. Sh
 | **Caps+V** | Answer the latest question without a new screenshot |
 | **Caps+D** / **Caps+Shift+D** | Add a screenshot to the next message / remove the most recently added screenshot |
 | **Caps+F** | Focus typing into Que / release focus typing back |
-| **Caps+Esc** | Stop the reply |
+| **Caps+\`** | Stop the reply |
 | **Caps+W** / **Caps+S** | Scroll up / down |
 | **Caps+Arrows** | Move Que |
 | **Caps+Alt+W/A/S/D** | Resize Que |
