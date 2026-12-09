@@ -7,7 +7,7 @@ from typing import cast
 from PyQt6.QtCore import QAbstractAnimation, QPoint, QPointF, Qt
 from PyQt6.QtGui import QTextCursor, QTextDocument, QWheelEvent
 from PyQt6.QtTest import QSignalSpy, QTest
-from PyQt6.QtWidgets import QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 from qt_application import application
 
 from ui.chat.chat_area import ChatArea
@@ -87,6 +87,36 @@ class ChatWrapTests(unittest.TestCase):
 
         bubble.resize(300, 300)
         self.assertEqual(transcript.maximumWidth(), 225)
+
+    def test_expanded_transcript_shows_every_line(self) -> None:
+        """Give a wrapped transcript the height of all its lines so none are clipped."""
+        window = QWidget()
+        layout = QVBoxLayout(window)
+        layout.setContentsMargins(0, 0, 0, 0)
+        chat = ChatArea(window)
+        layout.addWidget(chat)
+        line = "[You] Testing, testing, one, two, three."
+        # A message wider than the transcript widens the column the transcript is measured in
+        message = 'Tell me a long story, then say "done"'
+        chat.load_messages(
+            [(message, True, f"{line}\n{line}\n[You] Testing.", (), False)]
+        )
+        window.show()
+        self.addCleanup(window.close)
+        bubble = chat.chat_container.findChildren(ChatBubble)[0]
+        transcript = bubble.transcript_label
+        assert transcript is not None
+        bubble.findChildren(QPushButton)[0].click()
+
+        # 360 once clipped (the layout measured 3 lines but drew 5); at 260 every long line wraps
+        for width in (360, 260):
+            with self.subTest(width=width):
+                window.resize(width, 500)
+                self.app.processEvents()
+                self.app.processEvents()  # The bubble refits its labels while resizing, which lays it out again
+                self.assertGreaterEqual(
+                    transcript.height(), transcript.heightForWidth(transcript.width())
+                )
 
     def test_long_words_wrap_instead_of_widening_replies(self) -> None:
         """Break words wider than a narrow reply so no line, in a list or not, runs past the window."""

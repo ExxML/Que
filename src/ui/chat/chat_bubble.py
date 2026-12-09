@@ -69,6 +69,7 @@ class ChatBubble(QWidget):
         # What the AI is doing, shown muted below the text until it writes again
         self.status = ""
         self.transcript_label: QLabel | None = None
+        self.transcript_width = 0  # Unwrapped width of the transcript
         self._init_UI()
 
     @property
@@ -252,11 +253,9 @@ class ChatBubble(QWidget):
         Args:
             max_width (int): The widest the message and its transcript may grow.
         """
-        wraps = self.natural_width > max_width
-        self.message_label.setWordWrap(wraps)
-        self.message_label.setFixedWidth(max_width if wraps else self.natural_width)
+        _fit_label(self.message_label, self.natural_width, max_width)
         if self.transcript_label is not None:
-            self.transcript_label.setMaximumWidth(max_width)
+            _fit_label(self.transcript_label, self.transcript_width, max_width)
 
     def _attachment_column(self, max_width: int) -> QVBoxLayout:
         """Stack the message between its screenshots above and a collapsed audio transcript disclosure below.
@@ -323,12 +322,12 @@ class ChatBubble(QWidget):
         transcript_label.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
         )
-        transcript_label.setWordWrap(True)
-        transcript_label.setMaximumWidth(max_width)
         transcript_label.setFont(QFont("Helvetica", 9))
         transcript_label.setStyleSheet(
             f"QLabel {{ color: {qss(PRIMARY_COLOR, 210)}; background: transparent; padding: 2px 5px; }}"
         )
+        self.transcript_width = transcript_label.sizeHint().width()
+        _fit_label(transcript_label, self.transcript_width, max_width)
         transcript_label.hide()
         toggle = QPushButton("Audio transcript ▾")
         toggle.setAccessibleName("Show audio transcript sent with this message")
@@ -347,8 +346,9 @@ class ChatBubble(QWidget):
             )
 
         toggle.clicked.connect(on_toggle)
-        column.addWidget(transcript_label, alignment=Qt.AlignmentFlag.AlignRight)
+        # The toggle stays right below the message; the transcript opens beneath it
         column.addWidget(toggle, alignment=Qt.AlignmentFlag.AlignRight)
+        column.addWidget(transcript_label, alignment=Qt.AlignmentFlag.AlignRight)
 
     def _tick_loading(self) -> None:
         """Advance the loading animation by one frame."""
@@ -813,6 +813,22 @@ class _MessageLabel(QLabel):
     def _automatic_indent(self) -> int:
         """Measure the glyph Qt uses to reserve the label's default indent."""
         return self.fontMetrics().horizontalAdvance("x") if self.frameWidth() else 0
+
+
+def _fit_label(label: QLabel, natural_width: int, max_width: int) -> None:
+    """Size a label to its natural width, wrapping it when that is wider than allowed.
+
+    A fixed width keeps a right-aligned label at the width its layout measured its height for;
+    with only a maximum width the layout draws it at its narrower size hint and clips the lines that wrap.
+
+    Args:
+        label (QLabel): The label to size.
+        natural_width (int): The label's unwrapped width.
+        max_width (int): The widest the label may grow.
+    """
+    wraps = natural_width > max_width
+    label.setWordWrap(wraps)
+    label.setFixedWidth(max_width if wraps else natural_width)
 
 
 @lru_cache(maxsize=16)
