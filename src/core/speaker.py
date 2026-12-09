@@ -817,7 +817,7 @@ class _Output:
 
 
 def _opening_pieces(unit: SpeechUnit) -> list[SpeechUnit]:
-    """Cut the first sentence read into short pieces, preferring to cut after a clause.
+    """Cut the first sentence read into short pieces, only after a clause.
 
     Args:
         unit (SpeechUnit): The sentence.
@@ -836,14 +836,11 @@ def _opening_pieces(unit: SpeechUnit) -> list[SpeechUnit]:
             for match in CLAUSE_END_RE.finditer(window)
             if match.end() >= MIN_PIECE_CHARS
         ]
-        if clauses:
-            # The opening takes the earliest clause to start sooner; the next takes the latest
-            cut = clauses[0] if len(cuts) == 1 else clauses[-1]
-        else:
-            cut = window.rfind(" ")
-        if cut < MIN_PIECE_CHARS:
+        if not clauses:
+            # Each piece is voiced as a whole utterance, so a mid-phrase cut is heard as a pause
             break
-        cuts.append(cuts[-1] + cut)
+        # The opening takes the earliest clause to start sooner; the next takes the latest
+        cuts.append(cuts[-1] + (clauses[0] if len(cuts) == 1 else clauses[-1]))
     if len(cuts) == 1:
         return [unit]
     # Each word belongs to the piece that holds its place in the sentence

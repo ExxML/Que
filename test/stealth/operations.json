@@ -5821,21 +5821,7 @@
     "source": "core/speaker.py",
     "line": 819,
     "expression": "def _opening_pieces(unit: SpeechUnit) -> list[SpeechUnit]:",
-    "sha256": "eb819e646b2d37c233e45eac825ecdcbf836076767b61c6710dd13eff860d2ea"
-  },
-  "core/speaker.py:867:routine": {
-    "category": "routine",
-    "source": "core/speaker.py",
-    "line": 867,
-    "expression": "def _device_key(name: str) -> tuple[str, int, str]:",
-    "sha256": "1186202acf4954b6b2480ac2ff6415d1f17f696177c7286ef24718c97bee51f4"
-  },
-  "core/speaker.py:890:routine": {
-    "category": "routine",
-    "source": "core/speaker.py",
-    "line": 890,
-    "expression": "def _output_device(audio: Any, name: str) -> dict[str, Any]:",
-    "sha256": "94c630e924c3eca7533b24f6394eea0382db401de11386cb0c32197ce84af439"
+    "sha256": "7694b97bb83b03e97316268c2f34a98a420dbc964f3b7badd734801204ef10d1"
   },
   "core/speaker.py:93:routine": {
     "category": "routine",
@@ -6117,19 +6103,12 @@
     "expression": "def _output_time(self, time_info: Any) -> float:",
     "sha256": "5948ad297754759b7efac15e19157e7f0ee5d36e61193eaa23e1a79d553bb8cf"
   },
-  "core/speaker.py:847:branch": {
+  "core/speaker.py:844:branch": {
     "category": "branch",
     "source": "core/speaker.py",
-    "line": 847,
+    "line": 844,
     "expression": "if len(cuts) == 1:",
     "sha256": "1bcb38a76075519a1255789cb0af9a8cc89fbcbb0ee99ec87ca917b1e07ed16f"
-  },
-  "core/speaker.py:900:branch": {
-    "category": "branch",
-    "source": "core/speaker.py",
-    "line": 900,
-    "expression": "if name:",
-    "sha256": "1f885866e9834ffc377f924c366fa405200a020d0e4d2e3dd03f312fb8100b98"
   },
   "core/speaker.py:151:branch": {
     "category": "branch",
@@ -6254,22 +6233,8 @@
     "category": "branch",
     "source": "core/speaker.py",
     "line": 839,
-    "expression": "if clauses:",
-    "sha256": "ce443f196fdaf096762416ded5b11c1602864081ddc2ba707102e45c155f8577"
-  },
-  "core/speaker.py:844:branch": {
-    "category": "branch",
-    "source": "core/speaker.py",
-    "line": 844,
-    "expression": "if cut < MIN_PIECE_CHARS:",
-    "sha256": "08625f8da84dd58162da7ee9876f2244ba266b55eb92eca711d1810921eb6b7f"
-  },
-  "core/speaker.py:906:branch": {
-    "category": "branch",
-    "source": "core/speaker.py",
-    "line": 906,
-    "expression": "if len(matches) != 1:",
-    "sha256": "e8e356265c817af828205275f3ce7628f0c3f364b353cbda29d2e7b14a00c912"
+    "expression": "if not clauses:",
+    "sha256": "c0c258ebac73f716849a947bfb43ac0d89df1cc0160fb51b58ffaaa2b500791e"
   },
   "core/speaker.py:132:background": {
     "category": "background",
@@ -16987,5 +16952,40 @@
     "line": 260,
     "expression": "if self.transcriber.recording:",
     "sha256": "03650126fa25524da494d777e747701f4bdccdc68d68859a2b795f272f8f205e"
+  },
+  "core/speaker.py:867:routine": {
+    "category": "routine",
+    "source": "core/speaker.py",
+    "line": 867,
+    "expression": "def _device_key(name: str) -> tuple[str, int, str]:",
+    "sha256": "1186202acf4954b6b2480ac2ff6415d1f17f696177c7286ef24718c97bee51f4"
+  },
+  "core/speaker.py:890:routine": {
+    "category": "routine",
+    "source": "core/speaker.py",
+    "line": 890,
+    "expression": "def _output_device(audio: Any, name: str) -> dict[str, Any]:",
+    "sha256": "94c630e924c3eca7533b24f6394eea0382db401de11386cb0c32197ce84af439"
+  },
+  "core/speaker.py:847:branch": {
+    "category": "branch",
+    "source": "core/speaker.py",
+    "line": 847,
+    "expression": "if len(cuts) == 1:",
+    "sha256": "1bcb38a76075519a1255789cb0af9a8cc89fbcbb0ee99ec87ca917b1e07ed16f"
+  },
+  "core/speaker.py:900:branch": {
+    "category": "branch",
+    "source": "core/speaker.py",
+    "line": 900,
+    "expression": "if name:",
+    "sha256": "1f885866e9834ffc377f924c366fa405200a020d0e4d2e3dd03f312fb8100b98"
+  },
+  "core/speaker.py:906:branch": {
+    "category": "branch",
+    "source": "core/speaker.py",
+    "line": 906,
+    "expression": "if len(matches) != 1:",
+    "sha256": "e8e356265c817af828205275f3ce7628f0c3f364b353cbda29d2e7b14a00c912"
   }
 }

@@ -499,8 +499,8 @@ class OpeningTests(SpeakerTestCase):
     def test_long_first_sentence_is_read_in_pieces(self) -> None:
         """Cut only the first sentence, after a clause, and report it once."""
         first = (
-            "As you walk, store each index so that every new element can check in constant "
-            "time whether the complement it needs has already appeared earlier in the list "
+            "As you walk, store each index so that every new element, in constant time, can "
+            "check whether the complement it needs has already appeared earlier in the list "
             "you are walking through."
         )
         second = "Then return both positions, which takes linear time and linear space overall."
@@ -519,7 +519,7 @@ class OpeningTests(SpeakerTestCase):
     def test_pieces_keep_their_words_and_the_closing_pause(self) -> None:
         """Divide the highlighted words between pieces and pause only after the last."""
         unit = speech_units(
-            "Walk the list one time while remembering every value that you have seen.",
+            "Walk the list once, remembering every value that you have seen.",
             True,
         )[0]
         pieces = _opening_pieces(unit)
@@ -536,9 +536,13 @@ class OpeningTests(SpeakerTestCase):
         )
 
     def test_unbroken_text_stays_whole(self) -> None:
-        """Leave a sentence alone when it has nowhere to cut."""
-        unit = speech_units(f"{'a' * 90}.", True)[0]
-        self.assertEqual(_opening_pieces(unit), [unit])
+        """Leave a sentence alone when it has no clause to cut after."""
+        for text in (
+            f"{'a' * 90}.",
+            "Walk the list one time while remembering every value that you have seen.",
+        ):
+            unit = speech_units(text, True)[0]
+            self.assertEqual(_opening_pieces(unit), [unit])
 
 
 class HeldOutputTests(SpeakerTestCase):
