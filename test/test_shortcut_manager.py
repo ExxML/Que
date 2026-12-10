@@ -15,7 +15,13 @@ from qt_application import application
 
 from core.hook_client import HookClient
 from core.hook_engine import ACTION_NAMES, PRESET_COUNT
-from core.prompts import DEFAULT_PROMPTS, INTERVIEW_LABEL, INTERVIEW_PROMPT
+from core.prompts import (
+    DEFAULT_PROMPTS,
+    FOLLOW_UP_LABEL,
+    FOLLOW_UP_PROMPT,
+    INTERVIEW_LABEL,
+    INTERVIEW_PROMPT,
+)
 from core.shortcut_manager import ShortcutManager
 from ui.input.input_field import InputField
 
@@ -141,6 +147,19 @@ class ActionTests(ShortcutTestCase):
         self.window.send_prompt.assert_called_once_with(
             INTERVIEW_LABEL, INTERVIEW_PROMPT
         )
+
+    def test_follow_up(self) -> None:
+        """Send the edited follow-up prompt for Caps+G without capturing the screen."""
+        self.manager._run_action("follow_up")
+        self.screenshots.take_screenshot.assert_not_called()
+        self.window.send_prompt.assert_called_once_with(
+            FOLLOW_UP_LABEL, FOLLOW_UP_PROMPT
+        )
+        self.window.ai_sender.settings_store.prompts.return_value = dict(
+            DEFAULT_PROMPTS, follow_up="Edited follow-up"
+        )
+        self.manager._run_action("follow_up")
+        self.window.send_prompt.assert_called_with(FOLLOW_UP_LABEL, "Edited follow-up")
 
     def test_answer_sends_the_edited_interview_prompt(self) -> None:
         """Join the saved interview sections, so edits in Settings reach the next answer."""

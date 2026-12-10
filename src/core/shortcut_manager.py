@@ -6,7 +6,7 @@ from PyQt6.QtCore import QEvent, QObject, QPoint, QTimer, pyqtSignal
 
 from core.hook_client import HookClient
 from core.hook_engine import ACTION_NAMES, PRESET_COUNT
-from core.prompts import INTERVIEW_LABEL, interview_prompt
+from core.prompts import FOLLOW_UP_LABEL, INTERVIEW_LABEL, interview_prompt
 from core.screenshot_manager import ScreenshotManager
 from ui.window.main_window import MainWindow
 
@@ -400,6 +400,13 @@ class ShortcutManager(QObject):
         self.prompt_signal.emit(
             INTERVIEW_LABEL,
             interview_prompt(self.main_window.ai_sender.settings_store.prompts()),
+        )
+
+    def _follow_up(self) -> None:
+        """Suggest something to say that keeps the discussion going, without taking a screenshot."""
+        self.prompt_signal.emit(
+            FOLLOW_UP_LABEL,
+            self.main_window.ai_sender.settings_store.prompts()["follow_up"],
         )
 
     def _speak_latest(self) -> None:

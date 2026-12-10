@@ -33,6 +33,7 @@ HOTKEYS = [
     (8, 72, "toggle_history", False, False),
     (8, 67, "answer", False, False),
     (8, 86, "answer_without_screenshot", False, False),
+    (8, 71, "follow_up", False, False),
     (8, 84, "toggle_prompt_protection", False, False),
     (10, 66, "toggle_cache_background", False, False),
     (8, 192, "stop_generation", False, False),

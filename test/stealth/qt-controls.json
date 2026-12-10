@@ -660,6 +660,13 @@
   {
     "class": "QPlainTextEdit",
     "name": "",
+    "accessible": "Follow-up reply prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
     "accessible": "Everything else prompt",
     "parent_class": "QWidget",
     "enabled": true
@@ -948,6 +955,13 @@
     "class": "QPushButton",
     "name": "",
     "accessible": "Reset the Documents prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Follow-up reply prompt to its default",
     "parent_class": "QWidget",
     "enabled": false
   },

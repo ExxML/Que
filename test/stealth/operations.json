@@ -2715,376 +2715,12 @@
     "expression": "if kind == 'disconnected' and int(message['generation']) == self.generation and (not self.stopping):",
     "sha256": "27eebd816fbf193f42aa18d47029c08a175054244aa65e729630a4c65785beba"
   },
-  "core/hook_engine.py:618:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 618,
-    "expression": "def key_identity(vk: int, scan: int, extended: bool, down: bool) -> frozenset[tuple[Any, ...]]:",
-    "sha256": "b100950022157f411aa003fec36871eff1e520ac37bc39e1c7b92fddf0c1e0ca"
-  },
-  "core/hook_engine.py:641:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 641,
-    "expression": "def timed_key_identity(vk: int, down: bool, event_tick: int) -> tuple[Any, ...]:",
-    "sha256": "059d58d523ffb7fb053e46060cdb5a86bc8d171f26121920091e3b7634385ac6"
-  },
-  "core/hook_engine.py:132:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 132,
-    "expression": "def __init__(self, emit: Callable[[dict[str, Any]], None]) -> None:",
-    "sha256": "9eb715d9d813dfaefdfb146b77fb90d57746e28257d8fa22d88c6307dbde70af"
-  },
-  "core/hook_engine.py:163:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 163,
-    "expression": "def apply(self, message: dict[str, Any]) -> None:",
-    "sha256": "905d3c86895a7c4beefde986dcb2a6fa1ef201326c939a68b111653718d74bd4"
-  },
-  "core/hook_engine.py:190:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 190,
-    "expression": "def release_all_state(self) -> None:",
-    "sha256": "537e4f01a12e48b31376867549731b9dfb89479f44b2c34bd12a008d5c7f80c6"
-  },
-  "core/hook_engine.py:197:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 197,
-    "expression": "def drained(self) -> bool:",
-    "sha256": "823c170798e7d96f50212d1e9cde5d27025f8107276a431e3291688d0793997a"
-  },
-  "core/hook_engine.py:210:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 210,
-    "expression": "def request_quit(self) -> None:",
-    "sha256": "9643b5c9b50d6bb4debe5d084f4497403628c662f6b6f9365ba486d1bce70ef4"
-  },
-  "core/hook_engine.py:215:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 215,
-    "expression": "def _low_level_keyboard_proc(self, nCode: int, wParam: int, lParam: int) -> int:",
-    "sha256": "8b4a23d1303455cdba465aaeb01190a59a1676e0b955c5f36d778790b2796b92"
-  },
-  "core/hook_engine.py:233:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 233,
-    "expression": "def _mouse_proc(self, nCode: int, wParam: int, lParam: int) -> int:",
-    "sha256": "4ed5abdc01e33e7a4c74a6665cd2d10069d401cdf754a94229744b82368d597e"
-  },
-  "core/hook_engine.py:250:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 250,
-    "expression": "def _set_hotkeys(self) -> None:",
-    "sha256": "fdd03328b06c6bef75bac1367f70ee574b2e76220a19a9966c22a34d7e0af2a3"
-  },
-  "core/hook_engine.py:263:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 263,
-    "expression": "def _on_hotkey(self, name: str) -> None:",
-    "sha256": "ebd45bea9261dc78b0ca1ffa6c8cc39a51dd798705e9929e7948f9e2eb738bc4"
-  },
-  "core/hook_engine.py:271:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 271,
-    "expression": "def _process_key(self, code: int, message: int, address: int) -> int:",
-    "sha256": "f9fb2694bd2b8688a4849978d117a6446e204b18b93eb540ec674e41b8a71798"
-  },
-  "core/hook_engine.py:393:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 393,
-    "expression": "def _process_pointer(self, code: int, message: int, address: int) -> int:",
-    "sha256": "fdd717e82147f5e29285ff3e5dc067e84f442ddfce3308e7c9bd1554a3b73115"
-  },
-  "core/hook_engine.py:469:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 469,
-    "expression": "def _next_keyboard(self, code: int, message: int, address: int) -> int:",
-    "sha256": "0a82d46d1e22f894038568b4b5e44e21993a636118d78287494b08cb7c0f1038"
-  },
-  "core/hook_engine.py:482:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 482,
-    "expression": "def _next_mouse(self, code: int, message: int, address: int) -> int:",
-    "sha256": "5fce424e0dbb4c2af8d580e460448006238cbc21604d4cb56b832d5f3aad21db"
-  },
-  "core/hook_engine.py:495:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 495,
-    "expression": "def _set_armed(self, armed: bool, notify: bool) -> None:",
-    "sha256": "270e7374739fef089886932ccbead636bd3c76593a9c12d2ca3fc06e4f953742"
-  },
-  "core/hook_engine.py:506:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 506,
-    "expression": "def _invoke(self, callback: Callable[[], None]) -> None:",
-    "sha256": "f72d0e7e4534e99f09a0626edb9d2d1b2b8d0607388800e10ee9b1648a5dc12a"
-  },
-  "core/hook_engine.py:517:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 517,
-    "expression": "def _report(self, text: str) -> None:",
-    "sha256": "3b44c22090f93e2576cb0d17c39ee66e5dce7858ddf0d3a6853ac281556da023"
-  },
-  "core/hook_engine.py:528:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 528,
-    "expression": "def _emit_key(self, kb: KBDLLHOOKSTRUCT, down: bool, repeated: bool) -> None:",
-    "sha256": "afca185c290070faa87c7a311659a3a9cacc6b468e898896e3f808eb504e9bdd"
-  },
-  "core/hook_engine.py:548:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 548,
-    "expression": "def _emit_pointer(self, message: int, x: int, y: int, data: int, hwnd: int) -> None:",
-    "sha256": "fcfa6e660a611e66f4dd51c273cdedd54a1d49499d37c0f6fcf69a7087ce9449"
-  },
-  "core/hook_engine.py:571:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 571,
-    "expression": "def _observe(self, key: frozenset[tuple[Any, ...]]) -> None:",
-    "sha256": "9ce1c7949e3c3fbbb20a8db91576eb7ae8237ed8daa41e3fa95805461362c306"
-  },
-  "core/hook_engine.py:580:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 580,
-    "expression": "def _finish_quit_if_released(self) -> None:",
-    "sha256": "84d07888e55c9bbefa82f81a119561acb10441275d7dca43b613fff7ef676d74"
-  },
-  "core/hook_engine.py:586:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 586,
-    "expression": "def _compute_modifier_mask(self) -> int:",
-    "sha256": "d9cb15dbcef1ff66603de309186f6c747e58c89b49313503cd40770b6651da00"
-  },
-  "core/hook_engine.py:597:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 597,
-    "expression": "def _replay_modifiers_and_key(self, vk_code: int, scan_code: int, flags: int) -> None:",
-    "sha256": "c31e215201292a818e0582aa0e7a62f9112d8510ac50cc0da06475169529efbd"
-  },
-  "core/hook_engine.py:636:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 636,
-    "expression": "if scan & 255:",
-    "sha256": "14d1063e48b56d2986363c7742b541687a5053520f565ed2d707e40ecf7dcd47"
-  },
-  "core/hook_engine.py:667:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 667,
-    "expression": "def __init__(self, grace_ms: int=300, memory_ms: int=2000) -> None:",
-    "sha256": "606a3119afabf420dc294a41cda3c5c52b544ec37fb8fb73ba2db2b6f39ba4ee"
-  },
-  "core/hook_engine.py:675:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 675,
-    "expression": "def record_hook(self, key: frozenset[tuple[Any, ...]], tick: int) -> None:",
-    "sha256": "862102511647c58b68b3a324cb3a7e90f29f111e1ff7972909fbbeed751f52eb"
-  },
-  "core/hook_engine.py:688:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 688,
-    "expression": "def record_raw(self, key: frozenset[tuple[Any, ...]], tick: int, name: str) -> None:",
-    "sha256": "a14436436c1d2fb7ccf891eec995aaa6218f8e684d59a2729e616b555fa6069e"
-  },
-  "core/hook_engine.py:703:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 703,
-    "expression": "def record_mouse_hook(self, key: tuple[Any, ...], tick: int, event_tick: int, injected: bool) -> None:",
-    "sha256": "8e0a5a38fe68cd2a13382f311c28d8dd6d6d1625dd5e88c2e8d892d3ddbef37e"
-  },
-  "core/hook_engine.py:719:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 719,
-    "expression": "def record_mouse_raw(self, key: tuple[Any, ...], tick: int, event_tick: int, name: str) -> None:",
-    "sha256": "f388755530a8b3d75a4b8273dd9d2e5c5fb6133f388a15dc823fc0be64c381c9"
-  },
-  "core/hook_engine.py:732:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 732,
-    "expression": "def expire(self, tick: int) -> list[str]:",
-    "sha256": "9b54a256f5e1772ac4e1777ea1e5fa8b358b67e5a5c17cb18b6804967dc4b220"
-  },
-  "core/hook_engine.py:170:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 170,
-    "expression": "if kind == 'visible':",
-    "sha256": "6c514fbebdf0055bc2a2c00fbb62a38f60ecf0434a04070cc04b4bc4fab1cff0"
-  },
-  "core/hook_engine.py:282:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 282,
-    "expression": "if code < 0 or message not in (WM_KEYDOWN, WM_SYSKEYDOWN, WM_KEYUP, WM_SYSKEYUP):",
-    "sha256": "7c91fc37405345c2e2898151459501fd8e19d7db111e8e5433af6a22faba151a"
-  },
-  "core/hook_engine.py:292:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 292,
-    "expression": "if kb.flags & LLKHF_INJECTED:",
-    "sha256": "e2d4fe52efef999af716d37dc5d344a357a4beecff1976f45e593e2e72c4a28a"
-  },
-  "core/hook_engine.py:297:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 297,
-    "expression": "if self.monitor is not None:",
-    "sha256": "33dce484f2611d43a4e0631863549c17e2e3dde5ea6a39f1de51af10fad4e631"
-  },
-  "core/hook_engine.py:303:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 303,
-    "expression": "if vk in CHORD_BITS:",
-    "sha256": "a2abcfd46136d57ddf501a2ef361f94d30092e98d3930af990948752f62ef9dc"
-  },
-  "core/hook_engine.py:329:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 329,
-    "expression": "if not down:",
-    "sha256": "6f5df5bf664d07cb3af77cadfbfc3f6cef3448954aab984174cdbf0a7feb9fc3"
-  },
-  "core/hook_engine.py:340:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 340,
-    "expression": "if vk in self.suppressed_vk_codes:",
-    "sha256": "1f66c1b95d5b8ca9247b64aace67263d7036e813a9063f13af58f1ae77ad118e"
-  },
-  "core/hook_engine.py:357:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 357,
-    "expression": "if not repeated:",
-    "sha256": "c4ef7a1f337714e5f62513e0fd9fc40b0086b0fbc65db54e3167f96f47773166"
-  },
-  "core/hook_engine.py:388:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 388,
-    "expression": "if self.suppressed_mod_events and QUE_KEY not in self.suppressed_mod_events:",
-    "sha256": "ee6cce4ce038660049502081e362208b35ad1442c94d9e9c4477f5605fd49e07"
-  },
-  "core/hook_engine.py:404:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 404,
-    "expression": "if code < 0:",
-    "sha256": "ad9dd0763509e9056a228e43752e64ed0d56906b453b7058df2cc519dd5194cd"
-  },
-  "core/hook_engine.py:409:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 409,
-    "expression": "if button == 8:",
-    "sha256": "5e6b72d0baf534ce34bdb0a10c25f6288bba2f9efe926d5356a3f129e697f92e"
-  },
-  "core/hook_engine.py:411:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 411,
-    "expression": "if self.monitor is not None and (button or message in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL)):",
-    "sha256": "f81184818fa3b043a88d9262a75bc8f0bfe90bdd60731db1606c8257f59b4171"
-  },
-  "core/hook_engine.py:421:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 421,
-    "expression": "if injected and button != MIDDLE_BUTTON:",
-    "sha256": "b3eeb45d103b66a2abdd190b8bce39dd43eca9247fe48837838267ad9a1cab2a"
-  },
-  "core/hook_engine.py:436:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 436,
-    "expression": "if injected:",
-    "sha256": "d187eb28242dbca61d16441139f82f146a335308996a67715e36ad4f302512fa"
-  },
-  "core/hook_engine.py:440:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 440,
-    "expression": "if button:",
-    "sha256": "8e8f0aa467fbd4605477f43862f3ecec77c58d132118e15d276fd6d6fb084ecb"
-  },
-  "core/hook_engine.py:502:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 502,
-    "expression": "if notify and armed != self.input_armed:",
-    "sha256": "8d6e61acf2b75860b687f887e4ba0ccc9266cf4c1c7fe8523420945aabc2c7cc"
-  },
-  "core/hook_engine.py:582:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 582,
-    "expression": "if self.quit_pending and self.drained():",
-    "sha256": "abe672c18b6fb5562d011c9522749ec328ba493a2614351e53fed17396d47f27"
-  },
   "core/hook_engine.py:172:branch": {
     "category": "branch",
     "source": "core/hook_engine.py",
     "line": 172,
     "expression": "if not self.window_visible:",
     "sha256": "222e0746999dc874bfd7a763787b9c04b9ecb4ffcb0003f01b440e5e02e537f7"
-  },
-  "core/hook_engine.py:174:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 174,
-    "expression": "if kind == 'armed':",
-    "sha256": "30f18d647edeb8f84fbd3c8ccb9fae78de4b39b810fa9b0ef245076c09eb3923"
-  },
-  "core/hook_engine.py:228:failure": {
-    "category": "failure",
-    "source": "core/hook_engine.py",
-    "line": 228,
-    "expression": "except BaseException as error:",
-    "sha256": "7452fe4a90a101a8eca11a5cebb5301b0bb50114c61c92e90242a721a11cf739"
-  },
-  "core/hook_engine.py:246:failure": {
-    "category": "failure",
-    "source": "core/hook_engine.py",
-    "line": 246,
-    "expression": "except BaseException as error:",
-    "sha256": "d70d379864dc7644fe1e96f4a569a358ce45461f0543086e2673acafc43d24c0"
-  },
-  "core/hook_engine.py:257:routine": {
-    "category": "routine",
-    "source": "core/hook_engine.py",
-    "line": 257,
-    "expression": "def callback(name: str=name) -> None:",
-    "sha256": "a47d83943ccd457c545920a4065e44e48856ccae55afb714b8df610db322d7da"
   },
   "core/hook_engine.py:294:branch": {
     "category": "branch",
@@ -3093,54 +2729,19 @@
     "expression": "if self.monitor is not None:",
     "sha256": "c9a05bea8a3212336056e781c24e162d6d02aa19dcfc5bb0e1df036d5ec369c0"
   },
-  "core/hook_engine.py:304:branch": {
+  "core/hook_engine.py:305:branch": {
     "category": "branch",
     "source": "core/hook_engine.py",
-    "line": 304,
-    "expression": "if down:",
-    "sha256": "7d2f843778336a3f5c880338a6d400046041feaf56cccf98d1625ce991a25f45"
+    "line": 305,
+    "expression": "if vk in self.held_modifier_vks:",
+    "sha256": "2b0928d53e52521ce048c71b49fb5c79f2b5f8d34f947e76b109377357804661"
   },
-  "core/hook_engine.py:332:branch": {
+  "core/hook_engine.py:411:branch": {
     "category": "branch",
     "source": "core/hook_engine.py",
-    "line": 332,
-    "expression": "if vk in self.suppressed_vk_codes:",
-    "sha256": "3834892f6b6aaedd1b4ddbaaaf46bca026da68b87f567872b3c1e384302d5bd1"
-  },
-  "core/hook_engine.py:344:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 344,
-    "expression": "if repeat is not None and repeat[0] == modifiers and self.window_visible:",
-    "sha256": "81e8514130ee193fdd84e9cd9f7df3b80193644f856bc8b835b73e3571ace9f8"
-  },
-  "core/hook_engine.py:360:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 360,
-    "expression": "if not windows_held:",
-    "sha256": "6d612cd3b68059be3fa32181f150769baaff1a336f16f5ef0fae1c937c4034ce"
-  },
-  "core/hook_engine.py:364:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 364,
-    "expression": "if entry is not None:",
-    "sha256": "02f4eef59f1797c8016b360cde358429161b1755d570718c7c46b2d6a2e6ff3e"
-  },
-  "core/hook_engine.py:371:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 371,
-    "expression": "if QUE_KEY in self.suppressed_mod_events:",
-    "sha256": "490456a03736fa79f7e0d9930d93133fa6261522ed913d973ffed58b7edcf41c"
-  },
-  "core/hook_engine.py:375:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 375,
-    "expression": "if self.input_armed:",
-    "sha256": "c27b36f0980675761a0d894eaddae81d06677b902a0dff8214be7ff9c2ceacf8"
+    "line": 411,
+    "expression": "if self.monitor is not None and (button or message in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL)):",
+    "sha256": "f81184818fa3b043a88d9262a75bc8f0bfe90bdd60731db1606c8257f59b4171"
   },
   "core/hook_engine.py:438:branch": {
     "category": "branch",
@@ -3149,54 +2750,12 @@
     "expression": "if not (down and target) and button not in self.consumed_buttons:",
     "sha256": "96cebc4d4e314a5eb87d476b454af61b824d7f80d14109114f07b7aa50fdd20d"
   },
-  "core/hook_engine.py:441:branch": {
+  "core/hook_engine.py:174:branch": {
     "category": "branch",
     "source": "core/hook_engine.py",
-    "line": 441,
-    "expression": "if down:",
-    "sha256": "3154fc759e42d2d766a357c873c1ea4292cf64e98033bb298afd00f8c61c1982"
-  },
-  "core/hook_engine.py:453:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 453,
-    "expression": "if owned:",
-    "sha256": "f9c36084cb6d3d4afb838642f2b1ea553ac143f365a53acc15de5485edc5088f"
-  },
-  "core/hook_engine.py:458:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 458,
-    "expression": "if message in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL):",
-    "sha256": "baaee6e3dd494d04ff5da87aa7f50c56272df6cca3b91c6a0d736d35dea85053"
-  },
-  "core/hook_engine.py:514:failure": {
-    "category": "failure",
-    "source": "core/hook_engine.py",
-    "line": 514,
-    "expression": "except BaseException as error:",
-    "sha256": "01e89738969b2c51669862462f635a715348627f6e825d0493b60f751127c46c"
-  },
-  "core/hook_engine.py:525:failure": {
-    "category": "failure",
-    "source": "core/hook_engine.py",
-    "line": 525,
-    "expression": "except BaseException:",
-    "sha256": "55c0636f8492aa7503c3bbb551cfa9ea32dd47175af8c1fcb087a5bcdcd16b1e"
-  },
-  "core/hook_engine.py:683:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 683,
-    "expression": "if pending & key:",
-    "sha256": "aca8c454f12b59dc96f6248659456c126d3d84efdbafb13c7909482601a4914d"
-  },
-  "core/hook_engine.py:698:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 698,
-    "expression": "if seen & key:",
-    "sha256": "5265cb26fa078c45843297fb8488664c6918d4050bddea8584ee40c0c8922198"
+    "line": 174,
+    "expression": "if kind == 'armed':",
+    "sha256": "30f18d647edeb8f84fbd3c8ccb9fae78de4b39b810fa9b0ef245076c09eb3923"
   },
   "core/hook_engine.py:176:branch": {
     "category": "branch",
@@ -3205,47 +2764,12 @@
     "expression": "if int(message['seq']) >= self.press_seq:",
     "sha256": "017afcc249408238014cf68aa10cf4c7cdc6dc45b85b3856c60fc657e64b1e89"
   },
-  "core/hook_engine.py:178:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 178,
-    "expression": "if kind == 'routing':",
-    "sha256": "460ddb8c3b73f0f47e630bf88e0de820bd7474b9cbf85158bfa123224918b15a"
-  },
-  "core/hook_engine.py:305:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 305,
-    "expression": "if vk in self.held_modifier_vks:",
-    "sha256": "2b0928d53e52521ce048c71b49fb5c79f2b5f8d34f947e76b109377357804661"
-  },
-  "core/hook_engine.py:311:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 311,
-    "expression": "if vk == QUE_KEY or QUE_KEY in self.suppressed_mod_events or self.input_armed:",
-    "sha256": "20b7350f28dc091f81fa2e2a0d03a88c59c4a2b2367dfa7eb44447432b570dd4"
-  },
-  "core/hook_engine.py:321:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 321,
-    "expression": "if vk in self.suppressed_mod_events:",
-    "sha256": "e26bbc1eb05c484fa591fce6ed2a0b45599b6475ae152ebfc69396fc4d2cf218"
-  },
   "core/hook_engine.py:334:branch": {
     "category": "branch",
     "source": "core/hook_engine.py",
     "line": 334,
     "expression": "if vk in self.input_vk_codes:",
     "sha256": "f921d66ef974592de11f7074699e6e060e886baf362c1b20a4b7c543eda27167"
-  },
-  "core/hook_engine.py:353:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 353,
-    "expression": "if vk in self.input_vk_codes:",
-    "sha256": "0683b9a1c435e40c56ab41d9a777e0d8ef1769df6217c020f32da660b7e58952"
   },
   "core/hook_engine.py:362:branch": {
     "category": "branch",
@@ -3254,19 +2778,12 @@
     "expression": "if entry is None and self.window_visible:",
     "sha256": "b0af3cf185aabaa21f91262c14d5854617e0edb77cc1d87d1177b7de853dd9c3"
   },
-  "core/hook_engine.py:367:branch": {
+  "core/hook_engine.py:440:branch": {
     "category": "branch",
     "source": "core/hook_engine.py",
-    "line": 367,
-    "expression": "if repeat_callbacks:",
-    "sha256": "a66e43dd3c7fb2a52c6586a56e973eb0370713da19d8a791319132fb8d0b1bf8"
-  },
-  "core/hook_engine.py:381:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 381,
-    "expression": "if system:",
-    "sha256": "caa62799b074a066a4197295ddf80a2cab09afe7a25d19a7a7d3175574b04421"
+    "line": 440,
+    "expression": "if button:",
+    "sha256": "8e8f0aa467fbd4605477f43862f3ecec77c58d132118e15d276fd6d6fb084ecb"
   },
   "core/hook_engine.py:443:branch": {
     "category": "branch",
@@ -3275,26 +2792,12 @@
     "expression": "if target and button not in self.delivered_buttons:",
     "sha256": "708d516dae01b18da1a8c47489477cd9de146b5bb4a3ddfff533edabc4489108"
   },
-  "core/hook_engine.py:454:branch": {
+  "core/hook_engine.py:178:branch": {
     "category": "branch",
     "source": "core/hook_engine.py",
-    "line": 454,
-    "expression": "if not down:",
-    "sha256": "b23367ab7c2260b017f3c59507deccb294e64033415813d890f80daa2c8adb1b"
-  },
-  "core/hook_engine.py:459:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 459,
-    "expression": "if target:",
-    "sha256": "1ade382efe007eb1b361637c2d489bd165ffc6ae838159ab3536f02ec7efb116"
-  },
-  "core/hook_engine.py:462:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 462,
-    "expression": "if message == WM_MOUSEMOVE:",
-    "sha256": "99c944f5b443a4367d62388c04397ea910c7c4bc46e1e9a9a6780d2a5c46f412"
+    "line": 178,
+    "expression": "if kind == 'routing':",
+    "sha256": "460ddb8c3b73f0f47e630bf88e0de820bd7474b9cbf85158bfa123224918b15a"
   },
   "core/hook_engine.py:180:branch": {
     "category": "branch",
@@ -3303,13 +2806,6 @@
     "expression": "if not self.routing_enabled:",
     "sha256": "8e125da6e731fba7053e498dc2865f323795c86ea0e8611910710f0c23588ed9"
   },
-  "core/hook_engine.py:182:branch": {
-    "category": "branch",
-    "source": "core/hook_engine.py",
-    "line": 182,
-    "expression": "if kind == 'regions':",
-    "sha256": "753ff39e47132ada51ea4ca434a3ce6061410129183f2cdb61b77e0242e24d10"
-  },
   "core/hook_engine.py:307:branch": {
     "category": "branch",
     "source": "core/hook_engine.py",
@@ -3317,12 +2813,12 @@
     "expression": "if vk in self.suppressed_mod_events:",
     "sha256": "dda41795c9c83e953d18f298517405f59f8a5fb93cefeef279ad90cef66b0ded"
   },
-  "core/hook_engine.py:351:branch": {
+  "core/hook_engine.py:364:branch": {
     "category": "branch",
     "source": "core/hook_engine.py",
-    "line": 351,
-    "expression": "if held_modifiers == modifiers:",
-    "sha256": "f0fd0273dd1bca315ad7e23b0b4d14fa535d42a20d4e99bab8dd67f827c34db4"
+    "line": 364,
+    "expression": "if entry is not None:",
+    "sha256": "02f4eef59f1797c8016b360cde358429161b1755d570718c7c46b2d6a2e6ff3e"
   },
   "core/hook_engine.py:383:branch": {
     "category": "branch",
@@ -3338,12 +2834,19 @@
     "expression": "if drag_target or self.hover_target:",
     "sha256": "89f7ca2714adb74c6e505e43468db23b0307d8863764c2f89499c6cf3c86e33d"
   },
-  "core/hook_engine.py:187:branch": {
+  "core/hook_engine.py:182:branch": {
     "category": "branch",
     "source": "core/hook_engine.py",
-    "line": 187,
-    "expression": "if kind == 'quit':",
-    "sha256": "9badad8f7643caf1eb1e7f6b42bde7b40ff055e1c9cbee4adbaff11605b02836"
+    "line": 182,
+    "expression": "if kind == 'regions':",
+    "sha256": "753ff39e47132ada51ea4ca434a3ce6061410129183f2cdb61b77e0242e24d10"
+  },
+  "core/hook_engine.py:353:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 353,
+    "expression": "if vk in self.input_vk_codes:",
+    "sha256": "0683b9a1c435e40c56ab41d9a777e0d8ef1769df6217c020f32da660b7e58952"
   },
   "core/hook_host.py:97:routine": {
     "category": "routine",
@@ -4338,27 +3841,6 @@
     "line": 257,
     "expression": "if lowered not in SKIPPED_FOLDERS:",
     "sha256": "6ee89fe225ef66ed7b7dddc1fb6358f9c4b072224dc01477978e4ee1c16ffcab"
-  },
-  "core/prompts.py:375:routine": {
-    "category": "routine",
-    "source": "core/prompts.py",
-    "line": 375,
-    "expression": "def interview_prompt(prompts: Mapping[str, str]) -> str:",
-    "sha256": "89c1d331e784db511d7814bbe6c326cde1ec6b1d8aa17520b7e29fabe44b02e1"
-  },
-  "core/prompts.py:390:routine": {
-    "category": "routine",
-    "source": "core/prompts.py",
-    "line": 390,
-    "expression": "def fill(template: str, **values: str) -> str:",
-    "sha256": "86265efbc4cfe973f02502fc968d51b441f50ae1fb3e762cc4cacd599733d568"
-  },
-  "core/prompts.py:403:routine": {
-    "category": "routine",
-    "source": "core/prompts.py",
-    "line": 403,
-    "expression": "def missing_markers(key: str, text: str) -> list[str]:",
-    "sha256": "4c829b24c6d9fad23f27894f9d04f10c343252e2d628fb5aa635f462168c72cc"
   },
   "core/provider_catalog.py:29:routine": {
     "category": "routine",
@@ -5715,36 +5197,15 @@
     "category": "routine",
     "source": "core/shortcut_manager.py",
     "line": 405,
+    "expression": "def _follow_up(self) -> None:",
+    "sha256": "5f8c8193fe5a3fbf917caa6b3ae06b0427ff4276643854fac084848e3af91cd2"
+  },
+  "core/shortcut_manager.py:412:routine": {
+    "category": "routine",
+    "source": "core/shortcut_manager.py",
+    "line": 412,
     "expression": "def _speak_latest(self) -> None:",
     "sha256": "0ffa61c6d304a153f45b0badad7e3286808b9b9a59238e33a8fb4e6318aaa793"
-  },
-  "core/shortcut_manager.py:409:routine": {
-    "category": "routine",
-    "source": "core/shortcut_manager.py",
-    "line": 409,
-    "expression": "def _toggle_speech(self) -> None:",
-    "sha256": "3182c1bbd90c44f0759597484d3fc5886a38e5deef2e1cef8f93714968755355"
-  },
-  "core/shortcut_manager.py:413:routine": {
-    "category": "routine",
-    "source": "core/shortcut_manager.py",
-    "line": 413,
-    "expression": "def _rewind_speech(self) -> None:",
-    "sha256": "f95e14bf1f069db019fbb43d632069cf920c12b21b418bc7572f6ee86e1450a5"
-  },
-  "core/shortcut_manager.py:417:routine": {
-    "category": "routine",
-    "source": "core/shortcut_manager.py",
-    "line": 417,
-    "expression": "def _skip_speech(self) -> None:",
-    "sha256": "7f54c8b78094d0ee73190c7fc4a373c201cef517992682489ba49d9c5a8ce0e1"
-  },
-  "core/shortcut_manager.py:421:routine": {
-    "category": "routine",
-    "source": "core/shortcut_manager.py",
-    "line": 421,
-    "expression": "def _dismiss_warnings(self) -> None:",
-    "sha256": "9089936cf936dbfe340965503a1cb0e231079bec6a64a93457f8445230af0116"
   },
   "core/shortcut_manager.py:123:branch": {
     "category": "branch",
@@ -9421,13 +8882,6 @@
     "expression": "QTimer.singleShot(0, self._update_fade_visibility)",
     "sha256": "1d1744aa14d298bace064c1e41d5c4762198f6d5695276414c9109d33b0c330c"
   },
-  "ui/chat/chat_bubble.py:817:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 817,
-    "expression": "def _fit_label(label: QLabel, natural_width: int, max_width: int) -> None:",
-    "sha256": "0be10d2115ed2524645dd959e1331bd4fe1fad464377c00137ca6dcef035b80b"
-  },
   "ui/chat/chat_bubble.py:56:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
@@ -9449,12 +8903,26 @@
     "expression": "def _add_transcript(self, column: QVBoxLayout, max_width: int) -> None:",
     "sha256": "6968607aaa15d67cfa48daa9d21e4665c54fe44b1983e1863e3934b724f4be34"
   },
-  "ui/chat/chat_bubble.py:860:routine": {
+  "ui/chat/chat_bubble.py:551:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 860,
-    "expression": "def enterEvent(self, event: QEnterEvent | None) -> None:",
-    "sha256": "7d283bb59a6a23c6ce92b8f14c58147525cf2c18fa5e9346fb3970acb124c6a8"
+    "line": 551,
+    "expression": "def minimumSizeHint(self) -> QSize:",
+    "sha256": "e4bcc9323391ab7dc151f27da02e4d5911ab2beb3a2a28f9c513b9da7b2ceb1e"
+  },
+  "ui/chat/chat_bubble.py:557:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 557,
+    "expression": "def speech_line(self, markdown: str, source: SourceSpan | None, tint: bool) -> QRectF | None:",
+    "sha256": "0a3f219384bd02e1cf0d32e8a94fa909a47375f6c6ccda13d742433300df201e"
+  },
+  "ui/chat/chat_bubble.py:819:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 819,
+    "expression": "@lru_cache(maxsize=16)",
+    "sha256": "c61270f0e8bc3f82bacad46d93d36a9a810037b307f351a70b574839d87773bd"
   },
   "ui/chat/chat_bubble.py:257:branch": {
     "category": "branch",
@@ -9463,19 +8931,47 @@
     "expression": "if self.transcript_label is not None:",
     "sha256": "2bd5b3768b96a6691b1e341616a916867aa92b0cf74fcc0200a5fc494f609e00"
   },
-  "ui/chat/chat_bubble.py:563:branch": {
-    "category": "branch",
+  "ui/chat/chat_bubble.py:341:routine": {
+    "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 563,
-    "expression": "if document is None or source is None:",
-    "sha256": "9ba9074edf6bd14774a6775993efe0c1278c68bc98565dfddabe937c5ee79cca"
+    "line": 341,
+    "expression": "def on_toggle() -> None:",
+    "sha256": "56fe4c2a84578ada774ac727a47ae1031a029fb839db28e909d9f73017f0b8bd"
   },
-  "ui/chat/chat_bubble.py:599:branch": {
+  "ui/chat/chat_bubble.py:441:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 599,
-    "expression": "if isinstance(event, QResizeEvent):",
-    "sha256": "cd3eda49dbba019ae1dc5da95d4ee9ac36233ed5a84b88d4e08eeeeff3399ab6"
+    "line": 441,
+    "expression": "if was_streaming:",
+    "sha256": "3516a87dc09a43273551198a5ea100e4fc9b27df28e2b543402df8286be21c6b"
+  },
+  "ui/chat/chat_bubble.py:553:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 553,
+    "expression": "if self.stream_html is not None:",
+    "sha256": "e693ceae14ede0a593f7f06b48b29824374ffa136ef379be2fd88373c4a6e9e6"
+  },
+  "ui/chat/chat_bubble.py:570:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 570,
+    "expression": "if not ranges:",
+    "sha256": "bb7129fd3199404f99eb1d5d409186ad42c17b51a2a2251e954244f534bd2dad"
+  },
+  "ui/chat/chat_bubble.py:730:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 730,
+    "expression": "if self.source_positions is None or end > len(self.source_markdown):",
+    "sha256": "6bb5c52384b5cfe7fd1734961aff35c2ab2fea32dc32461f38ef8f10e80c9985"
+  },
+  "ui/chat/chat_bubble.py:749:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 749,
+    "expression": "if ranges and ranges[-1][1] == left:",
+    "sha256": "44ba8ab4b7004f4dbf9a3120dc4715bea3234072b297ed6efe69f582170de339"
   },
   "ui/chat/latex.py:105:routine": {
     "category": "routine",
@@ -16148,12 +15644,943 @@
     "expression": "if self.transcriber.recording:",
     "sha256": "03650126fa25524da494d777e747701f4bdccdc68d68859a2b795f272f8f205e"
   },
-  "ui/chat/chat_bubble.py:819:routine": {
+  "core/hook_engine.py:304:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 304,
+    "expression": "if down:",
+    "sha256": "7d2f843778336a3f5c880338a6d400046041feaf56cccf98d1625ce991a25f45"
+  },
+  "core/hook_engine.py:441:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 441,
+    "expression": "if down:",
+    "sha256": "3154fc759e42d2d766a357c873c1ea4292cf64e98033bb298afd00f8c61c1982"
+  },
+  "core/hook_engine.py:454:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 454,
+    "expression": "if not down:",
+    "sha256": "b23367ab7c2260b017f3c59507deccb294e64033415813d890f80daa2c8adb1b"
+  },
+  "core/hook_engine.py:459:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 459,
+    "expression": "if target:",
+    "sha256": "1ade382efe007eb1b361637c2d489bd165ffc6ae838159ab3536f02ec7efb116"
+  },
+  "core/prompts.py:375:routine": {
+    "category": "routine",
+    "source": "core/prompts.py",
+    "line": 375,
+    "expression": "def interview_prompt(prompts: Mapping[str, str]) -> str:",
+    "sha256": "89c1d331e784db511d7814bbe6c326cde1ec6b1d8aa17520b7e29fabe44b02e1"
+  },
+  "core/prompts.py:390:routine": {
+    "category": "routine",
+    "source": "core/prompts.py",
+    "line": 390,
+    "expression": "def fill(template: str, **values: str) -> str:",
+    "sha256": "86265efbc4cfe973f02502fc968d51b441f50ae1fb3e762cc4cacd599733d568"
+  },
+  "core/prompts.py:403:routine": {
+    "category": "routine",
+    "source": "core/prompts.py",
+    "line": 403,
+    "expression": "def missing_markers(key: str, text: str) -> list[str]:",
+    "sha256": "4c829b24c6d9fad23f27894f9d04f10c343252e2d628fb5aa635f462168c72cc"
+  },
+  "core/shortcut_manager.py:409:routine": {
+    "category": "routine",
+    "source": "core/shortcut_manager.py",
+    "line": 409,
+    "expression": "def _toggle_speech(self) -> None:",
+    "sha256": "3182c1bbd90c44f0759597484d3fc5886a38e5deef2e1cef8f93714968755355"
+  },
+  "core/shortcut_manager.py:413:routine": {
+    "category": "routine",
+    "source": "core/shortcut_manager.py",
+    "line": 413,
+    "expression": "def _rewind_speech(self) -> None:",
+    "sha256": "f95e14bf1f069db019fbb43d632069cf920c12b21b418bc7572f6ee86e1450a5"
+  },
+  "core/shortcut_manager.py:417:routine": {
+    "category": "routine",
+    "source": "core/shortcut_manager.py",
+    "line": 417,
+    "expression": "def _skip_speech(self) -> None:",
+    "sha256": "7f54c8b78094d0ee73190c7fc4a373c201cef517992682489ba49d9c5a8ce0e1"
+  },
+  "core/shortcut_manager.py:421:routine": {
+    "category": "routine",
+    "source": "core/shortcut_manager.py",
+    "line": 421,
+    "expression": "def _dismiss_warnings(self) -> None:",
+    "sha256": "9089936cf936dbfe340965503a1cb0e231079bec6a64a93457f8445230af0116"
+  },
+  "ui/chat/chat_bubble.py:353:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 819,
-    "expression": "@lru_cache(maxsize=16)",
-    "sha256": "c61270f0e8bc3f82bacad46d93d36a9a810037b307f351a70b574839d87773bd"
+    "line": 353,
+    "expression": "def _tick_loading(self) -> None:",
+    "sha256": "3a73320bd430aad91edfb078ac66c4686e8d0dc6f1c7c5332095db7602ac0fc4"
+  },
+  "ui/chat/chat_bubble.py:382:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 382,
+    "expression": "def _status_html(self) -> str:",
+    "sha256": "3979fb9ef638ee533bfde5f9b74a36f16c731a54f4eb56bba31e51fa57537ebb"
+  },
+  "ui/chat/chat_bubble.py:404:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 404,
+    "expression": "def __init__(self, text: str, *, is_reply: bool) -> None:",
+    "sha256": "e8c078b2bd0e72b8ecbd07a5df29ef2800802e15134c2e49a14356738ea5aa20"
+  },
+  "ui/chat/chat_bubble.py:420:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 420,
+    "expression": "def setText(self, text: str | None) -> None:",
+    "sha256": "b22436ff07415b67991a0ffbc73170b8c167febf21118ec4853ef9c28bea06a6"
+  },
+  "ui/chat/chat_bubble.py:457:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 457,
+    "expression": "def text(self) -> str:",
+    "sha256": "a6810e33747080c95d64597130cdf6f2fcc86b65caf8380396617dac2a9d51e3"
+  },
+  "ui/chat/chat_bubble.py:461:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 461,
+    "expression": "def set_stream_blocks(self, blocks: list[str], status: str) -> None:",
+    "sha256": "45f0e79146bef588e3bdb5c3e8f0cb5b109bd492070e25385c47131cf7b26c49"
+  },
+  "ui/chat/chat_bubble.py:508:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 508,
+    "expression": "def setWordWrap(self, on: bool) -> None:",
+    "sha256": "4311401e8497e7d1fca816a96d89bfc19c01cffe2b3c5e93b58346852e88196d"
+  },
+  "ui/chat/chat_bubble.py:518:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 518,
+    "expression": "def heightForWidth(self, width: int) -> int:",
+    "sha256": "f31bc6fe78503e535384a56d7c33b00acbfaa9c86e87fe187cbdb2d15861978c"
+  },
+  "ui/chat/chat_bubble.py:545:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 545,
+    "expression": "def sizeHint(self) -> QSize:",
+    "sha256": "240bbde905a5f1982fa5d28488ac5813249707903a02c0650cfa9787a4380a85"
+  },
+  "ui/chat/chat_bubble.py:582:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 582,
+    "expression": "def changeEvent(self, event: QEvent | None) -> None:",
+    "sha256": "3a3c69b0f5039578e5eb82e006c277cf0a3a2484d447acadfa7a265f6aeb0af4"
+  },
+  "ui/chat/chat_bubble.py:597:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 597,
+    "expression": "def event(self, event: QEvent | None) -> bool:",
+    "sha256": "03af3fdd499289eb372854dfed4406fbec25136ac597408e99bfacb0c6fcd456"
+  },
+  "ui/chat/chat_bubble.py:608:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 608,
+    "expression": "def mousePressEvent(self, event: QMouseEvent | None) -> None:",
+    "sha256": "caefe8be425aeba8da65488a835b586f15921e4c98c464f8400d91096739682b"
+  },
+  "ui/chat/chat_bubble.py:625:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 625,
+    "expression": "def paintEvent(self, event: QPaintEvent | None) -> None:",
+    "sha256": "8946ee51da383eaedfd9332a6285c42e1654c9d92e16d609f20c5a097fa7bbc7"
+  },
+  "ui/chat/chat_bubble.py:660:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 660,
+    "expression": "def _map_source_positions(self, markdown: str, document: QTextDocument) -> list[tuple[SourceSpan, int, int]]:",
+    "sha256": "396e2e05da18f92dd51075332048e7c34b43f8d91d3633bcb42a658d83e7ec4e"
+  },
+  "ui/chat/chat_bubble.py:689:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 689,
+    "expression": "def _replace_stream_tail(self, document: QTextDocument, prefix: str, tail: str, status: str) -> None:",
+    "sha256": "84d34b3cfc57cfa274537ef4ebcfa65dfbb193d4327ae6148ecc46abcccc2d36"
+  },
+  "ui/chat/chat_bubble.py:718:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 718,
+    "expression": "def _speech_sources(self, markdown: str, document: QTextDocument, end: int) -> list[tuple[SourceSpan, int, int]]:",
+    "sha256": "0522b0c91b3b4e90c4b885d24c27906a7fb122a895125064a8f29fc749ba13dd"
+  },
+  "ui/chat/chat_bubble.py:734:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 734,
+    "expression": "def _document_ranges(self, source: SourceSpan, positions: list[tuple[SourceSpan, int, int]]) -> list[tuple[int, int]]:",
+    "sha256": "8d66e5172e5646590cab906af1b08734d51d7fb722bc0cb6849a2cc202f4c7b0"
+  },
+  "ui/chat/chat_bubble.py:755:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 755,
+    "expression": "def _set_tint(self, document: QTextDocument, ranges: list[tuple[int, int]]) -> None:",
+    "sha256": "0574aabe424e01b9db5bf18a0245646d7c95896f0262ba4da4ae0761489af6c6"
+  },
+  "ui/chat/chat_bubble.py:790:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 790,
+    "expression": "def _break_long_words(self, width: int) -> None:",
+    "sha256": "e292131baff84615950bad399e6c46b4a0c259f5b400c876327332844e593979"
+  },
+  "ui/chat/chat_bubble.py:806:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 806,
+    "expression": "def _measurement_width(self, width: int) -> int:",
+    "sha256": "e57384d12ff01827a65fe9fc6366553c9c0aa49c2ddc1cc052ebc0b5fc4c0873"
+  },
+  "ui/chat/chat_bubble.py:813:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 813,
+    "expression": "def _automatic_indent(self) -> int:",
+    "sha256": "36915d9ca9132b2106d8b84cd196b800d975c42f45f01e3c55a7efcd6088f2a2"
+  },
+  "ui/chat/chat_bubble.py:357:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 357,
+    "expression": "def dot_opacity(phase_offset: float) -> int:",
+    "sha256": "53a1fd346bdd44fc8eff098d2e6557b7d66cec0e26c065472ed96c1cc28e5d39"
+  },
+  "ui/chat/chat_bubble.py:388:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 388,
+    "expression": "if not self.status:",
+    "sha256": "ff221e7493123850022b4229849902dd2402c2e3a7c5f3d8e560e42412dc6613"
+  },
+  "ui/chat/chat_bubble.py:435:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 435,
+    "expression": "if was_streaming and text == super().text():",
+    "sha256": "c8ee28f2415d0c7075071951215f67a98f20a961afaa2c6dbceb75d2ed328c85"
+  },
+  "ui/chat/chat_bubble.py:443:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 443,
+    "expression": "if selection:",
+    "sha256": "cdc46f1fcbe5171d7f3c74918c16f817d261360eeec5b2de565652fe73bfa5b9"
+  },
+  "ui/chat/chat_bubble.py:470:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 470,
+    "expression": "if markup == self.text():",
+    "sha256": "c2fc06dce734cce724ee622296d544a9519c357769df9716eee7fd5d66731351"
+  },
+  "ui/chat/chat_bubble.py:473:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 473,
+    "expression": "if starting:",
+    "sha256": "43bb33d43b34ce78bec3a17b5a8cbdd271e67176fea0dfe0066263bbee2cf77f"
+  },
+  "ui/chat/chat_bubble.py:480:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 480,
+    "expression": "if not starting and rebuild:",
+    "sha256": "ebf66e7c55a8054feb494a3147f6a6ec655d1884d48ce40f16e5650811f9ff77"
+  },
+  "ui/chat/chat_bubble.py:491:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 491,
+    "expression": "if starting or rebuild:",
+    "sha256": "cda233de6ec997bc5c7795f24a1e62dfb6f140e6ac6f4f25f050a2e8db404457"
+  },
+  "ui/chat/chat_bubble.py:495:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 495,
+    "expression": "if prefix:",
+    "sha256": "37e38ff00b6e5b8a99d1ded6a29cd3e31abba6bb16c6028d9ec6e607aa185524"
+  },
+  "ui/chat/chat_bubble.py:498:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 498,
+    "expression": "if not accessible_text:",
+    "sha256": "8574ab912a75c5794affe485973b75e54682cfbc25fe1c5384212a1ea3e8bcf9"
+  },
+  "ui/chat/chat_bubble.py:527:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 527,
+    "expression": "if width not in self.heights:",
+    "sha256": "3ce27b43de7cb4ab388e9eba115db4e9aac7d7b6973c5bb9d223749c36ff188f"
+  },
+  "ui/chat/chat_bubble.py:547:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 547,
+    "expression": "if self.stream_html is not None:",
+    "sha256": "4f5e9e1e935d4d96bbe451273aab1886edc4bf7bc2359de323ea167a58ea26ef"
+  },
+  "ui/chat/chat_bubble.py:563:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 563,
+    "expression": "if document is None or source is None:",
+    "sha256": "9ba9074edf6bd14774a6775993efe0c1278c68bc98565dfddabe937c5ee79cca"
+  },
+  "ui/chat/chat_bubble.py:588:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 588,
+    "expression": "if event is not None and event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange, QEvent.Type.ContentsRectChange):",
+    "sha256": "4545e8892efea06b02069a78c0c053712291316e379f09d12700165e1ffdd1d4"
+  },
+  "ui/chat/chat_bubble.py:599:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 599,
+    "expression": "if isinstance(event, QResizeEvent):",
+    "sha256": "cd3eda49dbba019ae1dc5da95d4ee9ac36233ed5a84b88d4e08eeeeff3399ab6"
+  },
+  "ui/chat/chat_bubble.py:617:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 617,
+    "expression": "if event is not None and event.button() == Qt.MouseButton.LeftButton and (not event.modifiers() & Qt.KeyboardModifier.ShiftModifier):",
+    "sha256": "57dbbdafa8e5b8ae207e2aa1a70ce4eb2aef35ad298b2b9deb58559044e3f7f4"
+  },
+  "ui/chat/chat_bubble.py:632:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 632,
+    "expression": "if self.stream_html is not None and event is not None and (not self.hasSelectedText()):",
+    "sha256": "7629b7cecb9bc2393f21ee804340a478e894aeda25486e53382a4b597933978b"
+  },
+  "ui/chat/chat_bubble.py:669:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 669,
+    "expression": "if not document.toRawText().startswith(self.source_display):",
+    "sha256": "f1c23c8cdca21fcd541530a30689a5b291cb3cdc191690bde93d7983a311c9eb"
+  },
+  "ui/chat/chat_bubble.py:698:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 698,
+    "expression": "if end >= boundary:",
+    "sha256": "cac5d3a1bc26cbe2f74ad3b6fae10ba56c91132f1f40120f5fc15de87b1b3fd6"
+  },
+  "ui/chat/chat_bubble.py:708:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 708,
+    "expression": "if extension:",
+    "sha256": "b7fd4c227e7e9774ae695f8b007997ed0d084f28506701b7e51ab20a7910852d"
+  },
+  "ui/chat/chat_bubble.py:715:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 715,
+    "expression": "if end == boundary:",
+    "sha256": "4b5b42f68d228b8439064fa225575b0af3f44a0d2d7aa2c59d5912cb00172fe4"
+  },
+  "ui/chat/chat_bubble.py:722:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 722,
+    "expression": "if not self.source_checked:",
+    "sha256": "6c0bd5592777eecd749db22e5bca354dec8e2d8ab25ff29fb6a5443c8d3cbcc3"
+  },
+  "ui/chat/chat_bubble.py:757:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 757,
+    "expression": "if ranges == self.tint_ranges:",
+    "sha256": "70b2b22d4fb7b9dbf5c22754a4710662e87c9fb4ae5b3c92ea515ef4aac2f5cd"
+  },
+  "ui/chat/chat_bubble.py:796:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 796,
+    "expression": "if not self.wrap_pending or not self.wordWrap():",
+    "sha256": "ea5da3b7faecfc49761f7b9eaf55a2c3c9ca9ca58fad97da557f519a7b7133cc"
+  },
+  "ui/chat/chat_bubble.py:450:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 450,
+    "expression": "if end < document.characterCount():",
+    "sha256": "8c04d8b9c071258610e6fe3effaa2a2996577f274205ce6a5a0cf623171b85c9"
+  },
+  "ui/chat/chat_bubble.py:529:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 529,
+    "expression": "if self.is_reply and width == self.width():",
+    "sha256": "e7a023635343d3971f52d39660cebea3b3992712f4fb5b676f2552537b5dcf8d"
+  },
+  "ui/chat/chat_bubble.py:564:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 564,
+    "expression": "if document is not None:",
+    "sha256": "1b6e7f78abf5b68df306030fd6e2bfc69bc25ac397485569c9d438d5502cad09"
+  },
+  "ui/chat/chat_bubble.py:600:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 600,
+    "expression": "if self.stream_html is not None and event.size().width() == event.oldSize().width():",
+    "sha256": "4c0bdc4a7c45e7197547d4d13ed0bf465da9b079cd33bd3dc4e9b4073973d210"
+  },
+  "ui/chat/chat_bubble.py:724:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 724,
+    "expression": "if not (self.source_positions and markdown.startswith(self.source_markdown) and document.toRawText().startswith(self.source_display)):",
+    "sha256": "60be949567cafbff3ea65856a0efbe9e1fe25f37b5673699bc5300334ce35f81"
+  },
+  "ui/chat/chat_bubble.py:743:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 743,
+    "expression": "if origin[0] >= end:",
+    "sha256": "087dc905e6ffcf2af1317959d87064d129f85a74df95060d73ebbc41c3530c04"
+  },
+  "ui/chat/chat_bubble.py:454:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 454,
+    "expression": "if cursor.selectedText() == selection:",
+    "sha256": "4b5007be9fe46db3b2479ff77fe4a435f539e421ef4749bb0dc8160a3af9a813"
+  },
+  "ui/chat/chat_bubble.py:776:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 776,
+    "expression": "if left < right:",
+    "sha256": "82d3ce05cd4be36ccaef984a67ed2c668f1b866531a0126c857783817956fa24"
+  },
+  "ui/chat/chat_bubble.py:682:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 682,
+    "expression": "if origin is not None:",
+    "sha256": "8287ce12e89780acb53f294dbcf987c9719c0c3ef9f8d28e35814fb011f54407"
+  },
+  "core/hook_engine.py:618:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 618,
+    "expression": "def key_identity(vk: int, scan: int, extended: bool, down: bool) -> frozenset[tuple[Any, ...]]:",
+    "sha256": "b100950022157f411aa003fec36871eff1e520ac37bc39e1c7b92fddf0c1e0ca"
+  },
+  "core/hook_engine.py:641:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 641,
+    "expression": "def timed_key_identity(vk: int, down: bool, event_tick: int) -> tuple[Any, ...]:",
+    "sha256": "059d58d523ffb7fb053e46060cdb5a86bc8d171f26121920091e3b7634385ac6"
+  },
+  "core/hook_engine.py:132:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 132,
+    "expression": "def __init__(self, emit: Callable[[dict[str, Any]], None]) -> None:",
+    "sha256": "9eb715d9d813dfaefdfb146b77fb90d57746e28257d8fa22d88c6307dbde70af"
+  },
+  "core/hook_engine.py:163:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 163,
+    "expression": "def apply(self, message: dict[str, Any]) -> None:",
+    "sha256": "905d3c86895a7c4beefde986dcb2a6fa1ef201326c939a68b111653718d74bd4"
+  },
+  "core/hook_engine.py:190:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 190,
+    "expression": "def release_all_state(self) -> None:",
+    "sha256": "537e4f01a12e48b31376867549731b9dfb89479f44b2c34bd12a008d5c7f80c6"
+  },
+  "core/hook_engine.py:197:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 197,
+    "expression": "def drained(self) -> bool:",
+    "sha256": "823c170798e7d96f50212d1e9cde5d27025f8107276a431e3291688d0793997a"
+  },
+  "core/hook_engine.py:210:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 210,
+    "expression": "def request_quit(self) -> None:",
+    "sha256": "9643b5c9b50d6bb4debe5d084f4497403628c662f6b6f9365ba486d1bce70ef4"
+  },
+  "core/hook_engine.py:215:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 215,
+    "expression": "def _low_level_keyboard_proc(self, nCode: int, wParam: int, lParam: int) -> int:",
+    "sha256": "8b4a23d1303455cdba465aaeb01190a59a1676e0b955c5f36d778790b2796b92"
+  },
+  "core/hook_engine.py:233:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 233,
+    "expression": "def _mouse_proc(self, nCode: int, wParam: int, lParam: int) -> int:",
+    "sha256": "4ed5abdc01e33e7a4c74a6665cd2d10069d401cdf754a94229744b82368d597e"
+  },
+  "core/hook_engine.py:250:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 250,
+    "expression": "def _set_hotkeys(self) -> None:",
+    "sha256": "fdd03328b06c6bef75bac1367f70ee574b2e76220a19a9966c22a34d7e0af2a3"
+  },
+  "core/hook_engine.py:263:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 263,
+    "expression": "def _on_hotkey(self, name: str) -> None:",
+    "sha256": "ebd45bea9261dc78b0ca1ffa6c8cc39a51dd798705e9929e7948f9e2eb738bc4"
+  },
+  "core/hook_engine.py:271:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 271,
+    "expression": "def _process_key(self, code: int, message: int, address: int) -> int:",
+    "sha256": "f9fb2694bd2b8688a4849978d117a6446e204b18b93eb540ec674e41b8a71798"
+  },
+  "core/hook_engine.py:393:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 393,
+    "expression": "def _process_pointer(self, code: int, message: int, address: int) -> int:",
+    "sha256": "fdd717e82147f5e29285ff3e5dc067e84f442ddfce3308e7c9bd1554a3b73115"
+  },
+  "core/hook_engine.py:469:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 469,
+    "expression": "def _next_keyboard(self, code: int, message: int, address: int) -> int:",
+    "sha256": "0a82d46d1e22f894038568b4b5e44e21993a636118d78287494b08cb7c0f1038"
+  },
+  "core/hook_engine.py:482:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 482,
+    "expression": "def _next_mouse(self, code: int, message: int, address: int) -> int:",
+    "sha256": "5fce424e0dbb4c2af8d580e460448006238cbc21604d4cb56b832d5f3aad21db"
+  },
+  "core/hook_engine.py:495:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 495,
+    "expression": "def _set_armed(self, armed: bool, notify: bool) -> None:",
+    "sha256": "270e7374739fef089886932ccbead636bd3c76593a9c12d2ca3fc06e4f953742"
+  },
+  "core/hook_engine.py:506:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 506,
+    "expression": "def _invoke(self, callback: Callable[[], None]) -> None:",
+    "sha256": "f72d0e7e4534e99f09a0626edb9d2d1b2b8d0607388800e10ee9b1648a5dc12a"
+  },
+  "core/hook_engine.py:517:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 517,
+    "expression": "def _report(self, text: str) -> None:",
+    "sha256": "3b44c22090f93e2576cb0d17c39ee66e5dce7858ddf0d3a6853ac281556da023"
+  },
+  "core/hook_engine.py:528:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 528,
+    "expression": "def _emit_key(self, kb: KBDLLHOOKSTRUCT, down: bool, repeated: bool) -> None:",
+    "sha256": "afca185c290070faa87c7a311659a3a9cacc6b468e898896e3f808eb504e9bdd"
+  },
+  "core/hook_engine.py:548:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 548,
+    "expression": "def _emit_pointer(self, message: int, x: int, y: int, data: int, hwnd: int) -> None:",
+    "sha256": "fcfa6e660a611e66f4dd51c273cdedd54a1d49499d37c0f6fcf69a7087ce9449"
+  },
+  "core/hook_engine.py:571:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 571,
+    "expression": "def _observe(self, key: frozenset[tuple[Any, ...]]) -> None:",
+    "sha256": "9ce1c7949e3c3fbbb20a8db91576eb7ae8237ed8daa41e3fa95805461362c306"
+  },
+  "core/hook_engine.py:580:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 580,
+    "expression": "def _finish_quit_if_released(self) -> None:",
+    "sha256": "84d07888e55c9bbefa82f81a119561acb10441275d7dca43b613fff7ef676d74"
+  },
+  "core/hook_engine.py:586:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 586,
+    "expression": "def _compute_modifier_mask(self) -> int:",
+    "sha256": "d9cb15dbcef1ff66603de309186f6c747e58c89b49313503cd40770b6651da00"
+  },
+  "core/hook_engine.py:597:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 597,
+    "expression": "def _replay_modifiers_and_key(self, vk_code: int, scan_code: int, flags: int) -> None:",
+    "sha256": "c31e215201292a818e0582aa0e7a62f9112d8510ac50cc0da06475169529efbd"
+  },
+  "core/hook_engine.py:636:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 636,
+    "expression": "if scan & 255:",
+    "sha256": "14d1063e48b56d2986363c7742b541687a5053520f565ed2d707e40ecf7dcd47"
+  },
+  "core/hook_engine.py:667:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 667,
+    "expression": "def __init__(self, grace_ms: int=300, memory_ms: int=2000) -> None:",
+    "sha256": "606a3119afabf420dc294a41cda3c5c52b544ec37fb8fb73ba2db2b6f39ba4ee"
+  },
+  "core/hook_engine.py:675:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 675,
+    "expression": "def record_hook(self, key: frozenset[tuple[Any, ...]], tick: int) -> None:",
+    "sha256": "862102511647c58b68b3a324cb3a7e90f29f111e1ff7972909fbbeed751f52eb"
+  },
+  "core/hook_engine.py:688:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 688,
+    "expression": "def record_raw(self, key: frozenset[tuple[Any, ...]], tick: int, name: str) -> None:",
+    "sha256": "a14436436c1d2fb7ccf891eec995aaa6218f8e684d59a2729e616b555fa6069e"
+  },
+  "core/hook_engine.py:703:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 703,
+    "expression": "def record_mouse_hook(self, key: tuple[Any, ...], tick: int, event_tick: int, injected: bool) -> None:",
+    "sha256": "8e0a5a38fe68cd2a13382f311c28d8dd6d6d1625dd5e88c2e8d892d3ddbef37e"
+  },
+  "core/hook_engine.py:719:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 719,
+    "expression": "def record_mouse_raw(self, key: tuple[Any, ...], tick: int, event_tick: int, name: str) -> None:",
+    "sha256": "f388755530a8b3d75a4b8273dd9d2e5c5fb6133f388a15dc823fc0be64c381c9"
+  },
+  "core/hook_engine.py:732:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 732,
+    "expression": "def expire(self, tick: int) -> list[str]:",
+    "sha256": "9b54a256f5e1772ac4e1777ea1e5fa8b358b67e5a5c17cb18b6804967dc4b220"
+  },
+  "core/hook_engine.py:170:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 170,
+    "expression": "if kind == 'visible':",
+    "sha256": "6c514fbebdf0055bc2a2c00fbb62a38f60ecf0434a04070cc04b4bc4fab1cff0"
+  },
+  "core/hook_engine.py:282:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 282,
+    "expression": "if code < 0 or message not in (WM_KEYDOWN, WM_SYSKEYDOWN, WM_KEYUP, WM_SYSKEYUP):",
+    "sha256": "7c91fc37405345c2e2898151459501fd8e19d7db111e8e5433af6a22faba151a"
+  },
+  "core/hook_engine.py:292:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 292,
+    "expression": "if kb.flags & LLKHF_INJECTED:",
+    "sha256": "e2d4fe52efef999af716d37dc5d344a357a4beecff1976f45e593e2e72c4a28a"
+  },
+  "core/hook_engine.py:297:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 297,
+    "expression": "if self.monitor is not None:",
+    "sha256": "33dce484f2611d43a4e0631863549c17e2e3dde5ea6a39f1de51af10fad4e631"
+  },
+  "core/hook_engine.py:303:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 303,
+    "expression": "if vk in CHORD_BITS:",
+    "sha256": "a2abcfd46136d57ddf501a2ef361f94d30092e98d3930af990948752f62ef9dc"
+  },
+  "core/hook_engine.py:329:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 329,
+    "expression": "if not down:",
+    "sha256": "6f5df5bf664d07cb3af77cadfbfc3f6cef3448954aab984174cdbf0a7feb9fc3"
+  },
+  "core/hook_engine.py:340:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 340,
+    "expression": "if vk in self.suppressed_vk_codes:",
+    "sha256": "1f66c1b95d5b8ca9247b64aace67263d7036e813a9063f13af58f1ae77ad118e"
+  },
+  "core/hook_engine.py:357:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 357,
+    "expression": "if not repeated:",
+    "sha256": "c4ef7a1f337714e5f62513e0fd9fc40b0086b0fbc65db54e3167f96f47773166"
+  },
+  "core/hook_engine.py:388:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 388,
+    "expression": "if self.suppressed_mod_events and QUE_KEY not in self.suppressed_mod_events:",
+    "sha256": "ee6cce4ce038660049502081e362208b35ad1442c94d9e9c4477f5605fd49e07"
+  },
+  "core/hook_engine.py:404:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 404,
+    "expression": "if code < 0:",
+    "sha256": "ad9dd0763509e9056a228e43752e64ed0d56906b453b7058df2cc519dd5194cd"
+  },
+  "core/hook_engine.py:409:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 409,
+    "expression": "if button == 8:",
+    "sha256": "5e6b72d0baf534ce34bdb0a10c25f6288bba2f9efe926d5356a3f129e697f92e"
+  },
+  "core/hook_engine.py:421:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 421,
+    "expression": "if injected and button != MIDDLE_BUTTON:",
+    "sha256": "b3eeb45d103b66a2abdd190b8bce39dd43eca9247fe48837838267ad9a1cab2a"
+  },
+  "core/hook_engine.py:436:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 436,
+    "expression": "if injected:",
+    "sha256": "d187eb28242dbca61d16441139f82f146a335308996a67715e36ad4f302512fa"
+  },
+  "core/hook_engine.py:502:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 502,
+    "expression": "if notify and armed != self.input_armed:",
+    "sha256": "8d6e61acf2b75860b687f887e4ba0ccc9266cf4c1c7fe8523420945aabc2c7cc"
+  },
+  "core/hook_engine.py:582:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 582,
+    "expression": "if self.quit_pending and self.drained():",
+    "sha256": "abe672c18b6fb5562d011c9522749ec328ba493a2614351e53fed17396d47f27"
+  },
+  "core/hook_engine.py:228:failure": {
+    "category": "failure",
+    "source": "core/hook_engine.py",
+    "line": 228,
+    "expression": "except BaseException as error:",
+    "sha256": "7452fe4a90a101a8eca11a5cebb5301b0bb50114c61c92e90242a721a11cf739"
+  },
+  "core/hook_engine.py:246:failure": {
+    "category": "failure",
+    "source": "core/hook_engine.py",
+    "line": 246,
+    "expression": "except BaseException as error:",
+    "sha256": "d70d379864dc7644fe1e96f4a569a358ce45461f0543086e2673acafc43d24c0"
+  },
+  "core/hook_engine.py:257:routine": {
+    "category": "routine",
+    "source": "core/hook_engine.py",
+    "line": 257,
+    "expression": "def callback(name: str=name) -> None:",
+    "sha256": "a47d83943ccd457c545920a4065e44e48856ccae55afb714b8df610db322d7da"
+  },
+  "core/hook_engine.py:332:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 332,
+    "expression": "if vk in self.suppressed_vk_codes:",
+    "sha256": "3834892f6b6aaedd1b4ddbaaaf46bca026da68b87f567872b3c1e384302d5bd1"
+  },
+  "core/hook_engine.py:344:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 344,
+    "expression": "if repeat is not None and repeat[0] == modifiers and self.window_visible:",
+    "sha256": "81e8514130ee193fdd84e9cd9f7df3b80193644f856bc8b835b73e3571ace9f8"
+  },
+  "core/hook_engine.py:360:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 360,
+    "expression": "if not windows_held:",
+    "sha256": "6d612cd3b68059be3fa32181f150769baaff1a336f16f5ef0fae1c937c4034ce"
+  },
+  "core/hook_engine.py:371:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 371,
+    "expression": "if QUE_KEY in self.suppressed_mod_events:",
+    "sha256": "490456a03736fa79f7e0d9930d93133fa6261522ed913d973ffed58b7edcf41c"
+  },
+  "core/hook_engine.py:375:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 375,
+    "expression": "if self.input_armed:",
+    "sha256": "c27b36f0980675761a0d894eaddae81d06677b902a0dff8214be7ff9c2ceacf8"
+  },
+  "core/hook_engine.py:453:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 453,
+    "expression": "if owned:",
+    "sha256": "f9c36084cb6d3d4afb838642f2b1ea553ac143f365a53acc15de5485edc5088f"
+  },
+  "core/hook_engine.py:458:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 458,
+    "expression": "if message in (WM_MOUSEWHEEL, WM_MOUSEHWHEEL):",
+    "sha256": "baaee6e3dd494d04ff5da87aa7f50c56272df6cca3b91c6a0d736d35dea85053"
+  },
+  "core/hook_engine.py:514:failure": {
+    "category": "failure",
+    "source": "core/hook_engine.py",
+    "line": 514,
+    "expression": "except BaseException as error:",
+    "sha256": "01e89738969b2c51669862462f635a715348627f6e825d0493b60f751127c46c"
+  },
+  "core/hook_engine.py:525:failure": {
+    "category": "failure",
+    "source": "core/hook_engine.py",
+    "line": 525,
+    "expression": "except BaseException:",
+    "sha256": "55c0636f8492aa7503c3bbb551cfa9ea32dd47175af8c1fcb087a5bcdcd16b1e"
+  },
+  "core/hook_engine.py:683:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 683,
+    "expression": "if pending & key:",
+    "sha256": "aca8c454f12b59dc96f6248659456c126d3d84efdbafb13c7909482601a4914d"
+  },
+  "core/hook_engine.py:698:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 698,
+    "expression": "if seen & key:",
+    "sha256": "5265cb26fa078c45843297fb8488664c6918d4050bddea8584ee40c0c8922198"
+  },
+  "core/hook_engine.py:311:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 311,
+    "expression": "if vk == QUE_KEY or QUE_KEY in self.suppressed_mod_events or self.input_armed:",
+    "sha256": "20b7350f28dc091f81fa2e2a0d03a88c59c4a2b2367dfa7eb44447432b570dd4"
+  },
+  "core/hook_engine.py:321:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 321,
+    "expression": "if vk in self.suppressed_mod_events:",
+    "sha256": "e26bbc1eb05c484fa591fce6ed2a0b45599b6475ae152ebfc69396fc4d2cf218"
+  },
+  "core/hook_engine.py:367:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 367,
+    "expression": "if repeat_callbacks:",
+    "sha256": "a66e43dd3c7fb2a52c6586a56e973eb0370713da19d8a791319132fb8d0b1bf8"
+  },
+  "core/hook_engine.py:381:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 381,
+    "expression": "if system:",
+    "sha256": "caa62799b074a066a4197295ddf80a2cab09afe7a25d19a7a7d3175574b04421"
+  },
+  "core/hook_engine.py:462:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 462,
+    "expression": "if message == WM_MOUSEMOVE:",
+    "sha256": "99c944f5b443a4367d62388c04397ea910c7c4bc46e1e9a9a6780d2a5c46f412"
+  },
+  "core/hook_engine.py:351:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 351,
+    "expression": "if held_modifiers == modifiers:",
+    "sha256": "f0fd0273dd1bca315ad7e23b0b4d14fa535d42a20d4e99bab8dd67f827c34db4"
+  },
+  "core/hook_engine.py:187:branch": {
+    "category": "branch",
+    "source": "core/hook_engine.py",
+    "line": 187,
+    "expression": "if kind == 'quit':",
+    "sha256": "9badad8f7643caf1eb1e7f6b42bde7b40ff055e1c9cbee4adbaff11605b02836"
+  },
+  "ui/chat/chat_bubble.py:817:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 817,
+    "expression": "def _fit_label(label: QLabel, natural_width: int, max_width: int) -> None:",
+    "sha256": "0be10d2115ed2524645dd959e1331bd4fe1fad464377c00137ca6dcef035b80b"
+  },
+  "ui/chat/chat_bubble.py:860:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 860,
+    "expression": "def enterEvent(self, event: QEnterEvent | None) -> None:",
+    "sha256": "7d283bb59a6a23c6ce92b8f14c58147525cf2c18fa5e9346fb3970acb124c6a8"
   },
   "ui/chat/chat_bubble.py:827:routine": {
     "category": "routine",
@@ -16253,167 +16680,6 @@
     "expression": "def _screenshot_row(self, max_width: int) -> QHBoxLayout:",
     "sha256": "63d75aadcb2409cdd67a42b3b0cd536f6ecb73701fcc8d0471945f5365ac7805"
   },
-  "ui/chat/chat_bubble.py:353:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 353,
-    "expression": "def _tick_loading(self) -> None:",
-    "sha256": "3a73320bd430aad91edfb078ac66c4686e8d0dc6f1c7c5332095db7602ac0fc4"
-  },
-  "ui/chat/chat_bubble.py:382:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 382,
-    "expression": "def _status_html(self) -> str:",
-    "sha256": "3979fb9ef638ee533bfde5f9b74a36f16c731a54f4eb56bba31e51fa57537ebb"
-  },
-  "ui/chat/chat_bubble.py:404:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 404,
-    "expression": "def __init__(self, text: str, *, is_reply: bool) -> None:",
-    "sha256": "e8c078b2bd0e72b8ecbd07a5df29ef2800802e15134c2e49a14356738ea5aa20"
-  },
-  "ui/chat/chat_bubble.py:420:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 420,
-    "expression": "def setText(self, text: str | None) -> None:",
-    "sha256": "b22436ff07415b67991a0ffbc73170b8c167febf21118ec4853ef9c28bea06a6"
-  },
-  "ui/chat/chat_bubble.py:457:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 457,
-    "expression": "def text(self) -> str:",
-    "sha256": "a6810e33747080c95d64597130cdf6f2fcc86b65caf8380396617dac2a9d51e3"
-  },
-  "ui/chat/chat_bubble.py:461:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 461,
-    "expression": "def set_stream_blocks(self, blocks: list[str], status: str) -> None:",
-    "sha256": "45f0e79146bef588e3bdb5c3e8f0cb5b109bd492070e25385c47131cf7b26c49"
-  },
-  "ui/chat/chat_bubble.py:508:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 508,
-    "expression": "def setWordWrap(self, on: bool) -> None:",
-    "sha256": "4311401e8497e7d1fca816a96d89bfc19c01cffe2b3c5e93b58346852e88196d"
-  },
-  "ui/chat/chat_bubble.py:518:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 518,
-    "expression": "def heightForWidth(self, width: int) -> int:",
-    "sha256": "f31bc6fe78503e535384a56d7c33b00acbfaa9c86e87fe187cbdb2d15861978c"
-  },
-  "ui/chat/chat_bubble.py:545:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 545,
-    "expression": "def sizeHint(self) -> QSize:",
-    "sha256": "240bbde905a5f1982fa5d28488ac5813249707903a02c0650cfa9787a4380a85"
-  },
-  "ui/chat/chat_bubble.py:551:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 551,
-    "expression": "def minimumSizeHint(self) -> QSize:",
-    "sha256": "e4bcc9323391ab7dc151f27da02e4d5911ab2beb3a2a28f9c513b9da7b2ceb1e"
-  },
-  "ui/chat/chat_bubble.py:557:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 557,
-    "expression": "def speech_line(self, markdown: str, source: SourceSpan | None, tint: bool) -> QRectF | None:",
-    "sha256": "0a3f219384bd02e1cf0d32e8a94fa909a47375f6c6ccda13d742433300df201e"
-  },
-  "ui/chat/chat_bubble.py:582:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 582,
-    "expression": "def changeEvent(self, event: QEvent | None) -> None:",
-    "sha256": "3a3c69b0f5039578e5eb82e006c277cf0a3a2484d447acadfa7a265f6aeb0af4"
-  },
-  "ui/chat/chat_bubble.py:597:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 597,
-    "expression": "def event(self, event: QEvent | None) -> bool:",
-    "sha256": "03af3fdd499289eb372854dfed4406fbec25136ac597408e99bfacb0c6fcd456"
-  },
-  "ui/chat/chat_bubble.py:608:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 608,
-    "expression": "def mousePressEvent(self, event: QMouseEvent | None) -> None:",
-    "sha256": "caefe8be425aeba8da65488a835b586f15921e4c98c464f8400d91096739682b"
-  },
-  "ui/chat/chat_bubble.py:625:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 625,
-    "expression": "def paintEvent(self, event: QPaintEvent | None) -> None:",
-    "sha256": "8946ee51da383eaedfd9332a6285c42e1654c9d92e16d609f20c5a097fa7bbc7"
-  },
-  "ui/chat/chat_bubble.py:660:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 660,
-    "expression": "def _map_source_positions(self, markdown: str, document: QTextDocument) -> list[tuple[SourceSpan, int, int]]:",
-    "sha256": "396e2e05da18f92dd51075332048e7c34b43f8d91d3633bcb42a658d83e7ec4e"
-  },
-  "ui/chat/chat_bubble.py:689:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 689,
-    "expression": "def _replace_stream_tail(self, document: QTextDocument, prefix: str, tail: str, status: str) -> None:",
-    "sha256": "84d34b3cfc57cfa274537ef4ebcfa65dfbb193d4327ae6148ecc46abcccc2d36"
-  },
-  "ui/chat/chat_bubble.py:718:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 718,
-    "expression": "def _speech_sources(self, markdown: str, document: QTextDocument, end: int) -> list[tuple[SourceSpan, int, int]]:",
-    "sha256": "0522b0c91b3b4e90c4b885d24c27906a7fb122a895125064a8f29fc749ba13dd"
-  },
-  "ui/chat/chat_bubble.py:734:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 734,
-    "expression": "def _document_ranges(self, source: SourceSpan, positions: list[tuple[SourceSpan, int, int]]) -> list[tuple[int, int]]:",
-    "sha256": "8d66e5172e5646590cab906af1b08734d51d7fb722bc0cb6849a2cc202f4c7b0"
-  },
-  "ui/chat/chat_bubble.py:755:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 755,
-    "expression": "def _set_tint(self, document: QTextDocument, ranges: list[tuple[int, int]]) -> None:",
-    "sha256": "0574aabe424e01b9db5bf18a0245646d7c95896f0262ba4da4ae0761489af6c6"
-  },
-  "ui/chat/chat_bubble.py:790:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 790,
-    "expression": "def _break_long_words(self, width: int) -> None:",
-    "sha256": "e292131baff84615950bad399e6c46b4a0c259f5b400c876327332844e593979"
-  },
-  "ui/chat/chat_bubble.py:806:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 806,
-    "expression": "def _measurement_width(self, width: int) -> int:",
-    "sha256": "e57384d12ff01827a65fe9fc6366553c9c0aa49c2ddc1cc052ebc0b5fc4c0873"
-  },
-  "ui/chat/chat_bubble.py:813:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 813,
-    "expression": "def _automatic_indent(self) -> int:",
-    "sha256": "36915d9ca9132b2106d8b84cd196b800d975c42f45f01e3c55a7efcd6088f2a2"
-  },
   "ui/chat/chat_bubble.py:845:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
@@ -16484,195 +16750,6 @@
     "expression": "if self.transcript:",
     "sha256": "72acb4a19c42d18136f09bafa45017b74eaa8e0723f1bd8803a35bdb9e7bd5f7"
   },
-  "ui/chat/chat_bubble.py:341:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 341,
-    "expression": "def on_toggle() -> None:",
-    "sha256": "56fe4c2a84578ada774ac727a47ae1031a029fb839db28e909d9f73017f0b8bd"
-  },
-  "ui/chat/chat_bubble.py:357:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 357,
-    "expression": "def dot_opacity(phase_offset: float) -> int:",
-    "sha256": "53a1fd346bdd44fc8eff098d2e6557b7d66cec0e26c065472ed96c1cc28e5d39"
-  },
-  "ui/chat/chat_bubble.py:388:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 388,
-    "expression": "if not self.status:",
-    "sha256": "ff221e7493123850022b4229849902dd2402c2e3a7c5f3d8e560e42412dc6613"
-  },
-  "ui/chat/chat_bubble.py:435:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 435,
-    "expression": "if was_streaming and text == super().text():",
-    "sha256": "c8ee28f2415d0c7075071951215f67a98f20a961afaa2c6dbceb75d2ed328c85"
-  },
-  "ui/chat/chat_bubble.py:441:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 441,
-    "expression": "if was_streaming:",
-    "sha256": "3516a87dc09a43273551198a5ea100e4fc9b27df28e2b543402df8286be21c6b"
-  },
-  "ui/chat/chat_bubble.py:443:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 443,
-    "expression": "if selection:",
-    "sha256": "cdc46f1fcbe5171d7f3c74918c16f817d261360eeec5b2de565652fe73bfa5b9"
-  },
-  "ui/chat/chat_bubble.py:470:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 470,
-    "expression": "if markup == self.text():",
-    "sha256": "c2fc06dce734cce724ee622296d544a9519c357769df9716eee7fd5d66731351"
-  },
-  "ui/chat/chat_bubble.py:473:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 473,
-    "expression": "if starting:",
-    "sha256": "43bb33d43b34ce78bec3a17b5a8cbdd271e67176fea0dfe0066263bbee2cf77f"
-  },
-  "ui/chat/chat_bubble.py:480:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 480,
-    "expression": "if not starting and rebuild:",
-    "sha256": "ebf66e7c55a8054feb494a3147f6a6ec655d1884d48ce40f16e5650811f9ff77"
-  },
-  "ui/chat/chat_bubble.py:491:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 491,
-    "expression": "if starting or rebuild:",
-    "sha256": "cda233de6ec997bc5c7795f24a1e62dfb6f140e6ac6f4f25f050a2e8db404457"
-  },
-  "ui/chat/chat_bubble.py:495:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 495,
-    "expression": "if prefix:",
-    "sha256": "37e38ff00b6e5b8a99d1ded6a29cd3e31abba6bb16c6028d9ec6e607aa185524"
-  },
-  "ui/chat/chat_bubble.py:498:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 498,
-    "expression": "if not accessible_text:",
-    "sha256": "8574ab912a75c5794affe485973b75e54682cfbc25fe1c5384212a1ea3e8bcf9"
-  },
-  "ui/chat/chat_bubble.py:527:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 527,
-    "expression": "if width not in self.heights:",
-    "sha256": "3ce27b43de7cb4ab388e9eba115db4e9aac7d7b6973c5bb9d223749c36ff188f"
-  },
-  "ui/chat/chat_bubble.py:547:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 547,
-    "expression": "if self.stream_html is not None:",
-    "sha256": "4f5e9e1e935d4d96bbe451273aab1886edc4bf7bc2359de323ea167a58ea26ef"
-  },
-  "ui/chat/chat_bubble.py:553:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 553,
-    "expression": "if self.stream_html is not None:",
-    "sha256": "e693ceae14ede0a593f7f06b48b29824374ffa136ef379be2fd88373c4a6e9e6"
-  },
-  "ui/chat/chat_bubble.py:570:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 570,
-    "expression": "if not ranges:",
-    "sha256": "bb7129fd3199404f99eb1d5d409186ad42c17b51a2a2251e954244f534bd2dad"
-  },
-  "ui/chat/chat_bubble.py:588:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 588,
-    "expression": "if event is not None and event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange, QEvent.Type.ContentsRectChange):",
-    "sha256": "4545e8892efea06b02069a78c0c053712291316e379f09d12700165e1ffdd1d4"
-  },
-  "ui/chat/chat_bubble.py:617:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 617,
-    "expression": "if event is not None and event.button() == Qt.MouseButton.LeftButton and (not event.modifiers() & Qt.KeyboardModifier.ShiftModifier):",
-    "sha256": "57dbbdafa8e5b8ae207e2aa1a70ce4eb2aef35ad298b2b9deb58559044e3f7f4"
-  },
-  "ui/chat/chat_bubble.py:632:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 632,
-    "expression": "if self.stream_html is not None and event is not None and (not self.hasSelectedText()):",
-    "sha256": "7629b7cecb9bc2393f21ee804340a478e894aeda25486e53382a4b597933978b"
-  },
-  "ui/chat/chat_bubble.py:669:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 669,
-    "expression": "if not document.toRawText().startswith(self.source_display):",
-    "sha256": "f1c23c8cdca21fcd541530a30689a5b291cb3cdc191690bde93d7983a311c9eb"
-  },
-  "ui/chat/chat_bubble.py:698:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 698,
-    "expression": "if end >= boundary:",
-    "sha256": "cac5d3a1bc26cbe2f74ad3b6fae10ba56c91132f1f40120f5fc15de87b1b3fd6"
-  },
-  "ui/chat/chat_bubble.py:708:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 708,
-    "expression": "if extension:",
-    "sha256": "b7fd4c227e7e9774ae695f8b007997ed0d084f28506701b7e51ab20a7910852d"
-  },
-  "ui/chat/chat_bubble.py:715:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 715,
-    "expression": "if end == boundary:",
-    "sha256": "4b5b42f68d228b8439064fa225575b0af3f44a0d2d7aa2c59d5912cb00172fe4"
-  },
-  "ui/chat/chat_bubble.py:722:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 722,
-    "expression": "if not self.source_checked:",
-    "sha256": "6c0bd5592777eecd749db22e5bca354dec8e2d8ab25ff29fb6a5443c8d3cbcc3"
-  },
-  "ui/chat/chat_bubble.py:730:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 730,
-    "expression": "if self.source_positions is None or end > len(self.source_markdown):",
-    "sha256": "6bb5c52384b5cfe7fd1734961aff35c2ab2fea32dc32461f38ef8f10e80c9985"
-  },
-  "ui/chat/chat_bubble.py:757:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 757,
-    "expression": "if ranges == self.tint_ranges:",
-    "sha256": "70b2b22d4fb7b9dbf5c22754a4710662e87c9fb4ae5b3c92ea515ef4aac2f5cd"
-  },
-  "ui/chat/chat_bubble.py:796:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 796,
-    "expression": "if not self.wrap_pending or not self.wordWrap():",
-    "sha256": "ea5da3b7faecfc49761f7b9eaf55a2c3c9ca9ca58fad97da557f519a7b7133cc"
-  },
   "ui/chat/chat_bubble.py:852:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
@@ -16707,76 +16784,6 @@
     "line": 223,
     "expression": "if self.transcript or self.screenshots:",
     "sha256": "1aabfb05eb5cb4df062bddd315b1ceabb6c95fc55a986b79a0632074410b847a"
-  },
-  "ui/chat/chat_bubble.py:450:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 450,
-    "expression": "if end < document.characterCount():",
-    "sha256": "8c04d8b9c071258610e6fe3effaa2a2996577f274205ce6a5a0cf623171b85c9"
-  },
-  "ui/chat/chat_bubble.py:529:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 529,
-    "expression": "if self.is_reply and width == self.width():",
-    "sha256": "e7a023635343d3971f52d39660cebea3b3992712f4fb5b676f2552537b5dcf8d"
-  },
-  "ui/chat/chat_bubble.py:564:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 564,
-    "expression": "if document is not None:",
-    "sha256": "1b6e7f78abf5b68df306030fd6e2bfc69bc25ac397485569c9d438d5502cad09"
-  },
-  "ui/chat/chat_bubble.py:600:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 600,
-    "expression": "if self.stream_html is not None and event.size().width() == event.oldSize().width():",
-    "sha256": "4c0bdc4a7c45e7197547d4d13ed0bf465da9b079cd33bd3dc4e9b4073973d210"
-  },
-  "ui/chat/chat_bubble.py:724:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 724,
-    "expression": "if not (self.source_positions and markdown.startswith(self.source_markdown) and document.toRawText().startswith(self.source_display)):",
-    "sha256": "60be949567cafbff3ea65856a0efbe9e1fe25f37b5673699bc5300334ce35f81"
-  },
-  "ui/chat/chat_bubble.py:743:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 743,
-    "expression": "if origin[0] >= end:",
-    "sha256": "087dc905e6ffcf2af1317959d87064d129f85a74df95060d73ebbc41c3530c04"
-  },
-  "ui/chat/chat_bubble.py:749:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 749,
-    "expression": "if ranges and ranges[-1][1] == left:",
-    "sha256": "44ba8ab4b7004f4dbf9a3120dc4715bea3234072b297ed6efe69f582170de339"
-  },
-  "ui/chat/chat_bubble.py:454:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 454,
-    "expression": "if cursor.selectedText() == selection:",
-    "sha256": "4b5007be9fe46db3b2479ff77fe4a435f539e421ef4749bb0dc8160a3af9a813"
-  },
-  "ui/chat/chat_bubble.py:776:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 776,
-    "expression": "if left < right:",
-    "sha256": "82d3ce05cd4be36ccaef984a67ed2c668f1b866531a0126c857783817956fa24"
-  },
-  "ui/chat/chat_bubble.py:682:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 682,
-    "expression": "if origin is not None:",
-    "sha256": "8287ce12e89780acb53f294dbcf987c9719c0c3ef9f8d28e35814fb011f54407"
   },
   "ui/input/input_field.py:338:routine": {
     "category": "routine",

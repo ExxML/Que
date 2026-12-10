@@ -1,7 +1,7 @@
 """Every piece of text Que sends to the AI, so its wording can be read and edited in one place.
 
 Sections follow the order a request is assembled in:
-1. Interview shortcut: the prompt the Answer shortcut sends.
+1. Interview shortcuts: the prompts the Answer and Follow up shortcuts send.
 2. Every message: wrappers around the audio transcript and a typed note.
 3. New conversation: background that leads the first message of a chat (instructions, job details,
    documents and resume details).
@@ -96,6 +96,28 @@ INTERVIEW_PARTS = (
     "interview_system_design",
     "interview_everything_else",
 )
+
+# Follow up shortcut (sent by ShortcutManager._follow_up, shown in the chat as FOLLOW_UP_LABEL)
+
+FOLLOW_UP_PROMPT = """I'm in a conversation with my interviewer and want to keep it going naturally. Use the audio transcript and our conversation so far to work out what we're discussing right now, then write what I should say next to show I'm genuinely interested.
+
+If there's a note from me at the end of this message, follow it over everything below. Otherwise:
+- The transcript runs oldest to newest. Focus on the latest few exchanges between [Them] and [You], and ignore mic checks and other audio like a video.
+- The transcript is speech-to-text, so correct misheard terms.
+- Don't answer an interview question or repeat what's already been said; extend the discussion instead.
+
+Write three short bullet points that flow into each other:
+1. **Reaction**: a short, thoughtful, genuine reaction to what they just said, acknowledging their point (ex. a trade-off or pain point they described).
+2. **Context**: a build-up that leads to the question. Connect their point to something real: my own projects or experience, a relevant industry trend or well-known example, or the company and role. Take every fact about me from my background documents and resume details, and only mention trends and examples you're confident are true. Keep this part concise.
+3. **Question**: one open, specific question about their work that follows from the context. Put only this question in bold.
+
+Then, under **Other questions**, give 2 short alternative questions as bullets, each from a different angle, in case the first doesn't fit.
+
+How to write it:
+- Make the tone casual, warm and curious, like talking to a colleague. Write in first person with everyday words and natural contractions, and keep the paragraph to about 30 seconds of speech.
+- Make it specific to what they said, never generic ("That's interesting, tell me more") and never flattering."""
+
+FOLLOW_UP_LABEL = "Follow up"  # Shown in the chat instead of the prompt; never sent
 
 # 2. Every message
 
@@ -206,6 +228,7 @@ class Prompt(NamedTuple):
 
 
 ANSWER = "Answer shortcut (Caps Lock+C)"
+FOLLOW_UP = "Follow up shortcut (Caps Lock+G)"
 NEW_CHAT = "Start of each new chat"
 DETAILS = "Linked resume items"
 CAPTURE_PROMPTS = frozenset({"capture_extraction", "capture_answer"})
@@ -239,6 +262,12 @@ PROMPTS: dict[str, Prompt] = {
         "Everything else",
         "The format for every other question.",
         INTERVIEW_EVERYTHING_ELSE,
+    ),
+    "follow_up": Prompt(
+        FOLLOW_UP,
+        "Follow-up reply",
+        "Asks for something to say that extends the discussion with the interviewer.",
+        FOLLOW_UP_PROMPT,
     ),
     "transcript": Prompt(
         "Every message",

@@ -221,6 +221,15 @@
     "evidence": "Did the shortcut work in Que (answer without screenshot)?"
   },
   {
+    "id": "kbd.sc.follow_up",
+    "tab": "keyboard",
+    "title": "Follow up",
+    "steps": [
+      "AI follow-up suggestion with no new screenshot (needs an API key). Wait for the first streamed text."
+    ],
+    "evidence": "Did the shortcut work in Que (follow up)?"
+  },
+  {
     "id": "kbd.sc.toggle_prompt_protection",
     "tab": "keyboard",
     "title": "Toggle prompt protection",

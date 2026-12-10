@@ -75,6 +75,7 @@ For a self-judging, click-through version of most of these tests, run `python te
   | Caps Lock+1 … Caps Lock+0 | Switch this chat to model preset 1 … 10 | no |
   | Caps Lock+C | Screenshot and answer the interview question (any kind, including follow-ups) | no |
   | Caps Lock+V | Answer the interview question without a new screenshot | no |
+  | Caps Lock+G | Suggest a follow-up question or remark for the discussion, without a new screenshot | no |
   | Caps Lock+T | Toggle prompt injection protection | no |
   | Caps Lock+Alt+B | Toggle caching the background across chats | no |
 

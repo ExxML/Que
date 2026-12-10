@@ -70,6 +70,7 @@ Every shortcut starts with **Caps Lock**, which never toggles while Que runs. Sh
 | **Caps+Alt+R** | Start / stop transcribing audio |
 | **Caps+C** | Screenshot + answer the latest question |
 | **Caps+V** | Answer the latest question without a new screenshot |
+| **Caps+G** | Suggest a follow-up question or remark to keep the discussion going |
 | **Caps+D** / **Caps+Shift+D** | Add a screenshot to the next message / remove the most recently added screenshot |
 | **Caps+F** | Focus typing into Que / release focus typing back |
 | **Caps+\`** | Stop the reply |
