@@ -99,12 +99,12 @@ INTERVIEW_PARTS = (
 
 # Follow up shortcut (sent by ShortcutManager._follow_up, shown in the chat as FOLLOW_UP_LABEL)
 
-FOLLOW_UP_PROMPT = """I'm in a conversation with my interviewer and want to keep it going naturally. Use the audio transcript and our conversation so far to work out what we're discussing right now, then write what I should say next to show I'm genuinely interested.
+FOLLOW_UP_PROMPT = """I'm in a conversation and want to keep it going naturally. Use the audio transcript and our conversation so far to work out what we're discussing right now, then write what I should say next to show I'm genuinely interested.
 
 If there's a note from me at the end of this message, follow it over everything below. Otherwise:
 - The transcript runs oldest to newest. Focus on the latest few exchanges between [Them] and [You], and ignore mic checks and other audio like a video.
 - The transcript is speech-to-text, so correct misheard terms.
-- Don't answer an interview question or repeat what's already been said; extend the discussion instead.
+- Don't answer a question they asked me or repeat what's already been said; extend the discussion instead.
 
 Write three short bullet points that flow into each other:
 1. **Reaction**: a short, thoughtful, genuine reaction to what they just said, acknowledging their point (ex. a trade-off or pain point they described).
