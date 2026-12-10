@@ -9456,31 +9456,31 @@
     "expression": "QTimer.singleShot(0, self._update_fade_visibility)",
     "sha256": "1d1744aa14d298bace064c1e41d5c4762198f6d5695276414c9109d33b0c330c"
   },
-  "ui/chat/chat_bubble.py:824:routine": {
+  "ui/chat/chat_bubble.py:845:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 824,
+    "line": 845,
     "expression": "def _fit_label(label: QLabel, natural_width: int, max_width: int) -> None:",
     "sha256": "0be10d2115ed2524645dd959e1331bd4fe1fad464377c00137ca6dcef035b80b"
   },
-  "ui/chat/chat_bubble.py:841:routine": {
+  "ui/chat/chat_bubble.py:862:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 841,
+    "line": 862,
     "expression": "@lru_cache(maxsize=16)",
     "sha256": "c61270f0e8bc3f82bacad46d93d36a9a810037b307f351a70b574839d87773bd"
   },
-  "ui/chat/chat_bubble.py:849:routine": {
+  "ui/chat/chat_bubble.py:870:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 849,
+    "line": 870,
     "expression": "def _reply_fragment(blocks: str, status: str='') -> QTextDocumentFragment:",
     "sha256": "1c55e1411f8fedd33fb3e710f4a6c60d24413fcf13a5342d9b16cecfc3bc56b7"
   },
-  "ui/chat/chat_bubble.py:859:routine": {
+  "ui/chat/chat_bubble.py:880:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 859,
+    "line": 880,
     "expression": "def _utf16_length(text: str) -> int:",
     "sha256": "65cb8d4c3db49b5ef016bd0d72ebf81245d3aeb4e8f6be03b499fff3d4b53a8d"
   },
@@ -9587,7 +9587,7 @@
     "source": "ui/chat/chat_bubble.py",
     "line": 313,
     "expression": "def _add_transcript(self, column: QVBoxLayout, max_width: int) -> None:",
-    "sha256": "6968607aaa15d67cfa48daa9d21e4665c54fe44b1983e1863e3934b724f4be34"
+    "sha256": "8c78279220500e057d9d598d9b02dc0b220476ef869311365514ad2513e3ee10"
   },
   "ui/chat/chat_bubble.py:359:routine": {
     "category": "routine",
@@ -9603,178 +9603,185 @@
     "expression": "def _status_html(self) -> str:",
     "sha256": "3979fb9ef638ee533bfde5f9b74a36f16c731a54f4eb56bba31e51fa57537ebb"
   },
-  "ui/chat/chat_bubble.py:410:routine": {
+  "ui/chat/chat_bubble.py:406:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 410,
+    "line": 406,
+    "expression": "def heightForWidth(self, width: int) -> int:",
+    "sha256": "b03b459a6c5881e885ec1c132e96ccf95ad2dce00c2456e048d48a555c6d7287"
+  },
+  "ui/chat/chat_bubble.py:431:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 431,
     "expression": "def __init__(self, text: str, *, is_reply: bool) -> None:",
     "sha256": "e8c078b2bd0e72b8ecbd07a5df29ef2800802e15134c2e49a14356738ea5aa20"
   },
-  "ui/chat/chat_bubble.py:426:routine": {
+  "ui/chat/chat_bubble.py:447:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 426,
+    "line": 447,
     "expression": "def setText(self, text: str | None) -> None:",
     "sha256": "b22436ff07415b67991a0ffbc73170b8c167febf21118ec4853ef9c28bea06a6"
   },
-  "ui/chat/chat_bubble.py:463:routine": {
+  "ui/chat/chat_bubble.py:484:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 463,
+    "line": 484,
     "expression": "def text(self) -> str:",
     "sha256": "a6810e33747080c95d64597130cdf6f2fcc86b65caf8380396617dac2a9d51e3"
   },
-  "ui/chat/chat_bubble.py:467:routine": {
+  "ui/chat/chat_bubble.py:488:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 467,
+    "line": 488,
     "expression": "def set_stream_blocks(self, blocks: list[str], status: str) -> None:",
     "sha256": "45f0e79146bef588e3bdb5c3e8f0cb5b109bd492070e25385c47131cf7b26c49"
   },
-  "ui/chat/chat_bubble.py:514:routine": {
+  "ui/chat/chat_bubble.py:535:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 514,
+    "line": 535,
     "expression": "def setWordWrap(self, on: bool) -> None:",
     "sha256": "4311401e8497e7d1fca816a96d89bfc19c01cffe2b3c5e93b58346852e88196d"
   },
-  "ui/chat/chat_bubble.py:524:routine": {
+  "ui/chat/chat_bubble.py:545:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 524,
+    "line": 545,
     "expression": "def heightForWidth(self, width: int) -> int:",
     "sha256": "f31bc6fe78503e535384a56d7c33b00acbfaa9c86e87fe187cbdb2d15861978c"
   },
-  "ui/chat/chat_bubble.py:551:routine": {
+  "ui/chat/chat_bubble.py:572:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 551,
+    "line": 572,
     "expression": "def sizeHint(self) -> QSize:",
     "sha256": "240bbde905a5f1982fa5d28488ac5813249707903a02c0650cfa9787a4380a85"
   },
-  "ui/chat/chat_bubble.py:557:routine": {
+  "ui/chat/chat_bubble.py:578:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 557,
+    "line": 578,
     "expression": "def minimumSizeHint(self) -> QSize:",
     "sha256": "e4bcc9323391ab7dc151f27da02e4d5911ab2beb3a2a28f9c513b9da7b2ceb1e"
   },
-  "ui/chat/chat_bubble.py:563:routine": {
+  "ui/chat/chat_bubble.py:584:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 563,
+    "line": 584,
     "expression": "def speech_line(self, markdown: str, source: SourceSpan | None, tint: bool) -> QRectF | None:",
     "sha256": "0a3f219384bd02e1cf0d32e8a94fa909a47375f6c6ccda13d742433300df201e"
   },
-  "ui/chat/chat_bubble.py:588:routine": {
+  "ui/chat/chat_bubble.py:609:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 588,
+    "line": 609,
     "expression": "def changeEvent(self, event: QEvent | None) -> None:",
     "sha256": "3a3c69b0f5039578e5eb82e006c277cf0a3a2484d447acadfa7a265f6aeb0af4"
   },
-  "ui/chat/chat_bubble.py:603:routine": {
+  "ui/chat/chat_bubble.py:624:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 603,
+    "line": 624,
     "expression": "def event(self, event: QEvent | None) -> bool:",
     "sha256": "03af3fdd499289eb372854dfed4406fbec25136ac597408e99bfacb0c6fcd456"
   },
-  "ui/chat/chat_bubble.py:614:routine": {
+  "ui/chat/chat_bubble.py:635:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 614,
+    "line": 635,
     "expression": "def mousePressEvent(self, event: QMouseEvent | None) -> None:",
     "sha256": "caefe8be425aeba8da65488a835b586f15921e4c98c464f8400d91096739682b"
   },
-  "ui/chat/chat_bubble.py:631:routine": {
+  "ui/chat/chat_bubble.py:652:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 631,
+    "line": 652,
     "expression": "def paintEvent(self, event: QPaintEvent | None) -> None:",
     "sha256": "8946ee51da383eaedfd9332a6285c42e1654c9d92e16d609f20c5a097fa7bbc7"
   },
-  "ui/chat/chat_bubble.py:666:routine": {
+  "ui/chat/chat_bubble.py:687:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 666,
+    "line": 687,
     "expression": "def _map_source_positions(self, markdown: str, document: QTextDocument) -> list[tuple[SourceSpan, int, int]]:",
     "sha256": "396e2e05da18f92dd51075332048e7c34b43f8d91d3633bcb42a658d83e7ec4e"
   },
-  "ui/chat/chat_bubble.py:695:routine": {
+  "ui/chat/chat_bubble.py:716:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 695,
+    "line": 716,
     "expression": "def _replace_stream_tail(self, document: QTextDocument, prefix: str, tail: str, status: str) -> None:",
     "sha256": "84d34b3cfc57cfa274537ef4ebcfa65dfbb193d4327ae6148ecc46abcccc2d36"
   },
-  "ui/chat/chat_bubble.py:724:routine": {
+  "ui/chat/chat_bubble.py:745:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 724,
+    "line": 745,
     "expression": "def _speech_sources(self, markdown: str, document: QTextDocument, end: int) -> list[tuple[SourceSpan, int, int]]:",
     "sha256": "0522b0c91b3b4e90c4b885d24c27906a7fb122a895125064a8f29fc749ba13dd"
-  },
-  "ui/chat/chat_bubble.py:740:routine": {
-    "category": "routine",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 740,
-    "expression": "def _document_ranges(self, source: SourceSpan, positions: list[tuple[SourceSpan, int, int]]) -> list[tuple[int, int]]:",
-    "sha256": "8d66e5172e5646590cab906af1b08734d51d7fb722bc0cb6849a2cc202f4c7b0"
   },
   "ui/chat/chat_bubble.py:761:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
     "line": 761,
+    "expression": "def _document_ranges(self, source: SourceSpan, positions: list[tuple[SourceSpan, int, int]]) -> list[tuple[int, int]]:",
+    "sha256": "8d66e5172e5646590cab906af1b08734d51d7fb722bc0cb6849a2cc202f4c7b0"
+  },
+  "ui/chat/chat_bubble.py:782:routine": {
+    "category": "routine",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 782,
     "expression": "def _set_tint(self, document: QTextDocument, ranges: list[tuple[int, int]]) -> None:",
     "sha256": "0574aabe424e01b9db5bf18a0245646d7c95896f0262ba4da4ae0761489af6c6"
   },
-  "ui/chat/chat_bubble.py:796:routine": {
+  "ui/chat/chat_bubble.py:817:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 796,
+    "line": 817,
     "expression": "def _break_long_words(self, width: int) -> None:",
     "sha256": "e292131baff84615950bad399e6c46b4a0c259f5b400c876327332844e593979"
   },
-  "ui/chat/chat_bubble.py:812:routine": {
+  "ui/chat/chat_bubble.py:833:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 812,
+    "line": 833,
     "expression": "def _measurement_width(self, width: int) -> int:",
     "sha256": "e57384d12ff01827a65fe9fc6366553c9c0aa49c2ddc1cc052ebc0b5fc4c0873"
   },
-  "ui/chat/chat_bubble.py:819:routine": {
+  "ui/chat/chat_bubble.py:840:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 819,
+    "line": 840,
     "expression": "def _automatic_indent(self) -> int:",
     "sha256": "36915d9ca9132b2106d8b84cd196b800d975c42f45f01e3c55a7efcd6088f2a2"
   },
-  "ui/chat/chat_bubble.py:867:routine": {
+  "ui/chat/chat_bubble.py:888:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 867,
+    "line": 888,
     "expression": "def __init__(self, path: str, hidden: int, chat_bubble: QWidget) -> None:",
     "sha256": "8fe1c8e0e3f700343fdf8d4d8607be8c526a8232184a8556326252a500d878bf"
   },
-  "ui/chat/chat_bubble.py:882:routine": {
+  "ui/chat/chat_bubble.py:903:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 882,
+    "line": 903,
     "expression": "def enterEvent(self, event: QEnterEvent | None) -> None:",
     "sha256": "7d283bb59a6a23c6ce92b8f14c58147525cf2c18fa5e9346fb3970acb124c6a8"
   },
-  "ui/chat/chat_bubble.py:892:routine": {
+  "ui/chat/chat_bubble.py:913:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 892,
+    "line": 913,
     "expression": "def leaveEvent(self, event: QEvent | None) -> None:",
     "sha256": "fe4d08af88018adbff70f0ffedd85d81a623e1b9ce633bf5196506f69917b824"
   },
-  "ui/chat/chat_bubble.py:902:routine": {
+  "ui/chat/chat_bubble.py:923:routine": {
     "category": "routine",
     "source": "ui/chat/chat_bubble.py",
-    "line": 902,
+    "line": 923,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "3f00ac474232b05bb84eac607cf490aa6871de1e395dcf42c8273fe73bf1c693"
   },
@@ -9855,206 +9862,206 @@
     "expression": "if not self.status:",
     "sha256": "ff221e7493123850022b4229849902dd2402c2e3a7c5f3d8e560e42412dc6613"
   },
-  "ui/chat/chat_bubble.py:441:branch": {
+  "ui/chat/chat_bubble.py:462:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 441,
+    "line": 462,
     "expression": "if was_streaming and text == super().text():",
     "sha256": "c8ee28f2415d0c7075071951215f67a98f20a961afaa2c6dbceb75d2ed328c85"
   },
-  "ui/chat/chat_bubble.py:447:branch": {
+  "ui/chat/chat_bubble.py:468:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 447,
+    "line": 468,
     "expression": "if was_streaming:",
     "sha256": "3516a87dc09a43273551198a5ea100e4fc9b27df28e2b543402df8286be21c6b"
   },
-  "ui/chat/chat_bubble.py:449:branch": {
+  "ui/chat/chat_bubble.py:470:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 449,
+    "line": 470,
     "expression": "if selection:",
     "sha256": "cdc46f1fcbe5171d7f3c74918c16f817d261360eeec5b2de565652fe73bfa5b9"
-  },
-  "ui/chat/chat_bubble.py:476:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 476,
-    "expression": "if markup == self.text():",
-    "sha256": "c2fc06dce734cce724ee622296d544a9519c357769df9716eee7fd5d66731351"
-  },
-  "ui/chat/chat_bubble.py:479:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 479,
-    "expression": "if starting:",
-    "sha256": "43bb33d43b34ce78bec3a17b5a8cbdd271e67176fea0dfe0066263bbee2cf77f"
-  },
-  "ui/chat/chat_bubble.py:486:branch": {
-    "category": "branch",
-    "source": "ui/chat/chat_bubble.py",
-    "line": 486,
-    "expression": "if not starting and rebuild:",
-    "sha256": "ebf66e7c55a8054feb494a3147f6a6ec655d1884d48ce40f16e5650811f9ff77"
   },
   "ui/chat/chat_bubble.py:497:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
     "line": 497,
+    "expression": "if markup == self.text():",
+    "sha256": "c2fc06dce734cce724ee622296d544a9519c357769df9716eee7fd5d66731351"
+  },
+  "ui/chat/chat_bubble.py:500:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 500,
+    "expression": "if starting:",
+    "sha256": "43bb33d43b34ce78bec3a17b5a8cbdd271e67176fea0dfe0066263bbee2cf77f"
+  },
+  "ui/chat/chat_bubble.py:507:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 507,
+    "expression": "if not starting and rebuild:",
+    "sha256": "ebf66e7c55a8054feb494a3147f6a6ec655d1884d48ce40f16e5650811f9ff77"
+  },
+  "ui/chat/chat_bubble.py:518:branch": {
+    "category": "branch",
+    "source": "ui/chat/chat_bubble.py",
+    "line": 518,
     "expression": "if starting or rebuild:",
     "sha256": "cda233de6ec997bc5c7795f24a1e62dfb6f140e6ac6f4f25f050a2e8db404457"
   },
-  "ui/chat/chat_bubble.py:501:branch": {
+  "ui/chat/chat_bubble.py:522:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 501,
+    "line": 522,
     "expression": "if prefix:",
     "sha256": "37e38ff00b6e5b8a99d1ded6a29cd3e31abba6bb16c6028d9ec6e607aa185524"
   },
-  "ui/chat/chat_bubble.py:504:branch": {
+  "ui/chat/chat_bubble.py:525:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 504,
+    "line": 525,
     "expression": "if not accessible_text:",
     "sha256": "8574ab912a75c5794affe485973b75e54682cfbc25fe1c5384212a1ea3e8bcf9"
   },
-  "ui/chat/chat_bubble.py:533:branch": {
+  "ui/chat/chat_bubble.py:554:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 533,
+    "line": 554,
     "expression": "if width not in self.heights:",
     "sha256": "3ce27b43de7cb4ab388e9eba115db4e9aac7d7b6973c5bb9d223749c36ff188f"
   },
-  "ui/chat/chat_bubble.py:553:branch": {
+  "ui/chat/chat_bubble.py:574:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 553,
+    "line": 574,
     "expression": "if self.stream_html is not None:",
     "sha256": "4f5e9e1e935d4d96bbe451273aab1886edc4bf7bc2359de323ea167a58ea26ef"
   },
-  "ui/chat/chat_bubble.py:559:branch": {
+  "ui/chat/chat_bubble.py:580:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 559,
+    "line": 580,
     "expression": "if self.stream_html is not None:",
     "sha256": "e693ceae14ede0a593f7f06b48b29824374ffa136ef379be2fd88373c4a6e9e6"
   },
-  "ui/chat/chat_bubble.py:569:branch": {
+  "ui/chat/chat_bubble.py:590:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 569,
+    "line": 590,
     "expression": "if document is None or source is None:",
     "sha256": "9ba9074edf6bd14774a6775993efe0c1278c68bc98565dfddabe937c5ee79cca"
   },
-  "ui/chat/chat_bubble.py:576:branch": {
+  "ui/chat/chat_bubble.py:597:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 576,
+    "line": 597,
     "expression": "if not ranges:",
     "sha256": "bb7129fd3199404f99eb1d5d409186ad42c17b51a2a2251e954244f534bd2dad"
   },
-  "ui/chat/chat_bubble.py:594:branch": {
+  "ui/chat/chat_bubble.py:615:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 594,
+    "line": 615,
     "expression": "if event is not None and event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange, QEvent.Type.ContentsRectChange):",
     "sha256": "4545e8892efea06b02069a78c0c053712291316e379f09d12700165e1ffdd1d4"
   },
-  "ui/chat/chat_bubble.py:605:branch": {
+  "ui/chat/chat_bubble.py:626:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 605,
+    "line": 626,
     "expression": "if isinstance(event, QResizeEvent):",
     "sha256": "cd3eda49dbba019ae1dc5da95d4ee9ac36233ed5a84b88d4e08eeeeff3399ab6"
   },
-  "ui/chat/chat_bubble.py:623:branch": {
+  "ui/chat/chat_bubble.py:644:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 623,
+    "line": 644,
     "expression": "if event is not None and event.button() == Qt.MouseButton.LeftButton and (not event.modifiers() & Qt.KeyboardModifier.ShiftModifier):",
     "sha256": "57dbbdafa8e5b8ae207e2aa1a70ce4eb2aef35ad298b2b9deb58559044e3f7f4"
   },
-  "ui/chat/chat_bubble.py:638:branch": {
+  "ui/chat/chat_bubble.py:659:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 638,
+    "line": 659,
     "expression": "if self.stream_html is not None and event is not None and (not self.hasSelectedText()):",
     "sha256": "7629b7cecb9bc2393f21ee804340a478e894aeda25486e53382a4b597933978b"
   },
-  "ui/chat/chat_bubble.py:675:branch": {
+  "ui/chat/chat_bubble.py:696:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 675,
+    "line": 696,
     "expression": "if not document.toRawText().startswith(self.source_display):",
     "sha256": "f1c23c8cdca21fcd541530a30689a5b291cb3cdc191690bde93d7983a311c9eb"
   },
-  "ui/chat/chat_bubble.py:704:branch": {
+  "ui/chat/chat_bubble.py:725:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 704,
+    "line": 725,
     "expression": "if end >= boundary:",
     "sha256": "cac5d3a1bc26cbe2f74ad3b6fae10ba56c91132f1f40120f5fc15de87b1b3fd6"
   },
-  "ui/chat/chat_bubble.py:714:branch": {
+  "ui/chat/chat_bubble.py:735:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 714,
+    "line": 735,
     "expression": "if extension:",
     "sha256": "b7fd4c227e7e9774ae695f8b007997ed0d084f28506701b7e51ab20a7910852d"
   },
-  "ui/chat/chat_bubble.py:721:branch": {
+  "ui/chat/chat_bubble.py:742:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 721,
+    "line": 742,
     "expression": "if end == boundary:",
     "sha256": "4b5b42f68d228b8439064fa225575b0af3f44a0d2d7aa2c59d5912cb00172fe4"
   },
-  "ui/chat/chat_bubble.py:728:branch": {
+  "ui/chat/chat_bubble.py:749:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 728,
+    "line": 749,
     "expression": "if not self.source_checked:",
     "sha256": "6c0bd5592777eecd749db22e5bca354dec8e2d8ab25ff29fb6a5443c8d3cbcc3"
   },
-  "ui/chat/chat_bubble.py:736:branch": {
+  "ui/chat/chat_bubble.py:757:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 736,
+    "line": 757,
     "expression": "if self.source_positions is None or end > len(self.source_markdown):",
     "sha256": "6bb5c52384b5cfe7fd1734961aff35c2ab2fea32dc32461f38ef8f10e80c9985"
   },
-  "ui/chat/chat_bubble.py:763:branch": {
+  "ui/chat/chat_bubble.py:784:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 763,
+    "line": 784,
     "expression": "if ranges == self.tint_ranges:",
     "sha256": "70b2b22d4fb7b9dbf5c22754a4710662e87c9fb4ae5b3c92ea515ef4aac2f5cd"
   },
-  "ui/chat/chat_bubble.py:802:branch": {
+  "ui/chat/chat_bubble.py:823:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 802,
+    "line": 823,
     "expression": "if not self.wrap_pending or not self.wordWrap():",
     "sha256": "ea5da3b7faecfc49761f7b9eaf55a2c3c9ca9ca58fad97da557f519a7b7133cc"
   },
-  "ui/chat/chat_bubble.py:874:branch": {
+  "ui/chat/chat_bubble.py:895:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 874,
+    "line": 895,
     "expression": "if not self.pixmap.isNull():",
     "sha256": "43ecf76635e7476f59607469619431aa2a2e7fa4d49009694e72d86db43d2654"
   },
-  "ui/chat/chat_bubble.py:910:branch": {
+  "ui/chat/chat_bubble.py:931:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 910,
+    "line": 931,
     "expression": "if self.pixmap.isNull():",
     "sha256": "2d896dd45902f94030f91836a9f490d8f04701df972d250a816724b1f30dc9e0"
   },
-  "ui/chat/chat_bubble.py:920:branch": {
+  "ui/chat/chat_bubble.py:941:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 920,
+    "line": 941,
     "expression": "if self.hidden:",
     "sha256": "0d8b9e7b6f4f7ef5ae34cfc2a6b354a43089f47b6987afecf0ac856629b66f39"
   },
@@ -10072,73 +10079,73 @@
     "expression": "if self.transcript or self.screenshots:",
     "sha256": "1aabfb05eb5cb4df062bddd315b1ceabb6c95fc55a986b79a0632074410b847a"
   },
-  "ui/chat/chat_bubble.py:456:branch": {
+  "ui/chat/chat_bubble.py:477:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 456,
+    "line": 477,
     "expression": "if end < document.characterCount():",
     "sha256": "8c04d8b9c071258610e6fe3effaa2a2996577f274205ce6a5a0cf623171b85c9"
   },
-  "ui/chat/chat_bubble.py:535:branch": {
+  "ui/chat/chat_bubble.py:556:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 535,
+    "line": 556,
     "expression": "if self.is_reply and width == self.width():",
     "sha256": "e7a023635343d3971f52d39660cebea3b3992712f4fb5b676f2552537b5dcf8d"
   },
-  "ui/chat/chat_bubble.py:570:branch": {
+  "ui/chat/chat_bubble.py:591:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 570,
+    "line": 591,
     "expression": "if document is not None:",
     "sha256": "1b6e7f78abf5b68df306030fd6e2bfc69bc25ac397485569c9d438d5502cad09"
   },
-  "ui/chat/chat_bubble.py:606:branch": {
+  "ui/chat/chat_bubble.py:627:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 606,
+    "line": 627,
     "expression": "if self.stream_html is not None and event.size().width() == event.oldSize().width():",
     "sha256": "4c0bdc4a7c45e7197547d4d13ed0bf465da9b079cd33bd3dc4e9b4073973d210"
   },
-  "ui/chat/chat_bubble.py:730:branch": {
+  "ui/chat/chat_bubble.py:751:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 730,
+    "line": 751,
     "expression": "if not (self.source_positions and markdown.startswith(self.source_markdown) and document.toRawText().startswith(self.source_display)):",
     "sha256": "60be949567cafbff3ea65856a0efbe9e1fe25f37b5673699bc5300334ce35f81"
   },
-  "ui/chat/chat_bubble.py:749:branch": {
+  "ui/chat/chat_bubble.py:770:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 749,
+    "line": 770,
     "expression": "if origin[0] >= end:",
     "sha256": "087dc905e6ffcf2af1317959d87064d129f85a74df95060d73ebbc41c3530c04"
   },
-  "ui/chat/chat_bubble.py:755:branch": {
+  "ui/chat/chat_bubble.py:776:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 755,
+    "line": 776,
     "expression": "if ranges and ranges[-1][1] == left:",
     "sha256": "44ba8ab4b7004f4dbf9a3120dc4715bea3234072b297ed6efe69f582170de339"
   },
-  "ui/chat/chat_bubble.py:460:branch": {
+  "ui/chat/chat_bubble.py:481:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 460,
+    "line": 481,
     "expression": "if cursor.selectedText() == selection:",
     "sha256": "4b5007be9fe46db3b2479ff77fe4a435f539e421ef4749bb0dc8160a3af9a813"
   },
-  "ui/chat/chat_bubble.py:782:branch": {
+  "ui/chat/chat_bubble.py:803:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 782,
+    "line": 803,
     "expression": "if left < right:",
     "sha256": "82d3ce05cd4be36ccaef984a67ed2c668f1b866531a0126c857783817956fa24"
   },
-  "ui/chat/chat_bubble.py:688:branch": {
+  "ui/chat/chat_bubble.py:709:branch": {
     "category": "branch",
     "source": "ui/chat/chat_bubble.py",
-    "line": 688,
+    "line": 709,
     "expression": "if origin is not None:",
     "sha256": "8287ce12e89780acb53f294dbcf987c9719c0c3ef9f8d28e35814fb011f54407"
   },

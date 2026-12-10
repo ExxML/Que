@@ -14,6 +14,9 @@ from ui.input.input_field import InputField
 
 # PyQt6's stubs type QTest's C++ namespace functions as instance methods.
 key_click = cast(Callable[[QWidget, Qt.Key], None], QTest.keyClick)
+modified_click = cast(
+    Callable[[QWidget, Qt.Key, Qt.KeyboardModifier], None], QTest.keyClick
+)
 
 
 class PromptHistoryTests(unittest.TestCase):
@@ -56,6 +59,19 @@ class PromptHistoryTests(unittest.TestCase):
         key_click(self.edit, Qt.Key.Key_Up)
         self.assertEqual(self.edit.toPlainText(), "a\nb")
         self.assertEqual(self.edit.textCursor().blockNumber(), 0)
+
+    def test_modified_arrows_and_missing_events_leave_the_draft(self) -> None:
+        """Let Shift, Ctrl and Alt arrows edit as usual and ignore a missing event."""
+        self.edit.setPlainText("draft")
+        self.edit.keyPressEvent(None)
+        for modifier in (
+            Qt.KeyboardModifier.ShiftModifier,
+            Qt.KeyboardModifier.ControlModifier,
+            Qt.KeyboardModifier.AltModifier,
+        ):
+            modified_click(self.edit, Qt.Key.Key_Up, modifier)
+            self.assertEqual(self.edit.toPlainText(), "draft")
+        self.assertEqual(self.edit.history_index, 2)
 
     def test_recalled_prompts_are_copies(self) -> None:
         """Edit a recalled prompt without changing history; sending it adds a new entry."""

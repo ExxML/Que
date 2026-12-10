@@ -70,7 +70,6 @@
   "ui/chat/chat_area.py | If | if step == 0:",
   "ui/chat/chat_bubble.py | FunctionDef | def enterEvent(self, event: QEnterEvent | None) -> None:",
   "ui/chat/chat_bubble.py | FunctionDef | def leaveEvent(self, event: QEvent | None) -> None:",
-  "ui/chat/chat_bubble.py | FunctionDef | def on_toggle() -> None:",
   "ui/chat/chat_bubble.py | FunctionDef | def paintEvent(self, _event: QPaintEvent | None) -> None:",
   "ui/chat/chat_bubble.py | If | if self.hidden:",
   "ui/chat/chat_bubble.py | If | if self.pixmap.isNull():",

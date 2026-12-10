@@ -317,7 +317,7 @@ class ChatBubble(QWidget):
             column (QVBoxLayout): The column to add the transcript and its toggle to.
             max_width (int): The widest the transcript may grow.
         """
-        self.transcript_label = transcript_label = QLabel(self.transcript)
+        self.transcript_label = transcript_label = _FittedLabel(self.transcript)
         transcript_label.setTextFormat(Qt.TextFormat.PlainText)
         transcript_label.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
@@ -396,7 +396,28 @@ class ChatBubble(QWidget):
         return f"<div style='color: {qss(PRIMARY_COLOR, 140)}; font-style: italic;'>{html.escape(self.status, quote=False)}</div>"
 
 
-class _MessageLabel(QLabel):
+class _FittedLabel(QLabel):
+    """Measure a label's height at the width it will have, not the wider layout cell it is aligned in.
+
+    A box layout asks each item's height at the column's width, so a fixed-width wrapped label
+    beside a wider sibling reported fewer lines than it draws and its last lines were clipped.
+    """
+
+    def heightForWidth(self, width: int) -> int:
+        """Return the height at the given width, kept within the label's own width limits.
+
+        Args:
+            width (int): The width the layout offers.
+
+        Returns:
+            int: The height the text needs.
+        """
+        return super().heightForWidth(
+            min(max(width, self.minimumWidth()), self.maximumWidth())
+        )
+
+
+class _MessageLabel(_FittedLabel):
     """Show a message, laying its text out once per width.
 
     QLabel lays the whole rich text out again on every height query, and each resize step

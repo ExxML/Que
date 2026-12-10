@@ -154,46 +154,32 @@
     "enabled": false
   },
   {
-    "accessible": "",
     "class": "QListView",
-    "enabled": false,
     "name": "",
-    "parent_class": "QFrame"
+    "accessible": "",
+    "parent_class": "QFrame",
+    "enabled": false
   },
   {
-    "accessible": "",
     "class": "QListView",
-    "enabled": false,
     "name": "",
-    "parent_class": "QFrame"
+    "accessible": "",
+    "parent_class": "QFrame",
+    "enabled": false
   },
   {
-    "accessible": "",
     "class": "QListView",
-    "enabled": false,
     "name": "",
-    "parent_class": "QFrame"
+    "accessible": "",
+    "parent_class": "QFrame",
+    "enabled": false
   },
   {
-    "accessible": "",
     "class": "QListView",
-    "enabled": false,
     "name": "",
-    "parent_class": "QFrame"
-  },
-  {
     "accessible": "",
-    "class": "QListView",
-    "enabled": true,
-    "name": "",
-    "parent_class": "QFrame"
-  },
-  {
-    "accessible": "",
-    "class": "QListView",
-    "enabled": true,
-    "name": "",
-    "parent_class": "QFrame"
+    "parent_class": "QFrame",
+    "enabled": false
   },
   {
     "class": "QListView",
@@ -210,25 +196,39 @@
     "enabled": true
   },
   {
-    "accessible": "",
     "class": "QListView",
-    "enabled": true,
     "name": "",
-    "parent_class": "QFrame"
+    "accessible": "",
+    "parent_class": "QFrame",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QListView",
-    "enabled": true,
     "name": "",
-    "parent_class": "QFrame"
+    "accessible": "",
+    "parent_class": "QFrame",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QListView",
-    "enabled": true,
     "name": "",
-    "parent_class": "QFrame"
+    "accessible": "",
+    "parent_class": "QFrame",
+    "enabled": true
+  },
+  {
+    "class": "QListView",
+    "name": "",
+    "accessible": "",
+    "parent_class": "QFrame",
+    "enabled": true
+  },
+  {
+    "class": "QListView",
+    "name": "",
+    "accessible": "",
+    "parent_class": "QFrame",
+    "enabled": true
   },
   {
     "class": "QMenu",
@@ -280,95 +280,95 @@
     "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "",
     "class": "QPushButton",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
     "class": "QPushButton",
@@ -574,25 +574,25 @@
     "enabled": false
   },
   {
+    "class": "_SettingsComboBox",
+    "name": "",
     "accessible": "Capture extraction effort",
-    "class": "_SettingsComboBox",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QWidget"
+    "parent_class": "QWidget",
+    "enabled": false
   },
   {
+    "class": "_SettingsComboBox",
+    "name": "",
     "accessible": "Capture extraction model",
-    "class": "_SettingsComboBox",
-    "enabled": false,
-    "name": "",
-    "parent_class": "QWidget"
+    "parent_class": "QWidget",
+    "enabled": false
   },
   {
-    "accessible": "Capture extraction provider",
     "class": "_SettingsComboBox",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Capture extraction provider",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
     "class": "QPushButton",
@@ -660,30 +660,23 @@
   {
     "class": "QPlainTextEdit",
     "name": "",
-    "accessible": "Follow-up reply prompt",
-    "parent_class": "QWidget",
-    "enabled": true
-  },
-  {
-    "class": "QPlainTextEdit",
-    "name": "",
     "accessible": "Everything else prompt",
     "parent_class": "QWidget",
     "enabled": true
   },
   {
-    "accessible": "Extract capture evidence prompt",
     "class": "QPlainTextEdit",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Extract capture evidence prompt",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
-    "accessible": "Fact sheet effort",
     "class": "_SettingsComboBox",
-    "enabled": false,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Fact sheet effort",
+    "parent_class": "QWidget",
+    "enabled": false
   },
   {
     "class": "QPlainTextEdit",
@@ -693,11 +686,11 @@
     "enabled": true
   },
   {
-    "accessible": "Fact sheet model",
     "class": "_SettingsComboBox",
-    "enabled": false,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Fact sheet model",
+    "parent_class": "QWidget",
+    "enabled": false
   },
   {
     "class": "QPlainTextEdit",
@@ -707,11 +700,11 @@
     "enabled": true
   },
   {
-    "accessible": "Fact sheet provider",
     "class": "_SettingsComboBox",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Fact sheet provider",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
     "class": "QPlainTextEdit",
@@ -728,11 +721,11 @@
     "enabled": true
   },
   {
-    "accessible": "Folder source files prompt",
     "class": "QPlainTextEdit",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Folder source files prompt",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
     "class": "QPlainTextEdit",
@@ -752,6 +745,13 @@
     "class": "QPlainTextEdit",
     "name": "",
     "accessible": "Follow-up prompt",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "QPlainTextEdit",
+    "name": "",
+    "accessible": "Follow-up reply prompt",
     "parent_class": "QWidget",
     "enabled": true
   },
@@ -961,23 +961,16 @@
   {
     "class": "QPushButton",
     "name": "",
-    "accessible": "Reset the Follow-up reply prompt to its default",
-    "parent_class": "QWidget",
-    "enabled": false
-  },
-  {
-    "class": "QPushButton",
-    "name": "",
     "accessible": "Reset the Everything else prompt to its default",
     "parent_class": "QWidget",
     "enabled": false
   },
   {
-    "accessible": "Reset the Extract capture evidence prompt to its default",
     "class": "QPushButton",
-    "enabled": false,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Reset the Extract capture evidence prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
   },
   {
     "class": "QPushButton",
@@ -1008,11 +1001,11 @@
     "enabled": false
   },
   {
-    "accessible": "Reset the Folder source files prompt to its default",
     "class": "QPushButton",
-    "enabled": false,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Reset the Folder source files prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
   },
   {
     "class": "QPushButton",
@@ -1032,6 +1025,13 @@
     "class": "QPushButton",
     "name": "",
     "accessible": "Reset the Follow-up prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "Reset the Follow-up reply prompt to its default",
     "parent_class": "QWidget",
     "enabled": false
   },
@@ -1113,11 +1113,11 @@
     "enabled": false
   },
   {
-    "accessible": "Reset the Use capture evidence prompt to its default",
     "class": "QPushButton",
-    "enabled": false,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Reset the Use capture evidence prompt to its default",
+    "parent_class": "QWidget",
+    "enabled": false
   },
   {
     "class": "QPlainTextEdit",
@@ -1176,11 +1176,11 @@
     "enabled": true
   },
   {
-    "accessible": "Send the files in audit-project",
     "class": "QCheckBox",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Send the files in audit-project",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
     "class": "QTabBar",
@@ -1246,11 +1246,11 @@
     "enabled": false
   },
   {
-    "accessible": "Them \u00b7 Playback device",
     "class": "_SettingsComboBox",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Them \u00b7 Playback device",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
     "class": "QPlainTextEdit",
@@ -1288,11 +1288,11 @@
     "enabled": true
   },
   {
-    "accessible": "Use capture evidence prompt",
     "class": "QPlainTextEdit",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "Use capture evidence prompt",
+    "parent_class": "QWidget",
+    "enabled": true
   },
   {
     "class": "QPushButton",
@@ -1309,10 +1309,10 @@
     "enabled": false
   },
   {
-    "accessible": "You \u00b7 Microphone",
     "class": "_SettingsComboBox",
-    "enabled": true,
     "name": "",
-    "parent_class": "QWidget"
+    "accessible": "You \u00b7 Microphone",
+    "parent_class": "QWidget",
+    "enabled": true
   }
 ]
