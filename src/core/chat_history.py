@@ -26,6 +26,8 @@ class Conversation:
     session_id: str = ""
     context_tokens: int = 0  # Tokens in the provider's context after the last reply
     context_window: int = 0  # The model's context window when that reply finished
+    model: str = ""  # The last message's model, or empty in chats from older versions
+    effort: str = ""
 
 
 class ChatHistory:

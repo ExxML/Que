@@ -525,6 +525,56 @@ class HistoryTests(WindowTestCase):
         load.assert_called_once()
         self.assertEqual(self.window.conversations["claude"], saved)
 
+    def test_reopening_a_conversation_resumes_its_model(self) -> None:
+        """Select the chat's last model and effort, or the defaults when it has none available."""
+        pro = ModelOption("pro", "Pro", ("low", "high"))
+        models = ProviderResult("gemini", (FLASH, pro), "")
+        self.store.save("gemini", "flash", "low", "")
+        self.window._apply_models(models)
+        self.sender.set_model("pro")
+        self.sender.set_effort_level("high")
+        with patch.object(self.window.worker, "_run"):
+            self.window.send_message("Question")
+        [saved] = ChatHistory(self.history.path).conversations()
+        self.assertEqual((saved.model, saved.effort), ("pro", "high"))
+        unrecorded = Conversation("gemini", "Saved before models were recorded")
+        removed = Conversation("gemini", "Old model", model="gone", effort="high")
+        self.history.save(unrecorded)
+        self.history.save(removed)
+
+        settings = self.window.input_field.input_settings
+        for conversation, expected in (
+            (unrecorded, ("flash", "low")),
+            (saved, ("pro", "high")),
+            (removed, ("flash", "low")),
+        ):
+            with self.subTest(title=conversation.title):
+                self.window._open_conversation(conversation.conversation_id)
+                self.assertEqual(
+                    (self.sender.model, self.sender.effort_level), expected
+                )
+                self.assertEqual(
+                    (
+                        settings.model_dropdown.current_value,
+                        settings.effort_dropdown.current_value,
+                    ),
+                    expected,
+                )
+
+    def test_reopening_another_providers_chat_resumes_its_model(self) -> None:
+        """Select the chat's model once the models of its provider load."""
+        opus = ModelOption("opus", "Opus", ("low", "high"))
+        sonnet = ModelOption("sonnet", "Sonnet", ("low", "high"))
+        saved = Conversation("claude", "Old chat", model="opus", effort="high")
+        self.history.save(saved)
+        self.load_models()
+        with patch.object(self.window.model_catalog, "refresh", return_value=7):
+            self.window._open_conversation(saved.conversation_id)
+        self.window._on_models_loaded(7, ProviderResult("claude", (sonnet, opus), ""))
+        self.assertEqual(
+            (self.sender.model, self.sender.effort_level), ("opus", "high")
+        )
+
     def test_deleting_the_open_conversation_starts_a_new_chat(self) -> None:
         """Clear the chat and remove it from disk even while a reply is streaming."""
         self.start_turn()

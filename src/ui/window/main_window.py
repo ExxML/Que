@@ -666,7 +666,11 @@ class MainWindow(QWidget):
             or result.provider != self.ai_sender.provider
         ):
             return
-        self._apply_models(result, use_defaults=not bool(self.ai_sender.model))
+        self._apply_models(
+            result,
+            use_defaults=not bool(self.ai_sender.model),
+            conversation=self.conversations[result.provider],
+        )
 
     def _on_models_failed(self, revision: int, error: str) -> None:
         """Display only the latest provider discovery error.
@@ -685,15 +689,24 @@ class MainWindow(QWidget):
             self.ai_sender.provider, self.ai_sender.api_key
         )
 
-    def _apply_models(self, result: ProviderResult, use_defaults: bool = True) -> None:
+    def _apply_models(
+        self,
+        result: ProviderResult,
+        use_defaults: bool = True,
+        conversation: Conversation | None = None,
+    ) -> None:
         """Synchronize the sender and selectors with valid saved defaults.
 
         Args:
             result (ProviderResult): The active provider's model catalog.
             use_defaults (bool): Whether to restore saved defaults instead of current chat overrides.
+            conversation (Conversation, optional): The chat whose last model and effort replace the
+                defaults while that model is still available.
         """
         self.ai_sender.set_models(result.models)
         model, effort = self.ai_sender.settings_store.defaults(result.provider)
+        if conversation is not None and conversation.model in self.ai_sender.models:
+            model, effort = conversation.model, conversation.effort
         if use_defaults and model in self.ai_sender.models:
             self.ai_sender.set_model(model)
         if (
@@ -977,6 +990,8 @@ class MainWindow(QWidget):
         if screenshots:
             user_message["screenshots"] = screenshots
         conversation.messages.append(user_message)
+        conversation.model = interaction_request.model
+        conversation.effort = interaction_request.effort_level
         self._save_conversation(conversation)
 
     def _on_context_used(self, provider: str, tokens: int, window: int) -> None:
@@ -1061,7 +1076,7 @@ class MainWindow(QWidget):
             self._refresh_history()
 
     def _open_conversation(self, conversation_id: str) -> None:
-        """Show a saved conversation and resume its provider context.
+        """Show a saved conversation and resume its provider context, model and effort.
 
         Args:
             conversation_id (str): The saved conversation identifier.
@@ -1086,6 +1101,13 @@ class MainWindow(QWidget):
         )
         self.conversations = {"gemini": None, "claude": None}
         self.conversations[conversation.provider] = conversation
+        if self.ai_sender.models:  # Otherwise applied once the provider's models load
+            self._apply_models(
+                ProviderResult(
+                    conversation.provider, tuple(self.ai_sender.models.values()), ""
+                ),
+                conversation=conversation,
+            )
         self._show_context_usage()
         self.chat_area.load_messages(
             [
