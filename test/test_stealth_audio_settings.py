@@ -472,6 +472,7 @@ class VoiceDownloadTests(WindowTestCase):
 
             snapshot.side_effect = download
             button.click()
+            self.assertTrue(page.voice_download_status.isHidden())
             self._wait_for_download()
             self.assertEqual(button.text(), "Downloaded")
             self.assertFalse(button.isEnabled())

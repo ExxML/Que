@@ -2503,12 +2503,9 @@ class SettingsPage(QWidget):
         )
 
     def _download_voice(self) -> None:
-        """Start the speech download and report its progress in Voice settings."""
-        if self.speaker.download():
-            self.voice_download_status.setText(
-                "Downloading Que's voice. You can keep using Que meanwhile."
-            )
-            self.voice_download_status.show()
+        """Start downloading the speech model."""
+        self.speaker.download()
+        self.voice_download_status.hide()
         self._refresh_voice_buttons()
 
     def _on_voice_downloaded(self, error: str) -> None:
