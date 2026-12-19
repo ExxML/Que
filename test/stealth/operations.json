@@ -12949,185 +12949,185 @@
     "expression": "if frame.isMaximized():",
     "sha256": "e83bb2ac55d5817d068c97990d4da1bbc08b7bf2f9c6b1df2f71b286182f5891"
   },
-  "ui/input/input_settings.py:32:routine": {
+  "ui/input/input_settings.py:39:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 32,
+    "line": 39,
     "expression": "def __init__(self, parent: QWidget) -> None:",
     "sha256": "20a2ef5b84f5d673722d1ffeb41de3f811883830d3b0b199be635c032efbd73f"
   },
-  "ui/input/input_settings.py:62:routine": {
+  "ui/input/input_settings.py:69:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 62,
+    "line": 69,
     "expression": "def set_models(self, models: tuple[ModelOption, ...], model_id: str='', effort: str='') -> None:",
     "sha256": "1d330586d84c7e61a4127847869f3d0d1cd566b1c002ac7cd01edf275a33c9e9"
   },
-  "ui/input/input_settings.py:86:routine": {
+  "ui/input/input_settings.py:93:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 86,
+    "line": 93,
     "expression": "def set_directory(self, directory: str) -> None:",
     "sha256": "bdae3de63cd2a9d2047781741c86e8c666bd5258cd1b502b7f3c1196c49e43ff"
   },
-  "ui/input/input_settings.py:109:routine": {
+  "ui/input/input_settings.py:116:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 109,
+    "line": 116,
     "expression": "def set_recording(self, recording: bool) -> None:",
     "sha256": "e676863037f78a5d832044c2ab93555553eb2f6159ea61c2c1e8a1469ced4e8b"
   },
-  "ui/input/input_settings.py:123:routine": {
+  "ui/input/input_settings.py:130:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 123,
+    "line": 130,
     "expression": "def set_cache_status(self, state: str, tokens: int) -> None:",
     "sha256": "945d4438f942369342b01833867e8ea853ce62f28682cba0740dd29553e7c9d5"
   },
-  "ui/input/input_settings.py:137:routine": {
+  "ui/input/input_settings.py:144:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 137,
+    "line": 144,
     "expression": "def set_context_usage(self, tokens: int, window: int) -> None:",
     "sha256": "ec4e63979ce17785a58876169d093bd11ef16a397a341a10b89975ece9842d48"
   },
-  "ui/input/input_settings.py:152:routine": {
+  "ui/input/input_settings.py:159:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 152,
+    "line": 159,
     "expression": "def show_loading(self) -> None:",
     "sha256": "ee69c9b9e901000213988ba78d551e84c8946ef646ff773664fb9b8989c5075f"
   },
-  "ui/input/input_settings.py:163:routine": {
+  "ui/input/input_settings.py:170:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 163,
+    "line": 170,
     "expression": "def show_model_error(self, error: str) -> None:",
     "sha256": "f208fc00fc6c90fd0d67198a8750694777a54c627e4b363eb8fb21c5bf34e71c"
   },
-  "ui/input/input_settings.py:176:routine": {
+  "ui/input/input_settings.py:183:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 176,
+    "line": 183,
     "expression": "def close_popups(self) -> None:",
     "sha256": "3878f0cb782eee6d295b3ed0de33c425defa41018aa3a35e24b9e928188c60e2"
   },
-  "ui/input/input_settings.py:181:routine": {
+  "ui/input/input_settings.py:188:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 181,
+    "line": 188,
     "expression": "def reposition_popups(self, delta: int) -> None:",
     "sha256": "a824c533a6daceb47d813d367ea84d70d7a52bd6bbede44f94d0ca870ea4505e"
   },
-  "ui/input/input_settings.py:190:routine": {
+  "ui/input/input_settings.py:197:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 190,
+    "line": 197,
     "expression": "def _init_UI(self) -> None:",
     "sha256": "e1b5257566d6ee86688d937d7804aea452bd29d959f7e9f3fa35487954fbb4aa"
   },
-  "ui/input/input_settings.py:230:routine": {
+  "ui/input/input_settings.py:237:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 230,
+    "line": 237,
     "expression": "def _on_model_changed(self, model_id: str) -> None:",
     "sha256": "3d3b89d13c4a9cb075f93a7580ef7d21bd1f14f6e3a3fe0344573513847b2473"
   },
-  "ui/input/input_settings.py:257:routine": {
+  "ui/input/input_settings.py:264:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 257,
+    "line": 264,
     "expression": "def __init__(self) -> None:",
     "sha256": "b21900a5c5a0c19b2273ec11b946de62e32ceded05860ff726e63482f06a0f2e"
   },
-  "ui/input/input_settings.py:265:routine": {
+  "ui/input/input_settings.py:272:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 265,
+    "line": 272,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "441f96dd3dbe681efed36d78d050d25abf1ba5cb9df6cafcdfc31f5f3c44fa5b"
   },
-  "ui/input/input_settings.py:292:routine": {
+  "ui/input/input_settings.py:299:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 292,
+    "line": 299,
     "expression": "def __init__(self) -> None:",
     "sha256": "c080c2cb97d2ba807f1a19f26466ed160d9fcd44603146282af9c42d75e166b9"
   },
-  "ui/input/input_settings.py:303:routine": {
+  "ui/input/input_settings.py:310:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 303,
+    "line": 310,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "98380ac411461d4b77fa64c0f4cfdca3ceac6d8be26f13d77e6ac079d930d5dd"
-  },
-  "ui/input/input_settings.py:323:routine": {
-    "category": "routine",
-    "source": "ui/input/input_settings.py",
-    "line": 323,
-    "expression": "def __init__(self) -> None:",
-    "sha256": "91f2dd158801ceaeb0b0cc565e5bb70c8d260b717e857cfeaffe1f954f977843"
   },
   "ui/input/input_settings.py:330:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
     "line": 330,
-    "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
-    "sha256": "2253ff8b49876024e3a6a0bc9a5808d3cb1fb046009fffacda4a761f3df1c819"
+    "expression": "def __init__(self) -> None:",
+    "sha256": "91f2dd158801ceaeb0b0cc565e5bb70c8d260b717e857cfeaffe1f954f977843"
   },
-  "ui/input/input_settings.py:354:routine": {
+  "ui/input/input_settings.py:337:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 354,
+    "line": 337,
+    "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
+    "sha256": "3ffade19153c435cccf7dd5f14d8ce81dcc9dde69eca2cc74c0ef3fff3b66278"
+  },
+  "ui/input/input_settings.py:365:routine": {
+    "category": "routine",
+    "source": "ui/input/input_settings.py",
+    "line": 365,
     "expression": "def __init__(self) -> None:",
     "sha256": "7686c9ae96fbd1f2fde2b5710027bac1a17bc498e4fadd931ff6495dff0b7692"
   },
-  "ui/input/input_settings.py:362:routine": {
+  "ui/input/input_settings.py:373:routine": {
     "category": "routine",
     "source": "ui/input/input_settings.py",
-    "line": 362,
+    "line": 373,
     "expression": "def paintEvent(self, _event: QPaintEvent | None) -> None:",
     "sha256": "aede5ee5b543473834990c4f614f0bd43b5d02a8948c2512ed1595d833e0503c"
   },
-  "ui/input/input_settings.py:78:branch": {
+  "ui/input/input_settings.py:85:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
-    "line": 78,
+    "line": 85,
     "expression": "if model_id:",
     "sha256": "8f721dfe8ca8299060b837e34c1c65e9838dccda3f10991bc1c6f953f437411f"
   },
-  "ui/input/input_settings.py:82:branch": {
+  "ui/input/input_settings.py:89:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
-    "line": 82,
+    "line": 89,
     "expression": "if effort:",
     "sha256": "d014207e91d616ae476bea60038b8007986043f4a8c90dd33c7d8765117af165"
   },
-  "ui/input/input_settings.py:145:branch": {
+  "ui/input/input_settings.py:152:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
-    "line": 145,
+    "line": 152,
     "expression": "if window <= 0:",
     "sha256": "bce79539e49242faa6266f6635288227ebf4424a26dc4d3c58b7fad6337caafe"
   },
-  "ui/input/input_settings.py:236:branch": {
+  "ui/input/input_settings.py:243:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
-    "line": 236,
+    "line": 243,
     "expression": "if not model_id:",
     "sha256": "8b34346d8f56a1866d670c1443086589e196a095cbaa9c727d34c5feae27e177"
   },
-  "ui/input/input_settings.py:269:branch": {
+  "ui/input/input_settings.py:276:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
-    "line": 269,
+    "line": 276,
     "expression": "if self.isChecked():",
     "sha256": "2cf1daa1f51d6b686b4812f99347d57c7668ca07305cd0c0b0c0b05bdf97ccb4"
   },
-  "ui/input/input_settings.py:279:branch": {
+  "ui/input/input_settings.py:286:branch": {
     "category": "branch",
     "source": "ui/input/input_settings.py",
-    "line": 279,
+    "line": 286,
     "expression": "if self.isChecked():",
     "sha256": "bf7b26e6e9ea467406c730bc251c6e22dfc31e87de8bb3d8b68d6890d75b7e3c"
   },
