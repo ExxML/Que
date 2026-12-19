@@ -216,6 +216,7 @@ class ConfigTransferTests(unittest.TestCase):
                 "claude_directory": str(self.backup.parent),
                 "audio_device_you": "Imported microphone",
                 "audio_device_them": "",
+                "echo_cancellation": "on",
                 "whisper_model": MODEL,
                 "speech_volume": 0,
                 "speech_speed": 200,
@@ -267,6 +268,8 @@ class ConfigTransferTests(unittest.TestCase):
             self.page.audio_combos["you"].currentData(), "Imported microphone"
         )
         self.assertEqual(self.store.audio_device("them"), "Keep speakers")
+        self.assertEqual(self.page.echo_combo.currentData(), "on")
+        self.assertEqual(self.store.echo_cancellation(), "on")
         self.assertEqual(self.page.whisper_combo.currentData(), MODEL)
         self.assertEqual(self.page.speech_volume_slider.value(), 0)
         self.assertEqual(self.page.speech_volume_value.text(), "0%")
@@ -413,6 +416,7 @@ class ConfigTransferTests(unittest.TestCase):
             ("source_skipped", [1]),
             ("cache_background", "yes"),
             ("blank_slate", "yes"),
+            ("echo_cancellation", "sometimes"),
         ):
             with self.subTest(setting=setting, invalid=invalid):
                 self.write_backup({setting: invalid})

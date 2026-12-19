@@ -239,8 +239,8 @@ def scenarios(inventory: dict[str, Any]) -> list[Scenario]:
         ),
         (
             "audio.devices",
-            "Repeat silence/speech/playback using speakers then headset; select and refresh Que's microphone and playback devices while sharing and recording; change and disable devices; test unavailable device and shutdown.",
-            "Verify saved choices across restart and apply them on the next recording. Record devicechange, focus, acquisition errors, mute/end, both transcripts and intentional silence intervals.",
+            "Repeat silence/speech/playback using speakers then headset; select and refresh Que's microphone and playback devices while sharing and recording; switch Echo cancellation between Always off, Automatic and Always on and record with each; change and disable devices; test unavailable device and shutdown.",
+            "Verify saved choices across restart and apply them on the next recording. With speakers, Automatic and Always on keep the page's speech out of You lines; with a headset, Automatic leaves the microphone untouched. Record devicechange, focus, acquisition errors, mute/end, both transcripts and intentional silence intervals.",
             "audio",
         ),
         (

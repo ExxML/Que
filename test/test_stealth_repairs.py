@@ -647,6 +647,7 @@ class AudioHealthTests(unittest.TestCase):
         threads = []
         audio = MagicMock()
         audio.get_default_wasapi_loopback.return_value = {
+            "name": "Speakers [Loopback]",
             "maxInputChannels": 1,
             "defaultSampleRate": 16000,
             "index": 1,
@@ -692,7 +693,12 @@ class AudioHealthTests(unittest.TestCase):
                 stream.is_active.return_value = True
                 audio = MagicMock()
                 audio.open.return_value = stream
-                device = {"maxInputChannels": 1, "defaultSampleRate": 16000, "index": 1}
+                device = {
+                    "name": "Speakers",
+                    "maxInputChannels": 1,
+                    "defaultSampleRate": 16000,
+                    "index": 1,
+                }
                 audio.get_default_wasapi_loopback.return_value = device
                 audio.get_host_api_info_by_type.return_value = {"defaultInputDevice": 1}
                 audio.get_device_info_by_index.return_value = device
@@ -703,16 +709,16 @@ class AudioHealthTests(unittest.TestCase):
                     stop: threading.Event = stop,
                     silence: bytes | None = silence,
                     **_kwargs: object,
-                ) -> bytes:
+                ) -> tuple[float, bytes]:
                     """Return synthetic source data and end after observing recovery."""
                     nonlocal count
                     count += 1
                     if count >= 3:
                         stop.set()
-                        return np.full(1600, 0.1, np.float32).tobytes()
+                        return 0.0, np.full(1600, 0.1, np.float32).tobytes()
                     if silence is None:
                         raise queue.Empty
-                    return silence
+                    return 0.0, silence
 
                 with (
                     patch("core.transcriber.pyaudiowpatch.PyAudio", return_value=audio),
@@ -746,7 +752,9 @@ class AudioHealthTests(unittest.TestCase):
             capture.stream.is_active.return_value = True
             captures[source] = capture
         for _ in range(30):
-            captures["you"].chunks.put(np.zeros(1600, np.float32).tobytes())
+            captures["you"].chunks.put(
+                (time.monotonic(), np.zeros(1600, np.float32).tobytes())
+            )
         stop = threading.Event()
         utterances: queue.Queue[tuple[str, object] | None] = queue.Queue()
         original_poll = self.transcriber._poll_source
@@ -775,6 +783,49 @@ class AudioHealthTests(unittest.TestCase):
         self.assertLess(time.monotonic() - started, 1.0)
         self.assertTrue(captures["you"].chunks.empty())
 
+    def test_echo_cancellation_adds_few_threads_and_leaves_no_trace(self) -> None:
+        """Cap livekit's runtime to a fixed handful of idle threads and clear the variable that caps it."""
+        repository = Path(__file__).resolve().parents[1]
+        probe = """
+import ctypes, json, os
+from ctypes import wintypes
+
+class Entry(ctypes.Structure):
+    _fields_ = [(name, kind) for name, kind in (
+        ("size", wintypes.DWORD), ("usage", wintypes.DWORD), ("thread", wintypes.DWORD),
+        ("owner", wintypes.DWORD), ("base", wintypes.LONG), ("delta", wintypes.LONG),
+        ("flags", wintypes.DWORD))]
+
+def threads():
+    kernel = ctypes.windll.kernel32
+    snapshot = kernel.CreateToolhelp32Snapshot(4, 0)
+    entry = Entry(size=ctypes.sizeof(Entry))
+    count, found = 0, kernel.Thread32First(snapshot, ctypes.byref(entry))
+    while found:
+        count += entry.owner == os.getpid()
+        found = kernel.Thread32Next(snapshot, ctypes.byref(entry))
+    kernel.CloseHandle(snapshot)
+    return count
+
+from core.transcriber import _echo_processor
+before = threads()
+_echo_processor()
+print(json.dumps({"added": threads() - before, "variable": "TOKIO_WORKER_THREADS" in os.environ}))
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", probe],
+            cwd=repository / "src",
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout.splitlines()[-1])
+        # Uncapped, the runtime adds one worker per CPU core (25 on a 20-core machine)
+        self.assertLessEqual(report["added"], 6)
+        self.assertFalse(report["variable"])
+
     def test_dead_stream_and_stale_session(self) -> None:
         """Report dead streams and keep old-session health out of a new recording."""
         transcriber = self.transcriber
@@ -790,6 +841,7 @@ class AudioHealthTests(unittest.TestCase):
         """Surface an audio device that stopped after opening instead of feeding silence forever."""
         audio = MagicMock()
         audio.get_default_wasapi_loopback.return_value = {
+            "name": "Speakers [Loopback]",
             "maxInputChannels": 1,
             "defaultSampleRate": 16000,
             "index": 1,

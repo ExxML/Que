@@ -274,18 +274,6 @@ class TranscriptDeliveryTests(unittest.TestCase):
         self.transcriber.mark_sent(seq - 1)  # A stale commit never resends lines
         self.assertEqual(self.transcriber.pending()[0], "[Them] Yes.")
 
-    def test_speaker_echo_is_merged(self) -> None:
-        """Keep one computer-audio line when the microphone hears the speakers."""
-        self.transcriber.recording = True
-        line = "Return the indices of two numbers that add up to the target."
-        self._record_utterance("you", line)
-        self._record_utterance("them", line.lower())
-        self._record_utterance("you", line)
-        self._record_utterance("you", "Can I assume the input is sorted?")
-        self.assertEqual(
-            [segment.source for segment in self.transcriber.segments], ["them", "you"]
-        )
-
     def test_spoken_reply_is_not_transcribed_as_them(self) -> None:
         """Drop Que's own voice heard on the playback device, but never your own words."""
         self.transcriber.recording = True

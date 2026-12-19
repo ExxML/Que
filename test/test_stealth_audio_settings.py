@@ -209,6 +209,31 @@ class AudioSettingsTests(unittest.TestCase):
         self.audio.get_host_api_info_by_type.assert_not_called()
         self.transcriber.stop()
 
+    def test_echo_cancellation_saves_and_rolls_back(self) -> None:
+        """Default to Automatic, save each choice, and keep the saved one when a write fails."""
+        combo = self.page.echo_combo
+        self.assertEqual(combo.currentData(), "auto")
+        self.assertIn("headphones", self.page.echo_combo.accessibleDescription())
+        combo.setCurrentIndex(combo.findData("on"))
+        self.assertEqual(SettingsStore(self.store.path).echo_cancellation(), "on")
+        with patch("core.settings.os.replace", side_effect=PermissionError):
+            combo.setCurrentIndex(combo.findData("off"))
+        self.assertEqual(combo.currentData(), "on")
+        self.assertIn("could not be saved", self.page.save_status.text())
+        self.store.data["echo_cancellation"] = "sometimes"  # Hand-edited
+        self.assertEqual(self.store.echo_cancellation(), "auto")
+
+    def test_recording_uses_the_saved_echo_cancellation(self) -> None:
+        """Hand the saved mode to the recording when it starts."""
+        self.store.save_echo_cancellation("off")
+        with (
+            patch.object(self.transcriber, "active_model", return_value="tiny.en"),
+            patch("core.transcriber.threading.Thread") as worker,
+        ):
+            self.transcriber.start()
+        self.assertEqual(worker.call_args.kwargs["args"][4], "off")
+        self.transcriber.stop()
+
     def test_unavailable_source_does_not_block_the_other(self) -> None:
         """Warn about the disconnected device and open only the remaining requested source."""
         statuses: list[str] = []

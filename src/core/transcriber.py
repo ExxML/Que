@@ -3,6 +3,7 @@ import queue
 import re
 import threading
 import time
+import winreg
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -40,9 +41,22 @@ VAD_FRAME = 512  # Silero VAD frame at 16 kHz
 VAD_CONTEXT = 64  # Samples of the previous frame Silero VAD expects before each frame
 FILTER_TAPS_PER_RATIO = 20  # Low-pass length per multiple of 16 kHz; longer filters cut aliasing more sharply
 SOURCE_LABELS: dict[str, str] = {"you": "You", "them": "Them"}
-ECHO_SIMILARITY = 0.75  # shortcut: text match only catches whole-utterance echoes, use AEC if partial echoes slip through
-ECHO_WINDOW = 3  # Recent segments checked for speaker echo
+ECHO_SIMILARITY = 0.75  # Share of a heard line that must match what Que just spoke
 ECHO_RUN = 0.6  # Share of a heard line that one unbroken run of Que's words must cover
+# WebRTC cancels echo that lags its call audio by 0 to 500 ms, so the call audio is paired this
+# far ahead of the microphone; speakers add 10 to 300 ms more (Bluetooth is slowest)
+ECHO_LEAD = 0.1
+# The microphone waits this long before cleaning, so its paired call audio (sent every 0.1 s) has arrived
+ECHO_LAG = 0.25
+ECHO_TOLERANCE = 0.05  # Call audio arriving this close to where the last chunk ended continues it unbroken
+ECHO_FRAME = 160  # WebRTC processes 10 ms frames
+# Windows stores each output device's names and type here
+RENDER_DEVICES = r"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render"
+ENDPOINT_NAME = "{a45c254e-df1c-4efd-8020-67d146a850e0},2"  # For example "Headphones"
+DEVICE_DESCRIPTION = "{b3f8fa53-0004-438e-9003-51a46e139bfc},6"  # For example "Buds"
+FORM_FACTOR = "{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},0"
+# Headphones and headsets, which never echo into the microphone
+HEADPHONE_FORM_FACTORS = (3, 5)
 SPOKEN_ECHO_SECONDS = (
     30.0  # How long Que's own speech can come back through the playback device
 )
@@ -117,6 +131,11 @@ class Transcriber(QObject):
         self.vad_session: Any = (
             None  # Shared Silero VAD; each source keeps its own state
         )
+        # WebRTC's echo canceller and livekit's AudioFrame class, kept for the whole session so
+        # later recordings start already adapted to the room
+        self.echo_processor: tuple[Any, Any] | None = None
+        # A closing recording may still use the canceller as the next one starts
+        self.echo_lock = threading.Lock()
         self.downloading = ""  # Model being downloaded, or an empty string
         self.missing_model = False  # Showing the missing-model notice
         self.source_health: dict[str, str] = {}
@@ -170,7 +189,13 @@ class Transcriber(QObject):
         ).start()
         threading.Thread(
             target=self._capture_sources,
-            args=(tuple(SOURCE_LABELS), self.stop_event, utterances, devices),
+            args=(
+                tuple(SOURCE_LABELS),
+                self.stop_event,
+                utterances,
+                devices,
+                self.settings_store.echo_cancellation(),
+            ),
             daemon=True,
         ).start()
         self.status_changed.emit("")
@@ -303,22 +328,6 @@ class Transcriber(QObject):
             ECHO_SIMILARITY,
         ):
             return
-        # Speakers echo into the microphone; keep one line, attributed to the computer audio
-        for index in range(
-            len(self.segments) - 1, len(self.segments) - 1 - ECHO_WINDOW, -1
-        ):
-            if index < 0:
-                break
-            segment = self.segments[index]
-            if (
-                segment.source != source
-                and SequenceMatcher(None, segment.text.lower(), text.lower()).ratio()
-                >= ECHO_SIMILARITY
-            ):
-                if segment.source == "you" and segment.seq > self.sent_seq:
-                    self.segments[index] = TranscriptSegment(segment.seq, "them", text)
-                    self.changed.emit()
-                return
         self.segments.append(TranscriptSegment(self.next_seq, source, text))
         self.next_seq += 1
         self.changed.emit()
@@ -416,6 +425,7 @@ class Transcriber(QObject):
         stop_event: threading.Event,
         utterances: queue.Queue[tuple[str, NDArray[np.float32]] | None],
         devices: dict[str, str] | None = None,
+        echo_mode: str = "auto",
     ) -> None:
         """Own both WASAPI streams and their PortAudio host on one daemon thread.
 
@@ -424,6 +434,7 @@ class Transcriber(QObject):
             stop_event (threading.Event): The recording session's stop flag.
             utterances (queue.Queue): The transcription worker's input queue.
             devices (dict[str, str], optional): The recording's selected device names by source.
+            echo_mode (str): "off", "auto" (off when Them plays on headphones) or "on".
         """
         devices = devices or {}
         audio: Any = None
@@ -443,6 +454,21 @@ class Transcriber(QObject):
                     self._report_source_failure(source, error, stop_event)
                     utterances.put(None)
                     finished.add(source)
+            if {"you", "them"} <= captures.keys() and (
+                echo_mode == "on"
+                or echo_mode == "auto"
+                and not captures["them"].headphones
+            ):
+                try:
+                    captures["you"].echo = captures["them"].echo = (
+                        self._echo_canceller()
+                    )
+                except Exception as error:  # noqa: BLE001
+                    self.session_failed.emit(
+                        f"Echo cancellation is unavailable, so sound from speakers may appear as You: {error}",
+                        False,
+                        stop_event,
+                    )
             while captures and not stop_event.is_set():
                 # Wait only when no source has audio queued, so a silent source never paces the others
                 idle = all(capture.chunks.empty() for capture in captures.values())
@@ -516,6 +542,7 @@ class Transcriber(QObject):
             int(device["defaultSampleRate"]),
             self._vad(),
         )
+        capture.headphones = source == "them" and _headphones(str(device["name"]))
 
         def on_audio(data: bytes, *_args: Any) -> tuple[None, int]:
             """Queue callback audio without blocking PortAudio.
@@ -526,7 +553,7 @@ class Transcriber(QObject):
             Returns:
                 tuple[None, int]: No output audio and the continue flag.
             """
-            capture.chunks.put(data)
+            capture.chunks.put((time.monotonic(), data))
             return None, int(pyaudiowpatch.paContinue)
 
         capture.stream = audio.open(
@@ -562,7 +589,7 @@ class Transcriber(QObject):
             )
         now = time.monotonic()
         try:
-            data = capture.chunks.get(timeout=timeout)
+            arrival, data = capture.chunks.get(timeout=timeout)
         except queue.Empty:
             # Count the silence that actually elapsed since this source was last polled
             utterance = capture.segmenter.feed(
@@ -572,6 +599,11 @@ class Transcriber(QObject):
             samples = _to_mono_16k(data, capture.channels, capture.resampler)
             if samples.size:
                 capture.last_data = now
+            if capture.echo is not None:
+                if capture.source == "them":
+                    capture.echo.add_reference(samples, arrival)
+                else:
+                    samples = capture.echo.cancel(samples, arrival)
             utterance = capture.segmenter.feed(samples)
         capture.last_poll = now
         # A working microphone delivers audio even in silence, while system output delivers
@@ -600,6 +632,13 @@ class Transcriber(QObject):
             utterances (queue.Queue): The transcription queue to complete.
         """
         try:
+            if capture.echo is not None and capture.source == "you":
+                # Clean the microphone audio still waiting for its call audio
+                utterance = capture.segmenter.feed(
+                    capture.echo.cancel(np.zeros(0, np.float32), 0.0, 0.0)
+                )
+                if utterance is not None:
+                    utterances.put((capture.source, utterance))
             utterance = capture.segmenter.flush()
             if utterance is not None:
                 utterances.put((capture.source, utterance))
@@ -750,6 +789,17 @@ class Transcriber(QObject):
                 self.status_changed.emit("")
             return self.model
 
+    def _echo_canceller(self) -> "_EchoCanceller":
+        """Start a recording's echo cancellation on the session's shared, already adapted canceller.
+
+        Returns:
+            _EchoCanceller: A canceller with fresh stream timing.
+        """
+        with self.echo_lock:
+            if self.echo_processor is None:
+                self.echo_processor = _echo_processor()
+        return _EchoCanceller(*self.echo_processor, self.echo_lock)
+
     def _vad(self) -> "_SileroVad | None":
         """Create a source's speech detector on the capture thread.
 
@@ -782,11 +832,110 @@ class _CaptureState:
         self.channels = channels
         self.rate = rate
         self.stream: Any = None
-        self.chunks: queue.Queue[bytes] = queue.Queue()
+        self.chunks: queue.Queue[tuple[float, bytes]] = queue.Queue()  # Arrival, audio
         self.resampler = _Resampler(rate)
         self.segmenter = _Segmenter(vad)
+        self.echo: _EchoCanceller | None = None  # Shared while both sources record
+        self.headphones = False  # System audio that plays on headphones or a headset
         self.last_data = self.last_poll = time.monotonic()
         self.health = ""
+
+
+class _EchoCanceller:
+    """Remove the call audio that the microphone picks up from the speakers.
+
+    WebRTC's echo canceller pairs each microphone frame with the call audio playing at that
+    moment. The loopback sends nothing while nothing plays, so each call-audio chunk is placed
+    on the microphone's sample count by its arrival time, and the microphone waits ECHO_LAG so
+    the call audio it is paired with has arrived.
+    """
+
+    def __init__(self, apm: Any, audio_frame: Any, lock: threading.Lock) -> None:
+        self.apm = apm
+        self.audio_frame = audio_frame  # livekit's AudioFrame class
+        self.lock = lock  # Guards the canceller shared with other recordings
+        self.position = 0  # Microphone sample count of the next sample to clean
+        self.mic: NDArray[np.float32] = np.zeros(0, np.float32)  # Waiting to be cleaned
+        # Call audio paired with the microphone from self.position on
+        self.reference: NDArray[np.float32] = np.zeros(0, np.float32)
+        # Arrival time of the newest microphone chunk, or 0 before one
+        self.mic_time = 0.0
+
+    def add_reference(self, samples: NDArray[np.float32], arrival: float) -> None:
+        """Place call audio at the microphone position it plays at.
+
+        Args:
+            samples (NDArray[np.float32]): The 16 kHz call audio.
+            arrival (float): When the chunk arrived, on the time.monotonic clock.
+        """
+        if not self.mic_time:
+            return
+        mic_end = self.position + self.mic.size
+        end = mic_end + round((arrival - self.mic_time - ECHO_LEAD) * SAMPLE_RATE)
+        if end > mic_end + SAMPLE_RATE:  # The microphone stalled; nothing to pair with
+            return
+        start = end - samples.size - self.position
+        written = self.reference.size
+        # Arrival times jitter; keep continuous playback unbroken
+        if abs(start - written) <= ECHO_TOLERANCE * SAMPLE_RATE:
+            start = written
+        if start < 0:  # Partly older than any microphone audio still waiting
+            samples = samples[-start:]
+            start = 0
+        self.reference = np.concatenate(
+            (
+                self.reference[:start],
+                np.zeros(max(0, start - written), np.float32),
+                samples,
+            )
+        )
+
+    def cancel(
+        self, samples: NDArray[np.float32], arrival: float, lag: float = ECHO_LAG
+    ) -> NDArray[np.float32]:
+        """Queue microphone audio and return the audio old enough to clean, with the echo removed.
+
+        Args:
+            samples (NDArray[np.float32]): The 16 kHz microphone audio.
+            arrival (float): When the chunk arrived, on the time.monotonic clock.
+            lag (float): How much recent audio to keep waiting; 0 cleans everything at the end.
+
+        Returns:
+            NDArray[np.float32]: The cleaned audio, whole frames only.
+        """
+        self.mic = np.concatenate((self.mic, samples))
+        if samples.size:
+            self.mic_time = arrival
+        ready = (
+            max(0, self.mic.size - round(lag * SAMPLE_RATE)) // ECHO_FRAME * ECHO_FRAME
+        )
+        reference = np.zeros(ready, np.float32)
+        paired = self.reference[:ready]
+        reference[: paired.size] = paired  # Silence where nothing played
+        cleaned = np.empty(ready, np.float32)
+        with self.lock:
+            for index in range(0, ready, ECHO_FRAME):
+                frame = slice(index, index + ECHO_FRAME)
+                self.apm.process_reverse_stream(self._frame(reference[frame]))
+                near = self._frame(self.mic[frame])
+                self.apm.process_stream(near)  # Cleans the frame in place
+                cleaned[frame] = np.frombuffer(near.data, np.int16) / 32768
+        self.mic = self.mic[ready:]
+        self.reference = self.reference[ready:]
+        self.position += ready
+        return cleaned
+
+    def _frame(self, samples: NDArray[np.float32]) -> Any:
+        """Convert one 10 ms frame to the 16-bit audio WebRTC processes.
+
+        Args:
+            samples (NDArray[np.float32]): The frame's samples.
+
+        Returns:
+            Any: A livekit AudioFrame.
+        """
+        data = (np.clip(samples, -1.0, 1.0) * 32767).astype(np.int16).tobytes()
+        return self.audio_frame(data, SAMPLE_RATE, 1, ECHO_FRAME)
 
 
 class _Segmenter:
@@ -987,6 +1136,59 @@ def _wasapi_devices(audio: Any) -> dict[str, list[dict[str, Any]]]:
         elif device.get("maxOutputChannels", 0) > 0 and not device["isLoopbackDevice"]:
             devices["speaker"].append(device)
     return devices
+
+
+def _echo_processor() -> tuple[Any, Any]:
+    """Create a WebRTC echo canceller with every other audio cleanup off.
+
+    Returns:
+        tuple[Any, Any]: livekit's AudioProcessingModule and its AudioFrame class.
+    """
+    # livekit's runtime starts an idle worker per CPU core unless capped; the canceller runs on
+    # the calling thread and needs none. The runtime reads this once, when it starts.
+    os.environ["TOKIO_WORKER_THREADS"] = "1"
+    try:
+        from livekit import rtc  # Slow import, only when recording
+
+        # Noise suppression and gain control can swallow soft speech, so only echo is removed
+        apm = rtc.AudioProcessingModule(echo_cancellation=True)
+    finally:
+        # Other programs can read a process's environment
+        os.environ.pop("TOKIO_WORKER_THREADS", None)
+    # Without it, echo lagging its call audio by under 50 ms stays
+    apm.set_stream_delay_ms(0)
+    return apm, rtc.AudioFrame
+
+
+def _headphones(name: str) -> bool:
+    """Check whether Windows lists an output device as headphones or a headset.
+
+    Args:
+        name (str): The device name WASAPI reports, with or without its loopback suffix.
+
+    Returns:
+        bool: Whether it is headphones or a headset; False when unknown, so echo is still removed.
+    """
+    name = name.removesuffix(" [Loopback]")
+    try:
+        devices = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, RENDER_DEVICES)
+    except OSError:
+        return False
+    with devices:
+        for index in range(winreg.QueryInfoKey(devices)[0]):
+            try:
+                with winreg.OpenKey(
+                    devices, rf"{winreg.EnumKey(devices, index)}\Properties"
+                ) as properties:
+                    endpoint, description, form_factor = (
+                        winreg.QueryValueEx(properties, key)[0]
+                        for key in (ENDPOINT_NAME, DEVICE_DESCRIPTION, FORM_FACTOR)
+                    )
+            except OSError:  # A device Windows never finished setting up
+                continue
+            if f"{endpoint} ({description})" == name:
+                return form_factor in HEADPHONE_FORM_FACTORS
+    return False
 
 
 def _recent_echo(spoken: str, heard: str, similarity: float) -> bool:

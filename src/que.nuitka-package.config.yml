@@ -11,3 +11,12 @@
     - from_filenames:
         prefixes:
           - 'espeak-ng'
+
+# Echo cancellation loads livekit_ffi.dll from livekit.rtc.resources by name at recording start,
+# which Nuitka cannot see, and package data never copies DLLs.
+- module-name: 'livekit.rtc'
+  dlls:
+    - from_filenames:
+        relative_path: 'resources'
+        prefixes:
+          - 'livekit_ffi'

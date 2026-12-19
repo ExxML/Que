@@ -53,7 +53,7 @@ Everything here is sent at the start of each new chat, so edits apply to your ne
 ### 4. Set up audio (Settings → Voice and Audio)
 
 - **Voice:** download a **transcription model** (runs locally, never uploaded; larger is more accurate but slower). Optionally download the **speech voice** (~350 MB) to have replies read aloud.
-- **Audio:** pick **You** (your microphone), **Them** (the speakers or headphones the call plays through) and **Speech output** (where Que reads aloud, e.g. your earbuds). Don't share "computer sound" from the speech output device, so read-aloud replies stay out of the call audio.
+- **Audio:** pick **You** (your microphone), **Them** (the speakers or headphones the call plays through) and **Speech output** (where Que reads aloud, e.g. your earbuds). Don't share "computer sound" from the speech output device, so read-aloud replies stay out of the call audio. Speakers work too: Que removes the Them audio from your microphone, so the call doesn't show up as You.
 
 ### 5. During a call
 

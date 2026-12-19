@@ -849,6 +849,11 @@ class SettingsPage(QWidget):
             and self.audio_refresh.isEnabled()
         ):
             self._on_audio_devices_loaded(self.audio_devices, "")
+        if "echo_cancellation" in selected:
+            with QSignalBlocker(self.echo_combo):
+                self.echo_combo.setCurrentIndex(
+                    self.echo_combo.findData(store.echo_cancellation())
+                )
         for key, checkbox, value, signal in (
             (
                 "system_tray",
@@ -1581,6 +1586,41 @@ class SettingsPage(QWidget):
             combo.currentIndexChanged.connect(
                 lambda index, source=source: self._save_audio_device(source, index)
             )
+        echo_hint = (
+            "Removes the call audio your microphone picks up from speakers, so it isn't transcribed "
+            "as You. Automatic turns it on for speakers and off for headphones and headsets, which "
+            "don't echo, using the type each device reports to Windows. It adapts during the first "
+            "30 seconds or so of call audio after Que launches (short echoes can slip through in "
+            "this time). When echo cancellation is enabled with speakers, words you say while "
+            "talking over the computer audio may get cut."
+        )
+        echo_title = QLabel("Echo cancellation")
+        self.echo_combo = _SettingsComboBox()
+        self.echo_combo.setAccessibleName("Echo cancellation")
+        self.echo_combo.setAccessibleDescription(echo_hint)
+        self.echo_combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        self.echo_combo.setMinimumContentsLength(16)
+        for label, mode in (
+            ("Always off", "off"),
+            ("Automatic", "auto"),
+            ("Always on", "on"),
+        ):
+            self.echo_combo.addItem(label, mode)
+        self.echo_combo.setCurrentIndex(
+            self.echo_combo.findData(self.settings_store.echo_cancellation())
+        )
+        echo_title.setBuddy(self.echo_combo)
+        echo_description = QLabel(echo_hint)
+        echo_description.setWordWrap(True)
+        group = QVBoxLayout()
+        group.setSpacing(4)
+        group.addWidget(echo_title)
+        group.addWidget(self.echo_combo)
+        group.addWidget(echo_description)
+        layout.addLayout(group)
+        self.echo_combo.currentIndexChanged.connect(self._save_echo_cancellation)
         hint_label = QLabel(
             "Changes apply the next time you start recording or Que starts reading."
         )
@@ -1688,6 +1728,26 @@ class SettingsPage(QWidget):
                 combo.setCurrentIndex(combo.findData(saved))
             self.save_status.setText(
                 "The audio device could not be saved. Check that Que's data folder is writable."
+            )
+            return
+        self.save_status.setText("Changes saved automatically.")
+
+    def _save_echo_cancellation(self, index: int) -> None:
+        """Save the echo cancellation mode and restore the previous one if the write fails.
+
+        Args:
+            index (int): The selected row.
+        """
+        saved = self.settings_store.echo_cancellation()
+        try:
+            self.settings_store.save_echo_cancellation(
+                str(self.echo_combo.itemData(index))
+            )
+        except OSError:
+            with QSignalBlocker(self.echo_combo):
+                self.echo_combo.setCurrentIndex(self.echo_combo.findData(saved))
+            self.save_status.setText(
+                "Echo cancellation could not be saved. Check that Que's data folder is writable."
             )
             return
         self.save_status.setText("Changes saved automatically.")

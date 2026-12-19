@@ -17,6 +17,11 @@ WHISPER_MODELS: tuple[str, ...] = ("parakeet-tdt-0.6b-v2",)  # Transcription mod
 # Kokoro accepts multipliers from 0.5 to 2.0; store them as whole percentages.
 SPEECH_SPEED_MIN = 50
 SPEECH_SPEED_MAX = 200
+ECHO_CANCELLATION_MODES = (
+    "off",
+    "auto",
+    "on",
+)  # Automatic follows the playback device type
 CONTEXT_DOCUMENTS: dict[str, str] = {
     "resume": "Resume",
     "cover_letter": "Cover letter",
@@ -62,6 +67,7 @@ CONFIG_GROUPS: dict[str, dict[str, str]] = {
         "audio_device_you": "Microphone",
         "audio_device_them": "Playback device",
         "audio_device_speaker": "Speech output",
+        "echo_cancellation": "Echo cancellation",
     },
     "Window": {
         "system_tray": "Show system tray icon",
@@ -260,6 +266,15 @@ class SettingsStore:
         """
         name = self.data.get(f"audio_device_{source}")
         return name if isinstance(name, str) else ""
+
+    def echo_cancellation(self) -> str:
+        """Return when to remove speaker echo from the microphone, defaulting to automatic.
+
+        Returns:
+            str: "off", "auto" or "on".
+        """
+        mode = self.data.get("echo_cancellation")
+        return mode if mode in ECHO_CANCELLATION_MODES else "auto"
 
     def system_tray(self) -> bool:
         """Return whether to show the system tray icon, defaulting to hidden.
@@ -526,6 +541,14 @@ class SettingsStore:
         """
         self._write({**self.data, f"audio_device_{source}": name})
 
+    def save_echo_cancellation(self, mode: str) -> None:
+        """Atomically save when to remove speaker echo from the microphone.
+
+        Args:
+            mode (str): "off", "auto" or "on".
+        """
+        self._write({**self.data, "echo_cancellation": mode})
+
     def save_system_tray(self, enabled: bool) -> None:
         """Atomically save whether to show the system tray icon.
 
@@ -676,6 +699,7 @@ class SettingsStore:
             "audio_device_you": self.audio_device("you"),
             "audio_device_them": self.audio_device("them"),
             "audio_device_speaker": self.audio_device("speaker"),
+            "echo_cancellation": self.echo_cancellation(),
             "system_tray": self.system_tray(),
             "capture_hidden": self.capture_hidden(),
             "click_through": self.click_through(),
@@ -828,6 +852,8 @@ def _valid_config_value(key: str, value: Any) -> bool:
         return value in ("gemini", "claude")
     if key == "whisper_model":
         return value in WHISPER_MODELS
+    if key == "echo_cancellation":
+        return value in ECHO_CANCELLATION_MODES
     if key == "speech_volume":
         return type(value) is int and 0 <= value <= 100
     if key == "speech_speed":

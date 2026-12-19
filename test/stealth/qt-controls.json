@@ -658,6 +658,13 @@
     "enabled": true
   },
   {
+    "class": "_SettingsComboBox",
+    "name": "",
+    "accessible": "Echo cancellation",
+    "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
     "class": "QPlainTextEdit",
     "name": "",
     "accessible": "Everything else prompt",

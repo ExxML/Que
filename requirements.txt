@@ -11,3 +11,4 @@ onnxruntime==1.32.0
 pyaudiowpatch==0.2.12.9
 pypdf==7.1.0
 pygments==2.21.0
+livekit==1.4.0
