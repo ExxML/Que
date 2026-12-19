@@ -1,7 +1,14 @@
 from pathlib import Path
 
 from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QFontMetrics, QPainter, QPainterPath, QPaintEvent, QPen
+from PyQt6.QtGui import (
+    QFontMetrics,
+    QPainter,
+    QPainterPath,
+    QPainterPathStroker,
+    QPaintEvent,
+    QPen,
+)
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
 from core.claude_bridge import describe_cache
@@ -334,18 +341,22 @@ class _CacheIcon(QWidget):
         )
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(QPen(qcolor(color, CONTROL_ALPHA), 1.4))
-        painter.drawEllipse(QRectF(1, 5, 10, 4))
-        sides = QPainterPath(QPointF(1, 7))
-        sides.lineTo(1, 17)
-        sides.arcTo(QRectF(1, 15, 10, 4), 180, 180)
-        sides.lineTo(11, 7)
-        painter.drawPath(sides)
-        # Clipped to between the side strokes, so its ends cannot thicken them where they meet
-        middle = QPainterPath(QPointF(1, 12))
-        middle.arcTo(QRectF(1, 10, 10, 4), 180, 180)
-        painter.setClipRect(QRectF(1.7, 0, 8.6, 24))
-        painter.drawPath(middle)
+        disks = QPainterPath()
+        disks.addEllipse(QRectF(1, 5, 10, 4))
+        disks.moveTo(1, 7)
+        disks.lineTo(1, 17)
+        disks.arcTo(QRectF(1, 15, 10, 4), 180, 180)
+        disks.lineTo(11, 7)
+        disks.moveTo(1, 12)
+        disks.arcTo(QRectF(1, 10, 10, 4), 180, 180)
+        # Antialiasing adds up overlapping outlines within a pixel, brightening and widening the
+        # joints, so fill the strokes merged into one outline; flat caps stop the lines where they end
+        stroker = QPainterPathStroker()
+        stroker.setWidth(1.4)
+        stroker.setCapStyle(Qt.PenCapStyle.FlatCap)
+        painter.fillPath(
+            stroker.createStroke(disks).simplified(), qcolor(color, CONTROL_ALPHA)
+        )
 
 
 class _StopButton(QPushButton):
