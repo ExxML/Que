@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import (
     QFileDialog,
     QMenu,
     QMessageBox,
+    QScrollArea,
     QToolTip,
     QWidget,
 )
@@ -554,6 +555,10 @@ def run() -> dict[str, object]:
                 ),
             ) as refresh_devices:
                 settings_page.tab_bar.setCurrentIndex(audio_tab)
+                audio_scroll = settings_page.tab_pages.currentWidget()
+                assert isinstance(audio_scroll, QScrollArea)
+                # The button sits below the fold on short screens; a click must land on it
+                audio_scroll.ensureWidgetVisible(settings_page.audio_refresh)
                 wait(20)
                 assert settings_page.audio_refresh.isVisible()
                 click(
@@ -572,6 +577,7 @@ def run() -> dict[str, object]:
                 ("audio-you", settings_page.audio_combos["you"], audio_tab),
                 ("audio-them", settings_page.audio_combos["them"], audio_tab),
                 ("audio-speaker", settings_page.audio_combos["speaker"], audio_tab),
+                ("echo", settings_page.echo_combo, audio_tab),
             ):
                 with patch.object(
                     transcriber,
@@ -640,9 +646,13 @@ def run() -> dict[str, object]:
                     f"{name} keyboard selection did not dismiss the popup."
                 )
                 interactions.append(f"combo-{name}-keyboard")
-                if tab == audio_tab:
+                if name.startswith("audio-"):
                     source = name.removeprefix("audio-")
                     assert settings.audio_device(source) == device_names[source][0], (
+                        f"{name} selection was not persisted."
+                    )
+                elif name == "echo":
+                    assert settings.echo_cancellation() == "auto", (
                         f"{name} selection was not persisted."
                     )
             for name, field in (

@@ -15481,7 +15481,7 @@
     "source": "ui/window/settings_page.py",
     "line": 1545,
     "expression": "def _init_audio_tab(self) -> None:",
-    "sha256": "536d4a29316f22b71e7e9f39b2466888a602a3c99ef09f913cfd0e43a98329f2"
+    "sha256": "fe7e0fd249696132dcc04a8c99f7d3133c13657150e66a9dc1e3b83158dc131d"
   },
   "ui/window/settings_page.py:1640:routine": {
     "category": "routine",
