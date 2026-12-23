@@ -29,9 +29,17 @@ from core.chat_history import ChatHistory
 from core.claude_bridge import ClaudeBridge, describe_cache
 from core.document_text import extract_text
 from core.hook_engine import PRESET_COUNT
+from core.hotkeys import hotkey_texts
 from core.model_catalog import ModelOption
 from core.project_sources import plan_sources
-from core.prompts import CAPTURE_PROMPTS, PROMPTS, missing_markers
+from core.prompts import (
+    ANSWER,
+    CAPTURE_PROMPTS,
+    FOLLOW_UP,
+    PROMPTS,
+    fill,
+    missing_markers,
+)
 from core.provider_catalog import ProviderCatalog, ProviderResult
 from core.resume_facts import ResumeFacts
 from core.settings import (
@@ -53,8 +61,10 @@ from ui.theme import (
     SUCCESS_COLOR,
     WARNING_COLOR,
     qss,
+    set_armed,
 )
 from ui.window.config_panel import ConfigPanel
+from ui.window.hotkeys_panel import HotkeysPanel
 
 WHISPER_LABELS: dict[str, str] = {
     "parakeet-tdt-0.6b-v2": "Parakeet TDT 0.6B · English · 670 MB",
@@ -76,6 +86,7 @@ class SettingsPage(QWidget):
     capture_hidden_saved = pyqtSignal(bool)
     click_through_saved = pyqtSignal(bool)
     elevation_saved = pyqtSignal(bool)  # Applies at the next launch, so nothing listens
+    hotkeys_saved = pyqtSignal(object)
     speech_autoscroll_saved = pyqtSignal(bool)
     speech_highlight_saved = pyqtSignal(bool)
 
@@ -146,6 +157,9 @@ class SettingsPage(QWidget):
             QCheckBox
         ] = []  # Every row's source mark, hidden ones included
         self.audio_devices: dict[str, list[str]] = {}
+        self.hotkey_texts: list[
+            tuple[Callable[[str], None], str]
+        ] = []  # Setters for text that names shortcut keys, with its {action} markers
         self._init_UI()
         self._show_resume_details()  # Built at startup so the first open need not wait for it
 
@@ -271,7 +285,7 @@ class SettingsPage(QWidget):
             QFrame#tab_row {{ background: transparent; border-bottom: 1px solid {qss(PRIMARY_COLOR, 40)}; }}
             QTabBar::tab {{
                 color: {qss(PRIMARY_COLOR, 210)}; background: transparent; border: none;
-                border-bottom: 2px solid transparent; padding: 6px 2px; margin-right: 16px;
+                border-bottom: 2px solid transparent; padding: 6px 2px; margin-right: 14px;
             }}
             QTabBar::tab:hover {{ color: {qss(PRIMARY_COLOR, 220)}; }}
             QTabBar::tab:selected {{ color: {qss(PRIMARY_COLOR)}; border-bottom-color: {qss(PRIMARY_COLOR)}; }}
@@ -421,7 +435,7 @@ class SettingsPage(QWidget):
         self._add_toggle(
             layout,
             self.cache_background_checkbox,
-            "Claude only. Caps Lock+Alt+B toggles it. Your instruction, job details, documents, and resume details go in Claude's system prompt on every turn, so new chats reuse Anthropic's prompt cache and start replying sooner. Que also sends a tiny request to fill the cache when they change and about once an hour while you use Claude, which counts toward your plan's usage. Filling the cache takes about 3 seconds after Que starts or the instructions/context change.",
+            "Claude only. {toggle_cache_background} toggles it. Your instruction, job details, documents, and resume details go in Claude's system prompt on every turn, so new chats reuse Anthropic's prompt cache and start replying sooner. Que also sends a tiny request to fill the cache when they change and about once an hour while you use Claude, which counts toward your plan's usage. Filling the cache takes about 3 seconds after Que starts or the instructions/context change.",
         )
         # The cached size, including Claude Code's own instructions; the disks beside the model picker show it too
         self.cache_status = QLabel()
@@ -433,21 +447,27 @@ class SettingsPage(QWidget):
         self._init_capture_settings(layout)
         presets_label = QLabel("Presets")
         presets_description = QLabel(
-            "Press Caps Lock+1 to Caps Lock+0 to switch this chat to a model and effort, such as a fast model for short answers and a high effort for detailed ones. New chat returns to the defaults above."
+            "Each preset's shortcut switches this chat to a model and effort, such as a fast model for short answers and a high effort for detailed ones. New chat returns to the defaults above."
         )
         presets_description.setWordWrap(True)
         presets_form = QFormLayout()
         self.preset_rows: list[tuple[QComboBox, QComboBox]] = []
         for slot in range(1, PRESET_COUNT + 1):
-            shortcut = f"Caps Lock+{slot % 10}"
+            shortcut = f"{{preset_{slot}}}"
+            preset_label = QLabel()
+            self._name_hotkeys(preset_label.setText, shortcut)
             preset_model = _SettingsComboBox()
             preset_model.setSizeAdjustPolicy(
                 QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
             )
             preset_model.setMinimumContentsLength(14)
-            preset_model.setAccessibleName(f"{shortcut} preset model")
+            self._name_hotkeys(
+                preset_model.setAccessibleName, f"{shortcut} preset model"
+            )
             preset_effort = _SettingsComboBox()
-            preset_effort.setAccessibleName(f"{shortcut} preset effort")
+            self._name_hotkeys(
+                preset_effort.setAccessibleName, f"{shortcut} preset effort"
+            )
             row = len(self.preset_rows)
             preset_model.currentIndexChanged.connect(
                 lambda _index, row=row: self._on_preset_model_changed(row)
@@ -456,7 +476,7 @@ class SettingsPage(QWidget):
             preset_row = QHBoxLayout()
             preset_row.addWidget(preset_model, 3)
             preset_row.addWidget(preset_effort, 2)
-            presets_form.addRow(shortcut, preset_row)
+            presets_form.addRow(preset_label, preset_row)
             self.preset_rows.append((preset_model, preset_effort))
         presets_group = QVBoxLayout()
         presets_group.setSpacing(4)
@@ -704,7 +724,7 @@ class SettingsPage(QWidget):
         self._add_toggle(
             window_layout,
             self.click_through_checkbox,
-            "Mouse clicks pass through Que to the windows behind it, so you can't click Que itself. Press Caps Lock+Alt+X to turn click-through on or off.",
+            "Mouse clicks pass through Que to the windows behind it, so you can't click Que itself. Press {toggle_click_through} to turn click-through on or off.",
         )
         self.elevation_checkbox = QCheckBox("Allow shortcuts in admin apps")
         self.elevation_checkbox.setChecked(self.settings_store.elevate_helper())
@@ -722,6 +742,12 @@ class SettingsPage(QWidget):
             "Que asks for administrator permission when it starts, so its shortcuts work and keys stay hidden in apps running as administrator, such as Task Manager. The permission prompt takes focus from the active app, so start Que before opening other apps. Takes effect the next time Que starts.",
         )
         window_layout.addStretch(1)
+        hotkeys_layout = self._add_tab("Hotkeys")
+        self.hotkeys_panel = HotkeysPanel(self.settings_store)
+        self.hotkeys_panel.changed.connect(self.hotkeys_saved)
+        self.hotkeys_saved.connect(self._on_hotkeys_saved)
+        hotkeys_layout.addWidget(self.hotkeys_panel)
+        hotkeys_layout.addStretch(1)
         storage_layout = self._add_tab("Storage")
         self.screenshots_size_label = QLabel()
         self.screenshots_size_label.setTextFormat(Qt.TextFormat.PlainText)
@@ -754,6 +780,7 @@ class SettingsPage(QWidget):
         self.save_status.setWordWrap(True)
         self.save_status.setContentsMargins(22, 0, 22, 0)
         page_layout.addWidget(self.save_status)
+        self.hotkeys_panel.status_changed.connect(self.save_status.setText)
 
     def _load_ai_settings(self) -> None:
         """Reload the saved AI preferences and check the active connection."""
@@ -840,6 +867,9 @@ class SettingsPage(QWidget):
             )
         if any(key.startswith("prompts.") for key in selected):
             self._show_prompts()
+        if "hotkeys" in selected:
+            self.hotkeys_panel.show_hotkeys()
+            self.hotkeys_saved.emit(store.hotkeys())
         if "speech_volume" in selected:
             self._refresh_speech_volume()
         if "speech_speed" in selected:
@@ -932,7 +962,7 @@ class SettingsPage(QWidget):
         self._add_toggle(
             layout,
             self.prompt_protection_checkbox,
-            "Caps Lock+T toggles protection. When off, screenshots and transcripts go directly to the reply provider and the shield beside the model picker disappears.",
+            "{toggle_prompt_protection} toggles protection. When off, screenshots and transcripts go directly to the reply provider and the shield beside the model picker disappears.",
         )
         hint = QLabel(
             "Choose which provider reads screenshots and transcripts before Que replies."
@@ -1347,7 +1377,11 @@ class SettingsPage(QWidget):
         for key, prompt in PROMPTS.items():
             if prompt.section != section:
                 section = prompt.section
-                heading = QLabel(section)
+                heading = QLabel()
+                action = {ANSWER: "answer", FOLLOW_UP: "follow_up"}.get(section)
+                self._name_hotkeys(
+                    heading.setText, f"{section} ({{{action}}})" if action else section
+                )
                 font = heading.font()
                 font.setBold(True)
                 heading.setFont(font)
@@ -1416,7 +1450,11 @@ class SettingsPage(QWidget):
         self.voice_download_status.setAccessibleName("Speech model download status")
         self.voice_download_status.hide()
         layout.addWidget(self.voice_download_status)
-        hint = QLabel("Download Que's voice once to read replies aloud (Caps Lock+R).")
+        hint = QLabel()
+        self._name_hotkeys(
+            hint.setText,
+            "Download Que's voice once to read replies aloud ({speak_latest}).",
+        )
         hint.setWordWrap(True)
         layout.addWidget(hint)
         self._init_speech_follow(layout)
@@ -1561,20 +1599,21 @@ class SettingsPage(QWidget):
             (
                 "speaker",
                 "Speech output",
-                "Choose where Que reads replies aloud (Caps Lock+R), such as your earbuds.",
+                "Choose where Que reads replies aloud ({speak_latest}), such as your earbuds.",
             ),
         ):
             title = QLabel(label)
             combo = _SettingsComboBox()
             combo.setAccessibleName(label)
-            combo.setAccessibleDescription(hint)
+            self._name_hotkeys(combo.setAccessibleDescription, hint)
             combo.setSizeAdjustPolicy(
                 QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
             )
             combo.setMinimumContentsLength(16)
             combo.addItem("Windows default", "")
             title.setBuddy(combo)
-            description = QLabel(hint)
+            description = QLabel()
+            self._name_hotkeys(description.setText, hint)
             description.setWordWrap(True)
             group = QVBoxLayout()
             group.setSpacing(4)
@@ -1783,16 +1822,37 @@ class SettingsPage(QWidget):
         Args:
             layout (QVBoxLayout): The tab layout to add the setting to.
             checkbox (QCheckBox): The checkbox that toggles the setting.
-            hint (str): The explanation of what the setting does.
+            hint (str): What the setting does, with an `{action}` marker for each shortcut's keys.
         """
         group = QVBoxLayout()
         group.setSpacing(4)
         group.addWidget(checkbox)
-        hint_label = QLabel(hint)
+        hint_label = QLabel()
         hint_label.setWordWrap(True)
         group.addWidget(hint_label)
-        checkbox.setAccessibleDescription(hint)
+        for show in (hint_label.setText, checkbox.setAccessibleDescription):
+            self._name_hotkeys(show, hint)
         layout.addLayout(group)
+
+    def _name_hotkeys(self, show: Callable[[str], None], text: str) -> None:
+        """Show text that names shortcut keys, now and whenever they change.
+
+        Args:
+            show (Callable[[str], None]): Displays the text, such as a label's `setText`.
+            text (str): The text, with an `{action}` marker for each shortcut's keys.
+        """
+        self.hotkey_texts.append((show, text))
+        show(fill(text, **hotkey_texts(self.settings_store.hotkeys())))
+
+    def _on_hotkeys_saved(self, hotkeys: dict[str, tuple[int, int]]) -> None:
+        """Name the new keys everywhere on the page.
+
+        Args:
+            hotkeys (dict[str, tuple[int, int]]): The modifier mask and virtual key per action.
+        """
+        texts = hotkey_texts(hotkeys)
+        for show, text in self.hotkey_texts:
+            show(fill(text, **texts))
 
     def _select_provider(self, provider: str) -> None:
         """Retain draft defaults when switching the provider toggle.
@@ -2385,7 +2445,7 @@ class SettingsPage(QWidget):
             self.armed_detail_remove = button
             button.setText("Click again to remove")
             button.setAccessibleDescription("Activate again to remove this link.")
-            self._set_button_armed(button, True)
+            set_armed(button, True)
             return
         details = self._resume_details()
         del details[index]
@@ -2398,7 +2458,7 @@ class SettingsPage(QWidget):
             self.armed_detail_remove = None
             button.setText("Remove")
             button.setAccessibleDescription("")
-            self._set_button_armed(button, False)
+            set_armed(button, False)
 
     def _show_screenshots_size(self) -> None:
         """Display the storage used by stored screenshots and reset the delete button."""
@@ -2434,22 +2494,7 @@ class SettingsPage(QWidget):
         button.setToolTip(
             "This can't be undone. Switch tabs to cancel." if armed else ""
         )
-        self._set_button_armed(button, armed)
-
-    @staticmethod
-    def _set_button_armed(button: QPushButton, armed: bool) -> None:
-        """Apply the settings page's confirmation style to a button.
-
-        Args:
-            button (QPushButton): The button to restyle.
-            armed (bool): Whether the button is asking for confirmation.
-        """
-        # A page rule keyed on this property restyles reliably; clearing a widget's own sheet left it red
-        button.setProperty("armed", armed)
-        style = button.style()
-        assert style is not None
-        style.unpolish(button)
-        style.polish(button)
+        set_armed(button, armed)
 
     def _select_whisper(self, model: str) -> None:
         """Show a transcription model as selected without saving it.
@@ -2924,7 +2969,7 @@ class SettingsPage(QWidget):
         """Restrict a preset's effort choices to its new model, then save the presets.
 
         Args:
-            row (int): The preset's position, from 0 for Caps Lock+1.
+            row (int): The preset's position, from 0.
         """
         preset_model, preset_effort = self.preset_rows[row]
         self._show_preset_efforts(

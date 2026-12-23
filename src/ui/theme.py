@@ -1,4 +1,5 @@
 from PyQt6.QtGui import QColor
+from PyQt6.QtWidgets import QPushButton
 
 PRIMARY_COLOR: tuple[int, int, int] = (255, 255, 255)
 BG_COLOR: tuple[int, int, int] = (20, 20, 20)
@@ -59,6 +60,21 @@ def qcolor(rgb: tuple[int, int, int], alpha: int | None = None) -> QColor:
     if alpha is not None:
         c.setAlpha(alpha)
     return c
+
+
+def set_armed(button: QPushButton, armed: bool) -> None:
+    """Apply the settings page's red confirmation style to a button.
+
+    Args:
+        button (QPushButton): The button to restyle.
+        armed (bool): Whether the button is asking for confirmation or other input.
+    """
+    # A page rule keyed on this property restyles reliably; clearing a widget's own sheet left it red
+    button.setProperty("armed", armed)
+    style = button.style()
+    assert style is not None
+    style.unpolish(button)
+    style.polish(button)
 
 
 def qss(rgb: tuple[int, int, int], alpha: int | None = None) -> str:

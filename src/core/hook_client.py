@@ -149,6 +149,27 @@ class HookClient(QObject):
         """
         self._set_state({"type": "armed", "value": armed, "seq": self.last_press_seq})
 
+    def set_hotkeys(self, hotkeys: dict[str, tuple[int, int]]) -> None:
+        """Give the helper the keys of every shortcut; they apply at once.
+
+        Args:
+            hotkeys (dict[str, tuple[int, int]]): The modifier mask and virtual key per action.
+        """
+        self._set_state(
+            {
+                "type": "hotkeys",
+                "value": {name: list(chord) for name, chord in hotkeys.items()},
+            }
+        )
+
+    def set_recording(self, recording: bool) -> None:
+        """Tell the helper whether key presses choose a new shortcut instead of running one.
+
+        Args:
+            recording (bool): Whether Settings is waiting for a shortcut.
+        """
+        self._set_state({"type": "recording", "value": recording})
+
     def request_quit(self) -> bool:
         """Ask the helper to signal when every owned press is released.
 

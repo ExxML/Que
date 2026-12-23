@@ -431,6 +431,43 @@ def run() -> dict[str, object]:
                 completed.append(surface)
             window.show_settings()
             settings_page = window.settings_page
+            surface = "hotkey-recording"
+            hotkeys = settings_page.hotkeys_panel
+            settings_page.tab_bar.setCurrentIndex(
+                next(
+                    index
+                    for index in range(settings_page.tab_bar.count())
+                    if settings_page.tab_bar.tabText(index) == "Hotkeys"
+                )
+            )
+            wait(40)
+            hotkey_focus = native.GetForegroundWindow()
+            hotkey = hotkeys.buttons["answer"]
+            click(hotkey, hotkey.rect().center(), hit_test=True)
+            assert hotkey.isChecked() and engine.recording
+            with patch("core.hook_engine.user32") as api:
+                # Neither a used shortcut, a function key nor the new keys reach other apps
+                for chord in ((QUE_KEY, ord("E")), (QUE_KEY, 0x74)):
+                    for vk in chord:
+                        key(vk)
+                    for vk in reversed(chord):
+                        key(vk, False)
+                api.CallNextHookEx.assert_not_called()
+            assert window.isVisible() and hotkey.text() == "Caps Lock+F5"
+            assert not engine.recording
+            assert native.GetForegroundWindow() == hotkey_focus, (
+                "Changing a shortcut changed native foreground focus."
+            )
+            assert not native.GetCapture(), "Changing a shortcut grabbed the pointer."
+            for _ in range(2):
+                click(
+                    hotkeys.reset_all_button,
+                    hotkeys.reset_all_button.rect().center(),
+                    hit_test=True,
+                )
+            assert hotkey.text() == "Caps Lock+C"
+            completed.append(surface)
+            interactions.append("hotkey-change")
             settings_page.tab_bar.setCurrentIndex(settings_page.tab_bar.count() - 1)
             config = settings_page.config_panel
             config.folder = str(root)

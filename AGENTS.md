@@ -58,6 +58,7 @@ src/assets/ — Icons and images
 - `core/win32_hook.py` — ctypes bindings for Win32 keyboard hook constants and types
 - `core/ai_sender.py` — Gemini API client using `google-genai` with streaming; supports file attachments and thinking mode
 - `core/ai_receiver.py` — Bridges background `threading.Thread` AI generation with UI via `pyqtSignal`
+- `ui/window/hotkeys_panel.py` — Settings → Hotkeys: records new keys per shortcut (`InputRouter` hands raw keys to a checked `HotkeyButton`), refuses keys another shortcut uses, and resets one or all
 - `ui/window/main_window.py` — Frameless translucent `QWidget` with `WindowStaysOnTopHint | Tool`; re-raises itself every 1s via visibility timer
 - `ui/chat/ai_formatter.py` — Markdown→Qt rich text for `QLabel` (block parser for headings, nested lists, tables, quotes, fenced code; Pygments highlighting in VS Code Dark Modern colours from `theme.CODE_COLORS`); must handle half-streamed text since it re-renders every chunk
 - `ui/chat/latex.py` — Renders LaTeX maths (`$…$`, `\(…\)`, `$$…$$`, `\[…\]`) as Unicode text in Cambria Math; display maths stacks fractions/limits with rich-text tables. No images, so maths stays selectable
@@ -82,6 +83,8 @@ The window background is one translucent fill (`BG_COLOR` at `WINDOW_ALPHA`, pai
 Hotkeys are declared once in `core/hook_engine.py` `HOTKEYS` as `(modifier_bitmask, vk_code, action_name, repeat_allowed, always_active)`; `HookEngine` builds two tables from it:
 - `always_active_hotkeys` — active even when overlay is hidden
 - `main_window_hotkeys` — only active when overlay is visible
+
+Users can change the keys in Settings → Hotkeys. `core/hotkeys.py` holds the labels, key names and rules (always starts with Caps Lock, no two shortcuts share keys); `SettingsStore.hotkeys()` returns the current keys, and only changed ones are saved. A `hotkeys` command updates the running helper, so it never restarts (a restart would lose administrator access). While Settings records new keys, a `recording` command makes the engine send every key to Que instead of running shortcuts, only while Que is in typing mode. Text that names a shortcut must use `chord_text` or an `{action}` marker (`SettingsPage._name_hotkeys`), never fixed keys. A new action also needs a label in `HOTKEY_SECTIONS`.
 
 The helper sends the action name to Que, and `ShortcutManager` runs its `_<action_name>` method.
 

@@ -75,6 +75,8 @@ enum {
     COMMAND_REGIONS = 4,
     COMMAND_QUIT = 5,
     COMMAND_RELEASE_ALL = 6,
+    COMMAND_HOTKEYS = 7,
+    COMMAND_RECORDING = 8,
 };
 
 enum {
@@ -94,11 +96,18 @@ typedef struct {
 } QueRegion;
 
 typedef struct {
+    int32_t mask, vk, action, repeat, always;
+} Hotkey;
+
+typedef struct {
     int32_t type;
     int32_t value;
     uint32_t seq;
     int32_t count;
-    QueRegion regions[QUE_MAX_REGIONS];
+    union {
+        QueRegion regions[QUE_MAX_REGIONS];
+        Hotkey hotkeys[QUE_MAX_HOTKEYS];
+    } table;
 } QueCommand;
 
 typedef struct {
@@ -124,10 +133,6 @@ typedef struct {
     uint32_t dropped_events;
 } QueStats;
 
-typedef struct {
-    int32_t mask, vk, action, repeat, always;
-} Hotkey;
-
 /* Sends replayed key events; SendInput when live, a recorder that re-enters the engine in tests */
 typedef void (*QueSender)(const QueReplay *replays, int count);
 
@@ -147,8 +152,6 @@ typedef struct {
     volatile LONG64 command_tail; /* Written by the hook thread */
 
     /* Policy, fixed before start */
-    Hotkey hotkeys[QUE_MAX_HOTKEYS];
-    int hotkey_count;
     uint8_t modifier_bit[256]; /* Non-zero for modifier keys */
     int8_t modifier_index[256]; /* Bit position in event "held" masks, -1 otherwise */
     int modifier_count;
@@ -159,6 +162,9 @@ typedef struct {
     int que_key; /* Que's shortcut key (Caps Lock): withheld with every modifier and key pressed after it */
 
     /* Decision state, touched only by the deciding thread */
+    Hotkey hotkeys[QUE_MAX_HOTKEYS]; /* The user can change shortcuts while the hooks run */
+    int hotkey_count;
+    int recording; /* While typing in Que, key presses choose a new shortcut instead of running one */
     int window_visible;
     int input_armed;
     int routing_enabled;
@@ -296,7 +302,7 @@ static void apply_command(QueEngine *e, const QueCommand *command) {
         if (count > QUE_MAX_REGIONS) {
             count = QUE_MAX_REGIONS;
         }
-        memcpy(e->regions, command->regions, sizeof(QueRegion) * (size_t)count);
+        memcpy(e->regions, command->table.regions, sizeof(QueRegion) * (size_t)count);
         e->region_count = count;
         break;
     }
@@ -309,6 +315,21 @@ static void apply_command(QueEngine *e, const QueCommand *command) {
         e->routing_enabled = 0;
         e->region_count = 0;
         set_armed(e, 0, 0);
+        break;
+    case COMMAND_HOTKEYS: {
+        int count = command->count;
+        if (count < 0) {
+            count = 0;
+        }
+        if (count > QUE_MAX_HOTKEYS) {
+            count = QUE_MAX_HOTKEYS;
+        }
+        memcpy(e->hotkeys, command->table.hotkeys, sizeof(Hotkey) * (size_t)count);
+        e->hotkey_count = count;
+        break;
+    }
+    case COMMAND_RECORDING:
+        e->recording = command->value != 0;
         break;
     default:
         break;
@@ -498,8 +519,9 @@ static int process_key(QueEngine *e, int code, WPARAM message, int vk, int scan,
     set_flag(e->held_vk, &e->held_vk_count, vk, 1);
     if (!repeated) {
         int windows_held = windows_key_held(e);
+        int recording = e->recording && e->input_armed;
         const Hotkey *entry = NULL;
-        if (!windows_held) {
+        if (!windows_held && !recording) {
             entry = find_hotkey(e, modifiers, vk, 1);
             if (entry == NULL && e->window_visible) {
                 entry = find_hotkey(e, modifiers, vk, 0);
@@ -518,6 +540,10 @@ static int process_key(QueEngine *e, int code, WPARAM message, int vk, int scan,
         if (buffered_find(e, e->que_key) >= 0) {
             /* Que's key never reaches other apps, so neither does a key pressed with it */
             set_flag(e->suppressed_vk, &e->suppressed_vk_count, vk, 1);
+            if (recording) {
+                e->input_vk[vk] = 1;
+                emit_key(e, vk, scan, flags, 1, 0);
+            }
             return CONSUME;
         }
         if (e->input_armed) {
@@ -525,7 +551,7 @@ static int process_key(QueEngine *e, int code, WPARAM message, int vk, int scan,
                          is_system_chord(e, modifiers, vk);
             if (system) {
                 set_armed(e, 0, 1);
-            } else if (!(e->key_class[vk] & CLASS_DEVICE)) {
+            } else if (recording || !(e->key_class[vk] & CLASS_DEVICE)) {
                 set_flag(e->suppressed_vk, &e->suppressed_vk_count, vk, 1);
                 e->input_vk[vk] = 1;
                 emit_key(e, vk, scan, flags, 1, 0);
@@ -876,19 +902,6 @@ QUE_API void que_destroy(QueEngine *e) {
     }
     VirtualUnlock(e, sizeof(QueEngine));
     VirtualFree(e, 0, MEM_RELEASE);
-}
-
-QUE_API int que_add_hotkey(QueEngine *e, int mask, int vk, int action, int repeat, int always) {
-    if (e->hotkey_count >= QUE_MAX_HOTKEYS) {
-        return 0;
-    }
-    Hotkey *h = &e->hotkeys[e->hotkey_count++];
-    h->mask = mask;
-    h->vk = vk & 0xFF;
-    h->action = action;
-    h->repeat = repeat != 0;
-    h->always = always != 0;
-    return 1;
 }
 
 /* Declare a modifier key; call in ascending VK order so event "held" bits sort like VKs. */

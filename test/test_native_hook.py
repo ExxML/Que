@@ -399,7 +399,22 @@ class NativeHookEquivalenceTests(unittest.TestCase):
                                 "value": rng.choice((regions, regions[:1], [])),
                             }
                         )
-                    elif choice < 0.92:
+                    elif choice < 0.86:
+                        driver.apply(
+                            {
+                                "type": "hotkeys",
+                                "value": rng.choice(
+                                    (
+                                        {},
+                                        {"scroll_up": [9, 0x26], "answer": [10, 0x71]},
+                                        {"new_chat": [8, 0xAF], "scroll_down": [8, 9]},
+                                    )
+                                ),
+                            }
+                        )
+                    elif choice < 0.9:
+                        driver.apply({"type": "recording", "value": rng.random() < 0.7})
+                    elif choice < 0.95:
                         driver.apply({"type": "quit"})
                     else:
                         driver.release_all()
@@ -483,6 +498,33 @@ class NativeHookEquivalenceTests(unittest.TestCase):
             [event["name"] for event in driver.python_out.events],
             ["move_window_right"],
         )
+
+    def test_changed_hotkeys_and_recording_decide_alike(self) -> None:
+        """Run changed shortcuts, and hand every chord to Que while recording a new one."""
+        driver = self.driver()
+        driver.apply({"type": "hotkeys", "value": {"new_chat": [8 | 1, 0x74]}})
+        for keys in ((0x14, 0xA2, 0x74), (0x14, ord("N")), (0x14, ord("C"))):
+            for down in (True, False):
+                for key in keys:
+                    self.assertEqual(driver.key(key, down), 1)
+        self.assertEqual(
+            driver.native_out.events,
+            [{"type": "action", "name": name} for name in ("new_chat", "answer")],
+        )
+        driver.apply({"type": "recording", "value": True})
+        driver.key(0x14)
+        driver.key(ord("C"))  # Not typing in Que, so still a shortcut
+        driver.key(ord("C"), False)
+        self.assertEqual(driver.native_out.events[-1]["type"], "action")
+        driver.apply({"type": "armed", "value": True, "seq": 0})
+        for key in (ord("C"), 0x74, 0x5B):
+            self.assertEqual(driver.key(key), 1)
+            self.assertEqual(driver.native_out.events[-1]["vk"], key)
+            self.assertEqual(driver.native_out.events[-1]["held"], [0x14])
+            self.assertEqual(driver.key(key, False), 1)
+        driver.key(0x14, False)
+        self.assertEqual(driver.key(0x74), 1)
+        self.assertEqual(driver.key(0x74, False), 1)
 
     def test_typing_mode_pass_through_list(self) -> None:
         """Typing mode: characters swallowed; F-keys, media, locks and system chords pass."""

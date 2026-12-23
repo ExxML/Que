@@ -90,6 +90,14 @@ class ShortcutManager(QObject):
         self.toggle_cache_background_signal.connect(
             self.main_window.settings_page.cache_background_checkbox.toggle
         )
+        settings_page = self.main_window.settings_page
+        settings_page.hotkeys_saved.connect(self.hook_client.set_hotkeys)
+        settings_page.hotkeys_panel.recording_changed.connect(
+            self.hook_client.set_recording
+        )
+        self.hook_client.set_hotkeys(
+            self.main_window.ai_sender.settings_store.hotkeys()
+        )
         self.hook_client.action.connect(self._run_action)
         self.hook_client.quit_ready.connect(self.quit_signal)
         self.hook_client.failed.connect(self.hook_failed)

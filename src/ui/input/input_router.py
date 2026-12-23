@@ -31,6 +31,7 @@ from core.shortcut_manager import ShortcutManager
 from core.win32_hook import VK_TO_MOD_BIT
 from core.window_policy import native
 from ui.chat.chat_bubble import ChatBubble
+from ui.window.hotkeys_panel import HotkeyButton
 
 native.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
 native.GetWindowRect.restype = wintypes.BOOL
@@ -296,6 +297,10 @@ class InputRouter(QObject):
         """
         target = self._top_popup() or self.target
         if not self._alive(target) or not target.isVisible():
+            return
+        if isinstance(target, HotkeyButton) and target.isChecked():
+            if down and not repeated:
+                target.press_keys(vk, held)
             return
         if isinstance(target, QWidget) and target.property("quePopup"):
             target = target.focusWidget() or target

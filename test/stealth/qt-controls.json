@@ -248,6 +248,13 @@
     "class": "QPushButton",
     "name": "",
     "accessible": "",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "QPushButton",
+    "name": "",
+    "accessible": "",
     "parent_class": "QWidget",
     "enabled": false
   },
@@ -427,6 +434,27 @@
     "enabled": true
   },
   {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Add a screenshot shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Answer with a new screenshot shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Answer without a screenshot shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
     "class": "_SendButton",
     "name": "sendButton",
     "accessible": "Answer",
@@ -438,6 +466,13 @@
     "name": "",
     "accessible": "Audio transcript prompt",
     "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Cache background across chats shortcut",
+    "parent_class": "HotkeysPanel",
     "enabled": true
   },
   {
@@ -609,6 +644,13 @@
     "enabled": true
   },
   {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Click through window shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
     "class": "QPushButton",
     "name": "",
     "accessible": "Close screenshot",
@@ -648,6 +690,13 @@
     "name": "",
     "accessible": "Delete conversation",
     "parent_class": "_ConversationRow",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Dismiss warnings shortcut",
+    "parent_class": "HotkeysPanel",
     "enabled": true
   },
   {
@@ -777,6 +826,13 @@
     "enabled": true
   },
   {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "History shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
     "class": "QCheckBox",
     "name": "",
     "accessible": "Import Instruction",
@@ -847,6 +903,34 @@
     "enabled": true
   },
   {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Make narrower shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Make shorter shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Make taller shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Make wider shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
     "class": "QPlainTextEdit",
     "name": "",
     "accessible": "Missing file or folder prompt",
@@ -858,6 +942,41 @@
     "name": "",
     "accessible": "Model",
     "parent_class": "InputSettings",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Move down shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Move left shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Move right shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Move up shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "New chat shortcut",
+    "parent_class": "HotkeysPanel",
     "enabled": true
   },
   {
@@ -875,6 +994,13 @@
     "enabled": true
   },
   {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Next sentence shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
     "class": "QPlainTextEdit",
     "name": "",
     "accessible": "Out-of-date fact sheet guidance (Claude) prompt",
@@ -889,10 +1015,101 @@
     "enabled": true
   },
   {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Pause or resume reading shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Preset 1 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Preset 10 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Preset 2 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Preset 3 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Preset 4 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Preset 5 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Preset 6 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Preset 7 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Preset 8 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Preset 9 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
     "class": "QPushButton",
     "name": "",
     "accessible": "Previous screenshot",
     "parent_class": "ScreenshotViewer",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Previous sentence shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Prompt injection protection shortcut",
+    "parent_class": "HotkeysPanel",
     "enabled": true
   },
   {
@@ -907,6 +1124,20 @@
     "name": "",
     "accessible": "Question kinds prompt",
     "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Quit Que shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Read the newest reply aloud shortcut",
+    "parent_class": "HotkeysPanel",
     "enabled": true
   },
   {
@@ -949,6 +1180,293 @@
     "name": "",
     "accessible": "Remove resume",
     "parent_class": "QWidget",
+    "enabled": false
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Remove the newest screenshot shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Add a screenshot shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Answer with a new screenshot shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Answer without a screenshot shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Cache background across chats shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Click through window shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Dismiss warnings shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset History shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Make narrower shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Make shorter shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Make taller shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Make wider shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Move down shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Move left shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Move right shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Move up shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset New chat shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Next sentence shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Pause or resume reading shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Preset 1 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Preset 10 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Preset 2 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Preset 3 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Preset 4 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Preset 5 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Preset 6 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Preset 7 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Preset 8 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Preset 9 shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Previous sentence shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Prompt injection protection shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Quit Que shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Read the newest reply aloud shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Remove the newest screenshot shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Scroll down shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Scroll up shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Show or hide Que shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Start or stop transcribing shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Stop the reply shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Suggest a follow-up shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": false
+  },
+  {
+    "class": "_ResetButton",
+    "name": "",
+    "accessible": "Reset Type into Que, or stop typing shortcut",
+    "parent_class": "HotkeysPanel",
     "enabled": false
   },
   {
@@ -1176,6 +1694,20 @@
     "enabled": true
   },
   {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Scroll down shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Scroll up shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
     "class": "QCheckBox",
     "name": "",
     "accessible": "Select audit-project for a fact sheet",
@@ -1211,6 +1743,13 @@
     "enabled": true
   },
   {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Show or hide Que shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
     "class": "QPushButton",
     "name": "",
     "accessible": "Show transcript, 2 lines not yet sent",
@@ -1239,10 +1778,31 @@
     "enabled": true
   },
   {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Start or stop transcribing shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
     "class": "_StopButton",
     "name": "",
     "accessible": "Stop generating",
     "parent_class": "InputSettings",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Stop the reply shortcut",
+    "parent_class": "HotkeysPanel",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Suggest a follow-up shortcut",
+    "parent_class": "HotkeysPanel",
     "enabled": true
   },
   {
@@ -1264,6 +1824,13 @@
     "name": "",
     "accessible": "Them \u00b7 Playback device",
     "parent_class": "QWidget",
+    "enabled": true
+  },
+  {
+    "class": "HotkeyButton",
+    "name": "",
+    "accessible": "Type into Que, or stop typing shortcut",
+    "parent_class": "HotkeysPanel",
     "enabled": true
   },
   {

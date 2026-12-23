@@ -12,6 +12,7 @@ from PyQt6.QtGui import (
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
 from core.claude_bridge import describe_cache
+from core.hotkeys import DEFAULT_HOTKEYS, chord_text
 from core.model_catalog import ModelOption
 from ui.input.selection_dropdown import SelectionDropdown
 from ui.theme import (
@@ -46,7 +47,6 @@ class InputSettings(QWidget):
         self.model_dropdown.setAccessibleName("Model")
         self.effort_dropdown.setAccessibleName("Reasoning effort")
         self.record_button = _RecordButton()
-        self.set_recording(False)
         self.stop_button = _StopButton()
         self.stop_button.hide()  # Shown only while a reply is generating
         self.shield_icon = _ShieldIcon()
@@ -64,6 +64,7 @@ class InputSettings(QWidget):
         self.clear_directory_button.setToolTip(
             "Use no directory so Claude sees no project files"
         )
+        self.set_hotkeys(DEFAULT_HOTKEYS)
         self._init_UI()
 
     def set_models(
@@ -113,6 +114,23 @@ class InputSettings(QWidget):
         )
         self.clear_directory_button.setVisible(bool(directory))
 
+    def set_hotkeys(self, hotkeys: dict[str, tuple[int, int]]) -> None:
+        """Name the user's own shortcut keys in tooltips.
+
+        Args:
+            hotkeys (dict[str, tuple[int, int]]): The modifier mask and virtual key per action.
+        """
+        self.hotkeys = hotkeys
+        self.set_recording(self.record_button.isChecked())
+        self.shield_icon.setToolTip(
+            "Prompt injection protection is on: a separate request reads screenshots and "
+            "transcripts first, so text planted on screen can't hijack the reply. "
+            f"{chord_text(hotkeys['toggle_prompt_protection'])} toggles it."
+        )
+        self.stop_button.setToolTip(
+            f"Stop generating ({chord_text(hotkeys['stop_generation'])})"
+        )
+
     def set_recording(self, recording: bool) -> None:
         """Show whether audio is being recorded.
 
@@ -120,10 +138,13 @@ class InputSettings(QWidget):
             recording (bool): Whether recording is active.
         """
         self.record_button.setChecked(recording)
-        self.record_button.setToolTip(
-            "Stop recording audio (Caps Lock+Alt+R)"
+        action = (
+            "Stop recording audio"
             if recording
-            else "Record and transcribe your microphone and computer audio (Caps Lock+Alt+R)"
+            else "Record and transcribe your microphone and computer audio"
+        )
+        self.record_button.setToolTip(
+            f"{action} ({chord_text(self.hotkeys['toggle_recording'])})"
         )
         self.record_button.update()
 
@@ -301,11 +322,6 @@ class _ShieldIcon(QWidget):
         # As wide as the glyph, so the row's spacing alone separates it from its neighbours
         self.setFixedSize(14, 24)
         self.setAccessibleName("Prompt injection protection")
-        self.setToolTip(
-            "Prompt injection protection is on: a separate request reads screenshots and "
-            "transcripts first, so text planted on screen can't hijack the reply. "
-            "Caps Lock+T toggles it."
-        )
 
     def paintEvent(self, _event: QPaintEvent | None) -> None:
         """Paint the shield outline in the idle icon color."""
@@ -367,7 +383,6 @@ class _StopButton(QPushButton):
         self.setFixedSize(24, 24)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setAccessibleName("Stop generating")
-        self.setToolTip("Stop generating (Caps Lock+Esc)")
         self.setStyleSheet("QPushButton { background: transparent; border: none; }")
 
     def paintEvent(self, _event: QPaintEvent | None) -> None:

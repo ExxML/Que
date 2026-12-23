@@ -18,18 +18,19 @@ from core.hook_engine import (
     ACTION_NAMES,
     CHORD_BITS,
     DEVICE_KEYS,
-    HOTKEYS,
     QUE_KEY,
     SYSTEM_CHORDS,
     TICK_MASK,
     WINDOWS_KEYS,
     InputMonitor,
+    bound_hotkeys,
     key_identity,
     timed_key_identity,
 )
 
 LIBRARY_PATH = Path(__file__).resolve().parents[1] / "assets" / "que_hook.dll"
 MAX_REGIONS = 32
+MAX_HOTKEYS = 64
 STATUS_KEYBOARD = 0x01
 STATUS_MOUSE = 0x02
 STATUS_MEMORY_LOCKED = 0x04
@@ -43,6 +44,8 @@ COMMANDS = {
     "regions": 4,
     "quit": 5,
     "release_all": 6,
+    "hotkeys": 7,
+    "recording": 8,
 }
 EVENT_ACTION = 1
 EVENT_ARMED = 3
@@ -109,7 +112,7 @@ class NativeHookEngine:
         command.type = COMMANDS.get(str(kind), 0)
         if not command.type:
             return
-        if kind in ("visible", "armed", "routing"):
+        if kind in ("visible", "armed", "routing", "recording"):
             command.value = bool(message["value"])
         if kind == "armed":
             command.seq = int(message["seq"])
@@ -117,8 +120,15 @@ class NativeHookEngine:
             regions = list(message["value"])[:MAX_REGIONS]
             command.count = len(regions)
             for index, (hwnd, left, top, right, bottom) in enumerate(regions):
-                command.regions[index] = _Region(
+                command.table.regions[index] = _Region(
                     int(hwnd), int(left), int(top), int(right), int(bottom)
+                )
+        if kind == "hotkeys":
+            hotkeys = bound_hotkeys(message["value"])
+            command.count = len(hotkeys)
+            for index, (mask, vk, name, repeat, always) in enumerate(hotkeys):
+                command.table.hotkeys[index] = _Hotkey(
+                    mask, vk, ACTION_NAMES.index(name), repeat, always
                 )
         self._send(command)
 
@@ -316,10 +326,7 @@ class NativeHookEngine:
 
     def _configure(self) -> None:
         """Load the hotkey, modifier and key-class tables into the compiled engine."""
-        for mask, vk, name, repeat, always in HOTKEYS:
-            self.library.que_add_hotkey(
-                self.handle, mask, vk, ACTION_NAMES.index(name), repeat, always
-            )
+        self.apply({"type": "hotkeys", "value": {}})
         for vk in self.modifiers:
             self.library.que_add_modifier(self.handle, vk, CHORD_BITS[vk])
         self.library.que_set_que_key(self.handle, QUE_KEY)
@@ -425,7 +432,6 @@ def _declare(library: ctypes.CDLL) -> None:
     signatures: dict[str, tuple[Any, list[Any]]] = {
         "que_create": (handle, []),
         "que_destroy": (None, [handle]),
-        "que_add_hotkey": (ctypes.c_int, [handle, *[ctypes.c_int] * 5]),
         "que_add_modifier": (ctypes.c_int, [handle, ctypes.c_int, ctypes.c_int]),
         "que_set_key_class": (None, [handle, ctypes.c_int, ctypes.c_int]),
         "que_add_system_chord": (ctypes.c_int, [handle, ctypes.c_int, ctypes.c_int]),
@@ -483,6 +489,24 @@ class _Region(ctypes.Structure):
     ]
 
 
+class _Hotkey(ctypes.Structure):
+    """Represent Hotkey: one shortcut's keys, action index and behaviour."""
+
+    _fields_ = [
+        ("mask", ctypes.c_int32),
+        ("vk", ctypes.c_int32),
+        ("action", ctypes.c_int32),
+        ("repeat", ctypes.c_int32),
+        ("always", ctypes.c_int32),
+    ]
+
+
+class _Table(ctypes.Union):
+    """Represent the table a QueCommand carries: window regions or shortcuts."""
+
+    _fields_ = [("regions", _Region * MAX_REGIONS), ("hotkeys", _Hotkey * MAX_HOTKEYS)]
+
+
 class _Command(ctypes.Structure):
     """Represent QueCommand: one state update for the hook thread."""
 
@@ -491,7 +515,7 @@ class _Command(ctypes.Structure):
         ("value", ctypes.c_int32),
         ("seq", ctypes.c_uint32),
         ("count", ctypes.c_int32),
-        ("regions", _Region * MAX_REGIONS),
+        ("table", _Table),
     ]
 
 

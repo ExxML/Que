@@ -10,6 +10,7 @@ import win32crypt  # type: ignore[import-untyped]
 
 from core.capture_evidence import ExtractionSettings
 from core.hook_engine import PRESET_COUNT
+from core.hotkeys import changed_hotkeys, resolve_hotkeys
 from core.prompts import DEFAULT_PROMPTS, PROMPTS, missing_markers
 from core.resume_facts import save_sheet, sheet_record
 
@@ -38,7 +39,7 @@ CONFIG_GROUPS: dict[str, dict[str, str]] = {
         "gemini_key": "Gemini API key",
         "claude_directory": "Default Claude directory",
         **{
-            f"presets.{provider}.{slot}": f"{provider.title()} preset · Caps Lock+{(slot + 1) % 10}"
+            f"presets.{provider}.{slot}": f"{provider.title()} preset {slot + 1}"
             for provider in ("gemini", "claude")
             for slot in range(PRESET_COUNT)
         },
@@ -75,6 +76,7 @@ CONFIG_GROUPS: dict[str, dict[str, str]] = {
         "click_through": "Click through window",
         "elevate_helper": "Allow shortcuts in admin apps",
     },
+    "Hotkeys": {"hotkeys": "Keyboard shortcuts"},
     "Prompts": {
         f"prompts.{key}": f"{prompt.section} · {prompt.label}"
         for key, prompt in PROMPTS.items()
@@ -338,6 +340,14 @@ class SettingsStore:
             else default
             for key, default in DEFAULT_PROMPTS.items()
         }
+
+    def hotkeys(self) -> dict[str, tuple[int, int]]:
+        """Return the keys of every shortcut, using defaults for unchanged ones.
+
+        Returns:
+            dict[str, tuple[int, int]]: The modifier mask and virtual key per action.
+        """
+        return resolve_hotkeys(self.data.get("hotkeys"))
 
     def context_documents(self) -> dict[str, tuple[str, str]]:
         """Return the saved documents that give the AI context about the user.
@@ -612,6 +622,14 @@ class SettingsStore:
             custom[key] = text
         self._write({**self.data, "prompts": custom})
 
+    def save_hotkeys(self, hotkeys: dict[str, tuple[int, int]]) -> None:
+        """Atomically save the shortcuts' keys, forgetting those that match the defaults.
+
+        Args:
+            hotkeys (dict[str, tuple[int, int]]): The modifier mask and virtual key per action.
+        """
+        self._write({**self.data, "hotkeys": changed_hotkeys(hotkeys)})
+
     def save_context_document(self, kind: str, name: str, text: str) -> None:
         """Atomically save a context document, or remove it when the text is empty.
 
@@ -704,6 +722,7 @@ class SettingsStore:
             "capture_hidden": self.capture_hidden(),
             "click_through": self.click_through(),
             "elevate_helper": self.elevate_helper(),
+            "hotkeys": changed_hotkeys(self.hotkeys()),
             **{f"prompts.{key}": text for key, text in self.prompts().items()},
         }
 
@@ -894,6 +913,13 @@ def _valid_config_value(key: str, value: Any) -> bool:
             _has_string_fields(sheet, "path", "fingerprint", "text")
             and bool(sheet["path"] and sheet["text"])
             for sheet in value
+        )
+    if key == "hotkeys":
+        # Refused rather than partly dropped, so an import never binds other keys than it shows
+        hotkeys = resolve_hotkeys(value)
+        return isinstance(value, dict) and all(
+            isinstance(chord, list) and hotkeys.get(name) == tuple(chord)
+            for name, chord in value.items()
         )
     if key.startswith("prompts."):
         return isinstance(value, str) and _valid_prompt(key.partition(".")[2], value)

@@ -62,7 +62,7 @@ Everything here is sent at the start of each new chat, so edits apply to your ne
 3. To steer it, type a note first (the question, a hint or "system design"). **Caps+F** lets you type into Que while the other app keeps focus. **Caps+C** sends the note with the answer.
 4. Read the reply, or press **Caps+R** to hear it.
 
-Every shortcut starts with **Caps Lock**, which never toggles while Que runs. Shortcut keys aren't passed on to other apps.
+Every shortcut starts with **Caps Lock**, which never toggles while Que runs. Shortcut keys aren't passed on to other apps. These are the defaults; change any of them in Settings → **Hotkeys**.
 
 | Shortcut | Action |
 |---|---|
@@ -96,6 +96,7 @@ Every shortcut starts with **Caps Lock**, which never toggles while Que runs. Sh
 - **History:** completed chats are saved locally and can be resumed from the sidebar with the model and effort they last used. Delete one with its × button or the Delete key (press twice). Stopped or failed replies aren't saved.
 - **Admin apps** (Settings → Window): turn on **Allow shortcuts in admin apps** so shortcuts also work in apps like Task Manager. Que then asks for administrator permission when it starts, so start Que before other apps.
 - **System tray icon** (Settings → Window): optional. Without it, use **Caps+E** and **Caps+Alt+Shift+Q**.
+- **Hotkeys** (Settings → Hotkeys): click a shortcut and press its new keys. Caps Lock always stays the first key. The arrow beside a changed shortcut restores its default, and **Reset all** (click twice) restores every one.
 - **Prompts** (Settings → Prompts): edit any text Que sends to the AI. Keep the `{markers}`.
 - **Storage** (Settings → Storage): delete saved screenshots to free space.
 - **Config** (Settings → Config): export your settings to a backup, or import selected ones from it.

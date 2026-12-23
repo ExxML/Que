@@ -69,6 +69,9 @@
     "ui/window/config_panel.py:ConfigPanel.__init__/QPushButton/bbac1d2796/1": "QPushButton('Import settings\u2026')",
     "ui/window/config_panel.py:ConfigPanel.__init__/QPushButton/ce9ef03313/1": "QPushButton('Import selected')",
     "ui/window/config_panel.py:ConfigPanel._show_review/QCheckBox/1b56e10564/1": "QCheckBox(label)",
+    "ui/window/hotkeys_panel.py:HotkeysPanel.__init__/QPushButton/0f788d8081/1": "QPushButton()",
+    "ui/window/hotkeys_panel.py:HotkeysPanel._row/HotkeyButton/199fd2e4e1/1": "HotkeyButton()",
+    "ui/window/hotkeys_panel.py:HotkeysPanel._row/_ResetButton/681f8e16f5/1": "_ResetButton()",
     "ui/window/settings_page.py:SettingsPage._init_speech_settings/_SettingsComboBox/31c981dd76/1": "_SettingsComboBox()",
     "ui/window/settings_page.py:SettingsPage._init_speech_settings/QPushButton/4f8a6225e5/1": "QPushButton('Download')",
     "ui/window/settings_page.py:SettingsPage._init_speech_settings/QPushButton/19972d973e/1": "QPushButton('Test voice')",
@@ -330,6 +333,16 @@
     "ui/window/settings_page.py:SettingsPage._init_UI/self.blank_slate_checkbox.toggled.connect(lambda enabled: self._save_toggle(self.settings_store.save_blank_slate, self.blank_slate_saved, 'blank-slate chats', enabled))",
     "ui/window/settings_page.py:SettingsPage._show_resume_details/source_mark.toggled.connect(self._save_source_skipped)",
     "core/ai_receiver.py:AIReceiver.__init__/self.usage.connect(self._on_response_usage)",
-    "ui/window/main_window.py:MainWindow.__init__/self.worker.context_used.connect(self._on_context_used)"
+    "core/shortcut_manager.py:ShortcutManager.__init__/settings_page.hotkeys_panel.recording_changed.connect(self.hook_client.set_recording)",
+    "core/shortcut_manager.py:ShortcutManager.__init__/settings_page.hotkeys_saved.connect(self.hook_client.set_hotkeys)",
+    "ui/window/hotkeys_panel.py:HotkeysPanel.__init__/self.reset_all_button.clicked.connect(self._reset_all)",
+    "ui/window/hotkeys_panel.py:HotkeysPanel._row/button.keys_pressed.connect(lambda mask, vk, name=name: self._on_keys_pressed(name, (mask, vk)))",
+    "ui/window/hotkeys_panel.py:HotkeysPanel._row/button.toggled.connect(lambda recording, name=name: self._on_recording(name, recording))",
+    "ui/window/hotkeys_panel.py:HotkeysPanel._row/reset.clicked.connect(lambda _checked, name=name: self._reset(name))",
+    "ui/window/main_window.py:MainWindow.__init__/self.worker.context_used.connect(self._on_context_used)",
+    "ui/window/main_window.py:MainWindow.__init__/self.settings_page.hotkeys_saved.connect(self._show_hotkeys)",
+    "ui/window/settings_page.py:SettingsPage._init_UI/self.hotkeys_panel.changed.connect(self.hotkeys_saved)",
+    "ui/window/settings_page.py:SettingsPage._init_UI/self.hotkeys_panel.status_changed.connect(self.save_status.setText)",
+    "ui/window/settings_page.py:SettingsPage._init_UI/self.hotkeys_saved.connect(self._on_hotkeys_saved)"
   ]
 }

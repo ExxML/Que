@@ -27,6 +27,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from core.hotkeys import DEFAULT_HOTKEYS, chord_text
 from ui.input.input_settings import InputSettings
 from ui.theme import (
     BG_COLOR,
@@ -55,7 +56,19 @@ class InputField(QWidget):
 
     def __init__(self, main_window: QWidget) -> None:
         super().__init__(main_window)
+        self.hotkeys = DEFAULT_HOTKEYS
         self._init_UI()
+
+    def set_hotkeys(self, hotkeys: dict[str, tuple[int, int]]) -> None:
+        """Name the user's own shortcut keys in tooltips and descriptions.
+
+        Args:
+            hotkeys (dict[str, tuple[int, int]]): The modifier mask and virtual key per action.
+        """
+        self.hotkeys = hotkeys
+        self.input_settings.set_hotkeys(hotkeys)
+        self.set_prompt_protection(not self.input_settings.shield_icon.isHidden())
+        self._update_send_button()
 
     def set_prompt_protection(self, enabled: bool) -> None:
         """Show the shield icon only while capture protection is on.
@@ -66,7 +79,8 @@ class InputField(QWidget):
         self.input_settings.shield_icon.setVisible(enabled)
         state = "on" if enabled else "off"
         self.input_field.setAccessibleDescription(
-            f"Prompt injection protection is {state}. Press Caps Lock+T to toggle it."
+            f"Prompt injection protection is {state}. "
+            f"Press {chord_text(self.hotkeys['toggle_prompt_protection'])} to toggle it."
         )
 
     def set_blank_slate(self, enabled: bool) -> None:
@@ -187,7 +201,7 @@ class InputField(QWidget):
                 else "Load a model to send your message"
             )
         else:
-            tooltip = "Answer from a screenshot (Caps Lock+C)"
+            tooltip = f"Answer from a screenshot ({chord_text(self.hotkeys['answer'])})"
         self.send_button.setToolTip(tooltip)
 
     def _send_message(self, *, answer_if_empty: bool = False) -> None:

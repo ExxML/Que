@@ -227,8 +227,8 @@ class Prompt(NamedTuple):
     markers: tuple[tuple[str, str], ...] = ()  # Marker name and what Que inserts there
 
 
-ANSWER = "Answer shortcut (Caps Lock+C)"
-FOLLOW_UP = "Follow up shortcut (Caps Lock+G)"
+ANSWER = "Answer shortcut"
+FOLLOW_UP = "Follow up shortcut"
 NEW_CHAT = "Start of each new chat"
 DETAILS = "Linked resume items"
 CAPTURE_PROMPTS = frozenset({"capture_extraction", "capture_answer"})

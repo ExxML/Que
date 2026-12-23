@@ -24,6 +24,7 @@ from PyQt6.QtWidgets import (
 from core.ai_receiver import AIReceiver
 from core.ai_sender import AISender, InteractionRequest
 from core.chat_history import ChatHistory, Conversation
+from core.hotkeys import chord_text
 from core.prompts import fill
 from core.provider_catalog import ProviderCatalog, ProviderResult
 from core.screenshot_manager import ScreenshotManager
@@ -137,6 +138,8 @@ class MainWindow(QWidget):
             self.chat_area.set_speech_highlight
         )
         settings_store = ai_sender.settings_store
+        self.settings_page.hotkeys_saved.connect(self._show_hotkeys)
+        self._show_hotkeys(settings_store.hotkeys())
         self.input_field.set_prompt_protection(settings_store.prompt_protection())
         self.input_field.set_blank_slate(settings_store.blank_slate())
         self.chat_area.set_speech_autoscroll(settings_store.speech_autoscroll())
@@ -319,7 +322,7 @@ class MainWindow(QWidget):
         input_settings = self.input_field.input_settings
         provider = self.ai_sender.provider
         model, effort = self.ai_sender.settings_store.presets(provider)[slot - 1]
-        shortcut = f"Caps Lock+{slot % 10}"
+        shortcut = chord_text(self.ai_sender.settings_store.hotkeys()[f"preset_{slot}"])
         if not model:
             self.preset_hint = f"{shortcut} has no {provider.title()} preset. Set one in Settings → AI."
         elif not input_settings.models:
@@ -513,7 +516,6 @@ class MainWindow(QWidget):
         self.history_button = HeaderIconButton("menu", self)
         self.history_button.setFixedSize(36, 32)
         self.history_button.setAccessibleName("Conversation history")
-        self.history_button.setToolTip("History (Caps Lock+H)")
         self.history_button.clicked.connect(self.toggle_history)
         self.history_button.setStyleSheet(
             header_button_style
@@ -522,7 +524,6 @@ class MainWindow(QWidget):
         self.new_chat_button = HeaderIconButton("plus", self)
         self.new_chat_button.setFixedSize(36, 32)
         self.new_chat_button.setAccessibleName("New chat")
-        self.new_chat_button.setToolTip("New chat (Caps Lock+N)")
         self.new_chat_button.clicked.connect(self._new_chat)
         self.new_chat_button.setStyleSheet(header_button_style)
         header_layout = QHBoxLayout()
@@ -618,6 +619,18 @@ class MainWindow(QWidget):
         self.visibility_timer.setInterval(1000)
         self.visibility_timer.timeout.connect(self._ensure_window_visible)
         self.visibility_timer.start()
+
+    def _show_hotkeys(self, hotkeys: dict[str, tuple[int, int]]) -> None:
+        """Name the user's own shortcut keys in the window's tooltips.
+
+        Args:
+            hotkeys (dict[str, tuple[int, int]]): The modifier mask and virtual key per action.
+        """
+        self.history_button.setToolTip(
+            f"History ({chord_text(hotkeys['toggle_history'])})"
+        )
+        self.new_chat_button.setToolTip(f"New chat ({chord_text(hotkeys['new_chat'])})")
+        self.input_field.set_hotkeys(hotkeys)
 
     def _show_voice_notice(self, message: str) -> None:
         """Briefly explain why a read request needs the voice model.

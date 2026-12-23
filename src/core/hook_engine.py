@@ -128,7 +128,8 @@ class HookEngine:
     arrives without `QUE_KEY` are replayed with it intact. All other modifiers pass
     through at once. While Que's input is in typing mode every ordinary key and modifier
     is consumed for Que except the system, function and device keys the user expects to
-    keep working.
+    keep working. While Settings records a new shortcut in typing mode, no shortcut runs and
+    every key except the system keys goes to Que, including those pressed with `QUE_KEY`.
     """
 
     def __init__(self, emit: Callable[[dict[str, Any]], None]) -> None:
@@ -140,6 +141,9 @@ class HookEngine:
         self.input_armed = False
         self.routing_enabled = True
         self.quit_pending = False
+        self.recording = (
+            False  # Settings is waiting for the user to press a new shortcut
+        )
         self.press_seq = 0
         self.regions: tuple[tuple[int, int, int, int, int], ...] = ()
         self.held_vk_codes: set[int] = set()  # Non-modifier keys physically held
@@ -160,7 +164,7 @@ class HookEngine:
         self.main_window_hotkeys: dict[
             tuple[int, int], tuple[Callable[[], None], bool]
         ] = {}
-        self._set_hotkeys()
+        self._set_hotkeys({})
 
     def apply(self, message: dict[str, Any]) -> None:
         """Apply one state update from Que.
@@ -186,6 +190,10 @@ class HookEngine:
                 (int(h), int(left), int(top), int(right), int(bottom))
                 for h, left, top, right, bottom in message["value"]
             )
+        elif kind == "hotkeys":
+            self._set_hotkeys(message["value"])
+        elif kind == "recording":
+            self.recording = bool(message["value"])
         elif kind == "quit":
             self.request_quit()
 
@@ -249,11 +257,15 @@ class HookEngine:
             self._report(f"Mouse hook error: {error}")
             return 1 if self.consumed_buttons and wParam != WM_MOUSEMOVE else 0
 
-    def _set_hotkeys(self) -> None:
-        """Populate the hotkey lookup tables from the reviewed shortcut contract."""
+    def _set_hotkeys(self, custom: dict[str, list[int]]) -> None:
+        """Populate the hotkey lookup tables from the reviewed shortcut contract.
+
+        Args:
+            custom (dict[str, list[int]]): The modifier mask and key of each action the user changed.
+        """
         self.always_active_hotkeys = {}
         self.main_window_hotkeys = {}
-        for mask, vk, name, repeat, always in HOTKEYS:
+        for mask, vk, name, repeat, always in bound_hotkeys(custom):
             table = self.always_active_hotkeys if always else self.main_window_hotkeys
 
             def callback(name: str = name) -> None:
@@ -358,8 +370,9 @@ class HookEngine:
         self.held_vk_codes.add(vk)
         if not repeated:
             windows_held = bool(self.held_vk_codes & WINDOWS_KEYS)
+            recording = self.recording and self.input_armed
             entry = None
-            if not windows_held:
+            if not windows_held and not recording:
                 entry = self.always_active_hotkeys.get((modifiers, vk))
                 if entry is None and self.window_visible:
                     entry = self.main_window_hotkeys.get((modifiers, vk))
@@ -373,6 +386,9 @@ class HookEngine:
             if QUE_KEY in self.suppressed_mod_events:
                 # Que's key never reaches other apps, so neither does a key pressed with it
                 self.suppressed_vk_codes.add(vk)
+                if recording:
+                    self.input_vk_codes.add(vk)
+                    self._emit_key(kb, True, False)
                 return 1
             if self.input_armed:
                 system = (
@@ -382,7 +398,7 @@ class HookEngine:
                 )
                 if system:
                     self._set_armed(False, notify=True)
-                elif vk not in DEVICE_KEYS:
+                elif recording or vk not in DEVICE_KEYS:
                     self.suppressed_vk_codes.add(vk)
                     self.input_vk_codes.add(vk)
                     self._emit_key(kb, True, False)
@@ -615,6 +631,24 @@ class HookEngine:
         self.suppressed_mod_events.clear()
         kb_flags = KEYEVENTF_EXTENDEDKEY if (flags & LLKHF_EXTENDED) else 0
         user32.keybd_event(vk_code, scan_code, kb_flags, None)
+
+
+def bound_hotkeys(
+    custom: dict[str, list[int]],
+) -> list[tuple[int, int, str, bool, bool]]:
+    """Return the shortcut contract with the user's own keys in place of the defaults.
+
+    Args:
+        custom (dict[str, list[int]]): The modifier mask and key of each action the user changed.
+
+    Returns:
+        list[tuple[int, int, str, bool, bool]]: One entry per action, in `HOTKEYS` order.
+    """
+    bound = []
+    for mask, vk, name, repeat, always in HOTKEYS:
+        mask, vk = custom.get(name, (mask, vk))
+        bound.append((mask, vk, name, repeat, always))
+    return bound
 
 
 def key_identity(
