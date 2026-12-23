@@ -104,7 +104,7 @@ class InputField(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
         root_layout = QHBoxLayout(self)
-        root_layout.setContentsMargins(12, 12, 12, 12)
+        root_layout.setContentsMargins(12, 4, 12, 12)  # The chat fade adds space above
         root_layout.setSpacing(0)
 
         # Grey rounded container that holds both the text edit and the settings row

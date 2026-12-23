@@ -701,7 +701,7 @@ class ChatArea(QScrollArea):
 class _FadeOverlay(QGraphicsEffect):
     """Fade the top and bottom edges of a widget to transparent."""
 
-    FADE_HEIGHT = 30
+    FADE_HEIGHT = 20
     FADE_START_DIST = FADE_HEIGHT // 2
     FADE_STEPS = 10
     FADE_EXPONENT = 2.5
