@@ -54,6 +54,8 @@ from ui.window.settings_page import SettingsPage
 from ui.window.status_banner import StatusBanner
 from ui.window.transcript_panel import TranscriptPanel
 
+SCREEN_EDGE_GAP = 2  # Pixels kept free at the screen edge to prevent setGeometry errors
+
 
 class MainWindow(QWidget):
     """Render the main application window and its chat controls."""
@@ -493,6 +495,10 @@ class MainWindow(QWidget):
 
         # Queued screenshots are docked above the input; the window grows by their height
         self.screenshot_tray = ScreenshotTray(self.screenshot_manager, self)
+        # Height withheld to stay on screen, given back when a panel closes
+        self.clipped_height = 0
+        # Height last set by _grow_height; differs from height() once the user resizes
+        self.fitted_height = self.height()
         self.screenshot_tray_height = 0  # Height currently added to the window
 
         # Transcript panel is docked above the input; the window grows by its height
@@ -846,6 +852,27 @@ class MainWindow(QWidget):
                 )
             )
 
+    def _grow_height(self, delta: int) -> None:
+        """Change the window height for a docked panel, shrinking the chat at the screen's bottom edge.
+
+        Args:
+            delta (int): The panel's height change in pixels.
+        """
+        screen, layout = self.screen(), self.layout()
+        assert screen is not None and layout is not None
+        if self.height() != self.fitted_height:
+            # The user chose a new height, so there is none to give back
+            self.clipped_height = 0
+        layout.activate()  # Bring the minimum height up to date with the shown panels
+        wanted = self.height() + delta + self.clipped_height
+        bottom = screen.geometry().bottom() - SCREEN_EDGE_GAP
+        height = max(min(wanted, bottom - self.y()), self.minimumHeight())
+        # A window too small to shrink enough moves up instead
+        top = min(self.y(), max(screen.geometry().top(), bottom - height))
+        self.setGeometry(self.x(), top, self.width(), height)
+        self.clipped_height = max(0, wanted - height)
+        self.fitted_height = self.height()
+
     def _sync_screenshot_tray(self) -> None:
         """Show queued screenshots on the chat page and grow the window by the tray's height."""
         tray = self.screenshot_tray
@@ -854,13 +881,13 @@ class MainWindow(QWidget):
         self.screenshot_tray_height = height
         tray.setVisible(tray.wanted() and self.pages.currentIndex() == 0)
         if delta:
-            self.resize(self.width(), self.height() + delta)
+            self._grow_height(delta)
 
     def _sync_transcript_panel(self) -> None:
         """Show the transcript panel on the chat page and grow the window by its height.
 
-        Like the input field, the panel extends the window downward instead of
-        shrinking or covering the chat.
+        Like the input field, the panel extends the window downward instead of covering
+        the chat, which only shrinks once the window reaches the screen edge.
         """
         panel = self.transcript_panel
         height = panel.height() if panel.wanted() else 0
@@ -868,7 +895,7 @@ class MainWindow(QWidget):
         self.transcript_panel_height = height
         panel.setVisible(panel.wanted() and self.pages.currentIndex() == 0)
         if delta:
-            self.resize(self.width(), self.height() + delta)
+            self._grow_height(delta)
 
     def _sync_status_banner(self) -> None:
         """Fit the status banner to its warnings and grow the window by its height change."""
@@ -879,7 +906,7 @@ class MainWindow(QWidget):
         banner.setFixedHeight(height)
         banner.setVisible(height > 0)
         if delta:
-            self.resize(self.width(), self.height() + delta)
+            self._grow_height(delta)
 
     def _sync_window_policy_warnings(self) -> None:
         """Display current window protection warnings and remove resolved entries."""
@@ -1163,7 +1190,7 @@ class MainWindow(QWidget):
         Args:
             delta_height (int): The change in height of the input field in pixels.
         """
-        self.resize(self.width(), self.height() + delta_height)
+        self._grow_height(delta_height)
 
     def _ensure_window_visible(self) -> None:
         """Raise the main window if a window above it covers it."""

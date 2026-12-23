@@ -290,6 +290,20 @@ class MoveAndResizeTests(ShortcutTestCase):
             self.window.pos(), QPoint(screen.left() + offset, screen.top() + offset)
         )
 
+    def test_moves_and_resizes_reach_over_the_taskbar(self) -> None:
+        """Limit moves and resizes by the full screen, not the area above the taskbar."""
+        screen = self.app.primaryScreen()
+        assert screen is not None
+        bottom = screen.geometry().bottom() - self.manager.screen_bounds_offset
+        for _ in range(30):
+            self.manager._move_by_direction(0, 1)
+            self.finish_animation()
+        self.assertEqual(self.window.y() + self.window.height(), bottom)
+        self.window.move(self.window.x(), screen.geometry().top() + 100)
+        self.manager._resize_by(0, 1000)
+        self.app.processEvents()
+        self.assertEqual(self.window.y() + self.window.height(), bottom)
+
     def test_resizes_step_and_keep_a_minimum(self) -> None:
         """Resize by one step per press, never below 200 by 150."""
         self.manager._run_action("resize_window_wider")

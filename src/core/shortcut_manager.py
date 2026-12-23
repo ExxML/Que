@@ -8,7 +8,7 @@ from core.hook_client import HookClient
 from core.hook_engine import ACTION_NAMES, PRESET_COUNT
 from core.prompts import FOLLOW_UP_LABEL, INTERVIEW_LABEL, interview_prompt
 from core.screenshot_manager import ScreenshotManager
-from ui.window.main_window import MainWindow
+from ui.window.main_window import SCREEN_EDGE_GAP, MainWindow
 
 
 class ShortcutManager(QObject):
@@ -181,12 +181,10 @@ class ShortcutManager(QObject):
     def _setup_movement_distances(self) -> None:
         """Determine screen geometry and movement distances."""
         assert self.main_window.primary_screen is not None
-        self.screen_rect = self.main_window.primary_screen.availableGeometry()
+        self.screen_rect = self.main_window.primary_screen.geometry()
         self.max_move_distance_x = self.screen_rect.width() // 14
         self.max_move_distance_y = self.screen_rect.height() // 14
-        self.screen_bounds_offset = (
-            2  # Always keep 2 pixels to screen edge to prevent setGeometry errors
-        )
+        self.screen_bounds_offset = SCREEN_EDGE_GAP
         self.animation_duration = 100  # Animation duration in milliseconds
         self.animation_fps = 120  # Frames per second
         self.animation_frame_time = 1000 // self.animation_fps  # Time per frame in ms

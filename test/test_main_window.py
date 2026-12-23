@@ -28,7 +28,7 @@ from core.settings import SettingsStore
 from core.speaker import Speaker
 from core.transcriber import TranscriptSegment
 from ui.window.history_sidebar import _ConversationRow
-from ui.window.main_window import MainWindow
+from ui.window.main_window import SCREEN_EDGE_GAP, MainWindow
 from ui.window.screenshot_tray import ScreenshotThumbnail
 
 FLASH = ModelOption("flash", "Flash", ("low", "high"))
@@ -725,6 +725,61 @@ class ScreenshotTrayTests(WindowTestCase):
         self.settle()
         self.assertEqual(self.window.height(), height)
         self.assertEqual(self.window.pages.geometry(), chat)
+
+    def bottom_limit(self) -> int:
+        """Return the lowest bottom edge that panels may push the window to.
+
+        Returns:
+            int: The y-coordinate.
+        """
+        screen = self.window.screen()
+        assert screen is not None
+        return screen.geometry().bottom() - SCREEN_EDGE_GAP
+
+    def test_growth_stops_at_the_screen_edge(self) -> None:
+        """Shrink the chat instead of leaving the screen, then give its height back."""
+        height, chat = self.window.height(), self.window.pages.height()
+        top = self.bottom_limit() - height - 10
+        self.window.move(self.window.x(), top)
+        self.queue(1)
+        self.window._on_input_height_changed(20)
+        self.settle()
+        self.assertEqual(self.window.y(), top)
+        self.assertEqual(self.window.height(), height + 10)
+        self.assertLess(self.window.pages.height(), chat)
+        self.assertLessEqual(self.tray.geometry().bottom(), self.window.height())
+        self.window._on_input_height_changed(-20)
+        self.tray.clear()
+        self.settle()
+        self.assertEqual(self.window.height(), height)
+        self.assertEqual(self.window.pages.height(), chat)
+
+    def test_resizing_a_shortened_window_keeps_the_new_height(self) -> None:
+        """Give back only the panel's height after the user picks another window height."""
+        self.window.move(self.window.x(), self.bottom_limit() - self.window.height())
+        self.queue(1)
+        self.window.resize(self.window.width(), self.window.height() - 50)
+        height = self.window.height()
+        self.tray.clear()
+        self.settle()
+        self.assertEqual(self.window.height(), height - self.tray.height())
+
+    def test_smallest_window_moves_up_to_stay_on_screen(self) -> None:
+        """Move up when the window has no chat height left to give."""
+        self.window.resize(self.window.width(), 1)
+        self.settle()
+        self.window.move(self.window.x(), self.bottom_limit() - self.window.height())
+        self.queue(1)
+        self.assertEqual(self.window.y() + self.window.height(), self.bottom_limit())
+        self.tray.clear()
+        self.settle()
+        self.assertEqual(self.window.y() + self.window.height(), self.bottom_limit())
+
+    def test_growth_pulls_an_overhanging_window_back(self) -> None:
+        """Align a window dragged past the bottom edge with it once a panel opens."""
+        self.window.move(self.window.x(), self.bottom_limit() - 500)
+        self.queue(1)
+        self.assertEqual(self.window.y() + self.window.height(), self.bottom_limit())
 
     def test_overflowing_row_scrolls_without_overlap(self) -> None:
         """Keep every thumbnail full size, show the newest first and scroll with the wheel."""
