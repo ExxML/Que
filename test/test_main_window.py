@@ -8,12 +8,13 @@ Every test uses a temporary settings store and chat history, so no real data is 
 import ctypes
 import tempfile
 import unittest
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
 from PyQt6.QtCore import QPoint, QPointF, Qt
-from PyQt6.QtGui import QImage, QMouseEvent, QPen
+from PyQt6.QtGui import QImage, QMouseEvent, QPen, QWheelEvent
 from PyQt6.QtWidgets import QApplication, QScrollArea
 from qt_application import application
 
@@ -28,6 +29,7 @@ from core.speaker import Speaker
 from core.transcriber import TranscriptSegment
 from ui.window.history_sidebar import _ConversationRow
 from ui.window.main_window import MainWindow
+from ui.window.screenshot_tray import ScreenshotThumbnail
 
 FLASH = ModelOption("flash", "Flash", ("low", "high"))
 
@@ -659,6 +661,116 @@ class HistoryTests(WindowTestCase):
         with patch.object(self.window.screenshot_viewer, "open_screenshots") as viewer:
             self.window._open_screenshots(["a.png"], 0)
         viewer.assert_called_once_with(["a.png"], 0)
+
+
+class ScreenshotTrayTests(WindowTestCase):
+    """Dock queued screenshots above the input without covering or shrinking the chat."""
+
+    def setUp(self) -> None:
+        """Lay out the chat page before any screenshot is queued."""
+        super().setUp()
+        self.window.show()
+        self.window.show_chat()  # Without a provider, Que opens on Settings
+        self.settle()
+        self.tray = self.window.screenshot_tray
+
+    def settle(self) -> None:
+        """Run the nested layout passes that follow a size change."""
+        for _ in range(10):
+            self.app.processEvents()
+
+    def queue(self, count: int) -> list[str]:
+        """Queue screenshots as if they had just been captured.
+
+        Args:
+            count (int): How many to queue.
+
+        Returns:
+            list[str]: Their files, oldest first.
+        """
+        paths = []
+        for index in range(count):
+            path = str(self.screenshots.screenshots_dir / f"screenshot{index}.png")
+            image = QImage(160, 90, QImage.Format.Format_RGB32)
+            image.fill(Qt.GlobalColor.cyan)
+            image.save(path)
+            self.screenshots.pending_paths.append(path)
+            self.screenshots.screenshot_added.emit(path)
+            paths.append(path)
+        self.settle()
+        return paths
+
+    def thumbnails(self) -> list[ScreenshotThumbnail]:
+        """Return the queued thumbnails, oldest first.
+
+        Returns:
+            list[ScreenshotThumbnail]: The thumbnails in the row.
+        """
+        items = map(self.tray.tray_layout.itemAt, range(self.tray.tray_layout.count()))
+        widgets = [item.widget() for item in items if item is not None]
+        return [w for w in widgets if isinstance(w, ScreenshotThumbnail)]
+
+    def test_window_grows_instead_of_covering_the_chat(self) -> None:
+        """Keep the chat's size and place the tray below it, then give the height back."""
+        height, chat = self.window.height(), self.window.pages.geometry()
+        self.queue(2)
+        self.assertEqual(self.window.height(), height + self.tray.height())
+        self.assertEqual(self.window.pages.geometry(), chat)
+        self.assertGreater(self.tray.y(), chat.bottom())
+        self.window.show_settings()
+        self.assertFalse(self.tray.isVisible())
+        self.window.show_chat()
+        self.assertTrue(self.tray.isVisible())
+        self.tray.clear()
+        self.settle()
+        self.assertEqual(self.window.height(), height)
+        self.assertEqual(self.window.pages.geometry(), chat)
+
+    def test_overflowing_row_scrolls_without_overlap(self) -> None:
+        """Keep every thumbnail full size, show the newest first and scroll with the wheel."""
+        self.queue(30)
+        thumbnails = self.thumbnails()
+        for left, right in pairwise(thumbnails):
+            self.assertGreater(right.x(), left.geometry().right())
+        viewport = self.tray.viewport()
+        assert viewport is not None
+        self.assertEqual(viewport.x(), 12)
+        self.assertEqual(viewport.width(), self.tray.width() - 24)
+        self.assertGreaterEqual(viewport.height(), thumbnails[0].height())
+        scrollbar = self.tray.scrollbar
+        self.assertGreater(scrollbar.maximum(), 0)
+        self.assertEqual(scrollbar.value(), scrollbar.maximum())
+        event = QWheelEvent(
+            QPointF(5, 5),
+            QPointF(5, 5),
+            QPoint(),
+            QPoint(0, 12000),
+            Qt.MouseButton.NoButton,
+            Qt.KeyboardModifier.NoModifier,
+            Qt.ScrollPhase.NoScrollPhase,
+            False,
+        )
+        self.tray.wheelEvent(event)
+        self.assertTrue(event.isAccepted())
+        self.assertEqual(scrollbar.value(), 0)
+        # Removing an old one keeps the scroll position
+        thumbnails[0].remove_btn.click()
+        self.settle()
+        self.assertEqual(scrollbar.value(), 0)
+        self.assertEqual(len(self.screenshots.pending_paths), 29)
+
+    def test_clicked_thumbnail_opens_until_its_message_is_sent(self) -> None:
+        """Enlarge the clicked queued screenshot and close it once sending moves its file."""
+        paths = self.queue(3)
+        viewer = self.window.screenshot_viewer
+        self.thumbnails()[1].click()
+        self.assertTrue(viewer.isVisible())
+        self.assertEqual((viewer.paths, viewer.index), (paths, 1))
+        self.load_models()
+        with patch.object(self.window.worker, "handle_message"):
+            self.window.send_message("Hello")
+        self.assertFalse(viewer.isVisible())
+        self.assertFalse(self.tray.isVisible())
 
 
 class SpeechTests(WindowTestCase):

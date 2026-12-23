@@ -1,39 +1,31 @@
-from PyQt6.QtCore import QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPaintEvent, QPen, QPixmap
-from PyQt6.QtWidgets import QHBoxLayout, QPushButton, QWidget
+from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QWheelEvent
+from PyQt6.QtWidgets import QHBoxLayout, QPushButton, QScrollArea, QWidget
 
 from core.screenshot_manager import ScreenshotManager
+from ui.chat.chat_bubble import PREVIEW_HEIGHT, PREVIEW_WIDTH, ScreenshotPreview
+from ui.theme import PRIMARY_COLOR, qss
 
-PREVIEW_WIDTH = 80
-PREVIEW_HEIGHT = 45
 BTN_SIZE = 16
-BTN_OVERHANG = BTN_SIZE // 2  # X button slightly protrudes beyond the edge of the image
+BTN_MARGIN = 2
+TOP_MARGIN = 8
+SCROLLBAR_SPACE = 8  # Kept free below the thumbnails so the scrollbar never covers them
 
 
-class ScreenshotThumbnail(QWidget):
-    """Render a preview thumbnail of a pending screenshot."""
+class ScreenshotThumbnail(ScreenshotPreview):
+    """Preview a pending screenshot with a button that removes it."""
 
     removed = pyqtSignal(str)
 
     def __init__(self, path: str, screenshot_tray: QWidget) -> None:
-        super().__init__(screenshot_tray)
+        super().__init__(path, 0, screenshot_tray)
         self.path = path
-        # Extra BTN_OVERHANG pixels on top and right let the X button protrude outside the image
-        self.setFixedSize(PREVIEW_WIDTH + BTN_OVERHANG, PREVIEW_HEIGHT + BTN_OVERHANG)
+        self.setAccessibleName("View queued screenshot")
+        self.setToolTip("View screenshot")
 
-        # Load and scale the image to fill the thumbnail dimensions
-        src = QPixmap(path)
-        self.pixmap = src.scaled(
-            PREVIEW_WIDTH,
-            PREVIEW_HEIGHT,
-            Qt.AspectRatioMode.KeepAspectRatioByExpanding,
-            Qt.TransformationMode.SmoothTransformation,
-        ).copy(0, 0, PREVIEW_WIDTH, PREVIEW_HEIGHT)
-
-        # Remove attachment button in the top-right corner of the image with some overhang
         self.remove_btn = QPushButton("×", self)
         self.remove_btn.setFixedSize(BTN_SIZE, BTN_SIZE)
-        self.remove_btn.move(PREVIEW_WIDTH - BTN_OVERHANG - 3, 3)
+        self.remove_btn.move(PREVIEW_WIDTH - BTN_SIZE - BTN_MARGIN, BTN_MARGIN)
         self.remove_btn.clicked.connect(lambda: self.removed.emit(self.path))
         self.remove_btn.setStyleSheet("""
             QPushButton {
@@ -51,61 +43,58 @@ class ScreenshotThumbnail(QWidget):
             }
         """)
 
-    def paintEvent(self, _event: QPaintEvent | None) -> None:
-        """Draw the thumbnail image clipped to rounded corners with a subtle border."""
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        # Image occupies the lower-left PREVIEW_WIDTH × PREVIEW_HEIGHT area; the top/right margins are for the button overhang
-        clip = QPainterPath()
-        clip.addRoundedRect(
-            0.0,
-            float(BTN_OVERHANG),
-            float(PREVIEW_WIDTH),
-            float(PREVIEW_HEIGHT),
-            6.0,
-            6.0,
-        )
-        painter.setClipPath(clip)
-        painter.drawPixmap(0, BTN_OVERHANG, self.pixmap)
-
-        painter.setClipping(False)
-        painter.setPen(QPen(QColor(255, 255, 255, 60), 1.0))
-        painter.drawRoundedRect(
-            QRectF(0.5, BTN_OVERHANG + 0.5, PREVIEW_WIDTH - 1.0, PREVIEW_HEIGHT - 1.0),
-            6.0,
-            6.0,
-        )
-
-
-class ScreenshotTray(QWidget):
-    """Display pending screenshot thumbnails above the input field on a horizontal tray."""
+class ScreenshotTray(QScrollArea):
+    """Show pending screenshots in one scrolling row docked above the input field."""
 
     visibility_changed = pyqtSignal()
+    screenshot_opened = pyqtSignal(list, int)  # Queued paths and the clicked position
 
     def __init__(
         self, screenshot_manager: ScreenshotManager, main_window: QWidget
     ) -> None:
         super().__init__(main_window)
         self.screenshot_manager = screenshot_manager
+        self.scroll_range = 0
 
-        # Transparent background so the chat text behind the tray remains readable
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-
-        self.tray_layout = QHBoxLayout(self)
-        self.tray_layout.setContentsMargins(
-            12, 0, 12, 0
-        )  # Extra right margin to avoid the scroll bar
+        content = QWidget()
+        self.tray_layout = QHBoxLayout(content)
+        self.tray_layout.setContentsMargins(0, 0, 0, 0)
         self.tray_layout.setSpacing(6)
         self.tray_layout.setAlignment(
-            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
         )
-
-        # Height includes the overhang area so thumbnails are not clipped
-        self.setFixedHeight(PREVIEW_HEIGHT + BTN_OVERHANG + 6)
+        self.setWidget(content)
+        self.setWidgetResizable(True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setFrameShape(QScrollArea.Shape.NoFrame)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        # Transparent: a translucent fill would stack on the window's tint. The side margins
+        # line up with the input field; Qt ignores setContentsMargins on a styled scroll area.
+        self.setStyleSheet(f"""
+            QScrollArea {{ margin: {TOP_MARGIN}px 12px 0 12px; }}
+            QScrollArea, QScrollArea > QWidget > QWidget {{ background: transparent; }}
+            QScrollBar:horizontal {{ background: transparent; height: 4px; border: none; }}
+            QScrollBar::handle:horizontal {{ background: {qss(PRIMARY_COLOR, 102)}; border-radius: 2px; min-width: 20px; }}
+            QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0px; }}
+            QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{ background: transparent; }}
+        """)
+        self.setFixedHeight(TOP_MARGIN + PREVIEW_HEIGHT + SCROLLBAR_SPACE)
         self.setVisible(False)
 
+        scrollbar = self.horizontalScrollBar()
+        assert scrollbar is not None
+        self.scrollbar = scrollbar
+        scrollbar.rangeChanged.connect(self._follow_newest)
         screenshot_manager.screenshot_added.connect(self._add_thumbnail)
+
+    def wanted(self) -> bool:
+        """Report whether there is anything to show.
+
+        Returns:
+            bool: True while any screenshot is queued.
+        """
+        return self.tray_layout.count() > 0
 
     def clear(self) -> None:
         """Remove all thumbnails and hide the tray."""
@@ -122,6 +111,17 @@ class ScreenshotTray(QWidget):
         if self.screenshot_manager.pending_paths:
             self._on_thumbnail_removed(self.screenshot_manager.pending_paths[-1])
 
+    def wheelEvent(self, event: QWheelEvent | None) -> None:
+        """Scroll the row sideways with an ordinary vertical mouse wheel.
+
+        Args:
+            event (QWheelEvent): The wheel event.
+        """
+        assert event is not None
+        delta = event.angleDelta()
+        self.scrollbar.setValue(self.scrollbar.value() - (delta.y() or delta.x()))
+        event.accept()
+
     def _add_thumbnail(self, path: str) -> None:
         """Add a thumbnail for a newly captured screenshot.
 
@@ -130,9 +130,29 @@ class ScreenshotTray(QWidget):
         """
         thumb = ScreenshotThumbnail(path, self)
         thumb.removed.connect(self._on_thumbnail_removed)
+        thumb.clicked.connect(lambda: self._open_screenshot(path))
         self.tray_layout.addWidget(thumb)
         self.setVisible(True)
         self.visibility_changed.emit()
+
+    def _follow_newest(self, _minimum: int, maximum: int) -> None:
+        """Scroll to the newest thumbnail when the row grows, but stay put when it shrinks.
+
+        Args:
+            maximum (int): The new end of the scroll range.
+        """
+        if maximum > self.scroll_range:
+            self.scrollbar.setValue(maximum)
+        self.scroll_range = maximum
+
+    def _open_screenshot(self, path: str) -> None:
+        """Ask for the queued screenshots to be shown enlarged.
+
+        Args:
+            path (str): The clicked screenshot.
+        """
+        paths = self.screenshot_manager.pending_paths.copy()
+        self.screenshot_opened.emit(paths, paths.index(path))
 
     def _on_thumbnail_removed(self, path: str) -> None:
         """Handle removal of a single thumbnail and detach its path from pending screenshots.

@@ -295,7 +295,7 @@ class ChatBubble(QWidget):
         shown = min(total, max(1, max_width // (PREVIEW_WIDTH + PREVIEW_SPACING)))
         for index in range(shown):
             hidden = total - shown if index == shown - 1 else 0
-            preview = _ScreenshotPreview(self.screenshots[index], hidden, self)
+            preview = ScreenshotPreview(self.screenshots[index], hidden, self)
             preview.setAccessibleName(
                 f"View screenshot {index + 1} of {total} sent with this message"
             )
@@ -394,6 +394,73 @@ class ChatBubble(QWidget):
         if not self.status:
             return ""
         return f"<div style='color: {qss(PRIMARY_COLOR, 140)}; font-style: italic;'>{html.escape(self.status, quote=False)}</div>"
+
+
+class ScreenshotPreview(QAbstractButton):
+    """Show a small rounded preview of a screenshot that opens it when clicked."""
+
+    def __init__(self, path: str, hidden: int, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.hidden = hidden  # Screenshots after this one that have no preview
+        self.hovered = False
+        self.setFixedSize(PREVIEW_WIDTH, PREVIEW_HEIGHT)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.pixmap = QPixmap(path)
+        if not self.pixmap.isNull():
+            self.pixmap = self.pixmap.scaled(
+                PREVIEW_WIDTH,
+                PREVIEW_HEIGHT,
+                Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+
+    def enterEvent(self, event: QEnterEvent | None) -> None:
+        """Brighten the border while the pointer is over the preview.
+
+        Args:
+            event (QEnterEvent): The enter event.
+        """
+        self.hovered = True
+        self.update()
+        super().enterEvent(event)
+
+    def leaveEvent(self, event: QEvent | None) -> None:
+        """Restore the border once the pointer leaves the preview.
+
+        Args:
+            event (QEvent): The leave event.
+        """
+        self.hovered = False
+        self.update()
+        super().leaveEvent(event)
+
+    def paintEvent(self, _event: QPaintEvent | None) -> None:
+        """Draw the screenshot clipped to rounded corners, with a count of any hidden ones."""
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        clip = QPainterPath()
+        clip.addRoundedRect(rect, 4.0, 4.0)
+        painter.setClipPath(clip)
+        if self.pixmap.isNull():
+            painter.setPen(qcolor(PRIMARY_COLOR, 200))
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "Missing")
+        else:
+            # Center the expanded image so the crop is even on both sides
+            painter.drawPixmap(
+                (self.width() - self.pixmap.width()) // 2,
+                (self.height() - self.pixmap.height()) // 2,
+                self.pixmap,
+            )
+        if self.hidden:
+            painter.fillRect(rect, qcolor(BG_COLOR, 170))
+            painter.setPen(qcolor(PRIMARY_COLOR))
+            painter.setFont(QFont("Helvetica", 10, QFont.Weight.Bold))
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, f"+{self.hidden}")
+        painter.setClipping(False)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(qcolor(PRIMARY_COLOR, 200 if self.hovered else 90), 1.0))
+        painter.drawRoundedRect(rect, 4.0, 4.0)
 
 
 class _FittedLabel(QLabel):
@@ -880,70 +947,3 @@ def _reply_fragment(blocks: str, status: str = "") -> QTextDocumentFragment:
 def _utf16_length(text: str) -> int:
     """Count the code units used by Qt text positions."""
     return len(text.encode("utf-16-le", errors="surrogatepass")) // 2
-
-
-class _ScreenshotPreview(QAbstractButton):
-    """Show a small rounded preview of a sent screenshot that opens it when clicked."""
-
-    def __init__(self, path: str, hidden: int, chat_bubble: QWidget) -> None:
-        super().__init__(chat_bubble)
-        self.hidden = hidden  # Screenshots after this one that have no preview
-        self.hovered = False
-        self.setFixedSize(PREVIEW_WIDTH, PREVIEW_HEIGHT)
-        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.pixmap = QPixmap(path)
-        if not self.pixmap.isNull():
-            self.pixmap = self.pixmap.scaled(
-                PREVIEW_WIDTH,
-                PREVIEW_HEIGHT,
-                Qt.AspectRatioMode.KeepAspectRatioByExpanding,
-                Qt.TransformationMode.SmoothTransformation,
-            )
-
-    def enterEvent(self, event: QEnterEvent | None) -> None:
-        """Brighten the border while the pointer is over the preview.
-
-        Args:
-            event (QEnterEvent): The enter event.
-        """
-        self.hovered = True
-        self.update()
-        super().enterEvent(event)
-
-    def leaveEvent(self, event: QEvent | None) -> None:
-        """Restore the border once the pointer leaves the preview.
-
-        Args:
-            event (QEvent): The leave event.
-        """
-        self.hovered = False
-        self.update()
-        super().leaveEvent(event)
-
-    def paintEvent(self, _event: QPaintEvent | None) -> None:
-        """Draw the screenshot clipped to rounded corners, with a count of any hidden ones."""
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
-        clip = QPainterPath()
-        clip.addRoundedRect(rect, 4.0, 4.0)
-        painter.setClipPath(clip)
-        if self.pixmap.isNull():
-            painter.setPen(qcolor(PRIMARY_COLOR, 200))
-            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "Missing")
-        else:
-            # Center the expanded image so the crop is even on both sides
-            painter.drawPixmap(
-                (self.width() - self.pixmap.width()) // 2,
-                (self.height() - self.pixmap.height()) // 2,
-                self.pixmap,
-            )
-        if self.hidden:
-            painter.fillRect(rect, qcolor(BG_COLOR, 170))
-            painter.setPen(qcolor(PRIMARY_COLOR))
-            painter.setFont(QFont("Helvetica", 10, QFont.Weight.Bold))
-            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, f"+{self.hidden}")
-        painter.setClipping(False)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(qcolor(PRIMARY_COLOR, 200 if self.hovered else 90), 1.0))
-        painter.drawRoundedRect(rect, 4.0, 4.0)

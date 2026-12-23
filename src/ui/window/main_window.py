@@ -276,10 +276,11 @@ class MainWindow(QWidget):
             )
             return
         # Sent screenshots move into history storage so the chat can show them later
-        attachments = self.chat_history.keep_screenshots(
-            self.screenshot_manager.get_and_clear_pending()
-        )
+        pending = self.screenshot_manager.get_and_clear_pending()
+        attachments = self.chat_history.keep_screenshots(pending)
         self.screenshot_tray.clear()
+        if set(pending) & set(self.screenshot_viewer.paths):
+            self.screenshot_viewer.close_viewer()  # The files it was showing have moved
         # The transcript stays pending until the turn commits, so failed turns resend it
         transcript, transcript_seq, utterances = self.transcriber.pending_capture()
         self.worker.handle_message(
@@ -410,7 +411,6 @@ class MainWindow(QWidget):
         """
         super().resizeEvent(event)
         self._sync_status_banner()  # Wrapped warnings change height with the width
-        self._position_screenshot_tray()
         self._position_history_sidebar()
         self._position_screenshot_viewer()
 
@@ -491,8 +491,9 @@ class MainWindow(QWidget):
         )
         self.pages.addWidget(self.settings_page)
 
-        # Create screenshot tray as a floating overlay (not in any layout)
+        # Queued screenshots are docked above the input; the window grows by their height
         self.screenshot_tray = ScreenshotTray(self.screenshot_manager, self)
+        self.screenshot_tray_height = 0  # Height currently added to the window
 
         # Transcript panel is docked above the input; the window grows by its height
         self.transcript_panel = TranscriptPanel(self.transcriber, self)
@@ -586,6 +587,7 @@ class MainWindow(QWidget):
 
         # Add chat area
         main_layout.addWidget(self.pages, stretch=1)
+        main_layout.addWidget(self.screenshot_tray)
         main_layout.addWidget(self.transcript_panel)
 
         # Add input field
@@ -593,9 +595,8 @@ class MainWindow(QWidget):
         self.input_field.height_changed.connect(self._on_input_height_changed)
         main_layout.addWidget(self.input_field)
 
-        # Position the floating screenshot tray above the input field and transcript panel
-        self.screenshot_tray.raise_()
-        self.screenshot_tray.visibility_changed.connect(self._position_screenshot_tray)
+        self.screenshot_tray.visibility_changed.connect(self._sync_screenshot_tray)
+        self.screenshot_tray.screenshot_opened.connect(self._open_screenshots)
         self.transcript_panel.size_changed.connect(self._sync_transcript_panel)
 
         # Create the history sidebar as a floating overlay over everything below the header
@@ -604,7 +605,7 @@ class MainWindow(QWidget):
         self.history_sidebar.conversation_deleted.connect(self._delete_conversation)
         self.history_sidebar.closed.connect(self._on_history_closed)
 
-        # Sent screenshots open enlarged over everything below the header
+        # Sent and queued screenshots open enlarged over everything below the header
         self.screenshot_viewer = ScreenshotViewer(self, self._paint_frame)
         self.chat_area.screenshot_opened.connect(self._open_screenshots)
 
@@ -816,7 +817,7 @@ class MainWindow(QWidget):
         self.ai_sender.prewarm()  # Edited background or sources change the next new chat's CLI
         self.input_field.show()
         self.settings_button.setText("Settings")
-        self.screenshot_tray.setVisible(bool(self.screenshot_manager.pending_paths))
+        self._sync_screenshot_tray()
         self._sync_transcript_panel()
         self.input_field.input_field.setFocus()
 
@@ -845,23 +846,15 @@ class MainWindow(QWidget):
                 )
             )
 
-    def _position_screenshot_tray(self) -> None:
-        """Place the screenshot tray above the input field and any transcript panel."""
+    def _sync_screenshot_tray(self) -> None:
+        """Show queued screenshots on the chat page and grow the window by the tray's height."""
         tray = self.screenshot_tray
-        if self.pages.currentIndex() == 1:
-            tray.hide()
-            return
-        layout = self.layout()
-        assert layout is not None
-        layout.activate()  # Apply pending panel visibility changes before reading positions
-        panel = self.transcript_panel
-        tray_h = tray.height()
-        tray.setGeometry(
-            0,
-            (panel.y() if panel.isVisible() else self.input_field.y()) - tray_h,
-            self.width(),
-            tray_h,
-        )
+        height = tray.height() if tray.wanted() else 0
+        delta = height - self.screenshot_tray_height
+        self.screenshot_tray_height = height
+        tray.setVisible(tray.wanted() and self.pages.currentIndex() == 0)
+        if delta:
+            self.resize(self.width(), self.height() + delta)
 
     def _sync_transcript_panel(self) -> None:
         """Show the transcript panel on the chat page and grow the window by its height.
@@ -876,7 +869,6 @@ class MainWindow(QWidget):
         panel.setVisible(panel.wanted() and self.pages.currentIndex() == 0)
         if delta:
             self.resize(self.width(), self.height() + delta)
-        self._position_screenshot_tray()
 
     def _sync_status_banner(self) -> None:
         """Fit the status banner to its warnings and grow the window by its height change."""
@@ -954,10 +946,10 @@ class MainWindow(QWidget):
         self.screenshot_viewer.setGeometry(0, top, self.width(), self.height() - top)
 
     def _open_screenshots(self, paths: list[str], index: int) -> None:
-        """Show a sent message's screenshots enlarged.
+        """Show sent or queued screenshots enlarged.
 
         Args:
-            paths (list[str]): The message's screenshot files.
+            paths (list[str]): The screenshot files.
             index (int): The screenshot to show first.
         """
         self.history_sidebar.close_sidebar()
